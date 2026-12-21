@@ -14,7 +14,7 @@ flowchart TB
     Contracts[Shared Zod contracts and API types]
     API[Express API]
     Auth[Authentication and authorization]
-    Modules[Business modules\nshops · products · inventory · orders · reports]
+    Modules[Business modules\norganizations · products · inventory · orders · reports]
     DB[(PostgreSQL)]
 
     Browser --> Contracts
@@ -67,7 +67,7 @@ packages/
 
 - Parse and validate requests.
 - Authenticate the session.
-- Authorize the active shop and requested capability.
+- Authorize the active organization and requested capability.
 - Apply business rules in services.
 - Read/write data through repositories or focused Drizzle queries.
 - Map domain errors to stable HTTP error responses.
@@ -114,8 +114,8 @@ apps/api/src/
       auth.controller.ts
       auth.service.ts
       auth.repository.ts
-    shops/
-    members/
+    organizations/
+    memberships/
     products/
     inventory/
     orders/
@@ -146,22 +146,22 @@ Avoid storing bearer tokens in localStorage. Email verification and password res
 
 ## 7. Multi-tenancy and authorization
 
-- A `shop_members` row establishes the relationship between a user and a shop, including role and membership status.
-- Every tenant-owned table includes `shop_id` directly or has a clearly documented parent relationship that provides tenant scope.
+- An `organization_memberships` relationship (stored in the `memberships` table) establishes the relationship between a user and an organization, including role and membership status.
+- Every tenant-owned table includes `organization_id` directly or has a clearly documented parent relationship that provides tenant scope.
 - The API derives tenant access from the authenticated session plus a membership lookup. A client-supplied shop identifier is a selector, never proof of authorization.
-- Every repository/query for tenant-owned data includes the authorized `shop_id` in its predicate.
-- Composite unique constraints and foreign keys should include `shop_id` where useful to prevent cross-shop references.
-- Tests deliberately attempt horizontal privilege escalation across two shops.
+- Every repository/query for tenant-owned data includes the authorized `organization_id` in its predicate.
+- Composite unique constraints and foreign keys should include `organization_id` where useful to prevent cross-shop references.
+- Tests deliberately attempt horizontal privilege escalation across two organizations.
 - PostgreSQL row-level security may be evaluated as defense in depth later, but is not a substitute for application-level authorization tests.
 
 ## 8. Inventory and order consistency
 
-The product row holds the current on-hand balance for efficient reads. `inventory_movements` is the append-only audit ledger. Both are updated in the same transaction.
+The product row holds the current on-hand balance for efficient reads. `stock_movements` is the append-only audit ledger. Both are updated in the same transaction.
 
 Order creation must:
 
 1. Validate and normalize all line items before starting expensive work.
-2. Ensure all requested product IDs belong to the authorized shop and are active.
+2. Ensure all requested product IDs belong to the authorized organization and are active.
 3. Lock affected product rows in deterministic product-ID order to reduce deadlock risk.
 4. Re-read current balances while holding locks.
 5. Reject any insufficient-stock line.
@@ -170,7 +170,7 @@ Order creation must:
 8. Insert the activity record and complete the idempotency record.
 9. Commit once all operations succeed.
 
-Use integer quantities in the MVP and integer minor units for money. Store the currency code and price snapshot on the order so later product price changes do not rewrite sales history.
+Use integer quantities in the MVP and integer minor units for money. Store the organization's currency code and price snapshot on the order so later product price changes do not rewrite sales history.
 
 Order cancellation should create compensating movements and preserve the original order. It must itself be transactional and idempotent.
 
@@ -189,7 +189,7 @@ Order cancellation should create compensating movements and preserve the origina
 
 - Central Express error middleware maps known domain errors to HTTP status codes.
 - Unexpected errors return a generic message and request ID; stack traces are not returned to clients in production.
-- Log structured events with request ID, actor ID (when safe), shop ID, route, status, and duration.
+- Log structured events with request ID, actor ID (when safe), organization ID, route, status, and duration.
 - Redact cookies, authorization headers, passwords, reset tokens, and other secrets.
 - Add health and readiness endpoints. Readiness checks required dependencies without exposing configuration details.
 
