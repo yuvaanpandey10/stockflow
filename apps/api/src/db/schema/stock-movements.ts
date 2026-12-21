@@ -11,8 +11,8 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations } from "./organizations.js";
+import { memberships } from "./memberships.js";
 import { products } from "./products.js";
-import { users } from "./users.js";
 
 export const stockMovementTypeEnum = pgEnum("stock_movement_type", [
   "opening_balance",
@@ -30,9 +30,7 @@ export const stockMovements = pgTable(
       .notNull()
       .references(() => organizations.id, { onDelete: "restrict" }),
     productId: uuid("product_id").notNull(),
-    actorUserId: uuid("actor_user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "restrict" }),
+    actorUserId: uuid("actor_user_id").notNull(),
     type: stockMovementTypeEnum("type").notNull(),
     quantityDelta: integer("quantity_delta").notNull(),
     quantityAfter: integer("quantity_after").notNull(),
@@ -64,6 +62,11 @@ export const stockMovements = pgTable(
       name: "stock_movements_organization_product_fk",
       columns: [table.organizationId, table.productId],
       foreignColumns: [products.organizationId, products.id],
+    }).onDelete("restrict"),
+    foreignKey({
+      name: "stock_movements_organization_actor_fk",
+      columns: [table.organizationId, table.actorUserId],
+      foreignColumns: [memberships.organizationId, memberships.userId],
     }).onDelete("restrict"),
     check(
       "stock_movements_quantity_delta_nonzero_chk",
