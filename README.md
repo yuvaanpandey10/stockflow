@@ -16,17 +16,17 @@ StockFlow is a portfolio-grade full-stack application for managing products, sto
 
 ## Planned technology
 
-| Area | Technology |
-|---|---|
-| Language | TypeScript (strict mode) |
-| Web | React, Vite, Tailwind CSS |
-| Routing and data | React Router, TanStack Query |
-| Forms and validation | React Hook Form, Zod |
-| API | Node.js, Express |
-| Database | PostgreSQL, Drizzle ORM |
-| Testing | Vitest, Playwright |
-| Workspace | pnpm monorepo |
-| CI | GitHub Actions |
+| Area                 | Technology                   |
+| -------------------- | ---------------------------- |
+| Language             | TypeScript (strict mode)     |
+| Web                  | React, Vite, Tailwind CSS    |
+| Routing and data     | React Router, TanStack Query |
+| Forms and validation | React Hook Form, Zod         |
+| API                  | Node.js, Express             |
+| Database             | PostgreSQL, Drizzle ORM      |
+| Testing              | Vitest, Playwright           |
+| Workspace            | pnpm monorepo                |
+| CI                   | GitHub Actions               |
 
 The repository currently pins Node.js 26.13.0, pnpm 12.30.1, and Prettier 3.10.3. Application dependency versions will be selected and locked in Phase 1. See [Architecture](docs/ARCHITECTURE.md) for the rationale and boundaries.
 

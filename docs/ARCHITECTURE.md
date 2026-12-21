@@ -27,21 +27,21 @@ flowchart TB
 
 ## 2. Technology choices
 
-| Concern | Choice | Reason |
-|---|---|---|
-| Language | TypeScript strict mode | Shared type safety and better refactoring confidence |
-| Workspace | pnpm workspaces | Efficient monorepo package management |
-| Frontend | React + Vite | Familiar component model and fast development/build cycle |
-| Styling | Tailwind CSS | Consistent utility-based design system |
-| Routing | React Router | Explicit route and layout composition |
-| Server state | TanStack Query | Cache, retries, invalidation, and request lifecycle management |
-| Forms | React Hook Form + Zod | Typed form state with reusable validation schemas |
-| API | Express | Small, explicit HTTP layer and broad ecosystem |
-| Validation/contracts | Zod in a shared package | Runtime validation and inferred TypeScript types at trust boundaries |
-| Database | PostgreSQL | Relational integrity, transactions, row-level locking, and mature indexing |
-| ORM/query layer | Drizzle ORM | Typed SQL-oriented schema and migrations |
-| Unit/integration tests | Vitest | TypeScript-friendly test runner |
-| Browser tests | Playwright | Test real user workflows in a browser |
+| Concern                | Choice                  | Reason                                                                     |
+| ---------------------- | ----------------------- | -------------------------------------------------------------------------- |
+| Language               | TypeScript strict mode  | Shared type safety and better refactoring confidence                       |
+| Workspace              | pnpm workspaces         | Efficient monorepo package management                                      |
+| Frontend               | React + Vite            | Familiar component model and fast development/build cycle                  |
+| Styling                | Tailwind CSS            | Consistent utility-based design system                                     |
+| Routing                | React Router            | Explicit route and layout composition                                      |
+| Server state           | TanStack Query          | Cache, retries, invalidation, and request lifecycle management             |
+| Forms                  | React Hook Form + Zod   | Typed form state with reusable validation schemas                          |
+| API                    | Express                 | Small, explicit HTTP layer and broad ecosystem                             |
+| Validation/contracts   | Zod in a shared package | Runtime validation and inferred TypeScript types at trust boundaries       |
+| Database               | PostgreSQL              | Relational integrity, transactions, row-level locking, and mature indexing |
+| ORM/query layer        | Drizzle ORM             | Typed SQL-oriented schema and migrations                                   |
+| Unit/integration tests | Vitest                  | TypeScript-friendly test runner                                            |
+| Browser tests          | Playwright              | Test real user workflows in a browser                                      |
 
 Exact package versions will be selected in Phase 1 and committed in the lockfile. Avoid floating dependency ranges in production packages.
 
@@ -208,11 +208,11 @@ Initial deployment is one web application, one API service, and one managed Post
 
 ## 13. Architectural risks
 
-| Risk | Mitigation |
-|---|---|
-| Cross-tenant data leak | Tenant-scoped query helpers, authorization middleware, adversarial integration tests |
-| Overselling under concurrency | Transaction + row locks + re-check stock inside transaction |
-| Balance and ledger drift | Update both in one transaction; add reconciliation tests/query |
-| Duplicate sale on retry | Idempotency key with unique constraint and replay-safe response |
-| Session compromise | HttpOnly cookies, hashed session tokens, rotation, expiry, CSRF protection |
-| Overengineering | Modular monolith; defer non-MVP integrations and infrastructure |
+| Risk                          | Mitigation                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------ |
+| Cross-tenant data leak        | Tenant-scoped query helpers, authorization middleware, adversarial integration tests |
+| Overselling under concurrency | Transaction + row locks + re-check stock inside transaction                          |
+| Balance and ledger drift      | Update both in one transaction; add reconciliation tests/query                       |
+| Duplicate sale on retry       | Idempotency key with unique constraint and replay-safe response                      |
+| Session compromise            | HttpOnly cookies, hashed session tokens, rotation, expiry, CSRF protection           |
+| Overengineering               | Modular monolith; defer non-MVP integrations and infrastructure                      |

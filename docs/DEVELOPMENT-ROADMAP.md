@@ -114,16 +114,16 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 Create these as individual issues after the GitHub repository exists:
 
-| Suggested issue | Labels | Acceptance summary |
-|---|---|---|
-| Define product scope and MVP decisions | `docs`, `product` | PRD reviewed; non-goals and role policy clear |
-| Add architecture decision records | `docs`, `architecture` | Key choices and trade-offs documented |
-| Create pnpm monorepo skeleton | `setup`, `chore` | Workspace installs and root scripts are available |
-| Configure strict TypeScript and linting | `setup`, `quality` | Typecheck, lint, and format checks run locally |
-| Bootstrap React web application | `frontend`, `setup` | Web app renders a stable app shell |
-| Bootstrap Express API | `backend`, `setup` | Versioned health endpoint and error handler work |
-| Configure PostgreSQL and Drizzle | `database`, `setup` | Migration workflow works against local database |
-| Add GitHub Actions CI | `ci`, `quality` | Required checks run on pull requests |
+| Suggested issue                         | Labels                 | Acceptance summary                                |
+| --------------------------------------- | ---------------------- | ------------------------------------------------- |
+| Define product scope and MVP decisions  | `docs`, `product`      | PRD reviewed; non-goals and role policy clear     |
+| Add architecture decision records       | `docs`, `architecture` | Key choices and trade-offs documented             |
+| Create pnpm monorepo skeleton           | `setup`, `chore`       | Workspace installs and root scripts are available |
+| Configure strict TypeScript and linting | `setup`, `quality`     | Typecheck, lint, and format checks run locally    |
+| Bootstrap React web application         | `frontend`, `setup`    | Web app renders a stable app shell                |
+| Bootstrap Express API                   | `backend`, `setup`     | Versioned health endpoint and error handler work  |
+| Configure PostgreSQL and Drizzle        | `database`, `setup`    | Migration workflow works against local database   |
+| Add GitHub Actions CI                   | `ci`, `quality`        | Required checks run on pull requests              |
 
 ## Definition of Done
 
