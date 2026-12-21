@@ -26,6 +26,7 @@ export const products = pgTable(
     name: varchar("name", { length: 180 }).notNull(),
     sku: varchar("sku", { length: 80 }),
     description: varchar("description", { length: 1000 }),
+    // number mode is guarded by CHECK constraints at Number.MAX_SAFE_INTEGER.
     sellingPriceMinor: bigint("selling_price_minor", {
       mode: "number",
     }).notNull(),
