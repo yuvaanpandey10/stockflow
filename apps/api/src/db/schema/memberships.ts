@@ -5,7 +5,7 @@ import {
   pgEnum,
   pgTable,
   timestamp,
-  uniqueIndex,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 import { organizations } from "./organizations.js";
@@ -44,7 +44,7 @@ export const memberships = pgTable(
       .defaultNow(),
   },
   (table) => [
-    uniqueIndex("memberships_organization_user_uidx").on(
+    unique("memberships_organization_user_unique").on(
       table.organizationId,
       table.userId,
     ),
