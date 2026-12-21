@@ -114,7 +114,7 @@ Unique `(organization_id, id)`; partial unique `(organization_id, sku)` where SK
 | source_id | uuid | Nullable |
 | created_at | timestamptz | Not null |
 
-Indexes support organization/product history, organization-wide history, and source lookup. Composite FK `(organization_id, product_id)` prevents cross-tenant product references. A movement's actor is retained as a required user reference. Normal application operations never update or delete movement rows.
+Indexes support organization/product history, organization-wide history, and source lookup. Composite FK `(organization_id, product_id)` prevents cross-tenant product references. A movement's actor must have a membership in the same organization, enforced by a composite foreign key to memberships. Normal application operations never update or delete movement rows.
 
 ## 4. Later logical entities
 
