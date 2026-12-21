@@ -1,233 +1,174 @@
 # StockFlow — Database Design
 
-- **Status:** Initial logical design; physical Drizzle schema to be implemented in Phase 1/2.
+- **Status:** Accepted logical and Phase 1 physical design
 - **Database:** PostgreSQL
+- **ORM and migrations:** Drizzle ORM / Drizzle Kit
 - **Last updated:** 2026-12-21
 
-## 1. Design principles
+## 1. Tenant terminology and scope
 
-1. Every tenant-owned record is scoped to a shop.
-2. Use foreign keys and database constraints to enforce relationships and basic invariants.
-3. Keep inventory movement history append-only from application workflows.
-4. Store product balances for fast reads, but update them transactionally with ledger entries.
-5. Preserve order-time prices and currency as immutable snapshots.
-6. Use integer minor units for monetary amounts and integer units for MVP stock quantities.
-7. Include `created_at` and, where appropriate, `updated_at` timestamps in UTC.
+An **organization** is the tenant and security boundary in the database. A small business may be presented as a shop in the product UI, but persisted tenant ownership uses `organization_id` consistently. An organization may later contain multiple physical locations without changing the tenant identity.
 
-## 2. Entities
+This first database foundation creates `organizations`, `users`, `memberships`, `categories`, `products`, and `stock_movements`. Orders, order items, activity logs, and sessions are later feature migrations; their intended logical model is described below so the foundation remains compatible with the product requirements.
+
+## 2. Design principles
+
+1. Every tenant-owned record carries `organization_id` and tenant-scoped relationships use composite foreign keys.
+2. PostgreSQL constraints enforce relationships and row-level invariants; API authorization remains mandatory.
+3. Product balances are maintained for fast reads and updated transactionally with immutable-from-the-application movement records.
+4. The movement ledger is append-only in application workflows. Corrections are compensating movements, not edits to history.
+5. Money is stored as integer minor units, never floating point. Product prices use PostgreSQL `bigint`; the Drizzle `number` mode is safe only while values stay within JavaScript's safe-integer range.
+6. Currency is configured on the organization and copied onto completed orders as a historical snapshot.
+7. Stock quantities are whole numbers in the MVP.
+8. Timestamps are timezone-aware and stored in UTC.
+9. Schema changes are generated as SQL migrations, reviewed, committed, and applied through the migration runner. Do not use `db:push` for shared or production databases.
+
+## 3. Phase 1 physical schema
+
+### `organizations`
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| id | uuid | Primary key |
+| name | varchar(160) | Not null |
+| slug | varchar(80) | Not null, globally unique in MVP |
+| currency_code | varchar(3) | Not null, uppercase three-character code; default USD |
+| timezone | varchar(64) | Not null IANA timezone identifier; default UTC |
+| status | enum | active or suspended |
+| created_at / updated_at | timestamptz | Not null |
+
+The application validates currency codes against ISO 4217 and timezones against the IANA database. The database enforces basic format/non-empty invariants.
 
 ### `users`
 
-| Column            | Type         | Rules            |
-| ----------------- | ------------ | ---------------- |
-| id                | uuid         | Primary key      |
-| full_name         | varchar(120) | Not null         |
-| email_normalized  | varchar(320) | Not null, unique |
-| password_hash     | text         | Not null         |
-| email_verified_at | timestamptz  | Nullable         |
-| created_at        | timestamptz  | Not null         |
-| updated_at        | timestamptz  | Not null         |
+| Column | Type | Rules |
+| --- | --- | --- |
+| id | uuid | Primary key |
+| email_normalized | varchar(320) | Not null, unique |
+| password_hash | varchar(255) | Not null |
+| first_name / last_name | varchar(80) | Not null |
+| email_verified_at | timestamptz | Nullable |
+| is_active | boolean | Not null, default true |
+| created_at / updated_at | timestamptz | Not null |
 
-### `shops`
+The API normalizes email before persistence (trim and lowercase). Passwords are stored only as secure password hashes.
 
-| Column        | Type         | Rules                            |
-| ------------- | ------------ | -------------------------------- |
-| id            | uuid         | Primary key                      |
-| name          | varchar(160) | Not null                         |
-| slug          | varchar(80)  | Not null; unique globally in MVP |
-| currency_code | char(3)      | Not null; ISO 4217 code          |
-| timezone      | varchar(64)  | Not null; IANA timezone          |
-| created_at    | timestamptz  | Not null                         |
-| updated_at    | timestamptz  | Not null                         |
+### `memberships`
 
-### `shop_members`
+| Column | Type | Rules |
+| --- | --- | --- |
+| id | uuid | Primary key |
+| organization_id | uuid | FK organizations, not null |
+| user_id | uuid | FK users, not null |
+| role | enum | owner, admin, manager, staff |
+| status | enum | active, invited, suspended |
+| created_at / updated_at | timestamptz | Not null |
 
-| Column     | Type        | Rules                            |
-| ---------- | ----------- | -------------------------------- |
-| id         | uuid        | Primary key                      |
-| shop_id    | uuid        | FK shops, not null               |
-| user_id    | uuid        | FK users, not null               |
-| role       | varchar(20) | `owner` or `staff`               |
-| status     | varchar(20) | `active`, `invited`, `suspended` |
-| created_at | timestamptz | Not null                         |
-| updated_at | timestamptz | Not null                         |
-
-Constraints: unique `(shop_id, user_id)`. Enforce at most one active owner per shop through a suitable partial unique index or a carefully designed ownership rule. Do not rely on the role string alone to establish tenant membership.
+Unique `(organization_id, user_id)`; index `(user_id)`. An invited membership cannot have the owner role. Organization creation and initial owner membership must be one transaction. The service layer must maintain at least one active owner; this cross-row invariant is not expressible as a simple CHECK constraint.
 
 ### `categories`
 
-| Column     | Type         | Rules              |
-| ---------- | ------------ | ------------------ |
-| id         | uuid         | Primary key        |
-| shop_id    | uuid         | FK shops, not null |
-| name       | varchar(100) | Not null           |
-| created_at | timestamptz  | Not null           |
-| updated_at | timestamptz  | Not null           |
+| Column | Type | Rules |
+| --- | --- | --- |
+| id | uuid | Primary key |
+| organization_id | uuid | FK organizations, not null |
+| name | varchar(120) | Not null |
+| description | varchar(500) | Nullable |
+| created_at / updated_at | timestamptz | Not null |
 
-Constraints: unique `(shop_id, name)`; unique `(shop_id, id)` to support composite tenant-scoped references.
+Unique `(organization_id, name)` and `(organization_id, id)`. The composite unique key supports tenant-safe product references.
 
 ### `products`
 
-| Column              | Type         | Rules                                  |
-| ------------------- | ------------ | -------------------------------------- |
-| id                  | uuid         | Primary key                            |
-| shop_id             | uuid         | FK shops, not null                     |
-| category_id         | uuid         | Nullable; same-shop FK                 |
-| name                | varchar(180) | Not null                               |
-| sku                 | varchar(80)  | Nullable; unique per shop when present |
-| description         | text         | Nullable                               |
-| selling_price_minor | bigint       | Not null, >= 0                         |
-| cost_price_minor    | bigint       | Nullable, >= 0                         |
-| unit                | varchar(24)  | Not null; MVP default `each`           |
-| on_hand_quantity    | integer      | Not null, >= 0                         |
-| reorder_level       | integer      | Not null, >= 0                         |
-| status              | varchar(20)  | `active` or `archived`                 |
-| created_at          | timestamptz  | Not null                               |
-| updated_at          | timestamptz  | Not null                               |
+| Column | Type | Rules |
+| --- | --- | --- |
+| id | uuid | Primary key |
+| organization_id | uuid | FK organizations, not null |
+| category_id | uuid | Nullable; same-organization FK |
+| name | varchar(180) | Not null |
+| sku | varchar(80) | Nullable; unique per organization when present |
+| description | varchar(1000) | Nullable |
+| selling_price_minor | bigint | Not null, >= 0 |
+| cost_price_minor | bigint | Nullable, >= 0 |
+| unit | varchar(24) | Not null, default each |
+| on_hand_quantity | integer | Not null, default 0, >= 0 |
+| reorder_level | integer | Not null, default 0, >= 0 |
+| is_active | boolean | Not null, default true |
+| created_at / updated_at | timestamptz | Not null |
 
-Constraints: unique `(shop_id, id)`; partial unique `(shop_id, sku)` where SKU is not null; composite FK `(shop_id, category_id)` to `categories(shop_id, id)`.
+Unique `(organization_id, id)`; partial unique `(organization_id, sku)` where SKU is not null; composite FK `(organization_id, category_id)` to categories. Index `(organization_id, is_active, name, id)`. Currency is inherited from the organization; it is not duplicated on each product.
+
+### `stock_movements`
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| id | uuid | Primary key |
+| organization_id | uuid | Not null |
+| product_id | uuid | Same-organization FK, not null |
+| actor_user_id | uuid | FK users, not null |
+| type | enum | opening_balance, receipt, sale, adjustment, sale_reversal |
+| quantity_delta | integer | Signed, non-zero |
+| quantity_after | integer | Not null, >= 0 |
+| reason | varchar(240) | Nullable except manual adjustments |
+| source_type | varchar(32) | Nullable |
+| source_id | uuid | Nullable |
+| created_at | timestamptz | Not null |
+
+Indexes support organization/product history, organization-wide history, and source lookup. Composite FK `(organization_id, product_id)` prevents cross-tenant product references. A movement's actor is retained as a required user reference. Normal application operations never update or delete movement rows.
+
+## 4. Later logical entities
+
+These tables are intentionally not part of the initial migration.
 
 ### `orders`
 
-| Column               | Type         | Rules                                  |
-| -------------------- | ------------ | -------------------------------------- |
-| id                   | uuid         | Primary key                            |
-| shop_id              | uuid         | FK shops, not null                     |
-| order_number         | varchar(32)  | Human-readable number, unique per shop |
-| created_by_user_id   | uuid         | FK users, not null                     |
-| status               | varchar(20)  | `completed` or `cancelled` in MVP      |
-| currency_code        | char(3)      | Not null; currency snapshot            |
-| subtotal_minor       | bigint       | Not null, >= 0                         |
-| discount_minor       | bigint       | Not null, >= 0; default 0              |
-| total_minor          | bigint       | Not null, >= 0                         |
-| idempotency_key      | varchar(128) | Not null; unique per shop              |
-| created_at           | timestamptz  | Not null                               |
-| cancelled_at         | timestamptz  | Nullable                               |
-| cancelled_by_user_id | uuid         | Nullable FK users                      |
-
-Constraints: unique `(shop_id, id)` and `(shop_id, order_number)` and `(shop_id, idempotency_key)`.
+An order belongs to one organization and has a tenant-unique order number and idempotency key, creator, status, currency snapshot, subtotal/discount/total in bigint minor units, and timestamps/cancellation metadata. Use unique `(organization_id, id)`, `(organization_id, order_number)`, and `(organization_id, idempotency_key)`.
 
 ### `order_items`
 
-| Column                | Type         | Rules                                            |
-| --------------------- | ------------ | ------------------------------------------------ |
-| id                    | uuid         | Primary key                                      |
-| shop_id               | uuid         | Not null; included for tenant-safe composite FKs |
-| order_id              | uuid         | FK to order within same shop                     |
-| product_id            | uuid         | FK to product within same shop                   |
-| product_name_snapshot | varchar(180) | Not null                                         |
-| sku_snapshot          | varchar(80)  | Nullable                                         |
-| quantity              | integer      | Not null, > 0                                    |
-| unit_price_minor      | bigint       | Not null, >= 0                                   |
-| line_total_minor      | bigint       | Not null, >= 0                                   |
-| created_at            | timestamptz  | Not null                                         |
-
-### `inventory_movements`
-
-| Column         | Type         | Rules                                                               |
-| -------------- | ------------ | ------------------------------------------------------------------- |
-| id             | uuid         | Primary key                                                         |
-| shop_id        | uuid         | Not null                                                            |
-| product_id     | uuid         | Same-shop FK to products                                            |
-| movement_type  | varchar(32)  | `opening_balance`, `receipt`, `sale`, `adjustment`, `sale_reversal` |
-| quantity_delta | integer      | Non-zero signed quantity                                            |
-| quantity_after | integer      | Not null, >= 0                                                      |
-| reason         | varchar(240) | Required for manual adjustments                                     |
-| source_type    | varchar(32)  | Nullable; e.g. `order`                                              |
-| source_id      | uuid         | Nullable; e.g. order ID                                             |
-| actor_user_id  | uuid         | FK users, not null                                                  |
-| created_at     | timestamptz  | Not null                                                            |
-
-Constraints: unique `(shop_id, id)`; composite FK `(shop_id, product_id)` to products; index `(shop_id, product_id, created_at desc)`; index `(shop_id, created_at desc)`. Movement rows are not updated/deleted through normal application operations.
+Each line stores organization, order and product composite references, product-name/SKU snapshots, positive integer quantity, unit-price and line-total minor-unit snapshots, and creation time. Historical order lines must not change when a product is renamed or repriced.
 
 ### `activity_logs`
 
-| Column        | Type        | Rules                               |
-| ------------- | ----------- | ----------------------------------- |
-| id            | uuid        | Primary key                         |
-| shop_id       | uuid        | FK shops, not null                  |
-| actor_user_id | uuid        | Nullable FK users for system events |
-| action        | varchar(80) | Not null                            |
-| entity_type   | varchar(60) | Not null                            |
-| entity_id     | uuid        | Nullable                            |
-| metadata      | jsonb       | Safe, minimal structured metadata   |
-| request_id    | varchar(64) | Nullable                            |
-| created_at    | timestamptz | Not null                            |
-
-Index `(shop_id, created_at desc)`. Never store credentials, session IDs, reset tokens, or payment secrets in metadata.
+Organization, nullable actor, action, entity type/id, minimal safe JSON metadata, request ID, and timestamp. Never store credentials, session IDs, reset tokens, or payment secrets in metadata.
 
 ### `sessions`
 
-| Column       | Type        | Rules              |
-| ------------ | ----------- | ------------------ |
-| id           | uuid        | Primary key        |
-| user_id      | uuid        | FK users, not null |
-| token_hash   | bytea       | Not null, unique   |
-| expires_at   | timestamptz | Not null           |
-| created_at   | timestamptz | Not null           |
-| last_seen_at | timestamptz | Nullable           |
-
-Expired sessions should be cleaned up by a scheduled maintenance task. Only a hash of the opaque cookie token is stored.
-
-## 3. ER diagram
-
-```mermaid
-erDiagram
-    USERS ||--o{ SHOP_MEMBERS : joins
-    SHOPS ||--o{ SHOP_MEMBERS : has
-    SHOPS ||--o{ CATEGORIES : owns
-    SHOPS ||--o{ PRODUCTS : owns
-    CATEGORIES ||--o{ PRODUCTS : groups
-    SHOPS ||--o{ ORDERS : records
-    USERS ||--o{ ORDERS : creates
-    ORDERS ||--|{ ORDER_ITEMS : contains
-    PRODUCTS ||--o{ ORDER_ITEMS : sold_as
-    PRODUCTS ||--o{ INVENTORY_MOVEMENTS : tracks
-    USERS ||--o{ INVENTORY_MOVEMENTS : performs
-    SHOPS ||--o{ ACTIVITY_LOGS : records
-    USERS ||--o{ SESSIONS : has
-```
-
-## 4. Critical constraints and indexes
-
-- Unique normalized email on users.
-- Unique membership pair `(shop_id, user_id)`.
-- Unique SKU per shop when SKU is present.
-- Non-negative `on_hand_quantity`, prices, and totals.
-- Positive `order_items.quantity`.
-- Same-shop composite foreign keys for category/product/order relationships.
-- Product list index such as `(shop_id, status, name, id)`; add search-specific indexes after choosing the search strategy.
-- Movement history index `(shop_id, product_id, created_at DESC)`.
-- Order list index `(shop_id, created_at DESC, id DESC)`.
-- Activity index `(shop_id, created_at DESC)`.
-- Unique idempotency key per shop for sale creation.
+User, unique token hash, expiry, creation time, and nullable last-seen time. Store only a hash of the opaque cookie token. Expired sessions are removed by a scheduled maintenance task.
 
 ## 5. Transaction boundaries
 
-### Create shop
+### Create organization
 
-Insert shop and owner membership in one transaction.
+Insert organization and initial owner membership in one transaction.
 
 ### Add opening stock
 
-Insert product with initial balance zero, then apply an opening-balance movement and balance update in one transaction. This ensures the ledger explains the balance.
+Create the product with a zero balance, then apply an opening-balance movement and update the product balance in the same transaction. This makes the ledger explain the balance from inception.
+
+### Receive or adjust stock
+
+Lock the product row, calculate the resulting balance, reject a negative result, update the balance, and insert a movement containing both delta and resulting quantity in one transaction. Manual adjustments require a reason.
 
 ### Create sale
 
-In one transaction: claim idempotency key; lock product rows in deterministic order; validate stock; insert order and line items; decrement balances; insert sale movements; insert activity; store replayable idempotency response. Any failure rolls back all writes.
+In one transaction: claim the idempotency key; lock affected product rows in deterministic ID order; validate active products and available stock; insert order and line snapshots; decrement balances; insert sale movements; insert activity; persist a replayable idempotency response. Any failure rolls back all writes.
 
 ### Cancel sale
 
-In one transaction: lock order and affected products; validate order state; mark order cancelled; restore each line quantity; insert reversal movements; insert activity. Enforce one cancellation only.
+In one transaction: lock order and affected products; validate order state; mark order cancelled; restore quantities; insert compensating sale-reversal movements; insert activity. Enforce cancellation only once.
 
-## 6. Reconciliation
+## 6. Reconciliation and integrity
 
-Add a development/admin-only query or test that compares each product's `on_hand_quantity` to the sum of its movement deltas. The opening balance must be represented by a movement. Any mismatch is a data-integrity defect to investigate, not something to silently patch.
+For every product, `on_hand_quantity` must equal the sum of its movement `quantity_delta` values. Each movement's `quantity_after` must represent the resulting balance at the time it was applied. Opening stock must be represented by an opening-balance movement. Mismatches are integrity defects to investigate, not values to silently overwrite.
 
-## 7. Decisions to revisit
+Integration tests against PostgreSQL must cover tenant-scoped foreign keys, unique constraints, non-negative prices/quantities, partial SKU uniqueness, and transactional balance/ledger updates. Cross-row and concurrency invariants belong in service-level transaction tests.
 
-- Whether shop slug must be globally unique or unique per owner.
-- Whether to enforce single-owner semantics with a partial unique index or a dedicated `owner_user_id` column plus membership invariant.
-- Whether fractional stock units are a genuine product requirement.
-- Whether PostgreSQL row-level security is worth adding as defense in depth.
-- Whether an idempotency result table is needed beyond a unique key on `orders`.
+## 7. Decisions deferred
+
+- Multi-location inventory and per-location balances.
+- Fractional stock units.
+- PostgreSQL row-level security as defense in depth.
+- Single-owner enforcement strategy beyond service-level invariant checks.
+- Search-specific indexes after query patterns are measured.
+- Idempotency response storage beyond the order's unique idempotency key.
