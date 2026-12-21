@@ -27,92 +27,92 @@ This first database foundation creates `organizations`, `users`, `memberships`, 
 
 ### `organizations`
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| id | uuid | Primary key |
-| name | varchar(160) | Not null |
-| slug | varchar(80) | Not null, globally unique in MVP |
-| currency_code | varchar(3) | Not null, uppercase three-character code; default USD |
-| timezone | varchar(64) | Not null IANA timezone identifier; default UTC |
-| status | enum | active or suspended |
-| created_at / updated_at | timestamptz | Not null |
+| Column                  | Type         | Rules                                                 |
+| ----------------------- | ------------ | ----------------------------------------------------- |
+| id                      | uuid         | Primary key                                           |
+| name                    | varchar(160) | Not null                                              |
+| slug                    | varchar(80)  | Not null, globally unique in MVP                      |
+| currency_code           | varchar(3)   | Not null, uppercase three-character code; default USD |
+| timezone                | varchar(64)  | Not null IANA timezone identifier; default UTC        |
+| status                  | enum         | active or suspended                                   |
+| created_at / updated_at | timestamptz  | Not null                                              |
 
 The application validates currency codes against ISO 4217 and timezones against the IANA database. The database enforces basic format/non-empty invariants.
 
 ### `users`
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| id | uuid | Primary key |
-| email_normalized | varchar(320) | Not null, unique |
-| password_hash | varchar(255) | Not null |
-| first_name / last_name | varchar(80) | Not null |
-| email_verified_at | timestamptz | Nullable |
-| is_active | boolean | Not null, default true |
-| created_at / updated_at | timestamptz | Not null |
+| Column                  | Type         | Rules                  |
+| ----------------------- | ------------ | ---------------------- |
+| id                      | uuid         | Primary key            |
+| email_normalized        | varchar(320) | Not null, unique       |
+| password_hash           | varchar(255) | Not null               |
+| first_name / last_name  | varchar(80)  | Not null               |
+| email_verified_at       | timestamptz  | Nullable               |
+| is_active               | boolean      | Not null, default true |
+| created_at / updated_at | timestamptz  | Not null               |
 
 The API normalizes email before persistence (trim and lowercase). Passwords are stored only as secure password hashes.
 
 ### `memberships`
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| id | uuid | Primary key |
-| organization_id | uuid | FK organizations, not null |
-| user_id | uuid | FK users, not null |
-| role | enum | owner, admin, manager, staff |
-| status | enum | active, invited, suspended |
-| created_at / updated_at | timestamptz | Not null |
+| Column                  | Type        | Rules                        |
+| ----------------------- | ----------- | ---------------------------- |
+| id                      | uuid        | Primary key                  |
+| organization_id         | uuid        | FK organizations, not null   |
+| user_id                 | uuid        | FK users, not null           |
+| role                    | enum        | owner, admin, manager, staff |
+| status                  | enum        | active, invited, suspended   |
+| created_at / updated_at | timestamptz | Not null                     |
 
 Unique `(organization_id, user_id)`; index `(user_id)`. An invited membership cannot have the owner role. Organization creation and initial owner membership must be one transaction. The service layer must maintain at least one active owner; this cross-row invariant is not expressible as a simple CHECK constraint.
 
 ### `categories`
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| id | uuid | Primary key |
-| organization_id | uuid | FK organizations, not null |
-| name | varchar(120) | Not null |
-| description | varchar(500) | Nullable |
-| created_at / updated_at | timestamptz | Not null |
+| Column                  | Type         | Rules                      |
+| ----------------------- | ------------ | -------------------------- |
+| id                      | uuid         | Primary key                |
+| organization_id         | uuid         | FK organizations, not null |
+| name                    | varchar(120) | Not null                   |
+| description             | varchar(500) | Nullable                   |
+| created_at / updated_at | timestamptz  | Not null                   |
 
 Unique `(organization_id, name)` and `(organization_id, id)`. The composite unique key supports tenant-safe product references.
 
 ### `products`
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| id | uuid | Primary key |
-| organization_id | uuid | FK organizations, not null |
-| category_id | uuid | Nullable; same-organization FK |
-| name | varchar(180) | Not null |
-| sku | varchar(80) | Nullable; unique per organization when present |
-| description | varchar(1000) | Nullable |
-| selling_price_minor | bigint | Not null, >= 0 |
-| cost_price_minor | bigint | Nullable, >= 0 |
-| unit | varchar(24) | Not null, default each |
-| on_hand_quantity | integer | Not null, default 0, >= 0 |
-| reorder_level | integer | Not null, default 0, >= 0 |
-| is_active | boolean | Not null, default true |
-| created_at / updated_at | timestamptz | Not null |
+| Column                  | Type          | Rules                                          |
+| ----------------------- | ------------- | ---------------------------------------------- |
+| id                      | uuid          | Primary key                                    |
+| organization_id         | uuid          | FK organizations, not null                     |
+| category_id             | uuid          | Nullable; same-organization FK                 |
+| name                    | varchar(180)  | Not null                                       |
+| sku                     | varchar(80)   | Nullable; unique per organization when present |
+| description             | varchar(1000) | Nullable                                       |
+| selling_price_minor     | bigint        | Not null, >= 0                                 |
+| cost_price_minor        | bigint        | Nullable, >= 0                                 |
+| unit                    | varchar(24)   | Not null, default each                         |
+| on_hand_quantity        | integer       | Not null, default 0, >= 0                      |
+| reorder_level           | integer       | Not null, default 0, >= 0                      |
+| is_active               | boolean       | Not null, default true                         |
+| created_at / updated_at | timestamptz   | Not null                                       |
 
 Unique `(organization_id, id)`; partial unique `(organization_id, sku)` where SKU is not null; composite FK `(organization_id, category_id)` to categories. Index `(organization_id, is_active, name, id)`. Currency is inherited from the organization; it is not duplicated on each product.
 
 ### `stock_movements`
 
-| Column | Type | Rules |
-| --- | --- | --- |
-| id | uuid | Primary key |
-| organization_id | uuid | Not null |
-| product_id | uuid | Same-organization FK, not null |
-| actor_user_id | uuid | FK users, not null |
-| type | enum | opening_balance, receipt, sale, adjustment, sale_reversal |
-| quantity_delta | integer | Signed, non-zero |
-| quantity_after | integer | Not null, >= 0 |
-| reason | varchar(240) | Nullable except manual adjustments |
-| source_type | varchar(32) | Nullable |
-| source_id | uuid | Nullable |
-| created_at | timestamptz | Not null |
+| Column          | Type         | Rules                                                     |
+| --------------- | ------------ | --------------------------------------------------------- |
+| id              | uuid         | Primary key                                               |
+| organization_id | uuid         | Not null                                                  |
+| product_id      | uuid         | Same-organization FK, not null                            |
+| actor_user_id   | uuid         | FK users, not null                                        |
+| type            | enum         | opening_balance, receipt, sale, adjustment, sale_reversal |
+| quantity_delta  | integer      | Signed, non-zero                                          |
+| quantity_after  | integer      | Not null, >= 0                                            |
+| reason          | varchar(240) | Nullable except manual adjustments                        |
+| source_type     | varchar(32)  | Nullable                                                  |
+| source_id       | uuid         | Nullable                                                  |
+| created_at      | timestamptz  | Not null                                                  |
 
 Indexes support organization/product history, organization-wide history, and source lookup. Composite FK `(organization_id, product_id)` prevents cross-tenant product references. A movement's actor must have a membership in the same organization, enforced by a composite foreign key to memberships. Normal application operations never update or delete movement rows.
 

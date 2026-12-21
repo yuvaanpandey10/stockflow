@@ -23,9 +23,7 @@ export const organizations = pgTable(
     currencyCode: varchar("currency_code", { length: 3 })
       .notNull()
       .default("USD"),
-    timezone: varchar("timezone", { length: 64 })
-      .notNull()
-      .default("UTC"),
+    timezone: varchar("timezone", { length: 64 }).notNull().default("UTC"),
     status: organizationStatusEnum("status").notNull().default("active"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

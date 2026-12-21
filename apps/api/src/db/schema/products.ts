@@ -78,9 +78,6 @@ export const products = pgTable(
       "products_reorder_level_nonnegative_chk",
       sql`${table.reorderLevel} >= 0`,
     ),
-    check(
-      "products_unit_not_empty_chk",
-      sql`length(trim(${table.unit})) > 0`,
-    ),
+    check("products_unit_not_empty_chk", sql`length(trim(${table.unit})) > 0`),
   ],
 );

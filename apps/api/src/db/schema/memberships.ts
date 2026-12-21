@@ -56,16 +56,13 @@ export const memberships = pgTable(
   ],
 );
 
-export const membershipsRelations = relations(
-  memberships,
-  ({ one }) => ({
-    organization: one(organizations, {
-      fields: [memberships.organizationId],
-      references: [organizations.id],
-    }),
-    user: one(users, {
-      fields: [memberships.userId],
-      references: [users.id],
-    }),
+export const membershipsRelations = relations(memberships, ({ one }) => ({
+  organization: one(organizations, {
+    fields: [memberships.organizationId],
+    references: [organizations.id],
   }),
-);
+  user: one(users, {
+    fields: [memberships.userId],
+    references: [users.id],
+  }),
+}));

@@ -18,7 +18,6 @@ Use PostgreSQL as the system of record and Drizzle ORM for typed schema definiti
 - Migrations must be committed and reviewed like application code.
 - Integration tests should run against PostgreSQL rather than relying only on an in-memory substitute.
 
-
 ## Tenant and inventory model clarification (2026-12-21)
 
 The database tenant is named `organizations` consistently. “Shop” remains acceptable product/UI language, but database ownership columns and authorization scope use `organization_id`. This supports future multiple-location businesses without changing the tenant identity.
