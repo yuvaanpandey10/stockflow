@@ -61,17 +61,17 @@ These can be considered after the core stock and sales workflows are reliable.
 
 ## 5. Roles and permissions
 
-| Capability | Owner | Staff |
-|---|:---:|:---:|
-| View shop dashboard | Yes | Yes |
-| View products and stock | Yes | Yes |
-| Create/update products and categories | Yes | Optional policy; default no |
-| Record a sale | Yes | Yes |
-| Record a stock adjustment | Yes | Configurable; default no |
-| View inventory movement history | Yes | Yes |
-| Manage members and roles | Yes | No |
-| Update shop settings | Yes | No |
-| View activity log | Yes | Limited; default no |
+| Capability                            | Owner |            Staff            |
+| ------------------------------------- | :---: | :-------------------------: |
+| View shop dashboard                   |  Yes  |             Yes             |
+| View products and stock               |  Yes  |             Yes             |
+| Create/update products and categories |  Yes  | Optional policy; default no |
+| Record a sale                         |  Yes  |             Yes             |
+| Record a stock adjustment             |  Yes  |  Configurable; default no   |
+| View inventory movement history       |  Yes  |             Yes             |
+| Manage members and roles              |  Yes  |             No              |
+| Update shop settings                  |  Yes  |             No              |
+| View activity log                     |  Yes  |     Limited; default no     |
 
 Authorization must be checked server-side. Hiding a button in the web app is not an authorization control.
 

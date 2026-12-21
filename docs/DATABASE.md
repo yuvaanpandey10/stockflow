@@ -18,154 +18,154 @@
 
 ### `users`
 
-| Column | Type | Rules |
-|---|---|---|
-| id | uuid | Primary key |
-| full_name | varchar(120) | Not null |
-| email_normalized | varchar(320) | Not null, unique |
-| password_hash | text | Not null |
-| email_verified_at | timestamptz | Nullable |
-| created_at | timestamptz | Not null |
-| updated_at | timestamptz | Not null |
+| Column            | Type         | Rules            |
+| ----------------- | ------------ | ---------------- |
+| id                | uuid         | Primary key      |
+| full_name         | varchar(120) | Not null         |
+| email_normalized  | varchar(320) | Not null, unique |
+| password_hash     | text         | Not null         |
+| email_verified_at | timestamptz  | Nullable         |
+| created_at        | timestamptz  | Not null         |
+| updated_at        | timestamptz  | Not null         |
 
 ### `shops`
 
-| Column | Type | Rules |
-|---|---|---|
-| id | uuid | Primary key |
-| name | varchar(160) | Not null |
-| slug | varchar(80) | Not null; unique globally in MVP |
-| currency_code | char(3) | Not null; ISO 4217 code |
-| timezone | varchar(64) | Not null; IANA timezone |
-| created_at | timestamptz | Not null |
-| updated_at | timestamptz | Not null |
+| Column        | Type         | Rules                            |
+| ------------- | ------------ | -------------------------------- |
+| id            | uuid         | Primary key                      |
+| name          | varchar(160) | Not null                         |
+| slug          | varchar(80)  | Not null; unique globally in MVP |
+| currency_code | char(3)      | Not null; ISO 4217 code          |
+| timezone      | varchar(64)  | Not null; IANA timezone          |
+| created_at    | timestamptz  | Not null                         |
+| updated_at    | timestamptz  | Not null                         |
 
 ### `shop_members`
 
-| Column | Type | Rules |
-|---|---|---|
-| id | uuid | Primary key |
-| shop_id | uuid | FK shops, not null |
-| user_id | uuid | FK users, not null |
-| role | varchar(20) | `owner` or `staff` |
-| status | varchar(20) | `active`, `invited`, `suspended` |
-| created_at | timestamptz | Not null |
-| updated_at | timestamptz | Not null |
+| Column     | Type        | Rules                            |
+| ---------- | ----------- | -------------------------------- |
+| id         | uuid        | Primary key                      |
+| shop_id    | uuid        | FK shops, not null               |
+| user_id    | uuid        | FK users, not null               |
+| role       | varchar(20) | `owner` or `staff`               |
+| status     | varchar(20) | `active`, `invited`, `suspended` |
+| created_at | timestamptz | Not null                         |
+| updated_at | timestamptz | Not null                         |
 
 Constraints: unique `(shop_id, user_id)`. Enforce at most one active owner per shop through a suitable partial unique index or a carefully designed ownership rule. Do not rely on the role string alone to establish tenant membership.
 
 ### `categories`
 
-| Column | Type | Rules |
-|---|---|---|
-| id | uuid | Primary key |
-| shop_id | uuid | FK shops, not null |
-| name | varchar(100) | Not null |
-| created_at | timestamptz | Not null |
-| updated_at | timestamptz | Not null |
+| Column     | Type         | Rules              |
+| ---------- | ------------ | ------------------ |
+| id         | uuid         | Primary key        |
+| shop_id    | uuid         | FK shops, not null |
+| name       | varchar(100) | Not null           |
+| created_at | timestamptz  | Not null           |
+| updated_at | timestamptz  | Not null           |
 
 Constraints: unique `(shop_id, name)`; unique `(shop_id, id)` to support composite tenant-scoped references.
 
 ### `products`
 
-| Column | Type | Rules |
-|---|---|---|
-| id | uuid | Primary key |
-| shop_id | uuid | FK shops, not null |
-| category_id | uuid | Nullable; same-shop FK |
-| name | varchar(180) | Not null |
-| sku | varchar(80) | Nullable; unique per shop when present |
-| description | text | Nullable |
-| selling_price_minor | bigint | Not null, >= 0 |
-| cost_price_minor | bigint | Nullable, >= 0 |
-| unit | varchar(24) | Not null; MVP default `each` |
-| on_hand_quantity | integer | Not null, >= 0 |
-| reorder_level | integer | Not null, >= 0 |
-| status | varchar(20) | `active` or `archived` |
-| created_at | timestamptz | Not null |
-| updated_at | timestamptz | Not null |
+| Column              | Type         | Rules                                  |
+| ------------------- | ------------ | -------------------------------------- |
+| id                  | uuid         | Primary key                            |
+| shop_id             | uuid         | FK shops, not null                     |
+| category_id         | uuid         | Nullable; same-shop FK                 |
+| name                | varchar(180) | Not null                               |
+| sku                 | varchar(80)  | Nullable; unique per shop when present |
+| description         | text         | Nullable                               |
+| selling_price_minor | bigint       | Not null, >= 0                         |
+| cost_price_minor    | bigint       | Nullable, >= 0                         |
+| unit                | varchar(24)  | Not null; MVP default `each`           |
+| on_hand_quantity    | integer      | Not null, >= 0                         |
+| reorder_level       | integer      | Not null, >= 0                         |
+| status              | varchar(20)  | `active` or `archived`                 |
+| created_at          | timestamptz  | Not null                               |
+| updated_at          | timestamptz  | Not null                               |
 
 Constraints: unique `(shop_id, id)`; partial unique `(shop_id, sku)` where SKU is not null; composite FK `(shop_id, category_id)` to `categories(shop_id, id)`.
 
 ### `orders`
 
-| Column | Type | Rules |
-|---|---|---|
-| id | uuid | Primary key |
-| shop_id | uuid | FK shops, not null |
-| order_number | varchar(32) | Human-readable number, unique per shop |
-| created_by_user_id | uuid | FK users, not null |
-| status | varchar(20) | `completed` or `cancelled` in MVP |
-| currency_code | char(3) | Not null; currency snapshot |
-| subtotal_minor | bigint | Not null, >= 0 |
-| discount_minor | bigint | Not null, >= 0; default 0 |
-| total_minor | bigint | Not null, >= 0 |
-| idempotency_key | varchar(128) | Not null; unique per shop |
-| created_at | timestamptz | Not null |
-| cancelled_at | timestamptz | Nullable |
-| cancelled_by_user_id | uuid | Nullable FK users |
+| Column               | Type         | Rules                                  |
+| -------------------- | ------------ | -------------------------------------- |
+| id                   | uuid         | Primary key                            |
+| shop_id              | uuid         | FK shops, not null                     |
+| order_number         | varchar(32)  | Human-readable number, unique per shop |
+| created_by_user_id   | uuid         | FK users, not null                     |
+| status               | varchar(20)  | `completed` or `cancelled` in MVP      |
+| currency_code        | char(3)      | Not null; currency snapshot            |
+| subtotal_minor       | bigint       | Not null, >= 0                         |
+| discount_minor       | bigint       | Not null, >= 0; default 0              |
+| total_minor          | bigint       | Not null, >= 0                         |
+| idempotency_key      | varchar(128) | Not null; unique per shop              |
+| created_at           | timestamptz  | Not null                               |
+| cancelled_at         | timestamptz  | Nullable                               |
+| cancelled_by_user_id | uuid         | Nullable FK users                      |
 
 Constraints: unique `(shop_id, id)` and `(shop_id, order_number)` and `(shop_id, idempotency_key)`.
 
 ### `order_items`
 
-| Column | Type | Rules |
-|---|---|---|
-| id | uuid | Primary key |
-| shop_id | uuid | Not null; included for tenant-safe composite FKs |
-| order_id | uuid | FK to order within same shop |
-| product_id | uuid | FK to product within same shop |
-| product_name_snapshot | varchar(180) | Not null |
-| sku_snapshot | varchar(80) | Nullable |
-| quantity | integer | Not null, > 0 |
-| unit_price_minor | bigint | Not null, >= 0 |
-| line_total_minor | bigint | Not null, >= 0 |
-| created_at | timestamptz | Not null |
+| Column                | Type         | Rules                                            |
+| --------------------- | ------------ | ------------------------------------------------ |
+| id                    | uuid         | Primary key                                      |
+| shop_id               | uuid         | Not null; included for tenant-safe composite FKs |
+| order_id              | uuid         | FK to order within same shop                     |
+| product_id            | uuid         | FK to product within same shop                   |
+| product_name_snapshot | varchar(180) | Not null                                         |
+| sku_snapshot          | varchar(80)  | Nullable                                         |
+| quantity              | integer      | Not null, > 0                                    |
+| unit_price_minor      | bigint       | Not null, >= 0                                   |
+| line_total_minor      | bigint       | Not null, >= 0                                   |
+| created_at            | timestamptz  | Not null                                         |
 
 ### `inventory_movements`
 
-| Column | Type | Rules |
-|---|---|---|
-| id | uuid | Primary key |
-| shop_id | uuid | Not null |
-| product_id | uuid | Same-shop FK to products |
-| movement_type | varchar(32) | `opening_balance`, `receipt`, `sale`, `adjustment`, `sale_reversal` |
-| quantity_delta | integer | Non-zero signed quantity |
-| quantity_after | integer | Not null, >= 0 |
-| reason | varchar(240) | Required for manual adjustments |
-| source_type | varchar(32) | Nullable; e.g. `order` |
-| source_id | uuid | Nullable; e.g. order ID |
-| actor_user_id | uuid | FK users, not null |
-| created_at | timestamptz | Not null |
+| Column         | Type         | Rules                                                               |
+| -------------- | ------------ | ------------------------------------------------------------------- |
+| id             | uuid         | Primary key                                                         |
+| shop_id        | uuid         | Not null                                                            |
+| product_id     | uuid         | Same-shop FK to products                                            |
+| movement_type  | varchar(32)  | `opening_balance`, `receipt`, `sale`, `adjustment`, `sale_reversal` |
+| quantity_delta | integer      | Non-zero signed quantity                                            |
+| quantity_after | integer      | Not null, >= 0                                                      |
+| reason         | varchar(240) | Required for manual adjustments                                     |
+| source_type    | varchar(32)  | Nullable; e.g. `order`                                              |
+| source_id      | uuid         | Nullable; e.g. order ID                                             |
+| actor_user_id  | uuid         | FK users, not null                                                  |
+| created_at     | timestamptz  | Not null                                                            |
 
 Constraints: unique `(shop_id, id)`; composite FK `(shop_id, product_id)` to products; index `(shop_id, product_id, created_at desc)`; index `(shop_id, created_at desc)`. Movement rows are not updated/deleted through normal application operations.
 
 ### `activity_logs`
 
-| Column | Type | Rules |
-|---|---|---|
-| id | uuid | Primary key |
-| shop_id | uuid | FK shops, not null |
-| actor_user_id | uuid | Nullable FK users for system events |
-| action | varchar(80) | Not null |
-| entity_type | varchar(60) | Not null |
-| entity_id | uuid | Nullable |
-| metadata | jsonb | Safe, minimal structured metadata |
-| request_id | varchar(64) | Nullable |
-| created_at | timestamptz | Not null |
+| Column        | Type        | Rules                               |
+| ------------- | ----------- | ----------------------------------- |
+| id            | uuid        | Primary key                         |
+| shop_id       | uuid        | FK shops, not null                  |
+| actor_user_id | uuid        | Nullable FK users for system events |
+| action        | varchar(80) | Not null                            |
+| entity_type   | varchar(60) | Not null                            |
+| entity_id     | uuid        | Nullable                            |
+| metadata      | jsonb       | Safe, minimal structured metadata   |
+| request_id    | varchar(64) | Nullable                            |
+| created_at    | timestamptz | Not null                            |
 
 Index `(shop_id, created_at desc)`. Never store credentials, session IDs, reset tokens, or payment secrets in metadata.
 
 ### `sessions`
 
-| Column | Type | Rules |
-|---|---|---|
-| id | uuid | Primary key |
-| user_id | uuid | FK users, not null |
-| token_hash | bytea | Not null, unique |
-| expires_at | timestamptz | Not null |
-| created_at | timestamptz | Not null |
-| last_seen_at | timestamptz | Nullable |
+| Column       | Type        | Rules              |
+| ------------ | ----------- | ------------------ |
+| id           | uuid        | Primary key        |
+| user_id      | uuid        | FK users, not null |
+| token_hash   | bytea       | Not null, unique   |
+| expires_at   | timestamptz | Not null           |
+| created_at   | timestamptz | Not null           |
+| last_seen_at | timestamptz | Nullable           |
 
 Expired sessions should be cleaned up by a scheduled maintenance task. Only a hash of the opaque cookie token is stored.
 
