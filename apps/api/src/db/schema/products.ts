@@ -8,6 +8,7 @@ import {
   integer,
   pgTable,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
@@ -46,7 +47,7 @@ export const products = pgTable(
     uniqueIndex("products_organization_sku_uidx")
       .on(table.organizationId, table.sku)
       .where(sql`${table.sku} is not null`),
-    uniqueIndex("products_organization_id_uidx").on(
+    unique("products_organization_id_unique").on(
       table.organizationId,
       table.id,
     ),
