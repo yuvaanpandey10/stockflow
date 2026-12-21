@@ -1,0 +1,139 @@
+# StockFlow — Development Roadmap
+
+- **Status:** Planned
+- **Last updated:** 2026-12-21
+
+The roadmap is ordered by dependency and risk, not by visual appeal. A phase is complete only when its acceptance criteria are met and the relevant tests pass.
+
+## Phase 0 — Product and engineering plan
+
+**Deliverables:** PRD, architecture, database design, roadmap, initial ADRs, repository conventions.
+
+- [ ] Review and accept the MVP scope.
+- [ ] Confirm owner/staff permissions.
+- [ ] Review data model and transaction boundaries.
+- [ ] Create GitHub repository and project board.
+- [ ] Add issue labels and templates.
+
+**Exit criteria:** product boundaries and critical business invariants are documented; no feature implementation begins with unresolved core data-integrity decisions.
+
+## Phase 1 — Monorepo and developer experience
+
+- [ ] Initialize pnpm workspace and root scripts.
+- [ ] Create `apps/web`, `apps/api`, and `packages/contracts` packages.
+- [ ] Configure TypeScript strict mode and shared compiler options.
+- [ ] Set up React, Vite, Tailwind CSS, and React Router.
+- [ ] Set up Express API with `/api/v1/health` and centralized error handling.
+- [ ] Configure Drizzle and local PostgreSQL development environment.
+- [ ] Add ESLint, Prettier, Vitest, and Playwright.
+- [ ] Add `.env.example`, environment validation, and secret-safe `.gitignore`.
+- [ ] Add GitHub Actions for install, lint, format check, type-check, tests, and build.
+
+**Exit criteria:** clean checkout can be installed and started using documented commands; web and API health checks work; CI passes.
+
+## Phase 2 — Identity, shops, and authorization
+
+- [ ] Implement user registration and login.
+- [ ] Add secure server-side sessions and sign-out.
+- [ ] Create shop and owner membership transaction.
+- [ ] Add active-shop selection and membership checks.
+- [ ] Implement owner/staff permission policies.
+- [ ] Add security headers, CORS, rate limits, and CSRF protection.
+- [ ] Add cross-tenant access tests.
+
+**Exit criteria:** two isolated demo shops can be used in integration tests; a user cannot access another shop's records by changing request parameters.
+
+## Phase 3 — Product catalogue
+
+- [ ] Implement categories.
+- [ ] Implement product create/read/update/archive.
+- [ ] Enforce per-shop SKU uniqueness.
+- [ ] Add server-side pagination, search, and sorting.
+- [ ] Build product list, detail, and form UI.
+- [ ] Add empty/loading/error states and accessibility checks.
+
+**Exit criteria:** owner can manage products; API and UI tests cover validation and tenant isolation.
+
+## Phase 4 — Inventory ledger
+
+- [ ] Implement opening balance, receipt, adjustment, and stock-out movements.
+- [ ] Keep balance and movement insert in one transaction.
+- [ ] Add non-negative stock safeguards.
+- [ ] Build stock overview, low-stock state, and movement history.
+- [ ] Add reconciliation test for balance versus ledger.
+
+**Exit criteria:** every balance change has a corresponding movement; unauthorized and invalid changes are rejected.
+
+## Phase 5 — Orders and sales
+
+- [ ] Implement order and order-item schemas.
+- [ ] Implement atomic sale creation with row locks.
+- [ ] Add idempotency support.
+- [ ] Snapshot product name, SKU, price, and currency on order items.
+- [ ] Implement cancellation with compensating movements.
+- [ ] Build cart/checkout-like sale form and order detail/history UI.
+- [ ] Add concurrency and rollback integration tests.
+
+**Exit criteria:** simultaneous sale attempts cannot oversell; retries do not duplicate an order; failed operations leave no partial writes.
+
+## Phase 6 — Dashboard and reports
+
+- [ ] Implement shop-scoped dashboard queries.
+- [ ] Add sales summaries and low-stock summaries.
+- [ ] Build charts with accessible alternatives.
+- [ ] Add date range filters and CSV export.
+- [ ] Review and optimize measured slow queries.
+
+**Exit criteria:** figures reconcile with orders and inventory; dashboard is useful at demo dataset size.
+
+## Phase 7 — Production hardening
+
+- [ ] Complete unit, integration, API, and E2E coverage for critical flows.
+- [ ] Review authorization and tenant-boundary tests.
+- [ ] Run dependency and secret scanning in CI.
+- [ ] Add structured logs and request IDs.
+- [ ] Add error monitoring and readiness checks.
+- [ ] Document backup/restore and deployment procedures.
+- [ ] Perform keyboard, screen-reader, responsive, and cross-browser checks.
+
+**Exit criteria:** all required CI checks pass; no known critical/high-severity security issue remains unresolved; deployment and restore procedures are tested.
+
+## Phase 8 — Public portfolio release
+
+- [ ] Deploy web, API, and database.
+- [ ] Seed realistic but fictional demo data.
+- [ ] Create a reviewer demo path without exposing production credentials.
+- [ ] Add screenshots and a short walkthrough video.
+- [ ] Complete README setup, architecture, ER diagram, API docs, and known limitations.
+- [ ] Ask at least one target user to test the workflow where feasible; record actual feedback.
+- [ ] Tag the first release and publish release notes.
+
+**Exit criteria:** a reviewer can explore the live demo, understand the system, inspect the source, and reproduce local setup.
+
+## GitHub issue backlog for the first milestones
+
+Create these as individual issues after the GitHub repository exists:
+
+| Suggested issue | Labels | Acceptance summary |
+|---|---|---|
+| Define product scope and MVP decisions | `docs`, `product` | PRD reviewed; non-goals and role policy clear |
+| Add architecture decision records | `docs`, `architecture` | Key choices and trade-offs documented |
+| Create pnpm monorepo skeleton | `setup`, `chore` | Workspace installs and root scripts are available |
+| Configure strict TypeScript and linting | `setup`, `quality` | Typecheck, lint, and format checks run locally |
+| Bootstrap React web application | `frontend`, `setup` | Web app renders a stable app shell |
+| Bootstrap Express API | `backend`, `setup` | Versioned health endpoint and error handler work |
+| Configure PostgreSQL and Drizzle | `database`, `setup` | Migration workflow works against local database |
+| Add GitHub Actions CI | `ci`, `quality` | Required checks run on pull requests |
+
+## Definition of Done
+
+A feature is Done only when:
+
+- Acceptance criteria are met.
+- Input is validated at the API boundary.
+- Authorization and tenant scope are enforced server-side.
+- Success, empty, loading, and failure UI states are handled where applicable.
+- Relevant unit/integration/E2E tests are added or updated.
+- Formatting, lint, type-check, and build pass.
+- Documentation and API contracts are updated.
+- The pull request explains the change, design choices, test evidence, and any follow-up work.
