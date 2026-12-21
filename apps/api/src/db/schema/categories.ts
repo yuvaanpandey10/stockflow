@@ -2,6 +2,7 @@ import {
   index,
   pgTable,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
@@ -29,7 +30,7 @@ export const categories = pgTable(
       table.organizationId,
       table.name,
     ),
-    uniqueIndex("categories_organization_id_uidx").on(
+    unique("categories_organization_id_unique").on(
       table.organizationId,
       table.id,
     ),
