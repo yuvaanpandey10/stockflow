@@ -61,12 +61,12 @@ export const products = pgTable(
       foreignColumns: [categories.organizationId, categories.id],
     }).onDelete("restrict"),
     check(
-      "products_selling_price_nonnegative_chk",
-      sql`${table.sellingPriceMinor} >= 0`,
+      "products_selling_price_range_chk",
+      sql`${table.sellingPriceMinor} >= 0 AND ${table.sellingPriceMinor} <= 9007199254740991`,
     ),
     check(
-      "products_cost_price_nonnegative_chk",
-      sql`${table.costPriceMinor} is null OR ${table.costPriceMinor} >= 0`,
+      "products_cost_price_range_chk",
+      sql`${table.costPriceMinor} is null OR (${table.costPriceMinor} >= 0 AND ${table.costPriceMinor} <= 9007199254740991)`,
     ),
     check(
       "products_on_hand_quantity_nonnegative_chk",
