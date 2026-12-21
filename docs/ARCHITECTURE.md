@@ -148,9 +148,9 @@ Avoid storing bearer tokens in localStorage. Email verification and password res
 
 - An `organization_memberships` relationship (stored in the `memberships` table) establishes the relationship between a user and an organization, including role and membership status.
 - Every tenant-owned table includes `organization_id` directly or has a clearly documented parent relationship that provides tenant scope.
-- The API derives tenant access from the authenticated session plus a membership lookup. A client-supplied shop identifier is a selector, never proof of authorization.
+- The API derives tenant access from the authenticated session plus a membership lookup. A client-supplied organization identifier is a selector, never proof of authorization.
 - Every repository/query for tenant-owned data includes the authorized `organization_id` in its predicate.
-- Composite unique constraints and foreign keys should include `organization_id` where useful to prevent cross-shop references.
+- Composite unique constraints and foreign keys should include `organization_id` where useful to prevent cross-organization references.
 - Tests deliberately attempt horizontal privilege escalation across two organizations.
 - PostgreSQL row-level security may be evaluated as defense in depth later, but is not a substitute for application-level authorization tests.
 
