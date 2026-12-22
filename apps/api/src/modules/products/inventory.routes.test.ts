@@ -57,7 +57,7 @@ describe("inventory routes", () => {
   it("requires authentication for stock history", async () => {
     authState.authenticated = false;
     const response = await request(app).get(
-      "/api/v1/products/product-1/movements",
+      "/api/v1/products/11111111-1111-4111-8111-111111111111/movements",
     );
     expect(response.status).toBe(401);
     expect(listProductMovements).not.toHaveBeenCalled();
@@ -66,7 +66,7 @@ describe("inventory routes", () => {
   it("requires active shop membership for adjustments", async () => {
     authState.authorized = false;
     const response = await request(app)
-      .post("/api/v1/products/product-1/adjustments")
+      .post("/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments")
       .send({
         quantityDelta: 4,
         reason: "Count correction",
@@ -77,7 +77,7 @@ describe("inventory routes", () => {
 
   it("rejects zero adjustments and missing reasons", async () => {
     const response = await request(app)
-      .post("/api/v1/products/product-1/adjustments")
+      .post("/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments")
       .send({
         quantityDelta: 0,
         reason: " ",
@@ -89,7 +89,7 @@ describe("inventory routes", () => {
   it("records a validated adjustment for the active shop and actor", async () => {
     vi.mocked(adjustProductStock).mockResolvedValue({
       product: {
-        id: "product-1",
+        id: "11111111-1111-4111-8111-111111111111",
         name: "Tea",
         onHandQuantity: 12,
         reorderLevel: 2,
@@ -104,7 +104,7 @@ describe("inventory routes", () => {
       },
     });
     const response = await request(app)
-      .post("/api/v1/products/product-1/adjustments")
+      .post("/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments")
       .send({
         quantityDelta: 4,
         reason: "Count correction",
@@ -112,7 +112,7 @@ describe("inventory routes", () => {
     expect(response.status).toBe(201);
     expect(adjustProductStock).toHaveBeenCalledWith(
       "organization-1",
-      "product-1",
+      "11111111-1111-4111-8111-111111111111",
       "user-1",
       {
         quantityDelta: 4,
@@ -124,12 +124,12 @@ describe("inventory routes", () => {
   it("returns product movement history for the active shop", async () => {
     vi.mocked(listProductMovements).mockResolvedValue([]);
     const response = await request(app).get(
-      "/api/v1/products/product-1/movements",
+      "/api/v1/products/11111111-1111-4111-8111-111111111111/movements",
     );
     expect(response.status).toBe(200);
     expect(listProductMovements).toHaveBeenCalledWith(
       "organization-1",
-      "product-1",
+      "11111111-1111-4111-8111-111111111111",
     );
     expect(response.body.movements).toEqual([]);
   });
@@ -139,7 +139,7 @@ describe("inventory routes", () => {
       new AppError("This adjustment would make stock negative.", 409),
     );
     const response = await request(app)
-      .post("/api/v1/products/product-1/adjustments")
+      .post("/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments")
       .send({
         quantityDelta: -100,
         reason: "Damaged stock",
