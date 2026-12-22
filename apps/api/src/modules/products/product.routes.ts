@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
+import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
 import inventoryRouter from "./inventory.routes.js";
 import { createProductSchema } from "./product.schemas.js";
 import { createProduct, listProducts } from "./product.service.js";
@@ -18,7 +19,10 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-router.post("/", async (req, res, next) => {
+router.post(
+  "/",
+  requireOrganizationRole("owner", "admin", "manager"),
+  async (req, res, next) => {
   const parsed = createProductSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({
