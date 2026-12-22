@@ -27,9 +27,9 @@ function ProductPage() {
     activeOrganization?.role === "manager";
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
-  const [stockFilter, setStockFilter] = useState<
-    "all" | "low" | "in-stock"
-  >("all");
+  const [stockFilter, setStockFilter] = useState<"all" | "low" | "in-stock">(
+    "all",
+  );
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
