@@ -55,8 +55,10 @@ describe("organization routes", () => {
   it("requires authentication to create a shop", async () => {
     authState.authenticated = false;
 
-    const response = await post("/api/v1/organizations")
-      .send({ name: "My Shop", slug: "my-shop" });
+    const response = await post("/api/v1/organizations").send({
+      name: "My Shop",
+      slug: "my-shop",
+    });
 
     expect(response.status).toBe(401);
     expect(createOrganization).not.toHaveBeenCalled();
@@ -109,8 +111,10 @@ describe("organization routes", () => {
       new AppError("That shop URL is already in use. Choose another one.", 409),
     );
 
-    const response = await post("/api/v1/organizations")
-      .send({ name: "My Shop", slug: "my-shop" });
+    const response = await post("/api/v1/organizations").send({
+      name: "My Shop",
+      slug: "my-shop",
+    });
 
     expect(response.status).toBe(409);
     expect(response.body.message).toContain("already in use");

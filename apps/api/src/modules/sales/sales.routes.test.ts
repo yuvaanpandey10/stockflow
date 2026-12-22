@@ -70,8 +70,7 @@ describe("sales routes", () => {
 
   it("rejects empty carts and client-supplied prices", async () => {
     const empty = await post("/api/v1/sales").send({ items: [] });
-    const tampered = await post("/api/v1/sales")
-      .send({
+    const tampered = await post("/api/v1/sales").send({
         items: [{ productId, quantity: 1, unitPriceMinor: 1 }],
       });
 
@@ -88,8 +87,7 @@ describe("sales routes", () => {
       items: [],
     } as any);
 
-    const response = await post("/api/v1/sales")
-      .send({
+    const response = await post("/api/v1/sales").send({
         items: [{ productId, quantity: 2 }],
       });
 
