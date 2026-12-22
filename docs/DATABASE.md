@@ -9,9 +9,102 @@
 
 An **organization** is the tenant and security boundary in the database. A small business may be presented as a shop in the product UI, but persisted tenant ownership uses `organization_id` consistently. An organization may later contain multiple physical locations without changing the tenant identity.
 
-The initial schema creates `organizations`, `users`, `memberships`, `categories`, `products`, `stock_movements`, and `sessions`. Orders, order items, and activity logs remain later feature migrations.
+The implemented schema creates `organizations`, `users`, `memberships`, `categories`, `products`, `stock_movements`, `sessions`, `sales`, and `sale_items`. The diagram below reflects the current Drizzle schema; it is not a future-state model.
 
-## 2. Design principles
+## 2. Current entity-relationship diagram
+
+```mermaid
+erDiagram
+    ORGANIZATIONS ||--o{ MEMBERSHIPS : has
+    USERS ||--o{ MEMBERSHIPS : joins
+    ORGANIZATIONS ||--o{ CATEGORIES : defines
+    ORGANIZATIONS ||--o{ PRODUCTS : owns
+    CATEGORIES o|--o{ PRODUCTS : categorizes
+    ORGANIZATIONS ||--o{ STOCK_MOVEMENTS : records
+    PRODUCTS ||--o{ STOCK_MOVEMENTS : changes
+    MEMBERSHIPS ||--o{ STOCK_MOVEMENTS : acts
+    USERS ||--o{ SESSIONS : holds
+    ORGANIZATIONS ||--o{ SALES : records
+    MEMBERSHIPS ||--o{ SALES : creates
+    SALES ||--|{ SALE_ITEMS : contains
+    PRODUCTS ||--o{ SALE_ITEMS : referenced_by
+
+    ORGANIZATIONS {
+        uuid id PK
+        varchar name
+        varchar slug UK
+        varchar currency_code
+        varchar timezone
+        enum status
+    }
+    USERS {
+        uuid id PK
+        varchar email_normalized UK
+        varchar password_hash
+        boolean is_active
+    }
+    MEMBERSHIPS {
+        uuid id PK
+        uuid organization_id FK
+        uuid user_id FK
+        enum role
+        enum status
+    }
+    CATEGORIES {
+        uuid id PK
+        uuid organization_id FK
+        varchar name
+    }
+    PRODUCTS {
+        uuid id PK
+        uuid organization_id FK
+        uuid category_id FK
+        varchar sku
+        bigint selling_price_minor
+        integer on_hand_quantity
+        integer reorder_level
+        boolean is_active
+    }
+    STOCK_MOVEMENTS {
+        uuid id PK
+        uuid organization_id FK
+        uuid product_id FK
+        uuid actor_user_id FK
+        enum type
+        integer quantity_delta
+        integer quantity_after
+    }
+    SESSIONS {
+        uuid id PK
+        uuid user_id FK
+        varchar token_hash UK
+        timestamptz expires_at
+        timestamptz revoked_at
+    }
+    SALES {
+        uuid id PK
+        uuid organization_id FK
+        uuid created_by_user_id FK
+        varchar currency_code
+        bigint total_minor
+        timestamptz created_at
+    }
+    SALE_ITEMS {
+        uuid id PK
+        uuid organization_id FK
+        uuid sale_id FK
+        uuid product_id FK
+        varchar product_name
+        varchar sku
+        integer quantity
+        bigint unit_price_minor
+        bigint line_total_minor
+    }
+```
+
+Tenant-owned relationships use organization-scoped composite foreign keys where required. The actor relationships from stock movements and sales point to a membership in the same organization, not merely to an arbitrary user. Sale items retain product and price snapshots so later catalogue edits do not rewrite recorded sales.
+
+## 3. Design principles
 
 1. Every tenant-owned record carries `organization_id` and tenant-scoped relationships use composite foreign keys.
 2. PostgreSQL constraints enforce relationships and row-level invariants; API authorization remains mandatory.
@@ -23,7 +116,7 @@ The initial schema creates `organizations`, `users`, `memberships`, `categories`
 8. Timestamps are timezone-aware and stored in UTC.
 9. Schema changes are generated as SQL migrations, reviewed, committed, and applied through the migration runner. Do not use `db:push` for shared or production databases.
 
-## 3. Phase 1 physical schema
+## 4. Implemented physical schema
 
 ### `organizations`
 
@@ -116,27 +209,21 @@ Unique `(organization_id, id)`; partial unique `(organization_id, sku)` where SK
 
 Indexes support organization/product history, organization-wide history, and source lookup. Composite FK `(organization_id, product_id)` prevents cross-tenant product references. A movement's actor must have a membership in the same organization, enforced by a composite foreign key to memberships. Normal application operations never update or delete movement rows.
 
-## 4. Later logical entities
+## 5. Sales and session tables
 
-These tables are intentionally not part of the initial migration.
+### `sales`
 
-### `orders`
+A sale belongs to one organization and records its creator membership, currency snapshot, total in integer minor units, and creation time. The creator foreign key is scoped to `(organization_id, user_id)` in `memberships`.
 
-An order belongs to one organization and has a tenant-unique order number and idempotency key, creator, status, currency snapshot, subtotal/discount/total in bigint minor units, and timestamps/cancellation metadata. Use unique `(organization_id, id)`, `(organization_id, order_number)`, and `(organization_id, idempotency_key)`.
+### `sale_items`
 
-### `order_items`
-
-Each line stores organization, order and product composite references, product-name/SKU snapshots, positive integer quantity, unit-price and line-total minor-unit snapshots, and creation time. Historical order lines must not change when a product is renamed or repriced.
-
-### `activity_logs`
-
-Organization, nullable actor, action, entity type/id, minimal safe JSON metadata, request ID, and timestamp. Never store credentials, session IDs, reset tokens, or payment secrets in metadata.
+Each line belongs to a sale and references a product in the same organization. It stores product name, SKU, and unit snapshots alongside a positive integer quantity and unit-price/line-total snapshots. These snapshots preserve the receipt history when catalogue details later change.
 
 ### `sessions`
 
-User, unique HMAC-SHA-256 token verifier, expiry, creation time, nullable last-seen time, and nullable revocation time. The browser receives a 256-bit opaque token; only its keyed verifier is stored in PostgreSQL. Sign-out and session rotation set `revoked_at`.
+A session belongs to a user and stores a unique HMAC-SHA-256 token verifier, expiry, creation time, nullable last-seen time, and nullable revocation time. The browser receives an opaque token; only its keyed verifier is stored in PostgreSQL. Sign-out and session rotation set `revoked_at`.
 
-## 5. Transaction boundaries
+## 6. Transaction boundaries
 
 ### Create organization
 
@@ -152,23 +239,23 @@ Lock the product row, calculate the resulting balance, reject a negative result,
 
 ### Create sale
 
-In one transaction: claim the idempotency key; lock affected product rows in deterministic ID order; validate active products and available stock; insert order and line snapshots; decrement balances; insert sale movements; insert activity; persist a replayable idempotency response. Any failure rolls back all writes.
+In one transaction: lock affected product rows in deterministic ID order; validate active products and available stock; insert the sale and line snapshots; decrement balances; insert sale movements. Any failure rolls back all writes. The current schema and route do not yet implement an idempotency key or replayable response.
 
-### Cancel sale
+Sale cancellation and compensating stock movements are future work; there is no cancellation route in the current API.
 
-In one transaction: lock order and affected products; validate order state; mark order cancelled; restore quantities; insert compensating sale-reversal movements; insert activity. Enforce cancellation only once.
-
-## 6. Reconciliation and integrity
+## 7. Reconciliation and integrity
 
 For every product, `on_hand_quantity` must equal the sum of its movement `quantity_delta` values. Each movement's `quantity_after` must represent the resulting balance at the time it was applied. Opening stock must be represented by an opening-balance movement. Mismatches are integrity defects to investigate, not values to silently overwrite.
 
 Integration tests against PostgreSQL must cover tenant-scoped foreign keys, unique constraints, non-negative prices/quantities, partial SKU uniqueness, and transactional balance/ledger updates. Cross-row and concurrency invariants belong in service-level transaction tests.
 
-## 7. Decisions deferred
+## 8. Decisions deferred
 
 - Multi-location inventory and per-location balances.
 - Fractional stock units.
 - PostgreSQL row-level security as defense in depth.
 - Single-owner enforcement strategy beyond service-level invariant checks.
 - Search-specific indexes after query patterns are measured.
-- Idempotency response storage beyond the order's unique idempotency key.
+- Sale idempotency keys and replayable checkout responses.
+- Sale cancellation and compensating reversal workflows.
+- Activity/audit log table and associated retention policy.
