@@ -34,6 +34,9 @@ import {
   listUserOrganizations,
 } from "./organization.service.js";
 
+const post = (path: string) =>
+  request(app).post(path).set("Origin", "http://localhost:5173");
+
 describe("organization routes", () => {
   beforeEach(() => {
     authState.authenticated = true;
@@ -52,16 +55,17 @@ describe("organization routes", () => {
   it("requires authentication to create a shop", async () => {
     authState.authenticated = false;
 
-    const response = await request(app)
-      .post("/api/v1/organizations")
-      .send({ name: "My Shop", slug: "my-shop" });
+    const response = await post("/api/v1/organizations").send({
+      name: "My Shop",
+      slug: "my-shop",
+    });
 
     expect(response.status).toBe(401);
     expect(createOrganization).not.toHaveBeenCalled();
   });
 
   it("validates shop details before calling the service", async () => {
-    const response = await request(app).post("/api/v1/organizations").send({
+    const response = await post("/api/v1/organizations").send({
       name: "A",
       slug: "Invalid Slug!",
       currencyCode: "US",
@@ -85,7 +89,7 @@ describe("organization routes", () => {
       status: "active",
     });
 
-    const response = await request(app).post("/api/v1/organizations").send({
+    const response = await post("/api/v1/organizations").send({
       name: "My Shop",
       slug: "my-shop",
       currencyCode: "npr",
@@ -107,9 +111,10 @@ describe("organization routes", () => {
       new AppError("That shop URL is already in use. Choose another one.", 409),
     );
 
-    const response = await request(app)
-      .post("/api/v1/organizations")
-      .send({ name: "My Shop", slug: "my-shop" });
+    const response = await post("/api/v1/organizations").send({
+      name: "My Shop",
+      slug: "my-shop",
+    });
 
     expect(response.status).toBe(409);
     expect(response.body.message).toContain("already in use");
