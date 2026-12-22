@@ -14,6 +14,7 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   }
 
   res.status(statusCode).json({
+    requestId: res.locals.requestId,
     success: false,
     message,
     ...(env.NODE_ENV === "development" && error instanceof Error
