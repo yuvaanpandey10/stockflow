@@ -668,10 +668,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(wrongPassword.body.message).toBe("Invalid email or password.");
     expect(unknownAccount.body.message).toBe(wrongPassword.body.message);
 
-    await db
-      .update(users)
-      .set({ isActive: false })
-      .where(eq(users.id, userId));
+    await db.update(users).set({ isActive: false }).where(eq(users.id, userId));
 
     const inactiveAccount = await request(app)
       .post("/api/v1/auth/login")
