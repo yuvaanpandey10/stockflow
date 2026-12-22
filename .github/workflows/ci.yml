@@ -48,6 +48,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Diagnose integration test formatting
+        run: |
+          pnpm exec prettier --write apps/api/src/modules/integration/postgres-workflows.integration.test.ts
+          git diff -- apps/api/src/modules/integration/postgres-workflows.integration.test.ts
+
       - name: Check formatting
         run: pnpm format:check
 
