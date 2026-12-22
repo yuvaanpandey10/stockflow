@@ -92,7 +92,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - [x] Add browser E2E smoke coverage for owner onboarding, product creation, stock receipt, and sale checkout.
 - [x] Review authorization and tenant-boundary tests.
 - [ ] Run dependency and secret scanning in CI.
-- [ ] Add structured logs and request IDs.
+- [x] Add structured logs and request IDs.
 - [ ] Add error monitoring and readiness checks.
 - [ ] Document backup/restore and deployment procedures.
 - [ ] Perform keyboard, screen-reader, responsive, and cross-browser checks.
