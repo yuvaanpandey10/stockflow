@@ -19,17 +19,20 @@ describe("sales report CSV", () => {
     "\t=1+1",
     "\r=1+1",
     "  =1+1",
-  ])("neutralizes spreadsheet formulas beginning with %s", (untrustedName) => {
-    const csv = salesReportCsv([{ ...sale, firstName: untrustedName }]);
+  ])(
+    "neutralizes spreadsheet formulas beginning with %s",
+    (untrustedName) => {
+      const csv = salesReportCsv([{ ...sale, firstName: untrustedName }]);
 
-    expect(csv).toContain(`"'\${untrustedName} Owner"`);
-  });
+      expect(csv).toContain(`"'${untrustedName} Owner"`);
+    },
+  );
 
   it("preserves CSV quoting and neutralizes formulas", () => {
     const csv = salesReportCsv([
       { ...sale, firstName: "=1+1", lastName: 'Owner "A"' },
     ]);
 
-    expect(csv).toContain(`"'=1+1 Owner ""A"""`);
+    expect(csv).toContain(`"\'=1+1 Owner ""A"""`);
   });
 });
