@@ -39,8 +39,6 @@ describe("reportServerError", () => {
 
   it("does not throw when monitoring is unavailable", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
-    await expect(
-      reportServerError(new Error("x")),
-    ).resolves.toBeUndefined();
+    await expect(reportServerError(new Error("x"))).resolves.toBeUndefined();
   });
 });
