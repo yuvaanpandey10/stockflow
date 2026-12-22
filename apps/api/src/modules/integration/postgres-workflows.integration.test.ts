@@ -535,5 +535,4 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .send({ items: [{ productId: productAId, quantity: 1 }] });
     expect(revokedCheckout.status).toBe(403);
   });
-
 });
