@@ -8,6 +8,7 @@ import {
   pgTable,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -25,12 +26,17 @@ export const sales = pgTable(
     createdByUserId: uuid("created_by_user_id").notNull(),
     currencyCode: varchar("currency_code", { length: 3 }).notNull(),
     totalMinor: bigint("total_minor", { mode: "number" }).notNull(),
+    idempotencyKey: varchar("idempotency_key", { length: 255 }),
+    requestHash: varchar("request_hash", { length: 64 }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
   (table) => [
     unique("sales_organization_id_unique").on(table.organizationId, table.id),
+    uniqueIndex("sales_organization_idempotency_key_unique")
+      .on(table.organizationId, table.idempotencyKey)
+      .where(sql`${table.idempotencyKey} is not null`),
     index("sales_organization_created_idx").on(
       table.organizationId,
       table.createdAt,
