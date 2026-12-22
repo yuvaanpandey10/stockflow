@@ -4,6 +4,7 @@ import type { RequestHandler } from "express";
 export const requestContextMiddleware: RequestHandler = (req, res, next) => {
   const requestId = randomUUID();
   const startedAt = Date.now();
+  const requestPath = req.path;
 
   res.locals.requestId = requestId;
   res.setHeader("X-Request-Id", requestId);
@@ -15,7 +16,7 @@ export const requestContextMiddleware: RequestHandler = (req, res, next) => {
         event: "http.request",
         requestId,
         method: req.method,
-        path: req.path,
+        path: requestPath,
         statusCode: res.statusCode,
         durationMs: Date.now() - startedAt,
       }),
