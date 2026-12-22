@@ -58,8 +58,11 @@ export const updateProductSchema = z
     unit: z.string().trim().min(1).max(24).optional(),
     reorderLevel: z.number().int().min(0).max(2_147_483_647).optional(),
   })
-  .refine((input) => Object.values(input).some((value) => value !== undefined), {
-    message: "At least one product field must be provided.",
-  });
+  .refine(
+    (input) => Object.values(input).some((value) => value !== undefined),
+    {
+      message: "At least one product field must be provided.",
+    },
+  );
 
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
