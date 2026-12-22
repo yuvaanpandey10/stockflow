@@ -1,68 +1,102 @@
-const summaryItems = [
-  {
-    label: "Products tracked",
-    value: "—",
-    note: "Available when your catalogue is connected",
-  },
-  {
-    label: "Items running low",
-    value: "—",
-    note: "Your reorder alerts will appear here",
-  },
-  {
-    label: "Sales today",
-    value: "—",
-    note: "Sales summaries are coming in a later milestone",
-  },
-];
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router";
+import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
+import { dashboardApi, type DashboardData } from "../lib/dashboard-api";
 
-const setupSteps = [
-  {
-    number: "01",
-    title: "Secure your workspace",
-    description:
-      "Set up sign-in and shop access so business data stays private.",
-    status: "Next milestone",
-  },
-  {
-    number: "02",
-    title: "Build your catalogue",
-    description: "Organize products, categories, prices, and stock thresholds.",
-    status: "Coming soon",
-  },
-  {
-    number: "03",
-    title: "Track every movement",
-    description:
-      "Record stock changes and keep a reliable history of activity.",
-    status: "Coming soon",
-  },
-];
+function money(minor: number, currency: string) {
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency,
+    }).format(minor / 100);
+  } catch {
+    return `${currency} ${(minor / 100).toFixed(2)}`;
+  }
+}
 
 function OverviewPage() {
+  const { activeOrganization } = useActiveOrganization();
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (!activeOrganization) return;
+    setLoading(true);
+    setError(null);
+    try {
+      setData(await dashboardApi.get(activeOrganization.id));
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Unable to load dashboard.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [activeOrganization]);
+
+  useEffect(() => {
+    setData(null);
+    void refresh();
+  }, [refresh]);
+
+  const currency = activeOrganization?.currencyCode ?? "USD";
+  const summaryItems = [
+    {
+      label: "Active products",
+      value: data?.summary.productCount.toLocaleString() ?? "—",
+      note: "Products in this shop's catalogue",
+    },
+    {
+      label: "Items running low",
+      value: data?.summary.lowStockCount.toLocaleString() ?? "—",
+      note: "At or below their reorder level",
+      href: "/inventory",
+    },
+    {
+      label: "Sales today",
+      value: data ? money(data.summary.todaySalesMinor, currency) : "—",
+      note: data
+        ? `${data.summary.todaySaleCount} completed sales`
+        : "Today's completed sales",
+    },
+  ];
+
   return (
-    <div className="space-y-9">
+    <div className="space-y-8">
       <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <p className="text-sm font-medium text-indigo-700">
             YOUR BUSINESS, IN VIEW
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
-            A clearer view of your stock.
+            Business overview
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-            Welcome to StockFlow. Your workspace foundation is ready; the tools
-            to manage products, inventory, and sales are being built.
+            Live performance and inventory signals for{" "}
+            {activeOrganization?.name ?? "your shop"}.
           </p>
         </div>
-        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
-          <span
-            aria-hidden="true"
-            className="size-1.5 rounded-full bg-emerald-500"
-          />
-          Foundation online
-        </span>
+        <button
+          type="button"
+          onClick={() => void refresh()}
+          disabled={loading}
+          className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+        >
+          {loading ? "Refreshing…" : "Refresh"}
+        </button>
       </section>
+
+      {error && (
+        <p
+          role="alert"
+          className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+        >
+          {error}
+        </p>
+      )}
 
       <section
         aria-label="Business summary"
@@ -70,59 +104,137 @@ function OverviewPage() {
       >
         {summaryItems.map((item) => (
           <article
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-950/[0.02]"
             key={item.label}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-950/[0.02]"
           >
             <p className="text-sm font-medium text-slate-500">{item.label}</p>
-            <p className="mt-5 text-3xl font-semibold tracking-tight text-slate-300">
-              {item.value}
+            <p className="mt-5 text-3xl font-semibold tracking-tight text-slate-950">
+              {loading && !data ? "…" : item.value}
             </p>
-            <p className="mt-2 text-xs leading-5 text-slate-400">{item.note}</p>
+            <p className="mt-2 text-xs leading-5 text-slate-400">
+              {item.href ? (
+                <Link
+                  className="text-indigo-700 hover:underline"
+                  to={item.href}
+                >
+                  {item.note}
+                </Link>
+              ) : (
+                item.note
+              )}
+            </p>
           </article>
         ))}
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm shadow-slate-950/[0.02]">
-        <div className="border-b border-indigo-100 bg-indigo-50/70 px-6 py-6 sm:px-8">
-          <p className="text-xs font-semibold tracking-[0.16em] text-indigo-700 uppercase">
-            Getting started
-          </p>
-          <h2 className="mt-2 text-xl font-semibold tracking-tight text-slate-950">
-            Everything in its right place.
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            StockFlow is being built around a simple promise: know what you
-            have, understand what changed, and stay in control.
-          </p>
-        </div>
-        <ol className="divide-y divide-slate-100">
-          {setupSteps.map((step) => (
-            <li
-              className="flex flex-col gap-3 px-6 py-5 sm:flex-row sm:items-center sm:px-8"
-              key={step.number}
+      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
+        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="font-semibold text-slate-950">
+                Sales over the last 7 days
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Daily completed sales, using UTC calendar days.
+              </p>
+            </div>
+            <Link
+              className="text-xs font-semibold text-indigo-700 hover:underline"
+              to="/sales"
             >
-              <span className="text-xs font-semibold tracking-wider text-indigo-600">
-                {step.number}
-              </span>
-              <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold text-slate-900">
-                  {step.title}
-                </h3>
-                <p className="mt-1 text-sm leading-5 text-slate-500">
-                  {step.description}
-                </p>
-              </div>
-              <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
-                {step.status}
-              </span>
-            </li>
-          ))}
-        </ol>
+              View sales
+            </Link>
+          </div>
+          {loading && !data ? (
+            <p className="py-12 text-sm text-slate-500">Loading report…</p>
+          ) : data?.salesTrend.every((day) => day.totalMinor === 0) ? (
+            <p className="py-12 text-center text-sm text-slate-500">
+              No sales recorded in this period.
+            </p>
+          ) : (
+            <div
+              className="mt-6 space-y-3"
+              role="img"
+              aria-label="Bar chart of daily sales totals for the last seven days"
+            >
+              {data?.salesTrend.map((day) => {
+                const maximum = Math.max(
+                  ...data.salesTrend.map((entry) => entry.totalMinor),
+                  1,
+                );
+                const width = Math.max(
+                  (day.totalMinor / maximum) * 100,
+                  day.totalMinor > 0 ? 2 : 0,
+                );
+                return (
+                  <div
+                    key={day.date}
+                    className="grid grid-cols-[76px_minmax(0,1fr)_auto] items-center gap-3 text-xs"
+                  >
+                    <span className="text-slate-500">
+                      {new Date(`${day.date}T00:00:00Z`).toLocaleDateString(
+                        undefined,
+                        { weekday: "short", day: "numeric" },
+                      )}
+                    </span>
+                    <div className="h-3 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-indigo-600"
+                        style={{ width: `${width}%` }}
+                      />
+                    </div>
+                    <span className="w-24 text-right font-medium tabular-nums text-slate-700">
+                      {money(day.totalMinor, currency)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </article>
+
+        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-semibold text-slate-950">Recent sales</h2>
+            <Link
+              className="text-xs font-semibold text-indigo-700 hover:underline"
+              to="/sales"
+            >
+              All sales
+            </Link>
+          </div>
+          {!data?.recentSales.length ? (
+            <p className="py-10 text-sm text-slate-500">
+              {loading ? "Loading sales…" : "No sales recorded yet."}
+            </p>
+          ) : (
+            <ul className="mt-4 divide-y divide-slate-100">
+              {data.recentSales.map((sale) => (
+                <li
+                  key={sale.id}
+                  className="flex items-center justify-between gap-3 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-800">
+                      {sale.createdByFirstName} {sale.createdByLastName}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {new Date(sale.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">
+                    {money(sale.totalMinor, sale.currencyCode)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
       </section>
 
-      <p className="text-center text-xs leading-5 text-slate-400">
-        This preview uses no sample business figures. Live metrics will appear
-        after the workspace and inventory workflows are connected.
+      <p className="text-center text-xs text-slate-400">
+        All figures are scoped to the selected shop. Sales totals reflect
+        completed checkouts only.
       </p>
     </div>
   );
