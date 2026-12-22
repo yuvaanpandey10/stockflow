@@ -93,7 +93,8 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - [x] Review authorization and tenant-boundary tests.
 - [x] Run dependency and secret scanning in CI.
 - [x] Add structured logs and request IDs.
-- [ ] Add error monitoring and readiness checks.
+- [x] Integrate privacy-minimized Sentry server error reporting; readiness endpoint and database-failure tests already exist.
+- [ ] Configure Sentry alert rules/access controls and validate a production-like event.
 - [x] Document backup/restore and deployment procedures.
 - [ ] Perform keyboard, screen-reader, responsive, and cross-browser checks.
 

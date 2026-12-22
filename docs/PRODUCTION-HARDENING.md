@@ -20,7 +20,8 @@ This document tracks operational controls required before StockFlow is exposed a
 - [ ] Verify tenant isolation, role restrictions, sale idempotency, transaction rollback, and concurrent stock deduction against PostgreSQL.
 - [ ] Configure production secrets outside GitHub source control.
 - [ ] Configure HTTPS, trusted web origins, secure cookies, and production CORS settings.
-- [ ] Configure error monitoring and operational alerting.
+- [x] Integrate privacy-minimized Sentry server error reporting (optional `SENTRY_DSN`; no request/user data or exception messages are sent).
+- [ ] Configure Sentry alert rules, access controls, retention, and validate a production-like event.
 - [x] Document backup frequency, retention recommendations, restore steps, and deployment/rollback procedures in [the operations runbook](OPERATIONS.md).
 - [ ] Configure provider-managed backups/PITR and perform and record a database restore drill before launch.
 - [ ] Complete keyboard, screen-reader, responsive, and cross-browser checks.
