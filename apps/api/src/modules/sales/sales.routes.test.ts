@@ -116,9 +116,7 @@ describe("sales routes", () => {
     );
 
     const response = await post("/api/v1/sales")
-      .send({
-        items: [{ productId, quantity: 2 }],
-      });
+      .send({ items: [{ productId, quantity: 2 }] });
 
     expect(response.status).toBe(409);
   });
