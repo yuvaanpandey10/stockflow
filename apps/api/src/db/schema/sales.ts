@@ -88,10 +88,7 @@ export const saleItems = pgTable(
       columns: [table.organizationId, table.productId],
       foreignColumns: [products.organizationId, products.id],
     }).onDelete("restrict"),
-    check(
-      "sale_items_quantity_positive_chk",
-      sql`${table.quantity} > 0`,
-    ),
+    check("sale_items_quantity_positive_chk", sql`${table.quantity} > 0`),
     check(
       "sale_items_unit_price_range_chk",
       sql`${table.unitPriceMinor} >= 0 AND ${table.unitPriceMinor} <= 9007199254740991`,
