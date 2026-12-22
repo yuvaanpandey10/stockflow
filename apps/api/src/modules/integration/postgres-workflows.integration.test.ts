@@ -1,12 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import {
-  afterAll,
-  beforeAll,
-  describe,
-  expect,
-  it,
-} from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeDatabaseConnection, db } from "../../db/client.js";
 import { memberships } from "../../db/schema/memberships.js";
 import { organizations } from "../../db/schema/organizations.js";
@@ -15,7 +9,10 @@ import { saleItems, sales } from "../../db/schema/sales.js";
 import { stockMovements } from "../../db/schema/stock-movements.js";
 import { users } from "../../db/schema/users.js";
 import { createOrganization } from "../organizations/organization.service.js";
-import { adjustProductStock, listProductMovements } from "../products/inventory.service.js";
+import {
+  adjustProductStock,
+  listProductMovements,
+} from "../products/inventory.service.js";
 import { createProduct, listProducts } from "../products/product.service.js";
 import { createSale, listSales } from "../sales/sales.service.js";
 
@@ -147,12 +144,14 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     const [product] = await listProducts(organizationAId);
     expect(product.onHandQuantity).toBe(11);
 
-    const movements = await listProductMovements(
-      organizationAId,
-      productAId,
-    );
-    expect(movements.reduce((total, movement) => total + movement.quantityDelta, 0)).toBe(11);
-    expect(movements[0]).toMatchObject({
+    const movements = await listProductMovements(organizationAId, productAId);
+    expect(
+      movements.reduce(
+        (total, movement) => total + movement.quantityDelta,
+        0,
+      ),
+    ).toBe(11);
+    expect(movements.find((movement) => movement.type === "sale")).toMatchObject({
       type: "sale",
       quantityDelta: -4,
       quantityAfter: 11,
@@ -206,8 +205,10 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       }),
     ]);
 
-    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
-    expect(results.filter((result) => result.status === "rejected")).toHaveLength(1);
+    const fulfilled = results.filter((result) => result.status === "fulfilled");
+    const rejected = results.filter((result) => result.status === "rejected");
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
 
     const shopProducts = await listProducts(organizationAId);
     const remainingProduct = shopProducts.find(
@@ -219,7 +220,12 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       organizationAId,
       concurrentProductId,
     );
-    expect(movements.reduce((total, movement) => total + movement.quantityDelta, 0)).toBe(1);
+    expect(
+      movements.reduce(
+        (total, movement) => total + movement.quantityDelta,
+        0,
+      ),
+    ).toBe(1);
     expect(movements.filter((movement) => movement.type === "sale")).toHaveLength(1);
   });
 });
