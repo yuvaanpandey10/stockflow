@@ -26,6 +26,7 @@ function ProductPage() {
     activeOrganization?.role === "admin" ||
     activeOrganization?.role === "manager";
   const [products, setProducts] = useState<Product[]>([]);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState<"all" | "low" | "in-stock">(
     "all",
@@ -65,8 +66,36 @@ function ProductPage() {
   useEffect(() => {
     setSearch("");
     setStockFilter("all");
+    setEditingProduct(null);
     void refresh();
   }, [refresh]);
+
+  function startEditing(product: Product) {
+    setEditingProduct(product);
+    setName(product.name);
+    setSku(product.sku ?? "");
+    setSellingPrice((product.sellingPriceMinor / 100).toFixed(2));
+    setCostPrice(
+      product.costPriceMinor === null
+        ? ""
+        : (product.costPriceMinor / 100).toFixed(2),
+    );
+    setReorderLevel(String(product.reorderLevel));
+    setUnit(product.unit);
+    setFormError(null);
+  }
+
+  function cancelEditing() {
+    setEditingProduct(null);
+    setName("");
+    setSku("");
+    setSellingPrice("");
+    setCostPrice("");
+    setOpeningQuantity("0");
+    setReorderLevel("0");
+    setUnit("each");
+    setFormError(null);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -97,22 +126,29 @@ function ProductPage() {
     }
 
     try {
-      await productApi.create(activeOrganization.id, {
+      const input = {
         name: name.trim(),
-        ...(sku.trim() ? { sku: sku.trim() } : {}),
+        sku: sku.trim(),
         sellingPriceMinor: Math.round(price * 100),
         costPriceMinor: cost === null ? null : Math.round(cost * 100),
-        openingQuantity: opening,
         reorderLevel: reorder,
         unit: unit.trim() || "each",
-      });
-      setName("");
-      setSku("");
-      setSellingPrice("");
-      setCostPrice("");
-      setOpeningQuantity("0");
-      setReorderLevel("0");
-      setUnit("each");
+      };
+
+      if (editingProduct) {
+        await productApi.update(
+          activeOrganization.id,
+          editingProduct.id,
+          input,
+        );
+      } else {
+        await productApi.create(activeOrganization.id, {
+          ...input,
+          openingQuantity: opening,
+        });
+      }
+
+      cancelEditing();
       await refresh();
     } catch (caught) {
       setFormError(
@@ -120,7 +156,7 @@ function ProductPage() {
           ? caught.message
           : caught instanceof Error
             ? caught.message
-            : "Unable to create this product. Please try again.",
+            : "Unable to save this product. Please try again.",
       );
     } finally {
       setSubmitting(false);
@@ -167,11 +203,12 @@ function ProductPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
           <div className="mb-5">
             <h2 className="text-lg font-semibold text-slate-950">
-              Add a product
+              {editingProduct ? "Edit product" : "Add a product"}
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Set the starting stock. StockFlow records it as an opening
-              movement.
+              {editingProduct
+                ? "Update product details without changing its stock balance."
+                : "Set the starting stock. StockFlow records it as an opening movement."}
             </p>
           </div>
           {formError && (
@@ -245,18 +282,20 @@ function ProductPage() {
                 value={costPrice}
               />
             </label>
-            <label className="text-sm font-medium text-slate-700">
-              Opening stock
-              <input
-                className={inputClass}
-                min="0"
-                onChange={(event) => setOpeningQuantity(event.target.value)}
-                required
-                step="1"
-                type="number"
-                value={openingQuantity}
-              />
-            </label>
+            {!editingProduct && (
+              <label className="text-sm font-medium text-slate-700">
+                Opening stock
+                <input
+                  className={inputClass}
+                  min="0"
+                  onChange={(event) => setOpeningQuantity(event.target.value)}
+                  required
+                  step="1"
+                  type="number"
+                  value={openingQuantity}
+                />
+              </label>
+            )}
             <label className="text-sm font-medium text-slate-700">
               Low-stock alert at
               <input
@@ -269,14 +308,28 @@ function ProductPage() {
                 value={reorderLevel}
               />
             </label>
-            <div className="flex items-end sm:col-span-2 lg:col-span-4">
+            <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-4">
               <button
                 className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={submitting || !activeOrganization}
                 type="submit"
               >
-                {submitting ? "Saving product…" : "Add product"}
+                {submitting
+                  ? "Saving product…"
+                  : editingProduct
+                    ? "Save changes"
+                    : "Add product"}
               </button>
+              {editingProduct && (
+                <button
+                  className="min-h-11 rounded-lg border border-slate-200 px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                  disabled={submitting}
+                  onClick={cancelEditing}
+                  type="button"
+                >
+                  Cancel
+                </button>
+              )}
             </div>
           </form>
         </section>
@@ -374,7 +427,7 @@ function ProductPage() {
           </div>
         ) : !error ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-sm">
+            <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-5 py-3">Product</th>
@@ -383,6 +436,7 @@ function ProductPage() {
                   <th className="px-5 py-3 text-right">In stock</th>
                   <th className="px-5 py-3 text-right">Reorder at</th>
                   <th className="px-5 py-3">Stock status</th>
+                  {canManageCatalog && <th className="px-5 py-3">Actions</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -424,6 +478,17 @@ function ProductPage() {
                           {low ? "Low stock" : "In stock"}
                         </span>
                       </td>
+                      {canManageCatalog && (
+                        <td className="px-5 py-4">
+                          <button
+                            className="text-sm font-semibold text-indigo-700 hover:underline"
+                            onClick={() => startEditing(product)}
+                            type="button"
+                          >
+                            Edit
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   );
                 })}
