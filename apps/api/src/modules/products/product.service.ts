@@ -3,7 +3,10 @@ import { db } from "../../db/client.js";
 import { products } from "../../db/schema/products.js";
 import { stockMovements } from "../../db/schema/stock-movements.js";
 import { AppError } from "../../utils/app-error.js";
-import type { CreateProductInput } from "./product.schemas.js";
+import type {
+  CreateProductInput,
+  UpdateProductInput,
+} from "./product.schemas.js";
 
 function isSkuConflict(error: unknown): boolean {
   if (typeof error !== "object" || error === null) return false;
@@ -100,6 +103,49 @@ export async function createProduct(
 
       return product;
     });
+  } catch (error) {
+    if (isSkuConflict(error)) {
+      throw new AppError(
+        "That SKU is already used by another product in this shop.",
+        409,
+      );
+    }
+    throw error;
+  }
+}
+
+export async function updateProduct(
+  organizationId: string,
+  productId: string,
+  input: UpdateProductInput,
+) {
+  try {
+    const [product] = await db
+      .update(products)
+      .set({ ...input, updatedAt: new Date() })
+      .where(
+        and(
+          eq(products.id, productId),
+          eq(products.organizationId, organizationId),
+          eq(products.isActive, true),
+        ),
+      )
+      .returning({
+        id: products.id,
+        name: products.name,
+        sku: products.sku,
+        description: products.description,
+        sellingPriceMinor: products.sellingPriceMinor,
+        costPriceMinor: products.costPriceMinor,
+        unit: products.unit,
+        onHandQuantity: products.onHandQuantity,
+        reorderLevel: products.reorderLevel,
+        isActive: products.isActive,
+        createdAt: products.createdAt,
+      });
+
+    if (!product) throw new AppError("Product not found.", 404);
+    return product;
   } catch (error) {
     if (isSkuConflict(error)) {
       throw new AppError(
