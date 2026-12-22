@@ -16,7 +16,7 @@ import {
   listProductMovements,
 } from "../products/inventory.service.js";
 import { createProduct, listProducts } from "../products/product.service.js";
-import { createSale, listSales } from "../sales/sales.service.js";
+import { createSale, getSale, listSales } from "../sales/sales.service.js";
 
 const describeWithDatabase =
   process.env.RUN_DB_INTEGRATION === "true" ? describe : describe.skip;
@@ -126,6 +126,34 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       }),
     ).rejects.toMatchObject({ statusCode: 404 });
 
+    expect(await listSales(organizationBId)).toHaveLength(0);
+  });
+
+  it("blocks cross-shop stock mutations, movement reads, and sale reads", async () => {
+    const [before] = await listProducts(organizationAId);
+    expect(before).toBeDefined();
+
+    await expect(
+      adjustProductStock(organizationBId, productAId, userId, {
+        quantityDelta: 1,
+        reason: "Cross-shop mutation attempt",
+      }),
+    ).rejects.toMatchObject({ statusCode: 404 });
+
+    await expect(
+      listProductMovements(organizationBId, productAId),
+    ).rejects.toMatchObject({ statusCode: 404 });
+
+    const [after] = await listProducts(organizationAId);
+    expect(after.onHandQuantity).toBe(before.onHandQuantity);
+
+    const sale = await createSale(organizationAId, userId, {
+      items: [{ productId: productAId, quantity: 1 }],
+    });
+
+    await expect(getSale(organizationBId, sale.id)).rejects.toMatchObject({
+      statusCode: 404,
+    });
     expect(await listSales(organizationBId)).toHaveLength(0);
   });
 
