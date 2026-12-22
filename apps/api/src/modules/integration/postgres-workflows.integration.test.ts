@@ -346,11 +346,13 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       organizationAId,
       productAId,
     );
-    const [product] = await listProducts(organizationAId);
+    const product = (await listProducts(organizationAId)).find(
+      (candidate) => candidate.id === productAId,
+    );
 
     expect(salesAfter).toHaveLength(salesBefore.length);
     expect(movementsAfter).toHaveLength(movementsBefore.length);
-    expect(product.onHandQuantity).toBe(11);
+    expect(product?.onHandQuantity).toBe(11);
   });
 
   it("completes an authenticated shop workflow without leaking data across shops", async () => {
