@@ -99,6 +99,14 @@ describe("sales routes", () => {
     }, undefined);
   });
 
+  it("rejects an invalid idempotency key", async () => {
+    const response = await post("/api/v1/sales")
+      .set("Idempotency-Key", "contains spaces")
+      .send({ items: [{ productId, quantity: 1 }] });
+    expect(response.status).toBe(400);
+    expect(createSale).not.toHaveBeenCalled();
+  });
+
   it("passes an idempotency key to checkout", async () => {
     vi.mocked(createSale).mockResolvedValue({ id: saleId, items: [] } as any);
     const response = await post("/api/v1/sales")
