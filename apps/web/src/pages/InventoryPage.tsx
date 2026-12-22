@@ -50,6 +50,7 @@ function InventoryPage() {
       setMovements([]);
       return;
     }
+    setMovements([]);
     try {
       setMovements(
         await productApi.movements(activeOrganization.id, selectedId),
