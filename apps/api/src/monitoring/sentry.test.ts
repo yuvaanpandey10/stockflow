@@ -14,7 +14,7 @@ describe("reportServerError", () => {
     vi.unstubAllGlobals();
   });
 
-  it("sends minimized exception metadata to the configured HTTPS DSN", async () => {
+  it("sends a minimized event to Sentry", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true });
     vi.stubGlobal("fetch", fetchMock);
 
