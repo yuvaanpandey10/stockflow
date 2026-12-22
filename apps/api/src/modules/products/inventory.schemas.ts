@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const productIdSchema = z.string().uuid();
+
 export const adjustStockSchema = z.object({
   quantityDelta: z
     .number()
