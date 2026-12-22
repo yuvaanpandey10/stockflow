@@ -36,43 +36,42 @@ function setSessionCookie(
 // Rate limiting is applied only to credential-submission endpoints.
 
 router.post("/register", authLimiter, async (req, res, next) => {
-    const parsed = registerSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid registration details.",
-        errors: parsed.error.flatten().fieldErrors,
-      });
-      return;
-    }
-    try {
-      const result = await registerUser(parsed.data);
-      setSessionCookie(res, result.token, result.expiresAt);
-      res.status(201).json({ success: true, user: result.user });
-    } catch (error) {
-      next(error);
-    }
+  const parsed = registerSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid registration details.",
+      errors: parsed.error.flatten().fieldErrors,
+    });
+    return;
+  }
+  try {
+    const result = await registerUser(parsed.data);
+    setSessionCookie(res, result.token, result.expiresAt);
+    res.status(201).json({ success: true, user: result.user });
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.post("/login", authLimiter, async (req, res, next) => {
-    const parsed = loginSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid email or password.",
-      });
-      return;
-    }
-    try {
-      const previousToken = readSessionToken(req.headers.cookie);
-      const result = await loginUser(parsed.data, previousToken);
-      setSessionCookie(res, result.token, result.expiresAt);
-      res.status(200).json({ success: true, user: result.user });
-    } catch (error) {
-      next(error);
-    }
-  },
-);
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid email or password.",
+    });
+    return;
+  }
+  try {
+    const previousToken = readSessionToken(req.headers.cookie);
+    const result = await loginUser(parsed.data, previousToken);
+    setSessionCookie(res, result.token, result.expiresAt);
+    res.status(200).json({ success: true, user: result.user });
+  } catch (error) {
+    next(error);
+  }
+});
 
 router.get("/me", requireAuthentication, (req, res) => {
   res.status(200).json({ success: true, user: req.authUser });
