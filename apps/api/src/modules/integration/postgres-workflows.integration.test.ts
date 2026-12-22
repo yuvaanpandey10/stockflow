@@ -20,11 +20,11 @@ const describeWithDatabase =
   process.env.RUN_DB_INTEGRATION === "true" ? describe : describe.skip;
 
 describeWithDatabase("PostgreSQL workflow integration", () => {
-  let userId: string;
-  let organizationAId: string;
-  let organizationBId: string;
-  let productAId: string;
-  let concurrentProductId: string;
+  let userId = "";
+  let organizationAId = "";
+  let organizationBId = "";
+  let productAId = "";
+  let concurrentProductId = "";
 
   beforeAll(async () => {
     const [user] = await db
