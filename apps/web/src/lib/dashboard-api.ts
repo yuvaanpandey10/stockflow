@@ -31,7 +31,10 @@ export const dashboardApi = {
         credentials: "include",
       });
     } catch {
-      throw new ProductApiError("Unable to reach StockFlow. Check your connection and try again.", 0);
+      throw new ProductApiError(
+        "Unable to reach StockFlow. Check your connection and try again.",
+        0,
+      );
     }
 
     const payload = (await response.json().catch(() => null)) as {
@@ -41,7 +44,9 @@ export const dashboardApi = {
 
     if (!response.ok || !payload?.dashboard) {
       throw new ProductApiError(
-        typeof payload?.message === "string" ? payload.message : "Unable to load dashboard metrics.",
+        typeof payload?.message === "string"
+          ? payload.message
+          : "Unable to load dashboard metrics.",
         response.status,
       );
     }
