@@ -32,13 +32,9 @@ test(
     await page.getByLabel("Currency code").fill("NPR");
     await page.getByLabel("Timezone").fill("Asia/Kathmandu");
     await page.getByRole("button", { name: "Create shop" }).click();
-    await expect(
-      page.getByRole("link", { name: "Products" }),
-    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Products" })).toBeVisible();
     await page.getByRole("link", { name: "Products" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Products" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();
     await page.getByLabel("Product name").fill(productName);
     await page.getByLabel(/SKU/).fill(sku);
     await page.getByLabel("Unit").fill("each");
@@ -48,16 +44,12 @@ test(
     await page.getByLabel("Low-stock alert at").fill("2");
     await page.getByRole("button", { name: "Add product" }).click();
 
-    const productRow = page
-      .getByRole("row")
-      .filter({ hasText: productName });
+    const productRow = page.getByRole("row").filter({ hasText: productName });
     await expect(productRow).toBeVisible();
     await expect(productRow).toContainText("10");
 
     await page.getByRole("link", { name: "Inventory" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Inventory" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
     await page.getByRole("button", { name: new RegExp(productName) }).click();
     await page.getByLabel(/Quantity change/).fill("5");
     await page.getByLabel("Reason").fill("E2E stock receipt");
@@ -69,9 +61,7 @@ test(
     await expect(
       page.getByRole("heading", { name: "Sales & checkout" }),
     ).toBeVisible();
-    const productCard = page
-      .locator("article")
-      .filter({ hasText: productName });
+    const productCard = page.locator("article").filter({ hasText: productName });
     await expect(productCard).toBeVisible();
     await productCard.getByRole("button", { name: "Add" }).click();
     await page.getByRole("button", { name: "Complete sale" }).click();
