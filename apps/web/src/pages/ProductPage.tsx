@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useState,
-  type FormEvent,
-} from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import {
   ProductApiError,
@@ -303,8 +298,7 @@ function ProductPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {products.map((product) => {
-                  const low =
-                    product.onHandQuantity <= product.reorderLevel;
+                  const low = product.onHandQuantity <= product.reorderLevel;
                   return (
                     <tr className="hover:bg-slate-50/70" key={product.id}>
                       <td className="px-5 py-4">
