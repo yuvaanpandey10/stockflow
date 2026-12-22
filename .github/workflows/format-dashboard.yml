@@ -1,9 +1,9 @@
 name: Temporary dashboard formatter
 
 on:
-  push:
+  pull_request:
     branches:
-      - feat/dashboard-analytics
+      - main
     paths:
       - .github/workflows/format-dashboard.yml
 
