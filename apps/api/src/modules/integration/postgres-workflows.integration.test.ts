@@ -627,7 +627,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     await db.delete(users).where(eq(users.id, userId));
   });
 
-  it("keeps login failures indistinguishable for unknown, invalid, and inactive accounts", async () => {
+  it("uses the same login error for unknown, wrong-password, and inactive accounts", async () => {
     const email = `account-check-${randomUUID()}@example.test`;
     const password = "Strong-Integration-Password-42!";
     const origin = env.CLIENT_URL;
