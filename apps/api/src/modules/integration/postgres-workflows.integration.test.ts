@@ -607,7 +607,8 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .send({ email, password });
     expect(login.status).toBe(200);
 
-    const rotatedCookie = login.headers["set-cookie"]?.[0]?.split(";")[0];
+    const rotatedCookie =
+      login.headers["set-cookie"]?.[0]?.split(";")[0];
     if (!rotatedCookie) {
       throw new Error("Login did not issue a rotated session cookie.");
     }
