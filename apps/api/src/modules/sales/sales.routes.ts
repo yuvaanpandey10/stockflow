@@ -46,8 +46,14 @@ router.post("/", async (req, res, next) => {
   }
 
   const idempotencyKey = req.get("Idempotency-Key");
-  if (idempotencyKey !== undefined && !/^[\\x21-\\x7E]{1,255}$/.test(idempotencyKey)) {
-    res.status(400).json({ success: false, message: "Invalid Idempotency-Key header." });
+  if (
+    idempotencyKey !== undefined &&
+    !/^[\x21-\x7E]{1,255}$/.test(idempotencyKey)
+  ) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid Idempotency-Key header.",
+    });
     return;
   }
 
