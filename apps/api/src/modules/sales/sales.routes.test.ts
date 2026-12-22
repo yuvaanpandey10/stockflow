@@ -96,7 +96,18 @@ describe("sales routes", () => {
     expect(response.status).toBe(201);
     expect(createSale).toHaveBeenCalledWith("organization-1", "user-1", {
       items: [{ productId, quantity: 2 }],
-    });
+    }, undefined);
+  });
+
+  it("passes an idempotency key to checkout", async () => {
+    vi.mocked(createSale).mockResolvedValue({ id: saleId, items: [] } as any);
+    const response = await post("/api/v1/sales")
+      .set("Idempotency-Key", "checkout-attempt-123")
+      .send({ items: [{ productId, quantity: 1 }] });
+    expect(response.status).toBe(201);
+    expect(createSale).toHaveBeenCalledWith("organization-1", "user-1", {
+      items: [{ productId, quantity: 1 }],
+    }, "checkout-attempt-123");
   });
 
   it("allows staff to record sales", async () => {
@@ -115,7 +126,7 @@ describe("sales routes", () => {
     expect(response.status).toBe(201);
     expect(createSale).toHaveBeenCalledWith("organization-1", "user-1", {
       items: [{ productId, quantity: 1 }],
-    });
+    }, undefined);
   });
 
   it("lists and reads sales in the active shop", async () => {
