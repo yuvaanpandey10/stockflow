@@ -16,9 +16,7 @@ export async function getDashboardSummary(
 ) {
   const todayStart = utcDayStart(now);
   const tomorrowStart = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
-  const trendStart = new Date(
-    todayStart.getTime() - 6 * 24 * 60 * 60 * 1000,
-  );
+  const trendStart = new Date(todayStart.getTime() - 6 * 24 * 60 * 60 * 1000);
 
   const [productSummary] = await db
     .select({
@@ -72,12 +70,8 @@ export async function getDashboardSummary(
         lt(sales.createdAt, tomorrowStart),
       ),
     )
-    .groupBy(
-      sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`,
-    )
-    .orderBy(
-      sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`,
-    );
+    .groupBy(sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`)
+    .orderBy(sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`);
 
   const recentSales = await db
     .select({

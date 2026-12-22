@@ -28,9 +28,7 @@ function OverviewPage() {
       setData(await dashboardApi.get(activeOrganization.id));
     } catch (caught) {
       setError(
-        caught instanceof Error
-          ? caught.message
-          : "Unable to load dashboard.",
+        caught instanceof Error ? caught.message : "Unable to load dashboard.",
       );
     } finally {
       setLoading(false);
@@ -67,9 +65,7 @@ function OverviewPage() {
 
   return (
     <div className="space-y-8">
-      <section
-        className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"
-      >
+      <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <p className="text-sm font-medium text-indigo-700">
             YOUR BUSINESS, IN VIEW
@@ -130,12 +126,8 @@ function OverviewPage() {
         ))}
       </section>
 
-      <section
-        className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]"
-      >
-        <article
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-        >
+      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
+        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-semibold text-slate-950">
@@ -200,9 +192,7 @@ function OverviewPage() {
           )}
         </article>
 
-        <article
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-        >
+        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-semibold text-slate-950">Recent sales</h2>
             <Link

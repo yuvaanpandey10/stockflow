@@ -372,7 +372,10 @@ export default function SalesPage() {
                         {new Date(sale.createdAt).toLocaleString()}
                       </td>
                       <td className="px-5 py-4 text-slate-600">
-                        {sale.items.reduce((sum, item) => sum + item.quantity, 0)}{" "}
+                        {sale.items.reduce(
+                          (sum, item) => sum + item.quantity,
+                          0,
+                        )}{" "}
                         units
                       </td>
                       <td className="px-5 py-4 text-slate-600">
