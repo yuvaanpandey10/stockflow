@@ -383,9 +383,7 @@ export default function SalesPage() {
                       </td>
                     </tr>
                     {expandedSaleId === sale.id && (
-                      <tr
-                        id={`sale-details-${sale.id}`}
-                      >
+                      <tr id={`sale-details-${sale.id}`}>
                         <td colSpan={5} className="bg-slate-50 px-5 py-4">
                           <div className="space-y-2">
                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
