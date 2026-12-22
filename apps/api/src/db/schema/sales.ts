@@ -11,30 +11,47 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
-import { organizations } from "./organizations.js";
 import { memberships } from "./memberships.js";
+import { organizations } from "./organizations.js";
 import { products } from "./products.js";
 
 export const sales = pgTable(
   "sales",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    organizationId: uuid("organization_id").notNull().references(() => organizations.id, { onDelete: "restrict" }),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "restrict" }),
     createdByUserId: uuid("created_by_user_id").notNull(),
     currencyCode: varchar("currency_code", { length: 3 }).notNull(),
     totalMinor: bigint("total_minor", { mode: "number" }).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (table) => [
-    unique("sales_organization_id_unique").on(table.organizationId, table.id),
-    index("sales_organization_created_idx").on(table.organizationId, table.createdAt, table.id),
+    unique("sales_organization_id_unique").on(
+      table.organizationId,
+      table.id,
+    ),
+    index("sales_organization_created_idx").on(
+      table.organizationId,
+      table.createdAt,
+      table.id,
+    ),
     foreignKey({
       name: "sales_organization_creator_fk",
       columns: [table.organizationId, table.createdByUserId],
       foreignColumns: [memberships.organizationId, memberships.userId],
     }).onDelete("restrict"),
-    check("sales_total_range_chk", sql`${table.totalMinor} >= 0 AND ${table.totalMinor} <= 9007199254740991`),
-    check("sales_currency_format_chk", sql`char_length(${table.currencyCode}) = 3 AND ${table.currencyCode} = upper(${table.currencyCode})`),
+    check(
+      "sales_total_range_chk",
+      sql`${table.totalMinor} >= 0 AND ${table.totalMinor} <= 9007199254740991`,
+    ),
+    check(
+      "sales_currency_format_chk",
+      sql`char_length(${table.currencyCode}) = 3 AND ${table.currencyCode} = upper(${table.currencyCode})`,
+    ),
   ],
 );
 
@@ -53,8 +70,14 @@ export const saleItems = pgTable(
     lineTotalMinor: bigint("line_total_minor", { mode: "number" }).notNull(),
   },
   (table) => [
-    index("sale_items_organization_sale_idx").on(table.organizationId, table.saleId),
-    index("sale_items_organization_product_idx").on(table.organizationId, table.productId),
+    index("sale_items_organization_sale_idx").on(
+      table.organizationId,
+      table.saleId,
+    ),
+    index("sale_items_organization_product_idx").on(
+      table.organizationId,
+      table.productId,
+    ),
     foreignKey({
       name: "sale_items_organization_sale_fk",
       columns: [table.organizationId, table.saleId],
@@ -65,8 +88,17 @@ export const saleItems = pgTable(
       columns: [table.organizationId, table.productId],
       foreignColumns: [products.organizationId, products.id],
     }).onDelete("restrict"),
-    check("sale_items_quantity_positive_chk", sql`${table.quantity} > 0`),
-    check("sale_items_unit_price_range_chk", sql`${table.unitPriceMinor} >= 0 AND ${table.unitPriceMinor} <= 9007199254740991`),
-    check("sale_items_line_total_range_chk", sql`${table.lineTotalMinor} >= 0 AND ${table.lineTotalMinor} <= 9007199254740991`),
+    check(
+      "sale_items_quantity_positive_chk",
+      sql`${table.quantity} > 0`,
+    ),
+    check(
+      "sale_items_unit_price_range_chk",
+      sql`${table.unitPriceMinor} >= 0 AND ${table.unitPriceMinor} <= 9007199254740991`,
+    ),
+    check(
+      "sale_items_line_total_range_chk",
+      sql`${table.lineTotalMinor} >= 0 AND ${table.lineTotalMinor} <= 9007199254740991`,
+    ),
   ],
 );
