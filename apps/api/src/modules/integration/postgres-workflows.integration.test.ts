@@ -199,6 +199,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     const sale = await createSale(organizationAId, userId, {
       items: [{ productId: product.id, quantity: 1 }],
     });
+    if (!sale) throw new Error("Integration sale fixture was not created.");
 
     await expect(getSale(organizationBId, sale.id)).rejects.toMatchObject({
       statusCode: 404,
@@ -262,6 +263,9 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     const input = { items: [{ productId: product.id, quantity: 2 }] };
     const first = await createSale(organizationAId, userId, input, key);
     const replay = await createSale(organizationAId, userId, input, key);
+    if (!first || !replay) {
+      throw new Error("Idempotent checkout fixture was not created.");
+    }
     expect(replay.id).toBe(first.id);
     expect(replay.totalMinor).toBe(first.totalMinor);
     const after = (await listProducts(organizationAId)).find(
