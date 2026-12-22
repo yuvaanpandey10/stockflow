@@ -115,8 +115,9 @@ describe("sales routes", () => {
       new AppError("Not enough stock.", 409),
     );
 
-    const response = await post("/api/v1/sales")
-      .send({ items: [{ productId, quantity: 2 }] });
+    const response = await post("/api/v1/sales").send({
+      items: [{ productId, quantity: 2 }],
+    });
 
     expect(response.status).toBe(409);
   });
