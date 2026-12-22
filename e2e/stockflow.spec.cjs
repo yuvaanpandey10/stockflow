@@ -30,8 +30,10 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByLabel("Currency code").fill("NPR");
   await page.getByLabel("Timezone").fill("Asia/Kathmandu");
   await page.getByRole("button", { name: "Create shop" }).click();
-
-  await page.goto("/products");
+  await expect(
+    page.getByRole("link", { name: "Products" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Products" }).click();
   await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();
   await page.getByLabel("Product name").fill(productName);
   await page.getByLabel(/SKU/).fill(sku);
