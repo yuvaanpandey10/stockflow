@@ -10,6 +10,25 @@ jobs:
   api:
     name: API checks
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://stockflow:stockflow@127.0.0.1:5432/stockflow
+      SESSION_SECRET: stockflow-ci-test-session-secret-at-least-32-bytes
+      RUN_DB_INTEGRATION: "true"
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: stockflow
+          POSTGRES_USER: stockflow
+          POSTGRES_PASSWORD: stockflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U stockflow -d stockflow"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: Checkout repository
@@ -32,11 +51,11 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
+      - name: Apply database migrations
+        run: pnpm --filter @stockflow/api db:migrate
+
       - name: Run API tests
         run: pnpm --filter @stockflow/api test
-        env:
-          DATABASE_URL: postgres://stockflow:stockflow@127.0.0.1:5432/stockflow
-          SESSION_SECRET: stockflow-ci-test-session-secret-at-least-32-bytes
 
       - name: Build API
         run: pnpm --filter @stockflow/api build
