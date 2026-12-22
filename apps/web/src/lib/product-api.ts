@@ -86,7 +86,12 @@ async function request<T>(
 
 export type StockMovement = {
   id: string;
-  type: "opening_balance" | "receipt" | "sale" | "adjustment" | "sale_reversal";
+  type:
+    | "opening_balance"
+    | "receipt"
+    | "sale"
+    | "adjustment"
+    | "sale_reversal";
   quantityDelta: number;
   quantityAfter: number;
   reason: string | null;
@@ -96,7 +101,10 @@ export type StockMovement = {
 };
 
 export type AdjustStockInput = { quantityDelta: number; reason: string };
-export type AdjustedProduct = Pick<Product, "id" | "name" | "onHandQuantity" | "reorderLevel">;
+export type AdjustedProduct = Pick<
+  Product,
+  "id" | "name" | "onHandQuantity" | "reorderLevel"
+>;
 
 export const productApi = {
   async list(organizationId: string): Promise<Product[]> {
@@ -119,18 +127,29 @@ export const productApi = {
     return result.product;
   },
 
-  async movements(organizationId: string, productId: string): Promise<StockMovement[]> {
-    const result = await request<{ success: boolean; movements: StockMovement[] }>(
-      `/${productId}/movements`, organizationId,
-    );
+  async movements(
+    organizationId: string,
+    productId: string,
+  ): Promise<StockMovement[]> {
+    const result = await request<{
+      success: boolean;
+      movements: StockMovement[];
+    }>(`/${productId}/movements`, organizationId);
     return result.movements;
   },
 
-  async adjustStock(organizationId: string, productId: string, input: AdjustStockInput): Promise<AdjustedProduct> {
-    const result = await request<{ success: boolean; product: AdjustedProduct }>(
-      `/${productId}/adjustments`, organizationId,
-      { method: "POST", body: JSON.stringify(input) },
-    );
+  async adjustStock(
+    organizationId: string,
+    productId: string,
+    input: AdjustStockInput,
+  ): Promise<AdjustedProduct> {
+    const result = await request<{
+      success: boolean;
+      product: AdjustedProduct;
+    }>(`/${productId}/adjustments`, organizationId, {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
     return result.product;
   },
 };
