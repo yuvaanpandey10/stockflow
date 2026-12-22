@@ -594,7 +594,8 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(registration.status).toBe(201);
 
     const userId = registration.body.user.id as string;
-    const originalCookie = registration.headers["set-cookie"]?.[0]?.split(";")[0];
+    const originalCookie =
+      registration.headers["set-cookie"]?.[0]?.split(";")[0];
     if (!originalCookie) {
       throw new Error("Registration did not issue a session cookie.");
     }
