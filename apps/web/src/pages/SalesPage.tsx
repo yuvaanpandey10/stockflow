@@ -158,7 +158,9 @@ export default function SalesPage() {
         <p className="text-sm font-medium text-indigo-700">
           SALES MANAGEMENT
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+        <h1
+          className="mt-2 text-3xl font-semibold tracking-tight text-slate-950"
+        >
           Sales & checkout
         </h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -222,7 +224,9 @@ export default function SalesPage() {
                   className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
                 >
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-semibold text-slate-900">
+                    <h3
+                      className="truncate text-sm font-semibold text-slate-900"
+                    >
                       {product.name}
                     </h3>
                     <p className="mt-1 text-xs text-slate-500">
@@ -266,7 +270,9 @@ export default function SalesPage() {
                     <p className="text-sm font-medium text-slate-800">
                       {line.product.name}
                     </p>
-                    <p className="text-sm font-semibold tabular-nums text-slate-900">
+                    <p
+                      className="text-sm font-semibold tabular-nums text-slate-900"
+                    >
                       {money(
                         line.product.sellingPriceMinor * line.quantity,
                         currency,
@@ -288,7 +294,9 @@ export default function SalesPage() {
                       >
                         −
                       </button>
-                      <span className="min-w-5 text-center text-sm tabular-nums">
+                      <span
+                        className="min-w-5 text-center text-sm tabular-nums"
+                      >
                         {line.quantity}
                       </span>
                       <button
@@ -318,7 +326,9 @@ export default function SalesPage() {
           <div className="mt-4 border-t border-slate-200 pt-4">
             <div className="flex items-center justify-between text-sm">
               <span className="font-medium text-slate-600">Total</span>
-              <span className="text-xl font-semibold tabular-nums text-slate-950">
+              <span
+                className="text-xl font-semibold tabular-nums text-slate-950"
+              >
                 {money(totalMinor, currency)}
               </span>
             </div>
@@ -379,7 +389,9 @@ export default function SalesPage() {
                     <td className="px-5 py-4 text-slate-600">
                       {sale.createdByFirstName} {sale.createdByLastName}
                     </td>
-                    <td className="px-5 py-4 text-right font-semibold tabular-nums text-slate-900">
+                    <td
+                      className="px-5 py-4 text-right font-semibold tabular-nums text-slate-900"
+                    >
                       {money(sale.totalMinor, sale.currencyCode)}
                     </td>
                   </tr>
