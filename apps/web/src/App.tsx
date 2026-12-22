@@ -103,7 +103,9 @@ function DashboardLayout() {
               }
               to="/products"
             >
-              <span aria-hidden="true" className="text-base">\n                ▦\n              </span>
+              <span aria-hidden="true" className="text-base">
+                ▦
+              </span>
               Products
             </NavLink>
             {[
@@ -220,7 +222,11 @@ function DashboardLayout() {
         )}
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
-          {location.pathname === "/products" ? (\n            <ProductPage />\n          ) : (\n            <OverviewPage />\n          )}
+          {location.pathname === "/products" ? (
+            <ProductPage />
+          ) : (
+            <OverviewPage />
+          )}
         </main>
 
         <footer className="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-400 sm:px-8">
