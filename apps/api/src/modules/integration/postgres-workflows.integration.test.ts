@@ -437,6 +437,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .set("Cookie", `${env.SESSION_COOKIE_NAME}=${expiredToken}`);
     expect(expired.status).toBe(401);
   });
+
   it("enforces staff permissions and immediately revokes suspended shop access", async () => {
     const [staff] = await db
       .insert(users)
