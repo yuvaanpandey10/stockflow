@@ -73,9 +73,7 @@ export function ActiveOrganizationProvider({
       });
     } catch (caught) {
       setError(
-        caught instanceof Error
-          ? caught.message
-          : "Unable to load your shops.",
+        caught instanceof Error ? caught.message : "Unable to load your shops.",
       );
     } finally {
       setLoading(false);
@@ -94,7 +92,11 @@ export function ActiveOrganizationProvider({
 
   const selectOrganization = useCallback(
     (organizationId: string) => {
-      if (!organizations.some((organization) => organization.id === organizationId)) {
+      if (
+        !organizations.some(
+          (organization) => organization.id === organizationId,
+        )
+      ) {
         return;
       }
       setSelectedId(organizationId);
@@ -104,7 +106,8 @@ export function ActiveOrganizationProvider({
   );
 
   const activeOrganization =
-    organizations.find((organization) => organization.id === selectedId) ?? null;
+    organizations.find((organization) => organization.id === selectedId) ??
+    null;
 
   const value = useMemo(
     () => ({

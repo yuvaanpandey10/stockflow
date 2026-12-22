@@ -151,10 +151,15 @@ function DashboardLayout() {
                 </label>
               )}
               {organizationsLoading && (
-                <span className="hidden text-xs text-slate-400 md:inline">Loading shops…</span>
+                <span className="hidden text-xs text-slate-400 md:inline">
+                  Loading shops…
+                </span>
               )}
               {organizationsError && (
-                <span className="hidden max-w-40 truncate text-xs text-rose-600 md:inline" role="status">
+                <span
+                  className="hidden max-w-40 truncate text-xs text-rose-600 md:inline"
+                  role="status"
+                >
                   Shop list unavailable
                 </span>
               )}
