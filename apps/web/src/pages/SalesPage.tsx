@@ -383,7 +383,9 @@ export default function SalesPage() {
                       </td>
                     </tr>
                     {expandedSaleId === sale.id && (
-                      <tr id={`sale-details-${sale.id}`}>
+                      <tr
+                        id={`sale-details-${sale.id}`}
+                      >
                         <td colSpan={5} className="bg-slate-50 px-5 py-4">
                           <div className="space-y-2">
                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -402,11 +404,17 @@ export default function SalesPage() {
                                     <p className="mt-1 text-xs text-slate-500">
                                       {item.sku ?? "No SKU"} · {item.quantity}{" "}
                                       {item.unit} ×{" "}
-                                      {money(item.unitPriceMinor, sale.currencyCode)}
+                                      {money(
+                                        item.unitPriceMinor,
+                                        sale.currencyCode,
+                                      )}
                                     </p>
                                   </div>
                                   <p className="font-semibold tabular-nums text-slate-900">
-                                    {money(item.lineTotalMinor, sale.currencyCode)}
+                                    {money(
+                                      item.lineTotalMinor,
+                                      sale.currencyCode,
+                                    )}
                                   </p>
                                 </div>
                               ))}
