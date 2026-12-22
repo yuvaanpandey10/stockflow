@@ -48,7 +48,10 @@ export default function SalesPage() {
   }, [activeOrganization]);
 
   useEffect(() => {
+    setProducts([]);
+    setSales([]);
     setCart([]);
+    setError(null);
     setSuccess(null);
     void refresh();
   }, [refresh]);
@@ -74,6 +77,7 @@ export default function SalesPage() {
       sum + line.product.sellingPriceMinor * line.quantity,
     0,
   );
+  const totalIsSafe = Number.isSafeInteger(totalMinor);
   const currency = activeOrganization?.currencyCode ?? "USD";
 
   function add(product: Product) {
@@ -321,7 +325,7 @@ export default function SalesPage() {
             <button
               type="button"
               onClick={() => void checkout()}
-              disabled={checkingOut || cartLines.length === 0}
+              disabled={checkingOut || cartLines.length === 0 || !totalIsSafe}
               className="mt-4 min-h-12 w-full rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
             >
               {checkingOut ? "Processing sale…" : "Complete sale"}
