@@ -1,4 +1,4 @@
-﻿name: StockFlow CI
+name: StockFlow CI
 
 on:
   pull_request:
@@ -37,3 +37,6 @@ jobs:
 
       - name: Build API
         run: pnpm --filter @stockflow/api build
+
+      - name: Build web application
+        run: pnpm --filter @stockflow/web build
