@@ -1,0 +1,215 @@
+# StockFlow HTTP API reference
+
+- **Base URL (local):** `http://localhost:4000`
+- **API prefix:** `/api/v1`
+- **Format:** JSON request/response bodies unless noted otherwise
+- **Authentication:** server-side session cookie
+- **Status:** describes the routes currently implemented in `apps/api/src`; it is not a generated OpenAPI specification.
+
+## Request conventions
+
+### Session authentication
+
+Register or log in first. A successful response sets an HttpOnly session cookie:
+
+- Local development: `stockflow_session`
+- Production: `__Host-stockflow_session` (Secure, host-only cookie)
+
+Send the cookie on subsequent authenticated requests. The browser client uses credentialed requests. The API does not accept a client-supplied user ID as authentication.
+
+Credential submission is rate-limited. Registration and login bodies are validated before persistence is accessed.
+
+### Shop selection and tenant authorization
+
+Every endpoint under products, sales, dashboard, and reports requires:
+
+```http
+X-Organization-Id: <organization UUID>
+```
+
+This header selects the shop; it does **not** grant access. The API checks that the signed-in user has an active membership in an active organization on every request. Missing or malformed headers return `400`; missing authentication returns `401`; inactive or unauthorized membership returns `403`.
+
+Organization listing and creation are user-scoped and do not require this header.
+
+### Mutating requests
+
+POST and PATCH requests under `/api/v1` must include an `Origin` matching the configured `CLIENT_URL`. An untrusted or missing Origin is rejected with `403`. Send JSON with `Content-Type: application/json`.
+
+### Money and quantities
+
+- Prices and totals are integer minor units (for example, 12500 means 125.00 in a two-decimal currency; currency-specific display rules belong to the client).
+- Stock and sale quantities are whole numbers.
+- The API calculates sale prices from the current server-side product records. Do not send prices in checkout payloads.
+
+## Endpoints
+
+### Health
+
+| Method | Path | Authentication | Description |
+| --- | --- | --- | --- |
+| GET | `/api/health` | Public | Process liveness |
+| GET | `/api/health/ready` | Public | Database readiness; returns `503` if the database is unavailable |
+
+### Authentication
+
+| Method | Path | Authentication | Success |
+| --- | --- | --- | --- |
+| POST | `/api/v1/auth/register` | Public, rate-limited | `201`; creates account and starts a session |
+| POST | `/api/v1/auth/login` | Public, rate-limited | `200`; starts/rotates a session |
+| GET | `/api/v1/auth/me` | Session | `200`; returns the current user |
+| POST | `/api/v1/auth/logout` | Session optional | `200`; revokes the current session when present and clears the cookie |
+
+Register body:
+
+```json
+{
+  "email": "owner@example.com",
+  "password": "at-least-12-characters",
+  "firstName": "Shop",
+  "lastName": "Owner"
+}
+```
+
+Login body:
+
+```json
+{
+  "email": "owner@example.com",
+  "password": "your-password"
+}
+```
+
+### Organizations (shops)
+
+| Method | Path | Authentication | Description |
+| --- | --- | --- | --- |
+| GET | `/api/v1/organizations` | Session | Lists organizations where the user has membership |
+| POST | `/api/v1/organizations` | Session | Creates an organization and its initial owner membership |
+
+Create body:
+
+```json
+{
+  "name": "My Shop",
+  "slug": "my-shop",
+  "currencyCode": "NPR",
+  "timezone": "Asia/Kathmandu"
+}
+```
+
+`currencyCode` defaults to `USD`; `timezone` defaults to `UTC`. The slug is normalized to lowercase and must contain lowercase letters/numbers separated by single hyphens.
+
+### Products and inventory
+
+All endpoints in this section require a session and `X-Organization-Id`.
+
+| Method | Path | Role | Description |
+| --- | --- | --- | --- |
+| GET | `/api/v1/products` | Any active member | Lists products for the selected shop |
+| POST | `/api/v1/products` | Owner, admin, manager | Creates a product, optionally with opening stock |
+| PATCH | `/api/v1/products/:productId` | Owner, admin, manager | Updates supplied product fields |
+| GET | `/api/v1/products/:productId/movements` | Any active member | Lists a product's stock movement history |
+| POST | `/api/v1/products/:productId/adjustments` | Owner, admin, manager | Records a stock adjustment with a reason |
+
+Create product body:
+
+```json
+{
+  "name": "Green Tea",
+  "sku": "GT-01",
+  "description": "Loose-leaf green tea",
+  "sellingPriceMinor": 12500,
+  "costPriceMinor": 7500,
+  "unit": "each",
+  "openingQuantity": 10,
+  "reorderLevel": 2
+}
+```
+
+Required fields are `name` and `sellingPriceMinor`. `sku`, `description`, and `costPriceMinor` may be omitted; `unit`, `openingQuantity`, and `reorderLevel` default to `each`, `0`, and `0`.
+
+Update product accepts one or more of: `name`, `sku`, `description`, `sellingPriceMinor`, `costPriceMinor`, `unit`, and `reorderLevel`. At least one field is required. Product IDs are UUIDs.
+
+Stock adjustment body:
+
+```json
+{
+  "quantityDelta": 5,
+  "reason": "Supplier delivery"
+}
+```
+
+The delta must be a non-zero integer. A negative adjustment that would make stock negative is rejected with `409`.
+
+### Sales
+
+All endpoints require a session and `X-Organization-Id`. Staff and higher roles can record sales.
+
+| Method | Path | Role | Description |
+| --- | --- | --- | --- |
+| GET | `/api/v1/sales` | Any active member | Lists up to the latest 100 sales for the shop |
+| GET | `/api/v1/sales/:saleId` | Any active member | Reads one sale and its item snapshots |
+| POST | `/api/v1/sales` | Any active member | Creates a sale and deducts stock transactionally |
+
+Create sale body:
+
+```json
+{
+  "items": [
+    {
+      "productId": "11111111-1111-4111-8111-111111111111",
+      "quantity": 2
+    }
+  ]
+}
+```
+
+The cart must contain 1–100 unique product IDs, each with a positive integer quantity. Client-supplied prices or additional item properties are rejected. The API locks products, checks available stock, snapshots product/price details, deducts balances, and records stock movements in one database transaction. Insufficient stock or unavailable products return a conflict/not-found response.
+
+**Current limitation:** the implemented checkout route does not yet accept an idempotency key or replay a previous checkout response. Clients should not automatically retry an ambiguous checkout result; idempotent checkout is tracked as production-hardening work.
+
+### Dashboard and reports
+
+All endpoints require a session and `X-Organization-Id`.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/v1/dashboard` | Shop-scoped summary, sales trend, and recent sales |
+| GET | `/api/v1/reports?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD` | Shop-scoped report for an inclusive date range |
+| GET | `/api/v1/reports/sales.csv?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD` | CSV export for the same date range |
+
+Report dates must be real calendar dates, start must not be after end, and the range may span at most 367 inclusive days. Invalid ranges return `400`.
+
+## Error responses
+
+Errors use a JSON object with `success: false` and a human-readable `message`. Validation errors may include an `errors` object keyed by field. API errors include the request ID where provided by the request-context/error middleware.
+
+Common status codes:
+
+| Status | Meaning |
+| --- | --- |
+| 400 | Invalid JSON input, UUID, shop header, or report range |
+| 401 | Session is missing, invalid, expired, or revoked |
+| 403 | Origin is not trusted or the user lacks active shop access/role |
+| 404 | Requested resource does not exist in the active shop |
+| 409 | Business conflict such as duplicate shop slug or insufficient stock |
+| 429 | Authentication rate limit exceeded |
+| 500 | Unexpected server error; use the request ID when contacting an operator |
+| 503 | Readiness check cannot reach a required dependency |
+
+## Example: list products
+
+After obtaining a session cookie and organization UUID:
+
+```bash
+curl --include \
+  --cookie "stockflow_session=<session-token>" \
+  --header "X-Organization-Id: <organization-uuid>" \
+  http://localhost:4000/api/v1/products
+```
+
+For browser clients, use credentialed fetch requests and let the browser manage the HttpOnly cookie. Do not read the session cookie from JavaScript.
+
+## Scope and omissions
+
+This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API does not expose category management, member invitations/management, product archive/delete, sale cancellation, password reset, or email verification routes. An OpenAPI document and generated client types have not yet been added.
