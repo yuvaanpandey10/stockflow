@@ -228,7 +228,7 @@ For the portfolio release, success means:
 ## 12. Open questions to resolve during implementation
 
 1. Email verification and password reset provider for the deployed demo.
-2. Whether staff may create products or make stock adjustments; default MVP policy is restricted.
+2. Whether to add shop-configurable overrides for the default staff restrictions on product creation and stock adjustments.
 3. Whether order cancellation is allowed to staff or owner only; default owner-only.
 4. Hosting provider and production database backup strategy.
 5. Whether to support a demo login or short-lived reviewer invitation.
