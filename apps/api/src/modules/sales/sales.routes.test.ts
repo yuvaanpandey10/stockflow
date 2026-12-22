@@ -71,8 +71,8 @@ describe("sales routes", () => {
   it("rejects empty carts and client-supplied prices", async () => {
     const empty = await post("/api/v1/sales").send({ items: [] });
     const tampered = await post("/api/v1/sales").send({
-        items: [{ productId, quantity: 1, unitPriceMinor: 1 }],
-      });
+      items: [{ productId, quantity: 1, unitPriceMinor: 1 }],
+    });
 
     expect(empty.status).toBe(400);
     expect(tampered.status).toBe(400);
@@ -88,8 +88,8 @@ describe("sales routes", () => {
     } as any);
 
     const response = await post("/api/v1/sales").send({
-        items: [{ productId, quantity: 2 }],
-      });
+      items: [{ productId, quantity: 2 }],
+    });
 
     expect(response.status).toBe(201);
     expect(createSale).toHaveBeenCalledWith("organization-1", "user-1", {
