@@ -92,7 +92,8 @@ describe("product routes", () => {
     expect(createProduct).not.toHaveBeenCalled();
   });
 
-  it("lists products for the verified active shop", async () => {
+  it("allows staff to view products for the active shop", async () => {
+    authState.role = "staff";
     vi.mocked(listProducts).mockResolvedValue([]);
     const response = await request(app).get("/api/v1/products");
     expect(response.status).toBe(200);
