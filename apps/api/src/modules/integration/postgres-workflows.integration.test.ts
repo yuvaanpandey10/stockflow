@@ -116,52 +116,46 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(await listSales(organizationBId)).toHaveLength(0);
   });
 
-  it(
-    "keeps stock balances, movements, and sale snapshots consistent",
-    async () => {
-      const adjustment = await adjustProductStock(
-        organizationAId,
-        productAId,
-        userId,
-        { quantityDelta: 5, reason: "Integration stock receipt" },
-      );
-      expect(adjustment.product.onHandQuantity).toBe(15);
-      expect(adjustment.movement.quantityAfter).toBe(15);
+  it("keeps stock balances, movements, and sale snapshots consistent", async () => {
+    const adjustment = await adjustProductStock(
+      organizationAId,
+      productAId,
+      userId,
+      { quantityDelta: 5, reason: "Integration stock receipt" },
+    );
+    expect(adjustment.product.onHandQuantity).toBe(15);
+    expect(adjustment.movement.quantityAfter).toBe(15);
 
-      const sale = await createSale(organizationAId, userId, {
-        items: [{ productId: productAId, quantity: 4 }],
-      });
+    const sale = await createSale(organizationAId, userId, {
+      items: [{ productId: productAId, quantity: 4 }],
+    });
 
-      expect(sale.currencyCode).toBe("NPR");
-      expect(sale.totalMinor).toBe(10000);
-      expect(sale.items).toHaveLength(1);
-      expect(sale.items[0]).toMatchObject({
-        productId: productAId,
-        productName: "Integration Widget",
-        quantity: 4,
-        unitPriceMinor: 2500,
-        lineTotalMinor: 10000,
-      });
+    expect(sale.currencyCode).toBe("NPR");
+    expect(sale.totalMinor).toBe(10000);
+    expect(sale.items).toHaveLength(1);
+    expect(sale.items[0]).toMatchObject({
+      productId: productAId,
+      productName: "Integration Widget",
+      quantity: 4,
+      unitPriceMinor: 2500,
+      lineTotalMinor: 10000,
+    });
 
-      const [product] = await listProducts(organizationAId);
-      expect(product.onHandQuantity).toBe(11);
+    const [product] = await listProducts(organizationAId);
+    expect(product.onHandQuantity).toBe(11);
 
-      const movements = await listProductMovements(organizationAId, productAId);
-      expect(
-        movements.reduce(
-          (total, movement) => total + movement.quantityDelta,
-          0,
-        ),
-      ).toBe(11);
-      expect(
-        movements.find((movement) => movement.type === "sale"),
-      ).toMatchObject({
-        type: "sale",
-        quantityDelta: -4,
-        quantityAfter: 11,
-      });
-    },
-  );
+    const movements = await listProductMovements(organizationAId, productAId);
+    expect(
+      movements.reduce((total, movement) => total + movement.quantityDelta, 0),
+    ).toBe(11);
+    expect(
+      movements.find((movement) => movement.type === "sale"),
+    ).toMatchObject({
+      type: "sale",
+      quantityDelta: -4,
+      quantityAfter: 11,
+    });
+  });
 
   it("rolls back a checkout when stock is insufficient", async () => {
     const salesBefore = await listSales(organizationAId);
@@ -188,56 +182,48 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(product.onHandQuantity).toBe(11);
   });
 
-  it(
-    "prevents concurrent checkouts from overselling the same product",
-    async () => {
-      const product = await createProduct(organizationAId, userId, {
-        name: "Concurrent Widget",
-        sku: `RACE-${randomUUID().slice(0, 8)}`,
-        description: null,
-        sellingPriceMinor: 1000,
-        costPriceMinor: null,
-        unit: "each",
-        openingQuantity: 5,
-        reorderLevel: 0,
-      });
-      concurrentProductId = product.id;
+  it("prevents concurrent checkouts from overselling the same product", async () => {
+    const product = await createProduct(organizationAId, userId, {
+      name: "Concurrent Widget",
+      sku: `RACE-${randomUUID().slice(0, 8)}`,
+      description: null,
+      sellingPriceMinor: 1000,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 5,
+      reorderLevel: 0,
+    });
+    concurrentProductId = product.id;
 
-      const results = await Promise.allSettled([
-        createSale(organizationAId, userId, {
-          items: [{ productId: concurrentProductId, quantity: 4 }],
-        }),
-        createSale(organizationAId, userId, {
-          items: [{ productId: concurrentProductId, quantity: 4 }],
-        }),
-      ]);
+    const results = await Promise.allSettled([
+      createSale(organizationAId, userId, {
+        items: [{ productId: concurrentProductId, quantity: 4 }],
+      }),
+      createSale(organizationAId, userId, {
+        items: [{ productId: concurrentProductId, quantity: 4 }],
+      }),
+    ]);
 
-      const fulfilled = results.filter(
-        (result) => result.status === "fulfilled",
-      );
-      const rejected = results.filter((result) => result.status === "rejected");
-      expect(fulfilled).toHaveLength(1);
-      expect(rejected).toHaveLength(1);
+    const fulfilled = results.filter((result) => result.status === "fulfilled");
+    const rejected = results.filter((result) => result.status === "rejected");
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
 
-      const shopProducts = await listProducts(organizationAId);
-      const remainingProduct = shopProducts.find(
-        (item) => item.id === concurrentProductId,
-      );
-      expect(remainingProduct?.onHandQuantity).toBe(1);
+    const shopProducts = await listProducts(organizationAId);
+    const remainingProduct = shopProducts.find(
+      (item) => item.id === concurrentProductId,
+    );
+    expect(remainingProduct?.onHandQuantity).toBe(1);
 
-      const movements = await listProductMovements(
-        organizationAId,
-        concurrentProductId,
-      );
-      expect(
-        movements.reduce(
-          (total, movement) => total + movement.quantityDelta,
-          0,
-        ),
-      ).toBe(1);
-      expect(
-        movements.filter((movement) => movement.type === "sale"),
-      ).toHaveLength(1);
-    },
-  );
+    const movements = await listProductMovements(
+      organizationAId,
+      concurrentProductId,
+    );
+    expect(
+      movements.reduce((total, movement) => total + movement.quantityDelta, 0),
+    ).toBe(1);
+    expect(
+      movements.filter((movement) => movement.type === "sale"),
+    ).toHaveLength(1);
+  });
 });
