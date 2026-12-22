@@ -33,6 +33,6 @@ describe("sales report CSV", () => {
       { ...sale, firstName: "=1+1", lastName: 'Owner "A"' },
     ]);
 
-    expect(csv).toContain(`"\'=1+1 Owner ""A"""`);
+    expect(csv).toContain(`"'=1+1 Owner ""A"""`);
   });
 });
