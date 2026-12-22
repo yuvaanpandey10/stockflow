@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler } from "express";
 import { env } from "../config/env.js";
 import { AppError } from "../utils/app-error.js";
+import { reportServerError } from "../monitoring/sentry.js";
 
 export const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
   const isAppError = error instanceof AppError;
@@ -8,6 +9,7 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
   const message = isAppError ? error.message : "Internal server error";
 
   if (!isAppError || statusCode >= 500) {
+    if (statusCode >= 500) void reportServerError(error);
     console.error(
       JSON.stringify({
         level: "error",

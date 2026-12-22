@@ -17,6 +17,13 @@ const envSchema = z
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     CLIENT_URL: z.string().url().default("http://localhost:5173"),
     DATABASE_URL: z.string().url().optional(),
+    SENTRY_DSN: z
+      .string()
+      .url()
+      .refine((value) => value.startsWith("https://"), {
+        message: "SENTRY_DSN must use HTTPS.",
+      })
+      .optional(),
     SESSION_SECRET: z
       .string()
       .min(32)

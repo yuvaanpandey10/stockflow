@@ -131,3 +131,16 @@ Maintain a restricted operations record containing:
 - Release commit, migration version, deployment and rollback timestamps, and smoke-test results.
 
 Do not mark backup/restore or deployment readiness complete until the actual provider configuration and a successful restore drill have been independently verified.
+
+## 7. Privacy-first error monitoring
+
+StockFlow can report unexpected API 5xx failures to a Sentry project when `SENTRY_DSN` is configured. The integration is disabled when the variable is absent and sends events asynchronously so a monitoring outage cannot delay or fail an API response.
+
+1. Create a Sentry project for the Node.js API and copy its project DSN.
+2. Store the DSN as `SENTRY_DSN` in the deployment secret manager. Do not commit a real DSN or paste it into logs/issues.
+3. Confirm the DSN uses HTTPS and that the API host can make outbound HTTPS requests to the Sentry ingest endpoint.
+4. Configure least-privilege project access, an appropriate event-retention period, and alert rules for new unhandled API errors and sustained error spikes.
+5. Trigger a synthetic, non-sensitive 5xx in a staging environment and confirm the event arrives. Verify that the event contains only a generic error description, sanitized error type, source basenames/line numbers, environment, and component tag.
+6. Confirm no request URL, query string, body, headers, cookies, IP address, user identity, or original exception message is present. Keep Sentry's server-side data scrubbing enabled as an additional layer.
+
+This integration intentionally avoids sending request/user context and exception messages because those may contain credentials or customer data. The Sentry DSN is an ingest identifier, not a substitute for access controls. A successful code integration does not mean alert routing or production monitoring has been validated.
