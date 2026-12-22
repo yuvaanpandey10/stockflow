@@ -71,9 +71,9 @@ describe("inventory routes", () => {
     const response = await post(
       "/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments",
     ).send({
-        quantityDelta: 4,
-        reason: "Count correction",
-      });
+      quantityDelta: 4,
+      reason: "Count correction",
+    });
     expect(response.status).toBe(403);
     expect(adjustProductStock).not.toHaveBeenCalled();
   });
@@ -82,9 +82,9 @@ describe("inventory routes", () => {
     const response = await post(
       "/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments",
     ).send({
-        quantityDelta: 0,
-        reason: " ",
-      });
+      quantityDelta: 0,
+      reason: " ",
+    });
     expect(response.status).toBe(400);
     expect(adjustProductStock).not.toHaveBeenCalled();
   });
@@ -144,9 +144,9 @@ describe("inventory routes", () => {
     const response = await post(
       "/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments",
     ).send({
-        quantityDelta: -100,
-        reason: "Damaged stock",
-      });
+      quantityDelta: -100,
+      reason: "Damaged stock",
+    });
     expect(response.status).toBe(409);
   });
 });
