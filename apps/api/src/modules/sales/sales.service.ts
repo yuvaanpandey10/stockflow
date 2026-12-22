@@ -155,10 +155,7 @@ export async function createSale(
       .from(sales)
       .innerJoin(users, eq(sales.createdByUserId, users.id))
       .where(
-        and(
-          eq(sales.organizationId, organizationId),
-          eq(sales.id, sale.id),
-        ),
+        and(eq(sales.organizationId, organizationId), eq(sales.id, sale.id)),
       )
       .limit(1);
     if (!createdSale) {

@@ -66,9 +66,7 @@ describe("sales routes", () => {
   });
 
   it("rejects empty carts and client-supplied prices", async () => {
-    const empty = await request(app)
-      .post("/api/v1/sales")
-      .send({ items: [] });
+    const empty = await request(app).post("/api/v1/sales").send({ items: [] });
     const tampered = await request(app)
       .post("/api/v1/sales")
       .send({
@@ -80,9 +78,7 @@ describe("sales routes", () => {
     expect(createSale).not.toHaveBeenCalled();
   });
 
-  it(
-    "creates a sale using the authenticated shop and validated cart",
-    async () => {
+  it("creates a sale using the authenticated shop and validated cart", async () => {
     vi.mocked(createSale).mockResolvedValue({
       id: saleId,
       currencyCode: "USD",
@@ -97,11 +93,10 @@ describe("sales routes", () => {
       });
 
     expect(response.status).toBe(201);
-      expect(createSale).toHaveBeenCalledWith("organization-1", "user-1", {
-        items: [{ productId, quantity: 2 }],
-      });
-    },
-  );
+    expect(createSale).toHaveBeenCalledWith("organization-1", "user-1", {
+      items: [{ productId, quantity: 2 }],
+    });
+  });
 
   it("lists and reads sales in the active shop", async () => {
     vi.mocked(listSales).mockResolvedValue([]);

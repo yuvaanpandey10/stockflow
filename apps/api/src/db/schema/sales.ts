@@ -30,10 +30,7 @@ export const sales = pgTable(
       .defaultNow(),
   },
   (table) => [
-    unique("sales_organization_id_unique").on(
-      table.organizationId,
-      table.id,
-    ),
+    unique("sales_organization_id_unique").on(table.organizationId, table.id),
     index("sales_organization_created_idx").on(
       table.organizationId,
       table.createdAt,

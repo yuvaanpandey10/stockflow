@@ -73,8 +73,7 @@ export default function SalesPage() {
     }))
     .filter((line) => line.product);
   const totalMinor = cartLines.reduce(
-    (sum, line) =>
-      sum + line.product.sellingPriceMinor * line.quantity,
+    (sum, line) => sum + line.product.sellingPriceMinor * line.quantity,
     0,
   );
   const totalIsSafe = Number.isSafeInteger(totalMinor);
@@ -83,18 +82,13 @@ export default function SalesPage() {
   function add(product: Product) {
     if (product.onHandQuantity < 1) return;
     setCart((current) => {
-      const existing = current.find(
-        (line) => line.productId === product.id,
-      );
+      const existing = current.find((line) => line.productId === product.id);
       if (existing) {
         return current.map((line) =>
           line.productId === product.id
             ? {
                 ...line,
-                quantity: Math.min(
-                  product.onHandQuantity,
-                  line.quantity + 1,
-                ),
+                quantity: Math.min(product.onHandQuantity, line.quantity + 1),
               }
             : line,
         );
@@ -155,12 +149,8 @@ export default function SalesPage() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-sm font-medium text-indigo-700">
-          SALES MANAGEMENT
-        </p>
-        <h1
-          className="mt-2 text-3xl font-semibold tracking-tight text-slate-950"
-        >
+        <p className="text-sm font-medium text-indigo-700">SALES MANAGEMENT</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
           Sales & checkout
         </h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -186,17 +176,11 @@ export default function SalesPage() {
         </p>
       )}
 
-      <section
-        className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.75fr)]"
-      >
-        <div
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-        >
+      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.75fr)]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-slate-950">
-                Choose products
-              </h2>
+              <h2 className="font-semibold text-slate-950">Choose products</h2>
               <p className="mt-1 text-xs text-slate-500">
                 Only active products with available stock can be added.
               </p>
@@ -213,9 +197,7 @@ export default function SalesPage() {
             value={search}
           />
           {loading ? (
-            <p className="py-8 text-sm text-slate-500">
-              Loading products…
-            </p>
+            <p className="py-8 text-sm text-slate-500">Loading products…</p>
           ) : filteredProducts.length === 0 ? (
             <p className="py-8 text-sm text-slate-500">
               No matching products found.
@@ -228,9 +210,7 @@ export default function SalesPage() {
                   className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
                 >
                   <div className="min-w-0">
-                    <h3
-                      className="truncate text-sm font-semibold text-slate-900"
-                    >
+                    <h3 className="truncate text-sm font-semibold text-slate-900">
                       {product.name}
                     </h3>
                     <p className="mt-1 text-xs text-slate-500">
@@ -255,14 +235,10 @@ export default function SalesPage() {
           )}
         </div>
 
-        <aside
-          className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-        >
+        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-slate-950">Current sale</h2>
-            <span
-              className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"
-            >
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
               {cartLines.length} items
             </span>
           </div>
@@ -278,9 +254,7 @@ export default function SalesPage() {
                     <p className="text-sm font-medium text-slate-800">
                       {line.product.name}
                     </p>
-                    <p
-                      className="text-sm font-semibold tabular-nums text-slate-900"
-                    >
+                    <p className="text-sm font-semibold tabular-nums text-slate-900">
                       {money(
                         line.product.sellingPriceMinor * line.quantity,
                         currency,
@@ -302,9 +276,7 @@ export default function SalesPage() {
                       >
                         −
                       </button>
-                      <span
-                        className="min-w-5 text-center text-sm tabular-nums"
-                      >
+                      <span className="min-w-5 text-center text-sm tabular-nums">
                         {line.quantity}
                       </span>
                       <button
@@ -334,9 +306,7 @@ export default function SalesPage() {
           <div className="mt-4 border-t border-slate-200 pt-4">
             <div className="flex items-center justify-between text-sm">
               <span className="font-medium text-slate-600">Total</span>
-              <span
-                className="text-xl font-semibold tabular-nums text-slate-950"
-              >
+              <span className="text-xl font-semibold tabular-nums text-slate-950">
                 {money(totalMinor, currency)}
               </span>
             </div>
@@ -355,9 +325,7 @@ export default function SalesPage() {
         </aside>
       </section>
 
-      <section
-        className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
-      >
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="font-semibold text-slate-950">Recent sales</h2>
           <p className="mt-1 text-xs text-slate-500">
@@ -371,9 +339,7 @@ export default function SalesPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead
-                className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500"
-              >
+              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-5 py-3">Sale</th>
                   <th className="px-5 py-3">Date</th>
@@ -392,18 +358,13 @@ export default function SalesPage() {
                       {new Date(sale.createdAt).toLocaleString()}
                     </td>
                     <td className="px-5 py-4 text-slate-600">
-                      {sale.items.reduce(
-                        (sum, item) => sum + item.quantity,
-                        0,
-                      )}{" "}
+                      {sale.items.reduce((sum, item) => sum + item.quantity, 0)}{" "}
                       units
                     </td>
                     <td className="px-5 py-4 text-slate-600">
                       {sale.createdByFirstName} {sale.createdByLastName}
                     </td>
-                    <td
-                      className="px-5 py-4 text-right font-semibold tabular-nums text-slate-900"
-                    >
+                    <td className="px-5 py-4 text-right font-semibold tabular-nums text-slate-900">
                       {money(sale.totalMinor, sale.currencyCode)}
                     </td>
                   </tr>
