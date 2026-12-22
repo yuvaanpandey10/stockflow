@@ -5,6 +5,8 @@ import { GuestRoute, ProtectedRoute } from "./components/AuthStatus";
 import AuthPage from "./pages/AuthPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OverviewPage from "./pages/OverviewPage";
+import OrganizationGate from "./components/OrganizationGate";
+import ShopOnboardingPage from "./pages/ShopOnboardingPage";
 
 function DashboardLayout() {
   const { user, logout } = useAuth();
@@ -186,10 +188,22 @@ function AppRoutes() {
       <Route
         element={
           <ProtectedRoute>
-            <DashboardLayout />
+            <OrganizationGate mode="dashboard">
+              <DashboardLayout />
+            </OrganizationGate>
           </ProtectedRoute>
         }
         path="/"
+      />
+      <Route
+        element={
+          <ProtectedRoute>
+            <OrganizationGate mode="onboarding">
+              <ShopOnboardingPage />
+            </OrganizationGate>
+          </ProtectedRoute>
+        }
+        path="/onboarding"
       />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
