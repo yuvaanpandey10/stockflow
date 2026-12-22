@@ -576,4 +576,53 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
 
     await db.delete(users).where(eq(users.id, inactiveUser.id));
   });
+
+  it("rotates the existing session during login and rejects the previous token", async () => {
+    const email = `rotation-${randomUUID()}@example.test`;
+    const password = "Strong-Integration-Password-42!";
+    const origin = env.CLIENT_URL;
+
+    const registration = await request(app)
+      .post("/api/v1/auth/register")
+      .set("Origin", origin)
+      .send({
+        email,
+        password,
+        firstName: "Session",
+        lastName: "Rotation",
+      });
+    expect(registration.status).toBe(201);
+
+    const userId = registration.body.user.id as string;
+    const originalCookie = registration.headers["set-cookie"]?.[0]?.split(";")[0];
+    if (!originalCookie) {
+      throw new Error("Registration did not issue a session cookie.");
+    }
+
+    const login = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", origin)
+      .set("Cookie", originalCookie)
+      .send({ email, password });
+    expect(login.status).toBe(200);
+
+    const rotatedCookie = login.headers["set-cookie"]?.[0]?.split(";")[0];
+    if (!rotatedCookie) {
+      throw new Error("Login did not issue a rotated session cookie.");
+    }
+    expect(rotatedCookie).not.toBe(originalCookie);
+
+    const previousSession = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Cookie", originalCookie);
+    expect(previousSession.status).toBe(401);
+
+    const currentSession = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Cookie", rotatedCookie);
+    expect(currentSession.status).toBe(200);
+    expect(currentSession.body.user.id).toBe(userId);
+
+    await db.delete(users).where(eq(users.id, userId));
+  });
 });
