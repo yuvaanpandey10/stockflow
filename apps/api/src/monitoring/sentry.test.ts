@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("../config/env.js", () => ({
   env: {
     NODE_ENV: "test",
-    SENTRY_DSN: `https://${["abcdef", "0123456789"].join("")}@o1.ingest.sentry.io/42`,
+    SENTRY_DSN: [
+      "https://",
+      ["abcdef", "0123456789"].join(""),
+      "@o1.ingest.sentry.io/42",
+    ].join(""),
   },
 }));
 
