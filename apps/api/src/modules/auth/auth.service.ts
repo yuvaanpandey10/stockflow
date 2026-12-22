@@ -16,6 +16,12 @@ const passwordHashOptions = {
   parallelism: 1,
 };
 
+function isUniqueConstraintViolation(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  if ("code" in error && error.code === "23505") return true;
+  return "cause" in error && isUniqueConstraintViolation(error.cause);
+}
+
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
@@ -53,12 +59,7 @@ export async function registerUser(input: RegisterInput) {
       return { user, token, expiresAt };
     });
   } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "23505"
-    ) {
+    if (isUniqueConstraintViolation(error)) {
       throw new AppError("An account with this email already exists.", 409);
     }
     throw error;
