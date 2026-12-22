@@ -140,7 +140,8 @@ describe("inventory routes", () => {
     );
   });
 
-  it("returns product movement history for the active shop", async () => {
+  it("allows staff to view product movement history", async () => {
+    authState.role = "staff";
     vi.mocked(listProductMovements).mockResolvedValue([]);
     const response = await request(app).get(
       "/api/v1/products/11111111-1111-4111-8111-111111111111/movements",
