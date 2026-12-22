@@ -1,0 +1,115 @@
+﻿import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  ApiError,
+  authApi,
+  type AuthUser,
+  type LoginInput,
+  type RegisterInput,
+} from "../lib/auth-api";
+
+type AuthStatus =
+  | "loading"
+  | "authenticated"
+  | "unauthenticated"
+  | "error";
+
+type AuthContextValue = {
+  user: AuthUser | null;
+  status: AuthStatus;
+  authError: string | null;
+  login: (input: LoginInput) => Promise<void>;
+  register: (input: RegisterInput) => Promise<void>;
+  logout: () => Promise<void>;
+  refreshSession: () => Promise<void>;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [status, setStatus] = useState<AuthStatus>("loading");
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const refreshSession = useCallback(async () => {
+    setStatus("loading");
+    setAuthError(null);
+
+    try {
+      const currentUser = await authApi.me();
+      setUser(currentUser);
+      setStatus("authenticated");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setUser(null);
+        setStatus("unauthenticated");
+        return;
+      }
+
+      setUser(null);
+      setStatus("error");
+      setAuthError(
+        error instanceof Error
+          ? error.message
+          : "Unable to restore your session.",
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshSession();
+  }, [refreshSession]);
+
+  const login = useCallback(async (input: LoginInput) => {
+    const authenticatedUser = await authApi.login(input);
+    setUser(authenticatedUser);
+    setAuthError(null);
+    setStatus("authenticated");
+  }, []);
+
+  const register = useCallback(async (input: RegisterInput) => {
+    const authenticatedUser = await authApi.register(input);
+    setUser(authenticatedUser);
+    setAuthError(null);
+    setStatus("authenticated");
+  }, []);
+
+  const logout = useCallback(async () => {
+    await authApi.logout();
+    setUser(null);
+    setAuthError(null);
+    setStatus("unauthenticated");
+  }, []);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        status,
+        authError,
+        login,
+        register,
+        logout,
+        refreshSession,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used inside AuthProvider.");
+  }
+
+  return context;
+}
