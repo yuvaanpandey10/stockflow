@@ -274,7 +274,9 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .set("X-Organization-Id", organizationBId);
 
     expect(shopAProducts.status).toBe(200);
-    expect(shopAProducts.body.products.map((item: { id: string }) => item.id)).toContain(productId);
+    expect(
+      shopAProducts.body.products.map((item: { id: string }) => item.id),
+    ).toContain(productId);
     expect(shopBProducts.status).toBe(200);
     expect(shopBProducts.body.products).toHaveLength(0);
 
