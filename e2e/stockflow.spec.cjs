@@ -1,4 +1,5 @@
 const { expect, test } = require("@playwright/test");
+const AxeBuilder = require("@axe-core/playwright").default;
 
 test("an owner can onboard, create a product, receive stock, and complete a sale", async ({
   page,
@@ -41,8 +42,24 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(
     mobileNavigation.getByRole("link", { name: "Products" }),
   ).toBeVisible();
-  await mobileNavigation.getByRole("link", { name: "Products" }).click();
+  const accessibilityScan = await new AxeBuilder({ page })
+    .include('nav[aria-label="Mobile navigation"]')
+    .analyze();
+  expect(accessibilityScan.violations).toEqual([]);
+
+  const signOutButton = page.getByRole("button", { name: "Sign out" });
+  await signOutButton.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  const productsLink = mobileNavigation.getByRole("link", { name: "Products" });
+  await expect(productsLink).toBeFocused();
+  const focusOutline = await productsLink.evaluate(
+    (element) => window.getComputedStyle(element).outlineStyle,
+  );
+  expect(focusOutline).not.toBe("none");
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();
+  await expect(productsLink).toHaveAttribute("aria-current", "page");
   await page.getByLabel("Product name").fill(productName);
   await page.getByLabel(/SKU/).fill(sku);
   await page.getByLabel("Unit").fill("each");
