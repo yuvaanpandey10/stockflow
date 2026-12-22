@@ -11,6 +11,8 @@ This document tracks operational controls required before StockFlow is exposed a
 
 ## Release-readiness checklist
 
+- [x] Emit structured request-completion and error logs with request IDs; return the request ID in API responses.
+
 - [ ] Review and resolve all CodeQL alerts.
 - [ ] Review dependency alerts and keep direct/transitive dependencies updated.
 - [ ] Confirm secret scanning and push protection are enabled; investigate historical findings.
