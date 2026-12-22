@@ -43,6 +43,9 @@ vi.mock("./product.service.js", () => ({
 import app from "../../app.js";
 import { createProduct, listProducts } from "./product.service.js";
 
+const post = (path: string) =>
+  request(app).post(path).set("Origin", "http://localhost:5173");
+
 describe("product routes", () => {
   beforeEach(() => {
     authState.authenticated = true;
@@ -65,7 +68,7 @@ describe("product routes", () => {
   });
 
   it("validates product input before creating", async () => {
-    const response = await request(app).post("/api/v1/products").send({
+    const response = await post("/api/v1/products").send({
       name: " ",
       sellingPriceMinor: -10,
     });
@@ -92,7 +95,7 @@ describe("product routes", () => {
       isActive: true,
     } as any);
 
-    const response = await request(app).post("/api/v1/products").send({
+    const response = await post("/api/v1/products").send({
       name: "Green Tea",
       sku: "gt-01",
       sellingPriceMinor: 12500,

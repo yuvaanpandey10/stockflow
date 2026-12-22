@@ -48,6 +48,9 @@ import { createSale, getSale, listSales } from "./sales.service.js";
 const productId = "11111111-1111-4111-8111-111111111111";
 const saleId = "22222222-2222-4222-8222-222222222222";
 
+const post = (path: string) =>
+  request(app).post(path).set("Origin", "http://localhost:5173");
+
 describe("sales routes", () => {
   beforeEach(() => {
     authState.authenticated = true;
@@ -66,9 +69,8 @@ describe("sales routes", () => {
   });
 
   it("rejects empty carts and client-supplied prices", async () => {
-    const empty = await request(app).post("/api/v1/sales").send({ items: [] });
-    const tampered = await request(app)
-      .post("/api/v1/sales")
+    const empty = await post("/api/v1/sales").send({ items: [] });
+    const tampered = await post("/api/v1/sales")
       .send({
         items: [{ productId, quantity: 1, unitPriceMinor: 1 }],
       });
@@ -86,8 +88,7 @@ describe("sales routes", () => {
       items: [],
     } as any);
 
-    const response = await request(app)
-      .post("/api/v1/sales")
+    const response = await post("/api/v1/sales")
       .send({
         items: [{ productId, quantity: 2 }],
       });
@@ -116,8 +117,7 @@ describe("sales routes", () => {
       new AppError("Not enough stock.", 409),
     );
 
-    const response = await request(app)
-      .post("/api/v1/sales")
+    const response = await post("/api/v1/sales")
       .send({
         items: [{ productId, quantity: 2 }],
       });

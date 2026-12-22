@@ -47,6 +47,9 @@ import {
   listProductMovements,
 } from "./inventory.service.js";
 
+const post = (path: string) =>
+  request(app).post(path).set("Origin", "http://localhost:5173");
+
 describe("inventory routes", () => {
   beforeEach(() => {
     authState.authenticated = true;
@@ -65,8 +68,7 @@ describe("inventory routes", () => {
 
   it("requires active shop membership for adjustments", async () => {
     authState.authorized = false;
-    const response = await request(app)
-      .post("/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments")
+    const response = await post("/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments")
       .send({
         quantityDelta: 4,
         reason: "Count correction",
@@ -76,8 +78,7 @@ describe("inventory routes", () => {
   });
 
   it("rejects zero adjustments and missing reasons", async () => {
-    const response = await request(app)
-      .post("/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments")
+    const response = await post("/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments")
       .send({
         quantityDelta: 0,
         reason: " ",
@@ -103,8 +104,7 @@ describe("inventory routes", () => {
         createdAt: new Date(),
       },
     });
-    const response = await request(app)
-      .post("/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments")
+    const response = await post("/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments")
       .send({
         quantityDelta: 4,
         reason: "Count correction",
@@ -138,8 +138,7 @@ describe("inventory routes", () => {
     vi.mocked(adjustProductStock).mockRejectedValue(
       new AppError("This adjustment would make stock negative.", 409),
     );
-    const response = await request(app)
-      .post("/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments")
+    const response = await post("/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments")
       .send({
         quantityDelta: -100,
         reason: "Damaged stock",
