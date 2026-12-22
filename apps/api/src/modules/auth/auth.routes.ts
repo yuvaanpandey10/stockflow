@@ -1,4 +1,4 @@
-import { Router, type RequestHandler } from "express";
+import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { env } from "../../config/env.js";
 import { requireAuthentication } from "./auth.middleware.js";
@@ -19,18 +19,6 @@ const authLimiter = rateLimit({
   },
 });
 
-const requireTrustedOrigin: RequestHandler = (req, res, next) => {
-  const origin = req.get("origin");
-  if (!origin || origin !== env.CLIENT_URL) {
-    res.status(403).json({
-      success: false,
-      message: "Request origin is not allowed.",
-    });
-    return;
-  }
-  next();
-};
-
 function setSessionCookie(
   res: import("express").Response,
   token: string,
@@ -50,7 +38,6 @@ function setSessionCookie(
 router.post(
   "/register",
   authLimiter,
-  requireTrustedOrigin,
   async (req, res, next) => {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -99,7 +86,7 @@ router.get("/me", requireAuthentication, (req, res) => {
   res.status(200).json({ success: true, user: req.authUser });
 });
 
-router.post("/logout", requireTrustedOrigin, async (req, res, next) => {
+router.post("/logout", async (req, res, next) => {
   try {
     const token = readSessionToken(req.headers.cookie);
     if (token) await revokeSession(token);
