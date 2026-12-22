@@ -48,11 +48,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Temporary Prettier format preview
-        run: |
-          pnpm exec prettier --write apps/api/src/modules/integration/postgres-workflows.integration.test.ts
-          cat apps/api/src/modules/integration/postgres-workflows.integration.test.ts
-
       - name: Check formatting
         run: pnpm format:check
 
