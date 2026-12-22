@@ -1,7 +1,7 @@
 # StockFlow — Development Roadmap
 
 - **Status:** Planned
-- **Last updated:** 2026-12-21
+- **Last updated:** 2026-12-22
 
 The roadmap is ordered by dependency and risk, not by visual appeal. A phase is complete only when its acceptance criteria are met and the relevant tests pass.
 
@@ -89,6 +89,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 ## Phase 7 — Production hardening
 
 - [ ] Complete unit, integration, API, and E2E coverage for critical flows.
+- [x] Add browser E2E smoke coverage for owner onboarding, product creation, stock receipt, and sale checkout.
 - [ ] Review authorization and tenant-boundary tests.
 - [ ] Run dependency and secret scanning in CI.
 - [ ] Add structured logs and request IDs.
