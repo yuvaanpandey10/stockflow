@@ -5,25 +5,33 @@ import { createSaleSchema, saleIdSchema } from "./sales.schemas.js";
 import { createSale, getSale, listSales } from "./sales.service.js";
 
 const router: ReturnType<typeof Router> = Router();
+
 router.use(requireAuthentication, requireOrganizationMembership);
 
 router.get("/", async (req, res, next) => {
   try {
     const result = await listSales(req.activeOrganization!.id);
     res.status(200).json({ success: true, sales: result });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.get("/:saleId", async (req, res, next) => {
   const parsed = saleIdSchema.safeParse(req.params.saleId);
   if (!parsed.success) {
-    res.status(400).json({ success: false, message: "Invalid sale identifier." });
+    res
+      .status(400)
+      .json({ success: false, message: "Invalid sale identifier." });
     return;
   }
+
   try {
     const sale = await getSale(req.activeOrganization!.id, parsed.data);
     res.status(200).json({ success: true, sale });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.post("/", async (req, res, next) => {
@@ -36,10 +44,17 @@ router.post("/", async (req, res, next) => {
     });
     return;
   }
+
   try {
-    const sale = await createSale(req.activeOrganization!.id, req.authUser!.id, parsed.data);
+    const sale = await createSale(
+      req.activeOrganization!.id,
+      req.authUser!.id,
+      parsed.data,
+    );
     res.status(201).json({ success: true, sale });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 export default router;
