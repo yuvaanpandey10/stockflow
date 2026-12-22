@@ -439,9 +439,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(expired.status).toBe(401);
   });
 
-  it(
-    "enforces staff permissions and immediately revokes suspended shop access",
-    async () => {
+  it("enforces staff permissions and revokes suspended access", async () => {
     const [staff] = await db
       .insert(users)
       .values({
@@ -536,6 +534,5 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .set("Origin", origin)
       .send({ items: [{ productId: productAId, quantity: 1 }] });
     expect(revokedCheckout.status).toBe(403);
-    },
-  );
+  });
 });
