@@ -84,6 +84,19 @@ async function request<T>(
   return payload as T;
 }
 
+export type StockMovement = {
+  id: string;
+  type: "opening_balance" | "receipt" | "sale" | "adjustment" | "sale_reversal";
+  quantityDelta: number;
+  quantityAfter: number;
+  reason: string | null;
+  createdAt: string;
+  actorFirstName: string;
+  actorLastName: string;
+};
+
+export type AdjustStockInput = { quantityDelta: number; reason: string };
+
 export const productApi = {
   async list(organizationId: string): Promise<Product[]> {
     const result = await request<{ success: boolean; products: Product[] }>(
@@ -100,6 +113,21 @@ export const productApi = {
     const result = await request<{ success: boolean; product: Product }>(
       "",
       organizationId,
+      { method: "POST", body: JSON.stringify(input) },
+    );
+    return result.product;
+  },
+
+  async movements(organizationId: string, productId: string): Promise<StockMovement[]> {
+    const result = await request<{ success: boolean; movements: StockMovement[] }>(
+      `/${productId}/movements`, organizationId,
+    );
+    return result.movements;
+  },
+
+  async adjustStock(organizationId: string, productId: string, input: AdjustStockInput): Promise<Product> {
+    const result = await request<{ success: boolean; product: Product }>(
+      `/${productId}/adjustments`, organizationId,
       { method: "POST", body: JSON.stringify(input) },
     );
     return result.product;
