@@ -22,7 +22,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - [ ] Initialize pnpm workspace and root scripts.
 - [ ] Create `apps/web`, `apps/api`, and `packages/contracts` packages.
 - [ ] Configure TypeScript strict mode and shared compiler options.
-- [ ] Set up React, Vite, Tailwind CSS, and React Router.
+- [x] Set up React, Vite, Tailwind CSS, and React Router.
 - [ ] Set up Express API with `/api/v1/health` and centralized error handling.
 - [ ] Configure Drizzle and local PostgreSQL development environment.
 - [ ] Add ESLint, Prettier, Vitest, and Playwright.
