@@ -11,13 +11,18 @@ function isSkuConflict(error: unknown): boolean {
     code?: string;
     constraint_name?: string;
     constraint?: string;
+    cause?: unknown;
   };
 
-  return (
+  if (
     candidate.code === "23505" &&
     (candidate.constraint_name === "products_organization_sku_uidx" ||
       candidate.constraint === "products_organization_sku_uidx")
-  );
+  ) {
+    return true;
+  }
+
+  return candidate.cause !== undefined && isSkuConflict(candidate.cause);
 }
 
 export async function listProducts(organizationId: string) {
