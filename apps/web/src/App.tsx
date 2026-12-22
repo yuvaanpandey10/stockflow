@@ -1,5 +1,12 @@
 ﻿import { useState } from "react";
-import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
+import {
+  BrowserRouter,
+  Link,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
 import {
   ActiveOrganizationProvider,
@@ -11,9 +18,12 @@ import NotFoundPage from "./pages/NotFoundPage";
 import OverviewPage from "./pages/OverviewPage";
 import OrganizationGate from "./components/OrganizationGate";
 import ShopOnboardingPage from "./pages/ShopOnboardingPage";
+import ProductPage from "./pages/ProductPage";
 
 function DashboardLayout() {
   const { user, logout } = useAuth();
+  const location = useLocation();
+  const pageTitle = location.pathname === "/products" ? "Products" : "Overview";
   const {
     organizations,
     activeOrganization,
@@ -81,8 +91,23 @@ function DashboardLayout() {
               </span>
               Overview
             </NavLink>
+            <NavLink
+              className={({ isActive }) =>
+                [
+                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
+                  isActive
+                    ? "bg-indigo-50 text-indigo-700"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
+                ].join(" ")
+              }
+              to="/products"
+            >
+              <span aria-hidden="true" className="text-base">
+                ▦
+              </span>
+              Products
+            </NavLink>
             {[
-              ["▦", "Products"],
               ["▤", "Inventory"],
               ["↗", "Sales"],
             ].map(([icon, label]) => (
@@ -129,7 +154,7 @@ function DashboardLayout() {
                 YOUR WORKSPACE
               </p>
               <p className="mt-1 text-sm font-semibold text-slate-800">
-                Overview
+                {pageTitle}
               </p>
             </div>
             <div className="flex min-w-0 items-center gap-3">
@@ -196,7 +221,11 @@ function DashboardLayout() {
         )}
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
-          <OverviewPage />
+          {location.pathname === "/products" ? (
+            <ProductPage />
+          ) : (
+            <OverviewPage />
+          )}
         </main>
 
         <footer className="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-400 sm:px-8">
@@ -235,6 +264,16 @@ function AppRoutes() {
           </ProtectedRoute>
         }
         path="/"
+      />
+      <Route
+        element={
+          <ProtectedRoute>
+            <OrganizationGate mode="dashboard">
+              <DashboardLayout />
+            </OrganizationGate>
+          </ProtectedRoute>
+        }
+        path="/products"
       />
       <Route
         element={

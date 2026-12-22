@@ -1,0 +1,107 @@
+export type Product = {
+  id: string;
+  name: string;
+  sku: string | null;
+  description: string | null;
+  sellingPriceMinor: number;
+  costPriceMinor: number | null;
+  unit: string;
+  onHandQuantity: number;
+  reorderLevel: number;
+  isActive: boolean;
+  createdAt: string;
+};
+
+export type CreateProductInput = {
+  name: string;
+  sku?: string;
+  description?: string;
+  sellingPriceMinor: number;
+  costPriceMinor?: number | null;
+  unit?: string;
+  openingQuantity?: number;
+  reorderLevel?: number;
+};
+
+export class ProductApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly fieldErrors: Record<string, string[]> = {},
+  ) {
+    super(message);
+    this.name = "ProductApiError";
+  }
+}
+
+async function request<T>(
+  path: string,
+  organizationId: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set("X-Organization-Id", organizationId);
+  if (init.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1/products${path}`, {
+      ...init,
+      headers,
+      credentials: "include",
+    });
+  } catch {
+    throw new ProductApiError(
+      "Unable to reach StockFlow. Check your connection and try again.",
+      0,
+    );
+  }
+
+  const payload = (await response.json().catch(() => null)) as {
+    message?: unknown;
+    errors?: unknown;
+  } | null;
+
+  if (!response.ok) {
+    const fieldErrors =
+      payload?.errors &&
+      typeof payload.errors === "object" &&
+      !Array.isArray(payload.errors)
+        ? (payload.errors as Record<string, string[]>)
+        : {};
+
+    throw new ProductApiError(
+      typeof payload?.message === "string"
+        ? payload.message
+        : "Something went wrong. Please try again.",
+      response.status,
+      fieldErrors,
+    );
+  }
+
+  return payload as T;
+}
+
+export const productApi = {
+  async list(organizationId: string): Promise<Product[]> {
+    const result = await request<{ success: boolean; products: Product[] }>(
+      "",
+      organizationId,
+    );
+    return result.products;
+  },
+
+  async create(
+    organizationId: string,
+    input: CreateProductInput,
+  ): Promise<Product> {
+    const result = await request<{ success: boolean; product: Product }>(
+      "",
+      organizationId,
+      { method: "POST", body: JSON.stringify(input) },
+    );
+    return result.product;
+  },
+};
