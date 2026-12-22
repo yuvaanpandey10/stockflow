@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import request from "supertest";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../config/env.js";
 import { sessions } from "../../db/schema/sessions.js";
@@ -437,4 +437,101 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .set("Cookie", `${env.SESSION_COOKIE_NAME}=${expiredToken}`);
     expect(expired.status).toBe(401);
   });
+  it("enforces staff permissions and immediately revokes suspended shop access", async () => {
+    const [staff] = await db
+      .insert(users)
+      .values({
+        emailNormalized: `staff-${randomUUID()}@example.test`,
+        passwordHash: "integration-test-only",
+        firstName: "Staff",
+        lastName: "Tester",
+      })
+      .returning({ id: users.id });
+
+    if (!staff) throw new Error("Could not create integration staff user.");
+
+    const staffToken = createSessionToken();
+    await db.insert(sessions).values({
+      userId: staff.id,
+      tokenHash: hashSessionToken(staffToken),
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+    await db.insert(memberships).values({
+      organizationId: organizationAId,
+      userId: staff.id,
+      role: "staff",
+      status: "active",
+    });
+
+    const cookie = `${env.SESSION_COOKIE_NAME}=${staffToken}`;
+    const origin = env.CLIENT_URL;
+    const staffProducts = await request(app)
+      .get("/api/v1/products")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId);
+    expect(staffProducts.status).toBe(200);
+
+    const staffMovements = await request(app)
+      .get(`/api/v1/products/${productAId}/movements`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId);
+    expect(staffMovements.status).toBe(200);
+
+    const createProductAttempt = await request(app)
+      .post("/api/v1/products")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send({
+        name: "Staff Restricted Product",
+        sku: `STAFF-${randomUUID().slice(0, 8)}`,
+        sellingPriceMinor: 1000,
+        openingQuantity: 1,
+        reorderLevel: 0,
+      });
+    expect(createProductAttempt.status).toBe(403);
+
+    const adjustmentAttempt = await request(app)
+      .post(`/api/v1/products/${productAId}/adjustments`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send({ quantityDelta: 1, reason: "Staff permission test" });
+    expect(adjustmentAttempt.status).toBe(403);
+
+    const checkout = await request(app)
+      .post("/api/v1/sales")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send({ items: [{ productId: productAId, quantity: 1 }] });
+    expect(checkout.status).toBe(201);
+
+    const [suspendedMembership] = await db
+      .update(memberships)
+      .set({ status: "suspended" })
+      .where(
+        and(
+          eq(memberships.organizationId, organizationAId),
+          eq(memberships.userId, staff.id),
+        ),
+      )
+      .returning({ id: memberships.id });
+    expect(suspendedMembership).toBeDefined();
+
+    const revokedShopRead = await request(app)
+      .get("/api/v1/products")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId);
+    expect(revokedShopRead.status).toBe(403);
+
+    const revokedCheckout = await request(app)
+      .post("/api/v1/sales")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send({ items: [{ productId: productAId, quantity: 1 }] });
+    expect(revokedCheckout.status).toBe(403);
+  });
+
 });
