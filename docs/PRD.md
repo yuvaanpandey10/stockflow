@@ -61,14 +61,16 @@ These can be considered after the core stock and sales workflows are reliable.
 
 ## 5. Roles and permissions
 
-| Capability                            | Owner |            Staff            |
-| ------------------------------------- | :---: | :-------------------------: |
-| View shop dashboard                   |  Yes  |             Yes             |
-| View products and stock               |  Yes  |             Yes             |
-| Create/update products and categories |  Yes  | Optional policy; default no |
-| Record a sale                         |  Yes  |             Yes             |
-| Record a stock adjustment             |  Yes  |  Configurable; default no   |
-| View inventory movement history       |  Yes  |             Yes             |
+| Capability                            | Owner | Admin | Manager | Staff |
+| ------------------------------------- | :---: | :---: | :-----: | :---: |
+| View shop dashboard                   |  Yes  |  Yes  |   Yes   |  Yes  |
+| View products and stock               |  Yes  |  Yes  |   Yes   |  Yes  |
+| Create/update products and categories |  Yes  |  Yes  |   Yes   |  No   |
+| Record a sale                         |  Yes  |  Yes  |   Yes   |  Yes  |
+| Record a stock adjustment             |  Yes  |  Yes  |   Yes   |  No   |
+| View inventory movement history       |  Yes  |  Yes  |   Yes   |  Yes  |
+
+The MVP default is deliberately restrictive for staff: staff can sell and view stock history, but only owners, admins, and managers can create products or adjust inventory.
 | Manage members and roles              |  Yes  |             No              |
 | Update shop settings                  |  Yes  |             No              |
 | View activity log                     |  Yes  |     Limited; default no     |
