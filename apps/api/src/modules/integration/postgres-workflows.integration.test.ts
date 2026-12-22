@@ -220,6 +220,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     const sale = await createSale(organizationAId, userId, {
       items: [{ productId: productAId, quantity: 4 }],
     });
+    if (!sale) throw new Error("Integration checkout fixture was not created.");
 
     expect(sale.currencyCode).toBe("NPR");
     expect(sale.totalMinor).toBe(10000);
