@@ -7,7 +7,6 @@ import {
 
 const router: ReturnType<typeof Router> = Router();
 
-
 router.get("/:productId/movements", async (req, res, next) => {
   const parsedProductId = productIdSchema.safeParse(req.params.productId);
   if (!parsedProductId.success) {
