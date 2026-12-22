@@ -143,7 +143,9 @@ function DashboardLayout() {
               }
               to="/sales"
             >
-              <span aria-hidden="true" className="text-base">↗</span>
+              <span aria-hidden="true" className="text-base">
+                ↗
+              </span>
               Sales
             </NavLink>
           </nav>
