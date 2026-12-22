@@ -61,14 +61,12 @@ describe("organization routes", () => {
   });
 
   it("validates shop details before calling the service", async () => {
-    const response = await request(app)
-      .post("/api/v1/organizations")
-      .send({
-        name: "A",
-        slug: "Invalid Slug!",
-        currencyCode: "US",
-        timezone: "Not/A-Timezone",
-      });
+    const response = await request(app).post("/api/v1/organizations").send({
+      name: "A",
+      slug: "Invalid Slug!",
+      currencyCode: "US",
+      timezone: "Not/A-Timezone",
+    });
 
     expect(response.status).toBe(400);
     expect(response.body.success).toBe(false);
@@ -87,14 +85,12 @@ describe("organization routes", () => {
       status: "active",
     });
 
-    const response = await request(app)
-      .post("/api/v1/organizations")
-      .send({
-        name: "My Shop",
-        slug: "my-shop",
-        currencyCode: "npr",
-        timezone: "Asia/Kathmandu",
-      });
+    const response = await request(app).post("/api/v1/organizations").send({
+      name: "My Shop",
+      slug: "my-shop",
+      currencyCode: "npr",
+      timezone: "Asia/Kathmandu",
+    });
 
     expect(response.status).toBe(201);
     expect(response.body.organization.role).toBe("owner");
