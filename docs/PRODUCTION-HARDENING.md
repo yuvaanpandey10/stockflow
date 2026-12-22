@@ -1,0 +1,29 @@
+# Production hardening
+
+This document tracks operational controls required before StockFlow is exposed as a public production service. A passing application build is not, by itself, production readiness.
+
+## Automated security checks
+
+- **CodeQL:** analyzes the TypeScript/JavaScript code on pull requests and pushes to `main`, with a weekly scheduled scan. Findings must be triaged; a clean workflow run does not prove the absence of vulnerabilities.
+- **Dependency review:** checks pull-request dependency changes and fails on high-severity known vulnerabilities.
+- **Dependabot:** proposes weekly updates for pnpm workspace dependencies and GitHub Actions.
+- **Secret protection:** the repository owner must confirm GitHub secret scanning and push protection are enabled in repository security settings. Never add secrets to source control; rotate any credential that is exposed.
+
+## Release-readiness checklist
+
+- [ ] Review and resolve all CodeQL alerts.
+- [ ] Review dependency alerts and keep direct/transitive dependencies updated.
+- [ ] Confirm secret scanning and push protection are enabled; investigate historical findings.
+- [ ] Add browser-level tests for owner onboarding, product creation, stock receipt, and sale creation.
+- [ ] Verify tenant isolation, role restrictions, sale idempotency, transaction rollback, and concurrent stock deduction against PostgreSQL.
+- [ ] Configure production secrets outside GitHub source control.
+- [ ] Configure HTTPS, trusted web origins, secure cookies, and production CORS settings.
+- [ ] Configure error monitoring and operational alerting.
+- [ ] Document database backup frequency, retention, and point-in-time recovery capabilities.
+- [ ] Perform and record a database restore drill before launch.
+- [ ] Complete keyboard, screen-reader, responsive, and cross-browser checks.
+- [ ] Publish deployment and rollback procedures.
+
+## Deployment gate
+
+Do not describe StockFlow as production-ready until the release-readiness checklist has been completed and the production environment has been exercised with non-sensitive test data. The current project remains a development/portfolio application until then.
