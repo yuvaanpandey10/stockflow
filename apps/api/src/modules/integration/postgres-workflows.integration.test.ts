@@ -116,7 +116,9 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(await listSales(organizationBId)).toHaveLength(0);
   });
 
-  it("keeps stock balances, movements, and sale snapshots consistent", async () => {
+  it(
+    "keeps stock balances, movements, and sale snapshots consistent",
+    async () => {
     const adjustment = await adjustProductStock(
       organizationAId,
       productAId,
@@ -185,7 +187,9 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(product.onHandQuantity).toBe(11);
   });
 
-  it("prevents concurrent checkouts from overselling the same product", async () => {
+  it(
+    "prevents concurrent checkouts from overselling the same product",
+    async () => {
     const product = await createProduct(organizationAId, userId, {
       name: "Concurrent Widget",
       sku: `RACE-${randomUUID().slice(0, 8)}`,
