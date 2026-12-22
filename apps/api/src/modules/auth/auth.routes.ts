@@ -61,7 +61,6 @@ router.post(
 router.post(
   "/login",
   authLimiter,
-  requireTrustedOrigin,
   async (req, res, next) => {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
