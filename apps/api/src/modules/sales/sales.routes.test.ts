@@ -2,14 +2,24 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import { AppError } from "../../utils/app-error.js";
 
-const authState = vi.hoisted(() => ({ authenticated: true, authorized: true }));
+const authState = vi.hoisted(() => ({
+  authenticated: true,
+  authorized: true,
+}));
 
 vi.mock("../auth/auth.middleware.js", () => ({
   requireAuthentication: (req: any, res: any, next: any) => {
     if (!authState.authenticated) {
-      return res.status(401).json({ success: false, message: "Authentication required." });
+      return res
+        .status(401)
+        .json({ success: false, message: "Authentication required." });
     }
-    req.authUser = { id: "user-1", email: "owner@example.com", firstName: "Shop", lastName: "Owner" };
+    req.authUser = {
+      id: "user-1",
+      email: "owner@example.com",
+      firstName: "Shop",
+      lastName: "Owner",
+    };
     next();
   },
 }));
@@ -17,7 +27,9 @@ vi.mock("../auth/auth.middleware.js", () => ({
 vi.mock("../organizations/organization-context.middleware.js", () => ({
   requireOrganizationMembership: (req: any, res: any, next: any) => {
     if (!authState.authorized) {
-      return res.status(403).json({ success: false, message: "Shop access denied." });
+      return res
+        .status(403)
+        .json({ success: false, message: "Shop access denied." });
     }
     req.activeOrganization = { id: "organization-1", role: "owner" };
     next();
@@ -46,6 +58,7 @@ describe("sales routes", () => {
   it("requires authentication and verified shop membership", async () => {
     authState.authenticated = false;
     expect((await request(app).get("/api/v1/sales")).status).toBe(401);
+
     authState.authenticated = true;
     authState.authorized = false;
     expect((await request(app).get("/api/v1/sales")).status).toBe(403);
@@ -53,36 +66,47 @@ describe("sales routes", () => {
   });
 
   it("rejects empty carts and client-supplied prices", async () => {
-    const empty = await request(app).post("/api/v1/sales").send({ items: [] });
-    const tampered = await request(app).post("/api/v1/sales").send({
-      items: [{ productId, quantity: 1, unitPriceMinor: 1 }],
-    });
+    const empty = await request(app)
+      .post("/api/v1/sales")
+      .send({ items: [] });
+    const tampered = await request(app)
+      .post("/api/v1/sales")
+      .send({
+        items: [{ productId, quantity: 1, unitPriceMinor: 1 }],
+      });
+
     expect(empty.status).toBe(400);
     expect(tampered.status).toBe(400);
     expect(createSale).not.toHaveBeenCalled();
   });
 
-  it("creates a sale using only the authenticated shop and server-validated cart", async () => {
+  it("creates a sale using the authenticated shop and validated cart", async () => {
     vi.mocked(createSale).mockResolvedValue({
       id: saleId,
       currencyCode: "USD",
       totalMinor: 12500,
       items: [],
     } as any);
-    const response = await request(app).post("/api/v1/sales").send({
-      items: [{ productId, quantity: 2 }],
-    });
+
+    const response = await request(app)
+      .post("/api/v1/sales")
+      .send({
+        items: [{ productId, quantity: 2 }],
+      });
+
     expect(response.status).toBe(201);
     expect(createSale).toHaveBeenCalledWith("organization-1", "user-1", {
       items: [{ productId, quantity: 2 }],
     });
   });
 
-  it("lists and reads only sales in the active shop", async () => {
+  it("lists and reads sales in the active shop", async () => {
     vi.mocked(listSales).mockResolvedValue([]);
     vi.mocked(getSale).mockResolvedValue({ id: saleId, items: [] } as any);
+
     const list = await request(app).get("/api/v1/sales");
     const detail = await request(app).get(`/api/v1/sales/${saleId}`);
+
     expect(list.status).toBe(200);
     expect(detail.status).toBe(200);
     expect(listSales).toHaveBeenCalledWith("organization-1");
@@ -90,10 +114,16 @@ describe("sales routes", () => {
   });
 
   it("preserves insufficient-stock conflicts from checkout", async () => {
-    vi.mocked(createSale).mockRejectedValue(new AppError("Not enough stock.", 409));
-    const response = await request(app).post("/api/v1/sales").send({
-      items: [{ productId, quantity: 2 }],
-    });
+    vi.mocked(createSale).mockRejectedValue(
+      new AppError("Not enough stock.", 409),
+    );
+
+    const response = await request(app)
+      .post("/api/v1/sales")
+      .send({
+        items: [{ productId, quantity: 2 }],
+      });
+
     expect(response.status).toBe(409);
   });
 });
