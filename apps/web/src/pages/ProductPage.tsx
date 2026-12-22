@@ -1,6 +1,15 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
-import { ProductApiError, productApi, type Product } from "../lib/product-api";
+import {
+  ProductApiError,
+  productApi,
+  type Product,
+} from "../lib/product-api";
 
 function formatMoney(minor: number, currencyCode: string) {
   try {
@@ -34,12 +43,17 @@ function ProductPage() {
       setLoading(false);
       return;
     }
+
     setLoading(true);
     setError(null);
     try {
       setProducts(await productApi.list(activeOrganization.id));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Unable to load products.");
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Unable to load products.",
+      );
     } finally {
       setLoading(false);
     }
@@ -52,6 +66,7 @@ function ProductPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeOrganization) return;
+
     setSubmitting(true);
     setFormError(null);
 
@@ -59,9 +74,19 @@ function ProductPage() {
     const cost = costPrice.trim() ? Number(costPrice) : null;
     const opening = Number(openingQuantity);
     const reorder = Number(reorderLevel);
-    if (!Number.isFinite(price) || price < 0 || (cost !== null && (!Number.isFinite(cost) || cost < 0)) ||
-      !Number.isInteger(opening) || opening < 0 || !Number.isInteger(reorder) || reorder < 0) {
-      setFormError("Enter valid non-negative prices and whole-number stock quantities.");
+
+    if (
+      !Number.isFinite(price) ||
+      price < 0 ||
+      (cost !== null && (!Number.isFinite(cost) || cost < 0)) ||
+      !Number.isInteger(opening) ||
+      opening < 0 ||
+      !Number.isInteger(reorder) ||
+      reorder < 0
+    ) {
+      setFormError(
+        "Enter valid non-negative prices and whole-number stock quantities.",
+      );
       setSubmitting(false);
       return;
     }
@@ -97,16 +122,20 @@ function ProductPage() {
     }
   }
 
-  const inputClass = "mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
+  const inputClass =
+    "mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
 
   return (
     <div className="space-y-8">
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-sm font-medium text-indigo-700">YOUR CATALOGUE</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Products</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+            Products
+          </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-            Keep product details, prices, and stock thresholds organized for {activeOrganization?.name ?? "your shop"}.
+            Keep product details, prices, and stock thresholds organized for{" "}
+            {activeOrganization?.name ?? "your shop"}.
           </p>
         </div>
         <span className="w-fit rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600">
@@ -116,41 +145,114 @@ function ProductPage() {
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div className="mb-5">
-          <h2 className="text-lg font-semibold text-slate-950">Add a product</h2>
-          <p className="mt-1 text-sm text-slate-500">Set the starting stock. StockFlow records it as an opening movement.</p>
+          <h2 className="text-lg font-semibold text-slate-950">
+            Add a product
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Set the starting stock. StockFlow records it as an opening movement.
+          </p>
         </div>
-        {formError && <p className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800" role="alert">{formError}</p>}
-        <form className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" onSubmit={handleSubmit}>
+        {formError && (
+          <p
+            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800"
+            role="alert"
+          >
+            {formError}
+          </p>
+        )}
+        <form
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          onSubmit={handleSubmit}
+        >
           <label className="text-sm font-medium text-slate-700 sm:col-span-2">
             Product name
-            <input className={inputClass} maxLength={180} minLength={2} onChange={(event) => setName(event.target.value)} placeholder="e.g. Himalayan Green Tea" required value={name} />
+            <input
+              className={inputClass}
+              maxLength={180}
+              minLength={2}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="e.g. Himalayan Green Tea"
+              required
+              value={name}
+            />
           </label>
           <label className="text-sm font-medium text-slate-700">
             SKU <span className="font-normal text-slate-400">(optional)</span>
-            <input className={inputClass} maxLength={80} onChange={(event) => setSku(event.target.value)} placeholder="e.g. TEA-001" value={sku} />
+            <input
+              className={inputClass}
+              maxLength={80}
+              onChange={(event) => setSku(event.target.value)}
+              placeholder="e.g. TEA-001"
+              value={sku}
+            />
           </label>
           <label className="text-sm font-medium text-slate-700">
             Unit
-            <input className={inputClass} maxLength={24} onChange={(event) => setUnit(event.target.value)} required value={unit} />
+            <input
+              className={inputClass}
+              maxLength={24}
+              onChange={(event) => setUnit(event.target.value)}
+              required
+              value={unit}
+            />
           </label>
           <label className="text-sm font-medium text-slate-700">
             Selling price ({activeOrganization?.currencyCode})
-            <input className={inputClass} inputMode="decimal" min="0" onChange={(event) => setSellingPrice(event.target.value)} placeholder="0.00" required step="0.01" type="number" value={sellingPrice} />
+            <input
+              className={inputClass}
+              inputMode="decimal"
+              min="0"
+              onChange={(event) => setSellingPrice(event.target.value)}
+              placeholder="0.00"
+              required
+              step="0.01"
+              type="number"
+              value={sellingPrice}
+            />
           </label>
           <label className="text-sm font-medium text-slate-700">
             Cost price ({activeOrganization?.currencyCode})
-            <input className={inputClass} inputMode="decimal" min="0" onChange={(event) => setCostPrice(event.target.value)} placeholder="Optional" step="0.01" type="number" value={costPrice} />
+            <input
+              className={inputClass}
+              inputMode="decimal"
+              min="0"
+              onChange={(event) => setCostPrice(event.target.value)}
+              placeholder="Optional"
+              step="0.01"
+              type="number"
+              value={costPrice}
+            />
           </label>
           <label className="text-sm font-medium text-slate-700">
             Opening stock
-            <input className={inputClass} min="0" onChange={(event) => setOpeningQuantity(event.target.value)} required step="1" type="number" value={openingQuantity} />
+            <input
+              className={inputClass}
+              min="0"
+              onChange={(event) => setOpeningQuantity(event.target.value)}
+              required
+              step="1"
+              type="number"
+              value={openingQuantity}
+            />
           </label>
           <label className="text-sm font-medium text-slate-700">
             Low-stock alert at
-            <input className={inputClass} min="0" onChange={(event) => setReorderLevel(event.target.value)} required step="1" type="number" value={reorderLevel} />
+            <input
+              className={inputClass}
+              min="0"
+              onChange={(event) => setReorderLevel(event.target.value)}
+              required
+              step="1"
+              type="number"
+              value={reorderLevel}
+            />
           </label>
           <div className="flex items-end sm:col-span-2 lg:col-span-4">
-            <button className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60" disabled={submitting || !activeOrganization} type="submit">
+            <button
+              className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={submitting || !activeOrganization}
+              type="submit"
+            >
               {submitting ? "Saving product…" : "Add product"}
             </button>
           </div>
@@ -161,13 +263,30 @@ function ProductPage() {
         <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
           <h2 className="font-semibold text-slate-950">Product list</h2>
         </div>
-        {error && <div className="p-6 text-sm text-rose-700" role="alert">{error} <button className="ml-2 font-semibold underline" onClick={() => void refresh()} type="button">Try again</button></div>}
+        {error && (
+          <div className="p-6 text-sm text-rose-700" role="alert">
+            {error}{" "}
+            <button
+              className="ml-2 font-semibold underline"
+              onClick={() => void refresh()}
+              type="button"
+            >
+              Try again
+            </button>
+          </div>
+        )}
         {loading ? (
-          <p className="px-6 py-10 text-center text-sm text-slate-500">Loading products…</p>
+          <p className="px-6 py-10 text-center text-sm text-slate-500">
+            Loading products…
+          </p>
         ) : !error && products.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <p className="text-sm font-semibold text-slate-800">Your catalogue is empty</p>
-            <p className="mt-1 text-sm text-slate-500">Add your first product using the form above.</p>
+            <p className="text-sm font-semibold text-slate-800">
+              Your catalogue is empty
+            </p>
+            <p className="mt-1 text-sm text-slate-500">
+              Add your first product using the form above.
+            </p>
           </div>
         ) : !error ? (
           <div className="overflow-x-auto">
@@ -184,18 +303,44 @@ function ProductPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {products.map((product) => {
-                  const low = product.onHandQuantity <= product.reorderLevel;
+                  const low =
+                    product.onHandQuantity <= product.reorderLevel;
                   return (
                     <tr className="hover:bg-slate-50/70" key={product.id}>
                       <td className="px-5 py-4">
-                        <p className="font-semibold text-slate-900">{product.name}</p>
-                        <p className="mt-0.5 text-xs text-slate-400">per {product.unit}</p>
+                        <p className="font-semibold text-slate-900">
+                          {product.name}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-400">
+                          per {product.unit}
+                        </p>
                       </td>
-                      <td className="px-5 py-4 text-slate-600">{product.sku ?? "—"}</td>
-                      <td className="px-5 py-4 text-right font-medium tabular-nums text-slate-800">{formatMoney(product.sellingPriceMinor, activeOrganization?.currencyCode ?? "USD")}</td>
-                      <td className="px-5 py-4 text-right tabular-nums text-slate-700">{product.onHandQuantity}</td>
-                      <td className="px-5 py-4 text-right tabular-nums text-slate-600">{product.reorderLevel}</td>
-                      <td className="px-5 py-4"><span className={low ? "rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800" : "rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"}>{low ? "Low stock" : "In stock"}</span></td>
+                      <td className="px-5 py-4 text-slate-600">
+                        {product.sku ?? "—"}
+                      </td>
+                      <td className="px-5 py-4 text-right font-medium tabular-nums text-slate-800">
+                        {formatMoney(
+                          product.sellingPriceMinor,
+                          activeOrganization?.currencyCode ?? "USD",
+                        )}
+                      </td>
+                      <td className="px-5 py-4 text-right tabular-nums text-slate-700">
+                        {product.onHandQuantity}
+                      </td>
+                      <td className="px-5 py-4 text-right tabular-nums text-slate-600">
+                        {product.reorderLevel}
+                      </td>
+                      <td className="px-5 py-4">
+                        <span
+                          className={
+                            low
+                              ? "rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800"
+                              : "rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"
+                          }
+                        >
+                          {low ? "Low stock" : "In stock"}
+                        </span>
+                      </td>
                     </tr>
                   );
                 })}
