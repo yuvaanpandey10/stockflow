@@ -681,7 +681,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
   });
 
   it("rejects duplicate product SKUs within the same shop", async () => {
-    const sku = `DUPLICATE-${randomUUID().slice(0, 8)}`;
+    const sku = `DUPLICATE-${randomUUID().slice(0, 8)}`.toUpperCase();
     const cookie = `${env.SESSION_COOKIE_NAME}=${sessionToken}`;
     const origin = env.CLIENT_URL;
     const input = {
