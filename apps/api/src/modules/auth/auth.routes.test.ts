@@ -27,6 +27,21 @@ describe("authentication routes", () => {
     expect(response.body.message).toBe("Authentication required.");
   });
 
+  it("throttles repeated credential submissions from the same client", async () => {
+    const statuses: number[] = [];
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post("/api/v1/auth/login")
+        .set("Origin", "http://localhost:5173")
+        .send({ email: "invalid-email", password: "x" });
+      statuses.push(response.status);
+    }
+
+    expect(statuses.slice(0, 9)).toEqual(Array(9).fill(400));
+    expect(statuses[9]).toBe(429);
+  });
+
   it("clears the session cookie on sign-out even when already signed out", async () => {
     const response = await request(app)
       .post("/api/v1/auth/logout")
