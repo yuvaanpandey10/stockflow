@@ -83,7 +83,7 @@ function ProductPage() {
     try {
       await productApi.create(activeOrganization.id, {
         name: name.trim(),
-        sku: sku.trim() || undefined,
+        ...(sku.trim() ? { sku: sku.trim() } : {}),
         sellingPriceMinor: Math.round(price * 100),
         costPriceMinor: cost === null ? null : Math.round(cost * 100),
         openingQuantity: opening,
