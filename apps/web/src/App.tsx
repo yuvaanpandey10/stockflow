@@ -129,9 +129,7 @@ function DashboardLayout() {
               </span>
               Inventory
             </NavLink>
-            {[
-              ["↗", "Sales"],
-            ].map(([icon, label]) => (
+            {[["↗", "Sales"]].map(([icon, label]) => (
               <div
                 aria-disabled="true"
                 className="flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2.5 text-sm text-slate-400"

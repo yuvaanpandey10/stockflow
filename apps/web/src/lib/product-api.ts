@@ -86,12 +86,7 @@ async function request<T>(
 
 export type StockMovement = {
   id: string;
-  type:
-    | "opening_balance"
-    | "receipt"
-    | "sale"
-    | "adjustment"
-    | "sale_reversal";
+  type: "opening_balance" | "receipt" | "sale" | "adjustment" | "sale_reversal";
   quantityDelta: number;
   quantityAfter: number;
   reason: string | null;

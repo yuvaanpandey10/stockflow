@@ -42,7 +42,10 @@ vi.mock("./inventory.service.js", () => ({
 }));
 
 import app from "../../app.js";
-import { adjustProductStock, listProductMovements } from "./inventory.service.js";
+import {
+  adjustProductStock,
+  listProductMovements,
+} from "./inventory.service.js";
 
 describe("inventory routes", () => {
   beforeEach(() => {

@@ -1,10 +1,7 @@
 import { Router } from "express";
 import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
-import {
-  adjustStockSchema,
-  productIdSchema,
-} from "./inventory.schemas.js";
+import { adjustStockSchema, productIdSchema } from "./inventory.schemas.js";
 import {
   adjustProductStock,
   listProductMovements,

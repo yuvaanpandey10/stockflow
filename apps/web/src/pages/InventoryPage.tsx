@@ -26,9 +26,7 @@ function InventoryPage() {
       if (!selectedId && result.length) setSelectedId(result[0].id);
     } catch (caught) {
       setError(
-        caught instanceof Error
-          ? caught.message
-          : "Unable to load inventory.",
+        caught instanceof Error ? caught.message : "Unable to load inventory.",
       );
     } finally {
       setLoading(false);
@@ -191,10 +189,7 @@ function InventoryPage() {
                   {selected.onHandQuantity} {selected.unit}
                 </strong>
               </p>
-              <form
-                className="mt-5 space-y-4"
-                onSubmit={submitAdjustment}
-              >
+              <form className="mt-5 space-y-4" onSubmit={submitAdjustment}>
                 <label className="block text-sm font-medium text-slate-700">
                   Quantity change (+ adds stock, − removes stock)
                   <input
