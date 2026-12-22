@@ -679,4 +679,41 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
 
     await db.delete(users).where(eq(users.id, userId));
   });
+
+  it("rejects duplicate product SKUs within the same shop", async () => {
+    const sku = `DUPLICATE-${randomUUID().slice(0, 8)}`;
+    const cookie = `${env.SESSION_COOKIE_NAME}=${sessionToken}`;
+    const origin = env.CLIENT_URL;
+    const input = {
+      name: "Duplicate SKU Integration Product",
+      sku,
+      sellingPriceMinor: 1200,
+      openingQuantity: 2,
+      reorderLevel: 1,
+    };
+
+    const created = await request(app)
+      .post("/api/v1/products")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send(input);
+    expect(created.status).toBe(201);
+
+    const duplicate = await request(app)
+      .post("/api/v1/products")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send(input);
+    expect(duplicate.status).toBe(409);
+    expect(duplicate.body.message).toBe(
+      "That SKU is already used by another product in this shop.",
+    );
+
+    const matchingProducts = (await listProducts(organizationAId)).filter(
+      (product) => product.sku === sku,
+    );
+    expect(matchingProducts).toHaveLength(1);
+  });
 });
