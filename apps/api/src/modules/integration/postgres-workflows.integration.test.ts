@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
+import request from "supertest";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import app from "../../app.js";
 import { closeDatabaseConnection, db } from "../../db/client.js";
 import { memberships } from "../../db/schema/memberships.js";
 import { organizations } from "../../db/schema/organizations.js";
@@ -99,6 +101,17 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       await closeDatabaseConnection();
     }
   }, 15000);
+
+  it("reports ready when the migrated PostgreSQL database responds", async () => {
+    const response = await request(app).get("/api/health/ready");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      success: true,
+      status: "ready",
+      requestId: response.headers["x-request-id"],
+    });
+  });
 
   it("isolates product reads and rejects cross-shop checkout", async () => {
     const shopAProducts = await listProducts(organizationAId);
