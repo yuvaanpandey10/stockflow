@@ -159,6 +159,8 @@ export async function createSale(
         ),
       )
       .limit(1);
+    if (!createdSale) throw new AppError("Sale could not be loaded after checkout.", 500);
+
     const createdItems = await tx
       .select({
         id: saleItems.id,
