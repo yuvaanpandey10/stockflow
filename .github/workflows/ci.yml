@@ -67,7 +67,9 @@ jobs:
         run: npm install --prefix "$RUNNER_TEMP/stockflow-playwright" --no-save --package-lock=false @playwright/test@1.66.1
 
       - name: Install Chromium
-        run: "$RUNNER_TEMP/stockflow-playwright/node_modules/.bin/playwright" install --with-deps chromium
+        run: >-
+          "$RUNNER_TEMP/stockflow-playwright/node_modules/.bin/playwright"
+          install --with-deps chromium
 
       - name: Start API and web servers
         run: |
@@ -90,4 +92,6 @@ jobs:
       - name: Run browser end-to-end tests
         env:
           NODE_PATH: ${{ runner.temp }}/stockflow-playwright/node_modules
-        run: "$RUNNER_TEMP/stockflow-playwright/node_modules/.bin/playwright" test --config=e2e/playwright.config.cjs
+        run: >-
+          "$RUNNER_TEMP/stockflow-playwright/node_modules/.bin/playwright"
+          test --config=e2e/playwright.config.cjs
