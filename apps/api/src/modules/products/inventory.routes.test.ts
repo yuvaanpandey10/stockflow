@@ -109,9 +109,9 @@ describe("inventory routes", () => {
     const response = await post(
       "/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments",
     ).send({
-        quantityDelta: 4,
-        reason: "Count correction",
-      });
+      quantityDelta: 4,
+      reason: "Count correction",
+    });
     expect(response.status).toBe(201);
     expect(adjustProductStock).toHaveBeenCalledWith(
       "organization-1",
