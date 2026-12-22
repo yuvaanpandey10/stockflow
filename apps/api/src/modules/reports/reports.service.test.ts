@@ -28,7 +28,7 @@ describe("sales report CSV", () => {
     },
   );
 
-  it("preserves CSV quoting while neutralizing formula-like staff names", () => {
+  it("preserves CSV quoting and neutralizes formulas", () => {
     const csv = salesReportCsv([
       { ...sale, firstName: "=1+1", lastName: 'Owner "A"' },
     ]);
