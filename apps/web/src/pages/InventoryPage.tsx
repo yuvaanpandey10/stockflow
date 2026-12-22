@@ -17,6 +17,11 @@ function InventoryPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    setSelectedId("");
+    setProducts([]);
+  }, [activeOrganization?.id]);
+
   const refreshProducts = useCallback(async () => {
     if (!activeOrganization) return;
     setLoading(true);
