@@ -535,6 +535,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .send({ items: [{ productId: productAId, quantity: 1 }] });
     expect(revokedCheckout.status).toBe(403);
   });
+
   it("rejects an otherwise valid session after its account is deactivated", async () => {
     const [inactiveUser] = await db
       .insert(users)
@@ -546,7 +547,9 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       })
       .returning({ id: users.id });
 
-    if (!inactiveUser) throw new Error("Could not create inactive integration user.");
+    if (!inactiveUser) {
+      throw new Error("Could not create inactive integration user.");
+    }
 
     const token = createSessionToken();
     await db.insert(sessions).values({
@@ -573,5 +576,4 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
 
     await db.delete(users).where(eq(users.id, inactiveUser.id));
   });
-
 });
