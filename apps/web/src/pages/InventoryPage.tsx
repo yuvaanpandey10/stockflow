@@ -191,10 +191,11 @@ function InventoryPage() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           {canAdjustStock ? (
-            <h2 className="font-semibold text-slate-950">
-              Record a stock adjustment
-            </h2>
-            {selected ? (
+            <>
+              <h2 className="font-semibold text-slate-950">
+                Record a stock adjustment
+              </h2>
+              {selected ? (
               <>
                 <p className="mt-1 text-sm text-slate-500">
                   {selected.name} · Current balance:{" "}
@@ -238,8 +239,9 @@ function InventoryPage() {
             ) : (
               <p className="mt-4 text-sm text-slate-500">
                 Choose a product to record a stock adjustment.
-              </p>
-            )}
+                </p>
+              )}
+            </>
           ) : (
             <>
               <h2 className="font-semibold text-slate-950">
