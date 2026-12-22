@@ -1,21 +1,40 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 
-const authState = vi.hoisted(() => ({ authenticated: true, authorized: true }));
+const authState = vi.hoisted(() => ({
+  authenticated: true,
+  authorized: true,
+}));
+
 vi.mock("../auth/auth.middleware.js", () => ({
   requireAuthentication: (req: any, res: any, next: any) => {
-    if (!authState.authenticated) return res.status(401).json({ success: false, message: "Authentication required." });
-    req.authUser = { id: "user-1", email: "owner@example.com", firstName: "Shop", lastName: "Owner" };
+    if (!authState.authenticated) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Authentication required." });
+    }
+    req.authUser = {
+      id: "user-1",
+      email: "owner@example.com",
+      firstName: "Shop",
+      lastName: "Owner",
+    };
     next();
   },
 }));
+
 vi.mock("../organizations/organization-context.middleware.js", () => ({
   requireOrganizationMembership: (req: any, res: any, next: any) => {
-    if (!authState.authorized) return res.status(403).json({ success: false, message: "Shop access denied." });
+    if (!authState.authorized) {
+      return res
+        .status(403)
+        .json({ success: false, message: "Shop access denied." });
+    }
     req.activeOrganization = { id: "organization-1", role: "owner" };
     next();
   },
 }));
+
 vi.mock("./product.service.js", () => ({
   createProduct: vi.fn(),
   listProducts: vi.fn(),
@@ -72,6 +91,7 @@ describe("product routes", () => {
       reorderLevel: 2,
       isActive: true,
     } as any);
+
     const response = await request(app).post("/api/v1/products").send({
       name: "Green Tea",
       sku: "gt-01",
@@ -79,6 +99,7 @@ describe("product routes", () => {
       openingQuantity: 8,
       reorderLevel: 2,
     });
+
     expect(response.status).toBe(201);
     expect(createProduct).toHaveBeenCalledWith("organization-1", "user-1", {
       name: "Green Tea",
