@@ -171,7 +171,7 @@ export async function createSale(
 
       await tx.insert(saleItems).values({
         organizationId,
-        saleId: sale.id,
+        saleId: saleId!,
         productId: item.product.id,
         productName: item.product.name,
         sku: item.product.sku,
@@ -188,9 +188,9 @@ export async function createSale(
         type: "sale",
         quantityDelta: -item.quantity,
         quantityAfter: updated.onHandQuantity,
-        reason: `Sale ${sale.id}`,
+        reason: `Sale ${saleId!}`,
         sourceType: "sale",
-        sourceId: sale.id,
+        sourceId: saleId!,
       });
     }
 
