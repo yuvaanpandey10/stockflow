@@ -94,9 +94,12 @@ describe("sales routes", () => {
     });
 
     expect(response.status).toBe(201);
-    expect(createSale).toHaveBeenCalledWith("organization-1", "user-1", {
-      items: [{ productId, quantity: 2 }],
-    }, undefined);
+    expect(createSale).toHaveBeenCalledWith(
+      "organization-1",
+      "user-1",
+      { items: [{ productId, quantity: 2 }] },
+      undefined,
+    );
   });
 
   it("rejects an invalid idempotency key", async () => {
@@ -113,9 +116,12 @@ describe("sales routes", () => {
       .set("Idempotency-Key", "checkout-attempt-123")
       .send({ items: [{ productId, quantity: 1 }] });
     expect(response.status).toBe(201);
-    expect(createSale).toHaveBeenCalledWith("organization-1", "user-1", {
-      items: [{ productId, quantity: 1 }],
-    }, "checkout-attempt-123");
+    expect(createSale).toHaveBeenCalledWith(
+      "organization-1",
+      "user-1",
+      { items: [{ productId, quantity: 1 }] },
+      "checkout-attempt-123",
+    );
   });
 
   it("allows staff to record sales", async () => {
@@ -132,9 +138,12 @@ describe("sales routes", () => {
     });
 
     expect(response.status).toBe(201);
-    expect(createSale).toHaveBeenCalledWith("organization-1", "user-1", {
-      items: [{ productId, quantity: 1 }],
-    }, undefined);
+    expect(createSale).toHaveBeenCalledWith(
+      "organization-1",
+      "user-1",
+      { items: [{ productId, quantity: 1 }] },
+      undefined,
+    );
   });
 
   it("lists and reads sales in the active shop", async () => {
