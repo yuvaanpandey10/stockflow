@@ -268,8 +268,13 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       (item) => item.id === product.id,
     );
     expect(after?.onHandQuantity).toBe(3);
-    const movements = await listProductMovements(organizationAId, product.id);
-    expect(movements.filter((movement) => movement.type === "sale")).toHaveLength(1);
+    const movements = await listProductMovements(
+      organizationAId,
+      product.id,
+    );
+    expect(
+      movements.filter((movement) => movement.type === "sale"),
+    ).toHaveLength(1);
 
     await expect(
       createSale(
