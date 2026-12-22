@@ -2,6 +2,9 @@ import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { env } from "../../config/env.js";
+import { sessions } from "../../db/schema/sessions.js";
+import { createSessionToken, hashSessionToken } from "../auth/session-token.js";
 import app from "../../app.js";
 import { closeDatabaseConnection, db } from "../../db/client.js";
 import { memberships } from "../../db/schema/memberships.js";
@@ -16,13 +19,14 @@ import {
   listProductMovements,
 } from "../products/inventory.service.js";
 import { createProduct, listProducts } from "../products/product.service.js";
-import { createSale, listSales } from "../sales/sales.service.js";
+import { createSale, getSale, listSales } from "../sales/sales.service.js";
 
 const describeWithDatabase =
   process.env.RUN_DB_INTEGRATION === "true" ? describe : describe.skip;
 
 describeWithDatabase("PostgreSQL workflow integration", () => {
   let userId = "";
+  let sessionToken = "";
   let organizationAId = "";
   let organizationBId = "";
   let productAId = "";
@@ -41,6 +45,12 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
 
     if (!user) throw new Error("Could not create integration test user.");
     userId = user.id;
+    sessionToken = createSessionToken();
+    await db.insert(sessions).values({
+      userId,
+      tokenHash: hashSessionToken(sessionToken),
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
 
     const organizationA = await createOrganization(userId, {
       name: "Integration Shop A",
@@ -129,6 +139,44 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(await listSales(organizationBId)).toHaveLength(0);
   });
 
+  it("blocks cross-shop stock mutations, movement reads, and sale reads", async () => {
+    const product = await createProduct(organizationAId, userId, {
+      name: "Isolation Widget",
+      sku: `ISOLATION-${randomUUID().slice(0, 8)}`,
+      description: null,
+      sellingPriceMinor: 1500,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 10,
+      reorderLevel: 1,
+    });
+
+    await expect(
+      adjustProductStock(organizationBId, product.id, userId, {
+        quantityDelta: 1,
+        reason: "Cross-shop mutation attempt",
+      }),
+    ).rejects.toMatchObject({ statusCode: 404 });
+
+    await expect(
+      listProductMovements(organizationBId, product.id),
+    ).rejects.toMatchObject({ statusCode: 404 });
+
+    const [after] = (await listProducts(organizationAId)).filter(
+      (item) => item.id === product.id,
+    );
+    expect(after.onHandQuantity).toBe(10);
+
+    const sale = await createSale(organizationAId, userId, {
+      items: [{ productId: product.id, quantity: 1 }],
+    });
+
+    await expect(getSale(organizationBId, sale.id)).rejects.toMatchObject({
+      statusCode: 404,
+    });
+    expect(await listSales(organizationBId)).toHaveLength(0);
+  });
+
   it("keeps stock balances, movements, and sale snapshots consistent", async () => {
     const adjustment = await adjustProductStock(
       organizationAId,
@@ -193,6 +241,119 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(salesAfter).toHaveLength(salesBefore.length);
     expect(movementsAfter).toHaveLength(movementsBefore.length);
     expect(product.onHandQuantity).toBe(11);
+  });
+
+  it("completes an authenticated shop workflow without leaking data across shops", async () => {
+    const cookie = `${env.SESSION_COOKIE_NAME}=${sessionToken}`;
+    const origin = env.CLIENT_URL;
+    const sku = `HTTP-${randomUUID().slice(0, 8)}`;
+
+    const created = await request(app)
+      .post("/api/v1/products")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send({
+        name: "HTTP Integration Widget",
+        sku,
+        sellingPriceMinor: 2000,
+        openingQuantity: 6,
+        reorderLevel: 1,
+      });
+
+    expect(created.status).toBe(201);
+    const productId = created.body.product.id as string;
+
+    const shopAProducts = await request(app)
+      .get("/api/v1/products")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId);
+    const shopBProducts = await request(app)
+      .get("/api/v1/products")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationBId);
+
+    expect(shopAProducts.status).toBe(200);
+    expect(
+      shopAProducts.body.products.map((item: { id: string }) => item.id),
+    ).toContain(productId);
+    expect(shopBProducts.status).toBe(200);
+    expect(shopBProducts.body.products).toHaveLength(0);
+
+    const crossShopAdjustment = await request(app)
+      .post(`/api/v1/products/${productId}/adjustments`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationBId)
+      .set("Origin", origin)
+      .send({ quantityDelta: 1, reason: "Cross-shop attempt" });
+    const crossShopMovements = await request(app)
+      .get(`/api/v1/products/${productId}/movements`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationBId);
+    const crossShopSale = await request(app)
+      .post("/api/v1/sales")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationBId)
+      .set("Origin", origin)
+      .send({ items: [{ productId, quantity: 1 }] });
+
+    expect(crossShopAdjustment.status).toBe(404);
+    expect(crossShopMovements.status).toBe(404);
+    expect(crossShopSale.status).toBe(404);
+
+    const adjustment = await request(app)
+      .post(`/api/v1/products/${productId}/adjustments`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send({ quantityDelta: 2, reason: "Integration stock receipt" });
+    expect(adjustment.status).toBe(201);
+    expect(adjustment.body.product.onHandQuantity).toBe(8);
+
+    const checkout = await request(app)
+      .post("/api/v1/sales")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send({ items: [{ productId, quantity: 3 }] });
+    expect(checkout.status).toBe(201);
+    expect(checkout.body.sale.totalMinor).toBe(6000);
+
+    const saleId = checkout.body.sale.id as string;
+    const ownerSale = await request(app)
+      .get(`/api/v1/sales/${saleId}`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId);
+    const otherShopSale = await request(app)
+      .get(`/api/v1/sales/${saleId}`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationBId);
+    const otherShopSales = await request(app)
+      .get("/api/v1/sales")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationBId);
+
+    expect(ownerSale.status).toBe(200);
+    expect(ownerSale.body.sale.items[0].quantity).toBe(3);
+    expect(otherShopSale.status).toBe(404);
+    expect(otherShopSales.status).toBe(200);
+    expect(otherShopSales.body.sales).toHaveLength(0);
+
+    const today = new Date().toISOString().slice(0, 10);
+    const otherShopReport = await request(app)
+      .get(`/api/v1/reports?startDate=${today}&endDate=${today}`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationBId);
+    const otherShopDashboard = await request(app)
+      .get("/api/v1/dashboard")
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationBId);
+
+    expect(otherShopReport.status).toBe(200);
+    expect(otherShopReport.body.report.summary.saleCount).toBe(0);
+    expect(otherShopDashboard.status).toBe(200);
+    expect(otherShopDashboard.body.dashboard.summary.productCount).toBe(0);
+    expect(otherShopDashboard.body.dashboard.summary.todaySaleCount).toBe(0);
   });
 
   it("prevents concurrent checkouts from overselling the same product", async () => {
