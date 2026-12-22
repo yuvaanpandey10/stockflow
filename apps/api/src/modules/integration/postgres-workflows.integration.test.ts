@@ -950,9 +950,10 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .send({ name: "Cross-Shop Edit Attempt" });
     expect(crossShopEdit.status).toBe(404);
 
-    const conflictingSku = `EDIT-CONFLICT-${randomUUID()
-      .slice(0, 8)
-      .toUpperCase()}`;
+    const conflictingSku = [
+      "EDIT-CONFLICT",
+      randomUUID().slice(0, 8).toUpperCase(),
+    ].join("-");
     await createProduct(organizationAId, userId, {
       name: "Existing SKU Product",
       sku: conflictingSku,
