@@ -4,7 +4,11 @@ import { requireOrganizationMembership } from "../organizations/organization-con
 import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
 import inventoryRouter from "./inventory.routes.js";
 import { createProductSchema, updateProductSchema } from "./product.schemas.js";
-import { createProduct, listProducts, updateProduct } from "./product.service.js";
+import {
+  createProduct,
+  listProducts,
+  updateProduct,
+} from "./product.service.js";
 
 const router: ReturnType<typeof Router> = Router();
 
@@ -60,10 +64,19 @@ router.patch(
       return;
     }
 
+    const productId = req.params.productId;
+    if (typeof productId !== "string") {
+      res.status(400).json({
+        success: false,
+        message: "Invalid product identifier.",
+      });
+      return;
+    }
+
     try {
       const product = await updateProduct(
         req.activeOrganization!.id,
-        req.params.productId,
+        productId,
         parsed.data,
       );
       res.status(200).json({ success: true, product });
