@@ -99,7 +99,7 @@ export async function getShopReport(
 
 function csvCell(value: string | number | Date | null) {
   let text = value instanceof Date ? value.toISOString() : String(value ?? "");
-  if (/^[=+@\\-\\t\\r]/.test(text)) text = `"'${text}`;
+    if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return `"${text.replaceAll('"', '""')}"`;
 }
 
