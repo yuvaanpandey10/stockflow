@@ -23,7 +23,11 @@ export async function getDashboardSummary(
   const [productSummary] = await db
     .select({
       productCount: count(),
-      lowStockCount: sql<number>`count(*) filter (where ${products.onHandQuantity} <= ${products.reorderLevel})::int`,
+      lowStockCount: sql<number>`
+        count(*) filter (
+          where ${products.onHandQuantity} <= ${products.reorderLevel}
+        )::int
+      `,
     })
     .from(products)
     .where(
@@ -35,7 +39,6 @@ export async function getDashboardSummary(
 
   const [todaySummary] = await db
     .select({
-      todaySalesMinor: sql<number>`coalesce(sum(${sales.totalMinor}), 0)::bigint`,
       todaySaleCount: count(),
     })
     .from(sales)
@@ -49,7 +52,12 @@ export async function getDashboardSummary(
 
   const trendRows = await db
     .select({
-      date: sql<string>`to_char(date_trunc('day', ${sales.createdAt} at time zone 'UTC'), 'YYYY-MM-DD')`,
+      date: sql<string>`
+        to_char(
+          date_trunc('day', ${sales.createdAt} at time zone 'UTC'),
+          'YYYY-MM-DD'
+        )
+      `,
       totalMinor: sql<number>`sum(${sales.totalMinor})::bigint`,
       saleCount: count(),
     })
@@ -99,12 +107,18 @@ export async function getDashboardSummary(
     summary: {
       productCount: Number(productSummary?.productCount ?? 0),
       lowStockCount: Number(productSummary?.lowStockCount ?? 0),
+      todaySalesMinor: sql<number>`
+        coalesce(sum(${sales.totalMinor}), 0)::bigint
+      `,
       todaySalesMinor: Number(todaySummary?.todaySalesMinor ?? 0),
       todaySaleCount: Number(todaySummary?.todaySaleCount ?? 0),
     },
     salesTrend,
     recentSales,
     currencyCode: recentSales[0]?.currencyCode ?? null,
-    range: { start: trendStart.toISOString(), end: tomorrowStart.toISOString() },
+    range: {
+      start: trendStart.toISOString(),
+      end: tomorrowStart.toISOString(),
+    },
   };
 }
