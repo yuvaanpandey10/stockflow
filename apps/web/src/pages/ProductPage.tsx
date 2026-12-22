@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { ProductApiError, productApi, type Product } from "../lib/product-api";
 
@@ -20,6 +20,8 @@ function ProductPage() {
     activeOrganization?.role === "admin" ||
     activeOrganization?.role === "manager";
   const [products, setProducts] = useState<Product[]>([]);
+  const [search, setSearch] = useState("");
+  const [stockFilter, setStockFilter] = useState<"all" | "low" | "in-stock">("all");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +55,8 @@ function ProductPage() {
   }, [activeOrganization]);
 
   useEffect(() => {
+    setSearch("");
+    setStockFilter("all");
     void refresh();
   }, [refresh]);
 
@@ -114,6 +118,21 @@ function ProductPage() {
       setSubmitting(false);
     }
   }
+
+  const filteredProducts = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return products.filter((product) => {
+      const matchesSearch =
+        !term ||
+        product.name.toLowerCase().includes(term) ||
+        product.sku?.toLowerCase().includes(term);
+      const isLowStock = product.onHandQuantity <= product.reorderLevel;
+      const matchesStock =
+        stockFilter === "all" ||
+        (stockFilter === "low" ? isLowStock : !isLowStock);
+      return matchesSearch && matchesStock;
+    });
+  }, [products, search, stockFilter]);
 
   const inputClass =
     "mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
@@ -264,8 +283,40 @@ function ProductPage() {
       )}
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
-          <h2 className="font-semibold text-slate-950">Product list</h2>
+        <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-4 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 className="font-semibold text-slate-950">Product list</h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Showing {filteredProducts.length} of {products.length} products
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-[minmax(220px,1fr)_160px]">
+            <label className="text-xs font-medium text-slate-600">
+              Search products
+              <input
+                aria-label="Search products"
+                className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Name or SKU"
+                value={search}
+              />
+            </label>
+            <label className="text-xs font-medium text-slate-600">
+              Stock status
+              <select
+                aria-label="Filter products by stock status"
+                className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                onChange={(event) =>
+                  setStockFilter(event.target.value as "all" | "low" | "in-stock")
+                }
+                value={stockFilter}
+              >
+                <option value="all">All products</option>
+                <option value="low">Low stock</option>
+                <option value="in-stock">In stock</option>
+              </select>
+            </label>
+          </div>
         </div>
         {error && (
           <div className="p-6 text-sm text-rose-700" role="alert">
@@ -292,6 +343,25 @@ function ProductPage() {
               Add your first product using the form above.
             </p>
           </div>
+        ) : !error && filteredProducts.length === 0 ? (
+          <div className="px-6 py-12 text-center">
+            <p className="text-sm font-semibold text-slate-800">
+              No products match these filters
+            </p>
+            <p className="mt-1 text-sm text-slate-500">
+              Try another name, SKU, or stock status.
+            </p>
+            <button
+              className="mt-3 text-sm font-semibold text-indigo-700 hover:underline"
+              onClick={() => {
+                setSearch("");
+                setStockFilter("all");
+              }}
+              type="button"
+            >
+              Clear filters
+            </button>
+          </div>
         ) : !error ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-sm">
@@ -306,7 +376,7 @@ function ProductPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {products.map((product) => {
+                {filteredProducts.map((product) => {
                   const low = product.onHandQuantity <= product.reorderLevel;
                   return (
                     <tr className="hover:bg-slate-50/70" key={product.id}>
