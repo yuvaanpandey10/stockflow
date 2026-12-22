@@ -7,7 +7,6 @@ import { notFoundHandler } from "./middleware/not-found.middleware.js";
 import authRouter from "./modules/auth/auth.routes.js";
 import organizationRouter from "./modules/organizations/organization.routes.js";
 import productRouter from "./modules/products/product.routes.js";
-import inventoryRouter from "./modules/products/inventory.routes.js";
 import healthRouter from "./routes/health.routes.js";
 
 const app: Express = express();
@@ -27,7 +26,6 @@ app.use("/api/health", healthRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/organizations", organizationRouter);
 app.use("/api/v1/products", productRouter);
-app.use("/api/v1/products", inventoryRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
