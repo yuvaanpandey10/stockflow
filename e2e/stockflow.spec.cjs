@@ -1,0 +1,73 @@
+const { expect, test } = require("@playwright/test");
+
+test("an owner can onboard, create a product, receive stock, and complete a sale", async ({
+  page,
+}) => {
+  const suffix = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const email = `stockflow-e2e-${suffix}@example.test`;
+  const shopName = `E2E Shop ${suffix}`;
+  const productName = `E2E Product ${suffix}`;
+  const sku = `E2E-${suffix.slice(-8).toUpperCase()}`;
+
+  await page.goto("/register");
+  await expect(
+    page.getByRole("heading", { name: "Create your account" }),
+  ).toBeVisible();
+
+  await page.getByLabel("First name").fill("StockFlow");
+  await page.getByLabel("Last name").fill("E2E");
+  await page.getByLabel("Email address").fill(email);
+  await page
+    .getByLabel("Password", { exact: false })
+    .locator("input")
+    .fill("StockFlow-E2E-Password-42!");
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "Create your shop" }),
+  ).toBeVisible();
+  await page.getByLabel("Shop name").fill(shopName);
+  await page.getByLabel("Shop URL").fill(`e2e-${suffix}`);
+  await page.getByLabel("Currency code").fill("NPR");
+  await page.getByLabel("Timezone").fill("Asia/Kathmandu");
+  await page.getByRole("button", { name: "Create shop" }).click();
+
+  await page.goto("/products");
+  await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();
+  await page.getByLabel("Product name").fill(productName);
+  await page.getByLabel(/SKU/).fill(sku);
+  await page.getByLabel("Unit").fill("each");
+  await page.getByLabel(/Selling price/).fill("125.50");
+  await page.getByLabel(/Cost price/).fill("75.00");
+  await page.getByLabel("Opening stock").fill("10");
+  await page.getByLabel("Low-stock alert at").fill("2");
+  await page.getByRole("button", { name: "Add product" }).click();
+
+  const productRow = page.getByRole("row").filter({ hasText: productName });
+  await expect(productRow).toBeVisible();
+  await expect(productRow).toContainText("10");
+
+  await page.getByRole("link", { name: "Inventory" }).click();
+  await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
+  await page.getByRole("button", { name: new RegExp(productName) }).click();
+  await page.getByLabel(/Quantity change/).fill("5");
+  await page.getByLabel("Reason").fill("E2E stock receipt");
+  await page.getByRole("button", { name: "Record adjustment" }).click();
+  await expect(page.getByText(/Current balance: 15/)).toBeVisible();
+  await expect(page.getByText("E2E stock receipt")).toBeVisible();
+
+  await page.getByRole("link", { name: "Sales" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Sales & checkout" }),
+  ).toBeVisible();
+  const productCard = page.locator("article").filter({ hasText: productName });
+  await expect(productCard).toBeVisible();
+  await productCard.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("button", { name: "Complete sale" }).click();
+  await expect(page.getByRole("status")).toContainText("Sale recorded");
+  await expect(productCard).toContainText("14 each available");
+
+  await page.getByRole("link", { name: "Inventory" }).click();
+  await page.getByRole("button", { name: new RegExp(productName) }).click();
+  await expect(page.getByText(/Current balance: 14/)).toBeVisible();
+});
