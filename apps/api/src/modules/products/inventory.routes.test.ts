@@ -105,7 +105,9 @@ describe("inventory routes", () => {
     expect(adjustProductStock).not.toHaveBeenCalled();
   });
 
-  it("records a validated adjustment for the active shop and actor", async () => {
+  it(
+    "records a validated adjustment for the active shop and actor",
+    async () => {
     vi.mocked(adjustProductStock).mockResolvedValue({
       product: {
         id: "11111111-1111-4111-8111-111111111111",
