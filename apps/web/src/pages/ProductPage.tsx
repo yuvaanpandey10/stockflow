@@ -85,7 +85,10 @@ function ProductPage() {
     setReorderLevel(String(product.reorderLevel));
     setUnit(product.unit);
     setFormError(null);
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    formRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   }
 
   function cancelEditing() {
