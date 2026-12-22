@@ -82,6 +82,7 @@ function ProductPage() {
         ? ""
         : (product.costPriceMinor / 100).toFixed(2),
     );
+    setOpeningQuantity("0");
     setReorderLevel(String(product.reorderLevel));
     setUnit(product.unit);
     setFormError(null);
@@ -119,13 +120,12 @@ function ProductPage() {
       !Number.isFinite(price) ||
       price < 0 ||
       (cost !== null && (!Number.isFinite(cost) || cost < 0)) ||
-      !Number.isInteger(opening) ||
-      opening < 0 ||
+      (!editingProduct && (!Number.isInteger(opening) || opening < 0)) ||
       !Number.isInteger(reorder) ||
       reorder < 0
     ) {
       setFormError(
-        "Enter valid non-negative prices and whole-number stock quantities.",
+        "Enter valid non-negative prices and whole-number quantities.",
       );
       setSubmitting(false);
       return;
