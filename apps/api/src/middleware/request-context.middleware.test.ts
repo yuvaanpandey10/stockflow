@@ -45,7 +45,9 @@ describe("request context middleware", () => {
     );
 
     expect(response.status).toBe(404);
-    expect(response.body.message).toBe("Route not found: GET /api/not-a-real-route");
+    expect(response.body.message).toBe(
+      "Route not found: GET /api/not-a-real-route",
+    );
     expect(response.body.message).not.toContain("private-value");
     expect(log.mock.calls[0][0]).not.toContain("private-value");
   });
