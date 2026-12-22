@@ -48,11 +48,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Diagnose ProductPage formatting
-        run: |
-          pnpm exec prettier --write apps/web/src/pages/ProductPage.tsx
-          git diff -- apps/web/src/pages/ProductPage.tsx
-
       - name: Check formatting
         run: pnpm format:check
 
