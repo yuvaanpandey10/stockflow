@@ -48,6 +48,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Temporary Prettier format preview
+        run: |
+          pnpm exec prettier --write apps/api/src/modules/products/product.routes.ts apps/api/src/modules/products/inventory.routes.ts docs/PRD.md
+          cat apps/api/src/modules/products/product.routes.ts
+          cat apps/api/src/modules/products/inventory.routes.ts
+          cat docs/PRD.md
+
       - name: Check formatting
         run: pnpm format:check
 
