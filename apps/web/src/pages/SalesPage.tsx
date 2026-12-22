@@ -26,6 +26,7 @@ export default function SalesPage() {
   const [checkingOut, setCheckingOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [expandedSaleId, setExpandedSaleId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!activeOrganization) return;
@@ -350,24 +351,69 @@ export default function SalesPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {sales.map((sale) => (
-                  <tr key={sale.id}>
-                    <td className="px-5 py-4 font-mono text-xs text-slate-600">
-                      #{sale.id.slice(0, 8).toUpperCase()}
-                    </td>
-                    <td className="px-5 py-4 text-slate-600">
-                      {new Date(sale.createdAt).toLocaleString()}
-                    </td>
-                    <td className="px-5 py-4 text-slate-600">
-                      {sale.items.reduce((sum, item) => sum + item.quantity, 0)}{" "}
-                      units
-                    </td>
-                    <td className="px-5 py-4 text-slate-600">
-                      {sale.createdByFirstName} {sale.createdByLastName}
-                    </td>
-                    <td className="px-5 py-4 text-right font-semibold tabular-nums text-slate-900">
-                      {money(sale.totalMinor, sale.currencyCode)}
-                    </td>
-                  </tr>
+                  <>
+                    <tr key={sale.id}>
+                      <td className="px-5 py-4 font-mono text-xs text-slate-600">
+                        <button
+                          type="button"
+                          aria-expanded={expandedSaleId === sale.id}
+                          aria-controls={`sale-details-${sale.id}`}
+                          onClick={() =>
+                            setExpandedSaleId((current) =>
+                              current === sale.id ? null : sale.id,
+                            )
+                          }
+                          className="font-semibold text-indigo-700 hover:underline"
+                        >
+                          #{sale.id.slice(0, 8).toUpperCase()}
+                        </button>
+                      </td>
+                      <td className="px-5 py-4 text-slate-600">
+                        {new Date(sale.createdAt).toLocaleString()}
+                      </td>
+                      <td className="px-5 py-4 text-slate-600">
+                        {sale.items.reduce((sum, item) => sum + item.quantity, 0)}{" "}
+                        units
+                      </td>
+                      <td className="px-5 py-4 text-slate-600">
+                        {sale.createdByFirstName} {sale.createdByLastName}
+                      </td>
+                      <td className="px-5 py-4 text-right font-semibold tabular-nums text-slate-900">
+                        {money(sale.totalMinor, sale.currencyCode)}
+                      </td>
+                    </tr>
+                    {expandedSaleId === sale.id && (
+                      <tr id={`sale-details-${sale.id}`} key={`${sale.id}-details`}>
+                        <td colSpan={5} className="bg-slate-50 px-5 py-4">
+                          <div className="space-y-2">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                              Sale item breakdown
+                            </p>
+                            <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+                              {sale.items.map((item) => (
+                                <div
+                                  key={item.id}
+                                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
+                                >
+                                  <div className="min-w-0">
+                                    <p className="font-medium text-slate-800">
+                                      {item.productName}
+                                    </p>
+                                    <p className="mt-1 text-xs text-slate-500">
+                                      {item.sku ?? "No SKU"} · {item.quantity} {item.unit} × {money(item.unitPriceMinor, sale.currencyCode)}
+                                    </p>
+                                  </div>
+                                  <p className="font-semibold tabular-nums text-slate-900">
+                                    {money(item.lineTotalMinor, sale.currencyCode)}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </>
                 ))}
               </tbody>
             </table>
