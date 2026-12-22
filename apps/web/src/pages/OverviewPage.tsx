@@ -200,7 +200,9 @@ function OverviewPage() {
           )}
         </article>
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <article
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        >
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-semibold text-slate-950">Recent sales</h2>
             <Link
