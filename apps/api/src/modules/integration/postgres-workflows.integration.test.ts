@@ -626,4 +626,57 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
 
     await db.delete(users).where(eq(users.id, userId));
   });
+
+  it("uses the same login error for unknown, wrong-password, and inactive accounts", async () => {
+    const email = `account-check-${randomUUID()}@example.test`;
+    const password = "Strong-Integration-Password-42!";
+    const origin = env.CLIENT_URL;
+    const registration = await request(app)
+      .post("/api/v1/auth/register")
+      .set("Origin", origin)
+      .send({
+        email,
+        password,
+        firstName: "Account",
+        lastName: "Check",
+      });
+    expect(registration.status).toBe(201);
+
+    const userId = registration.body.user.id as string;
+    const duplicateRegistration = await request(app)
+      .post("/api/v1/auth/register")
+      .set("Origin", origin)
+      .send({
+        email,
+        password,
+        firstName: "Account",
+        lastName: "Check",
+      });
+    expect(duplicateRegistration.status).toBe(409);
+
+    const wrongPassword = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", origin)
+      .send({ email, password: "Wrong-Integration-Password-42!" });
+    const unknownAccount = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", origin)
+      .send({ email: `missing-${randomUUID()}@example.test`, password });
+
+    expect(wrongPassword.status).toBe(401);
+    expect(unknownAccount.status).toBe(401);
+    expect(wrongPassword.body.message).toBe("Invalid email or password.");
+    expect(unknownAccount.body.message).toBe(wrongPassword.body.message);
+
+    await db.update(users).set({ isActive: false }).where(eq(users.id, userId));
+
+    const inactiveAccount = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", origin)
+      .send({ email, password });
+    expect(inactiveAccount.status).toBe(401);
+    expect(inactiveAccount.body.message).toBe(wrongPassword.body.message);
+
+    await db.delete(users).where(eq(users.id, userId));
+  });
 });
