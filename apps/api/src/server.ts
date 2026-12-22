@@ -6,8 +6,6 @@ app.listen(env.PORT, () => {
     JSON.stringify({
       level: "info",
       event: "server.started",
-      port: env.PORT,
-      environment: env.NODE_ENV,
     }),
   );
 });
