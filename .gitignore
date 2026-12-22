@@ -37,3 +37,6 @@ logs/
 # Tool caches
 .turbo/
 .eslintcache
+
+# Generated security scan output
+results.sarif

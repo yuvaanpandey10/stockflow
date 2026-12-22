@@ -56,9 +56,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Print formatted CI workflow
-        run: pnpm exec prettier .github/workflows/ci.yml
-
       - name: Check formatting
         run: pnpm format:check
 
