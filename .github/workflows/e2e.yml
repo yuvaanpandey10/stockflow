@@ -1,0 +1,87 @@
+name: StockFlow Browser E2E
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  browser:
+    name: Browser E2E
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://stockflow:stockflow@127.0.0.1:5432/stockflow
+      SESSION_SECRET: stockflow-ci-test-session-secret-at-least-32-bytes
+      CLIENT_URL: http://localhost:5173
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: stockflow
+          POSTGRES_USER: stockflow
+          POSTGRES_PASSWORD: stockflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U stockflow -d stockflow"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12.30.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply database migrations
+        run: pnpm --filter @stockflow/api db:migrate
+
+      - name: Build API
+        run: pnpm --filter @stockflow/api build
+
+      - name: Build web application
+        run: pnpm --filter @stockflow/web build
+
+      - name: Install Playwright test runner
+        run: npm install --prefix "$RUNNER_TEMP/stockflow-playwright" --no-save --package-lock=false @playwright/test@1.66.1
+
+      - name: Install Chromium
+        run: "$RUNNER_TEMP/stockflow-playwright/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Start API and web servers
+        run: |
+          nohup pnpm --filter @stockflow/api start > "$RUNNER_TEMP/stockflow-api.log" 2>&1 < /dev/null &
+          nohup pnpm --filter @stockflow/web dev -- --host 0.0.0.0 > "$RUNNER_TEMP/stockflow-web.log" 2>&1 < /dev/null &
+
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://localhost:4000/api/health > /dev/null &&
+              curl --fail --silent http://localhost:5173 > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "StockFlow servers did not become ready."
+          cat "$RUNNER_TEMP/stockflow-api.log"
+          cat "$RUNNER_TEMP/stockflow-web.log"
+          exit 1
+
+      - name: Run browser end-to-end tests
+        env:
+          NODE_PATH: ${{ runner.temp }}/stockflow-playwright/node_modules
+        run: "$RUNNER_TEMP/stockflow-playwright/node_modules/.bin/playwright" test --config=e2e/playwright.config.cjs
