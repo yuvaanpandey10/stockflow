@@ -46,7 +46,6 @@ router.post(
   },
 );
 
-
 router.patch(
   "/:productId",
   requireOrganizationRole("owner", "admin", "manager"),
