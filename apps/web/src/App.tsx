@@ -154,7 +154,7 @@ function DashboardLayout() {
                 YOUR WORKSPACE
               </p>
               <p className="mt-1 text-sm font-semibold text-slate-800">
-                Overview
+                {pageTitle}
               </p>
             </div>
             <div className="flex min-w-0 items-center gap-3">
