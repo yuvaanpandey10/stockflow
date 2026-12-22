@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
-import { adjustStockSchema } from "./inventory.schemas.js";
+import { adjustStockSchema, productIdSchema } from "./inventory.schemas.js";
 import {
   adjustProductStock,
   listProductMovements,
@@ -12,10 +12,16 @@ const router: ReturnType<typeof Router> = Router();
 router.use(requireAuthentication, requireOrganizationMembership);
 
 router.get("/:productId/movements", async (req, res, next) => {
+  const parsedProductId = productIdSchema.safeParse(req.params.productId);
+  if (!parsedProductId.success) {
+    res.status(400).json({ success: false, message: "Invalid product identifier." });
+    return;
+  }
+
   try {
     const movements = await listProductMovements(
       req.activeOrganization!.id,
-      req.params.productId,
+      parsedProductId.data,
     );
     res.status(200).json({ success: true, movements });
   } catch (error) {
@@ -24,6 +30,12 @@ router.get("/:productId/movements", async (req, res, next) => {
 });
 
 router.post("/:productId/adjustments", async (req, res, next) => {
+  const parsedProductId = productIdSchema.safeParse(req.params.productId);
+  if (!parsedProductId.success) {
+    res.status(400).json({ success: false, message: "Invalid product identifier." });
+    return;
+  }
+
   const parsed = adjustStockSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({
@@ -37,7 +49,7 @@ router.post("/:productId/adjustments", async (req, res, next) => {
   try {
     const result = await adjustProductStock(
       req.activeOrganization!.id,
-      req.params.productId,
+      parsedProductId.data,
       req.authUser!.id,
       parsed.data,
     );
