@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { organizations } from "../../db/schema/organizations.js";
@@ -12,8 +13,66 @@ export async function createSale(
   organizationId: string,
   actorUserId: string,
   input: CreateSaleInput,
+  idempotencyKey?: string,
 ) {
-  return db.transaction(async (tx) => {
+  const requestHash = createHash("sha256")
+    .update(
+      JSON.stringify(
+        [...input.items].sort((a, b) => a.productId.localeCompare(b.productId)),
+      ),
+    )
+    .digest("hex");
+
+  const result = await db.transaction(async (tx) => {
+    const [organization] = await tx
+      .select({ currencyCode: organizations.currencyCode })
+      .from(organizations)
+      .where(eq(organizations.id, organizationId))
+      .limit(1);
+    if (!organization) throw new AppError("Shop not found.", 404);
+
+    let claimedSaleId: string | undefined;
+    if (idempotencyKey) {
+      const [claimedSale] = await tx
+        .insert(sales)
+        .values({
+          organizationId,
+          createdByUserId: actorUserId,
+          currencyCode: organization.currencyCode,
+          totalMinor: 0,
+          idempotencyKey,
+          requestHash,
+        })
+        .onConflictDoNothing()
+        .returning({ id: sales.id });
+
+      if (!claimedSale) {
+        const [existingSale] = await tx
+          .select({ id: sales.id, requestHash: sales.requestHash })
+          .from(sales)
+          .where(
+            and(
+              eq(sales.organizationId, organizationId),
+              eq(sales.idempotencyKey, idempotencyKey),
+            ),
+          )
+          .limit(1);
+        if (!existingSale) {
+          throw new AppError(
+            "Checkout could not be safely replayed. Please retry.",
+            409,
+          );
+        }
+        if (existingSale.requestHash !== requestHash) {
+          throw new AppError(
+            "This idempotency key was already used for a different checkout.",
+            409,
+          );
+        }
+        return { replayedSaleId: existingSale.id } as const;
+      }
+      claimedSaleId = claimedSale.id;
+    }
     const requested = [...input.items].sort((a, b) =>
       a.productId.localeCompare(b.productId),
     );
@@ -77,22 +136,26 @@ export async function createSale(
       throw new AppError("Sale total exceeds the supported amount.", 400);
     }
 
-    const [organization] = await tx
-      .select({ currencyCode: organizations.currencyCode })
-      .from(organizations)
-      .where(eq(organizations.id, organizationId))
-      .limit(1);
-    if (!organization) throw new AppError("Shop not found.", 404);
-
-    const [sale] = await tx
-      .insert(sales)
-      .values({
-        organizationId,
-        createdByUserId: actorUserId,
-        currencyCode: organization.currencyCode,
-        totalMinor,
-      })
-      .returning();
+    let saleId = claimedSaleId;
+    if (saleId) {
+      await tx
+        .update(sales)
+        .set({ totalMinor })
+        .where(
+          and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)),
+        );
+    } else {
+      const [sale] = await tx
+        .insert(sales)
+        .values({
+          organizationId,
+          createdByUserId: actorUserId,
+          currencyCode: organization.currencyCode,
+          totalMinor,
+        })
+        .returning({ id: sales.id });
+      saleId = sale.id;
+    }
 
     for (const item of lineItems) {
       const [updated] = await tx
@@ -120,7 +183,7 @@ export async function createSale(
 
       await tx.insert(saleItems).values({
         organizationId,
-        saleId: sale.id,
+        saleId: saleId!,
         productId: item.product.id,
         productName: item.product.name,
         sku: item.product.sku,
@@ -137,9 +200,9 @@ export async function createSale(
         type: "sale",
         quantityDelta: -item.quantity,
         quantityAfter: updated.onHandQuantity,
-        reason: `Sale ${sale.id}`,
+        reason: `Sale ${saleId!}`,
         sourceType: "sale",
-        sourceId: sale.id,
+        sourceId: saleId!,
       });
     }
 
@@ -155,7 +218,7 @@ export async function createSale(
       .from(sales)
       .innerJoin(users, eq(sales.createdByUserId, users.id))
       .where(
-        and(eq(sales.organizationId, organizationId), eq(sales.id, sale.id)),
+        and(eq(sales.organizationId, organizationId), eq(sales.id, saleId!)),
       )
       .limit(1);
     if (!createdSale) {
@@ -177,13 +240,21 @@ export async function createSale(
       .where(
         and(
           eq(saleItems.organizationId, organizationId),
-          eq(saleItems.saleId, sale.id),
+          eq(saleItems.saleId, saleId!),
         ),
       )
       .orderBy(asc(saleItems.productName));
 
-    return { ...createdSale, items: createdItems };
+    return {
+      sale: { ...createdSale, items: createdItems },
+      replayedSaleId: null,
+    } as const;
   });
+
+  if (result.replayedSaleId) {
+    return getSale(organizationId, result.replayedSaleId);
+  }
+  return result.sale;
 }
 
 export async function getSale(organizationId: string, saleId: string) {

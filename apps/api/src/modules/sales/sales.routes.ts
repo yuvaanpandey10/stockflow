@@ -45,11 +45,24 @@ router.post("/", async (req, res, next) => {
     return;
   }
 
+  const idempotencyKey = req.get("Idempotency-Key");
+  if (
+    idempotencyKey !== undefined &&
+    !/^[\x21-\x7E]{1,255}$/.test(idempotencyKey)
+  ) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid Idempotency-Key header.",
+    });
+    return;
+  }
+
   try {
     const sale = await createSale(
       req.activeOrganization!.id,
       req.authUser!.id,
       parsed.data,
+      idempotencyKey,
     );
     res.status(201).json({ success: true, sale });
   } catch (error) {

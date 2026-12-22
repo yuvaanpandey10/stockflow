@@ -199,6 +199,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     const sale = await createSale(organizationAId, userId, {
       items: [{ productId: product.id, quantity: 1 }],
     });
+    if (!sale) throw new Error("Integration sale fixture was not created.");
 
     await expect(getSale(organizationBId, sale.id)).rejects.toMatchObject({
       statusCode: 404,
@@ -219,6 +220,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     const sale = await createSale(organizationAId, userId, {
       items: [{ productId: productAId, quantity: 4 }],
     });
+    if (!sale) throw new Error("Integration checkout fixture was not created.");
 
     expect(sale.currencyCode).toBe("NPR");
     expect(sale.totalMinor).toBe(10000);
@@ -245,6 +247,45 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       quantityDelta: -4,
       quantityAfter: 11,
     });
+  });
+
+  it("replays a checkout with the same idempotency key without deducting stock twice", async () => {
+    const product = await createProduct(organizationAId, userId, {
+      name: "Idempotent Checkout Product",
+      sku: `IDEMP-${randomUUID().slice(0, 8)}`,
+      description: null,
+      sellingPriceMinor: 1750,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 5,
+      reorderLevel: 0,
+    });
+    const key = `checkout-${randomUUID()}`;
+    const input = { items: [{ productId: product.id, quantity: 2 }] };
+    const first = await createSale(organizationAId, userId, input, key);
+    const replay = await createSale(organizationAId, userId, input, key);
+    if (!first || !replay) {
+      throw new Error("Idempotent checkout fixture was not created.");
+    }
+    expect(replay.id).toBe(first.id);
+    expect(replay.totalMinor).toBe(first.totalMinor);
+    const after = (await listProducts(organizationAId)).find(
+      (item) => item.id === product.id,
+    );
+    expect(after?.onHandQuantity).toBe(3);
+    const movements = await listProductMovements(organizationAId, product.id);
+    expect(
+      movements.filter((movement) => movement.type === "sale"),
+    ).toHaveLength(1);
+
+    await expect(
+      createSale(
+        organizationAId,
+        userId,
+        { items: [{ productId: product.id, quantity: 1 }] },
+        key,
+      ),
+    ).rejects.toMatchObject({ statusCode: 409 });
   });
 
   it("does not deduct any item when a multi-product checkout has insufficient stock", async () => {
@@ -911,7 +952,10 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .send({ name: "Cross-Shop Edit Attempt" });
     expect(crossShopEdit.status).toBe(404);
 
-    const conflictingSku = `EDIT-CONFLICT-${randomUUID().slice(0, 8).toUpperCase()}`;
+    const conflictingSku = [
+      "EDIT-CONFLICT",
+      randomUUID().slice(0, 8).toUpperCase(),
+    ].join("-");
     await createProduct(organizationAId, userId, {
       name: "Existing SKU Product",
       sku: conflictingSku,
