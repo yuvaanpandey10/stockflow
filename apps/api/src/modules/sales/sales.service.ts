@@ -21,7 +21,10 @@ export async function createSale(organizationId: string, actorUserId: string, in
       onHandQuantity: products.onHandQuantity,
       isActive: products.isActive,
     }).from(products)
-      .where(and(eq(products.organizationId, organizationId), sql`${products.id} in (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})`))
+      .where(and(
+        eq(products.organizationId, organizationId),
+        sql`${products.id} in (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})`,
+      ))
       .orderBy(asc(products.id))
       .for("update");
 
@@ -96,12 +99,35 @@ export async function createSale(organizationId: string, actorUserId: string, in
       });
     }
 
-    return getSaleWithTransaction(tx, organizationId, sale.id);
+    const [createdSale] = await tx.select({
+      id: sales.id,
+      currencyCode: sales.currencyCode,
+      totalMinor: sales.totalMinor,
+      createdAt: sales.createdAt,
+      createdByFirstName: users.firstName,
+      createdByLastName: users.lastName,
+    }).from(sales)
+      .innerJoin(users, eq(sales.createdByUserId, users.id))
+      .where(and(eq(sales.organizationId, organizationId), eq(sales.id, sale.id)))
+      .limit(1);
+    const createdItems = await tx.select({
+      id: saleItems.id,
+      productId: saleItems.productId,
+      productName: saleItems.productName,
+      sku: saleItems.sku,
+      unit: saleItems.unit,
+      quantity: saleItems.quantity,
+      unitPriceMinor: saleItems.unitPriceMinor,
+      lineTotalMinor: saleItems.lineTotalMinor,
+    }).from(saleItems)
+      .where(and(eq(saleItems.organizationId, organizationId), eq(saleItems.saleId, sale.id)))
+      .orderBy(asc(saleItems.productName));
+    return { ...createdSale, items: createdItems };
   });
 }
 
-async function getSaleWithTransaction(tx: Parameters<Parameters<typeof db.transaction>[0]>[0], organizationId: string, saleId: string) {
-  const [sale] = await tx.select({
+export async function getSale(organizationId: string, saleId: string) {
+  const [sale] = await db.select({
     id: sales.id,
     currencyCode: sales.currencyCode,
     totalMinor: sales.totalMinor,
@@ -113,7 +139,7 @@ async function getSaleWithTransaction(tx: Parameters<Parameters<typeof db.transa
     .where(and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)))
     .limit(1);
   if (!sale) throw new AppError("Sale not found.", 404);
-  const items = await tx.select({
+  const items = await db.select({
     id: saleItems.id,
     productId: saleItems.productId,
     productName: saleItems.productName,
@@ -126,10 +152,6 @@ async function getSaleWithTransaction(tx: Parameters<Parameters<typeof db.transa
     .where(and(eq(saleItems.organizationId, organizationId), eq(saleItems.saleId, saleId)))
     .orderBy(asc(saleItems.productName));
   return { ...sale, items };
-}
-
-export async function getSale(organizationId: string, saleId: string) {
-  return getSaleWithTransaction(db, organizationId, saleId);
 }
 
 export async function listSales(organizationId: string) {
@@ -149,11 +171,20 @@ export async function listSales(organizationId: string) {
   if (rows.length === 0) return [];
   const ids = rows.map((row) => row.id);
   const itemRows = await db.select({
+    id: saleItems.id,
     saleId: saleItems.saleId,
+    productId: saleItems.productId,
     productName: saleItems.productName,
+    sku: saleItems.sku,
+    unit: saleItems.unit,
     quantity: saleItems.quantity,
+    unitPriceMinor: saleItems.unitPriceMinor,
+    lineTotalMinor: saleItems.lineTotalMinor,
   }).from(saleItems)
-    .where(and(eq(saleItems.organizationId, organizationId), sql`${saleItems.saleId} in (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})`))
+    .where(and(
+      eq(saleItems.organizationId, organizationId),
+      sql`${saleItems.saleId} in (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})`,
+    ))
     .orderBy(asc(saleItems.productName));
   const itemsBySale = new Map<string, typeof itemRows>();
   for (const item of itemRows) {
