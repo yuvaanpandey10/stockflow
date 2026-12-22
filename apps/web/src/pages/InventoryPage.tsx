@@ -196,49 +196,49 @@ function InventoryPage() {
                 Record a stock adjustment
               </h2>
               {selected ? (
-              <>
-                <p className="mt-1 text-sm text-slate-500">
-                  {selected.name} · Current balance:{" "}
-                  <strong className="text-slate-800">
-                    {selected.onHandQuantity} {selected.unit}
-                  </strong>
-                </p>
-                <form className="mt-5 space-y-4" onSubmit={submitAdjustment}>
-                  <label className="block text-sm font-medium text-slate-700">
-                    Quantity change (+ adds stock, − removes stock)
-                    <input
-                      className={inputClass}
-                      inputMode="numeric"
-                      onChange={(event) => setDelta(event.target.value)}
-                      required
-                      step="1"
-                      type="number"
-                      value={delta}
-                    />
-                  </label>
-                  <label className="block text-sm font-medium text-slate-700">
-                    Reason
-                    <textarea
-                      className={inputClass + " min-h-24 py-3"}
-                      maxLength={240}
-                      onChange={(event) => setReason(event.target.value)}
-                      placeholder="e.g. Physical count correction or damaged items"
-                      required
-                      value={reason}
-                    />
-                  </label>
-                  <button
-                    className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-                    disabled={saving}
-                    type="submit"
-                  >
-                    {saving ? "Recording…" : "Record adjustment"}
-                  </button>
-                </form>
-              </>
-            ) : (
-              <p className="mt-4 text-sm text-slate-500">
-                Choose a product to record a stock adjustment.
+                <>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {selected.name} · Current balance:{" "}
+                    <strong className="text-slate-800">
+                      {selected.onHandQuantity} {selected.unit}
+                    </strong>
+                  </p>
+                  <form className="mt-5 space-y-4" onSubmit={submitAdjustment}>
+                    <label className="block text-sm font-medium text-slate-700">
+                      Quantity change (+ adds stock, − removes stock)
+                      <input
+                        className={inputClass}
+                        inputMode="numeric"
+                        onChange={(event) => setDelta(event.target.value)}
+                        required
+                        step="1"
+                        type="number"
+                        value={delta}
+                      />
+                    </label>
+                    <label className="block text-sm font-medium text-slate-700">
+                      Reason
+                      <textarea
+                        className={inputClass + " min-h-24 py-3"}
+                        maxLength={240}
+                        onChange={(event) => setReason(event.target.value)}
+                        placeholder="e.g. Physical count correction or damaged items"
+                        required
+                        value={reason}
+                      />
+                    </label>
+                    <button
+                      className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      disabled={saving}
+                      type="submit"
+                    >
+                      {saving ? "Recording…" : "Record adjustment"}
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <p className="mt-4 text-sm text-slate-500">
+                  Choose a product to record a stock adjustment.
                 </p>
               )}
             </>
