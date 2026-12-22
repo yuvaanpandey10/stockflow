@@ -5,6 +5,7 @@ import { AppError } from "../../utils/app-error.js";
 const authState = vi.hoisted(() => ({
   authenticated: true,
   authorized: true,
+  role: "owner",
 }));
 
 vi.mock("../auth/auth.middleware.js", () => ({
@@ -31,7 +32,7 @@ vi.mock("../organizations/organization-context.middleware.js", () => ({
         .status(403)
         .json({ success: false, message: "Shop access denied." });
     }
-    req.activeOrganization = { id: "organization-1", role: "owner" };
+    req.activeOrganization = { id: "organization-1", role: authState.role };
     next();
   },
 }));
@@ -55,6 +56,7 @@ describe("sales routes", () => {
   beforeEach(() => {
     authState.authenticated = true;
     authState.authorized = true;
+    authState.role = "owner";
     vi.clearAllMocks();
   });
 
@@ -94,6 +96,25 @@ describe("sales routes", () => {
     expect(response.status).toBe(201);
     expect(createSale).toHaveBeenCalledWith("organization-1", "user-1", {
       items: [{ productId, quantity: 2 }],
+    });
+  });
+
+  it("allows staff to record sales", async () => {
+    authState.role = "staff";
+    vi.mocked(createSale).mockResolvedValue({
+      id: saleId,
+      currencyCode: "USD",
+      totalMinor: 12500,
+      items: [],
+    } as any);
+
+    const response = await post("/api/v1/sales").send({
+      items: [{ productId, quantity: 1 }],
+    });
+
+    expect(response.status).toBe(201);
+    expect(createSale).toHaveBeenCalledWith("organization-1", "user-1", {
+      items: [{ productId, quantity: 1 }],
     });
   });
 
