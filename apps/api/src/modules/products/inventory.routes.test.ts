@@ -5,6 +5,7 @@ import { AppError } from "../../utils/app-error.js";
 const authState = vi.hoisted(() => ({
   authenticated: true,
   authorized: true,
+  role: "owner",
 }));
 
 vi.mock("../auth/auth.middleware.js", () => ({
@@ -31,7 +32,7 @@ vi.mock("../organizations/organization-context.middleware.js", () => ({
         .status(403)
         .json({ success: false, message: "Shop access denied." });
     }
-    req.activeOrganization = { id: "organization-1", role: "owner" };
+    req.activeOrganization = { id: "organization-1", role: authState.role };
     next();
   },
 }));
@@ -54,6 +55,7 @@ describe("inventory routes", () => {
   beforeEach(() => {
     authState.authenticated = true;
     authState.authorized = true;
+    authState.role = "owner";
     vi.clearAllMocks();
   });
 
@@ -74,6 +76,20 @@ describe("inventory routes", () => {
       quantityDelta: 4,
       reason: "Count correction",
     });
+    expect(response.status).toBe(403);
+    expect(adjustProductStock).not.toHaveBeenCalled();
+  });
+
+  it("denies staff from adjusting stock", async () => {
+    authState.role = "staff";
+
+    const response = await post(
+      "/api/v1/products/11111111-1111-4111-8111-111111111111/adjustments",
+    ).send({
+      quantityDelta: 4,
+      reason: "Count correction",
+    });
+
     expect(response.status).toBe(403);
     expect(adjustProductStock).not.toHaveBeenCalled();
   });
