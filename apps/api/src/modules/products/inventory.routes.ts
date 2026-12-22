@@ -1,6 +1,4 @@
 import { Router } from "express";
-import { requireAuthentication } from "../auth/auth.middleware.js";
-import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
 import { adjustStockSchema, productIdSchema } from "./inventory.schemas.js";
 import {
   adjustProductStock,
@@ -9,7 +7,6 @@ import {
 
 const router: ReturnType<typeof Router> = Router();
 
-router.use(requireAuthentication, requireOrganizationMembership);
 
 router.get("/:productId/movements", async (req, res, next) => {
   const parsedProductId = productIdSchema.safeParse(req.params.productId);
