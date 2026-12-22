@@ -90,7 +90,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 - [ ] Complete unit, integration, API, and E2E coverage for critical flows.
 - [x] Add browser E2E smoke coverage for owner onboarding, product creation, stock receipt, and sale checkout.
-- [ ] Review authorization and tenant-boundary tests.
+- [x] Review authorization and tenant-boundary tests.
 - [ ] Run dependency and secret scanning in CI.
 - [ ] Add structured logs and request IDs.
 - [ ] Add error monitoring and readiness checks.
