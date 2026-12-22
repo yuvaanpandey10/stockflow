@@ -25,12 +25,10 @@ function readRange(query: Record<string, unknown>) {
 router.get("/", async (req, res, next) => {
   const range = readRange(req.query as Record<string, unknown>);
   if (!range) {
-    res
-      .status(400)
-      .json({
-        success: false,
-        message: "Choose a valid date range of up to 367 days.",
-      });
+    res.status(400).json({
+      success: false,
+      message: "Choose a valid date range of up to 367 days.",
+    });
     return;
   }
   try {
@@ -44,12 +42,10 @@ router.get("/", async (req, res, next) => {
 router.get("/sales.csv", async (req, res, next) => {
   const range = readRange(req.query as Record<string, unknown>);
   if (!range) {
-    res
-      .status(400)
-      .json({
-        success: false,
-        message: "Choose a valid date range of up to 367 days.",
-      });
+    res.status(400).json({
+      success: false,
+      message: "Choose a valid date range of up to 367 days.",
+    });
     return;
   }
   try {
