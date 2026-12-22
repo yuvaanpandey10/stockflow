@@ -1,5 +1,6 @@
 ﻿import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
+import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { OrganizationApiError, organizationApi } from "../lib/organization-api";
 
 function createSlug(value: string): string {
@@ -21,6 +22,7 @@ function getBrowserTimezone(): string {
 
 function ShopOnboardingPage() {
   const navigate = useNavigate();
+  const { refreshOrganizations } = useActiveOrganization();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
@@ -43,6 +45,7 @@ function ShopOnboardingPage() {
         currencyCode: currencyCode.trim().toUpperCase(),
         timezone: timezone.trim(),
       });
+      await refreshOrganizations();
 
       navigate("/", { replace: true });
     } catch (caught) {
