@@ -11,7 +11,15 @@ const sale = {
 };
 
 describe("sales report CSV", () => {
-  it.each(["=1+1", "+1+1", "-1+1", "@SUM(A1:A2)", "\t=1+1", "\r=1+1", "  =1+1"])(
+  it.each([
+    "=1+1",
+    "+1+1",
+    "-1+1",
+    "@SUM(A1:A2)",
+    "\t=1+1",
+    "\r=1+1",
+    "  =1+1",
+  ])(
     "neutralizes spreadsheet formulas beginning with %s",
     (untrustedName) => {
       const csv = salesReportCsv([{ ...sale, firstName: untrustedName }]);
@@ -25,6 +33,6 @@ describe("sales report CSV", () => {
       { ...sale, firstName: "=1+1", lastName: 'Owner "A"' },
     ]);
 
-    expect(csv).toContain(`"\'=1+1 Owner ""A"""`);
+    expect(csv).toContain(`"'=1+1 Owner ""A"""`);
   });
 });
