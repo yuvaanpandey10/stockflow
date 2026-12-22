@@ -15,6 +15,13 @@
       "when": 1797917219555,
       "tag": "0001_amused_zuras",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797960000000,
+      "tag": "0002_sales_ledger",
+      "breakpoints": true
     }
   ]
 }
