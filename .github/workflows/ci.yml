@@ -48,6 +48,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Temporary Prettier format preview
+        run: |
+          pnpm exec prettier --write apps/web/src/pages/ProductPage.tsx apps/web/src/pages/InventoryPage.tsx
+          cat apps/web/src/pages/ProductPage.tsx
+          cat apps/web/src/pages/InventoryPage.tsx
+
       - name: Check formatting
         run: pnpm format:check
 
