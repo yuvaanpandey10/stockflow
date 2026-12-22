@@ -108,10 +108,7 @@ describe("organization routes", () => {
 
   it("returns a safe conflict response when a slug is already taken", async () => {
     vi.mocked(createOrganization).mockRejectedValue(
-      new AppError(
-        "That shop URL is already in use. Choose another one.",
-        409,
-      ),
+      new AppError("That shop URL is already in use. Choose another one.", 409),
     );
 
     const response = await request(app)
