@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { dashboardApi, type DashboardData } from "../lib/dashboard-api";
+import { reportsApi, type ShopReport } from "../lib/reports-api";
 
 function money(minor: number, currency: string) {
   try {
@@ -19,6 +20,16 @@ function OverviewPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const today = new Date().toISOString().slice(0, 10);
+  const monthAgo = new Date(Date.now() - 29 * 86400000)
+    .toISOString()
+    .slice(0, 10);
+  const [startDate, setStartDate] = useState(monthAgo);
+  const [endDate, setEndDate] = useState(today);
+  const [report, setReport] = useState<ShopReport | null>(null);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!activeOrganization) return;
@@ -39,6 +50,53 @@ function OverviewPage() {
     setData(null);
     void refresh();
   }, [refresh]);
+
+  const refreshReport = useCallback(async () => {
+    if (!activeOrganization) return;
+    setReportLoading(true);
+    setReportError(null);
+    try {
+      setReport(
+        await reportsApi.get(activeOrganization.id, startDate, endDate),
+      );
+    } catch (caught) {
+      setReportError(
+        caught instanceof Error ? caught.message : "Unable to load report.",
+      );
+    } finally {
+      setReportLoading(false);
+    }
+  }, [activeOrganization, startDate, endDate]);
+
+  useEffect(() => {
+    setReport(null);
+    void refreshReport();
+  }, [refreshReport]);
+
+  async function exportCsv() {
+    if (!activeOrganization) return;
+    setExporting(true);
+    setReportError(null);
+    try {
+      const blob = await reportsApi.exportSales(
+        activeOrganization.id,
+        startDate,
+        endDate,
+      );
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `stockflow-sales-${startDate}-to-${endDate}.csv`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch (caught) {
+      setReportError(
+        caught instanceof Error ? caught.message : "Unable to export sales.",
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
 
   const currency = activeOrganization?.currencyCode ?? "USD";
   const salesTrend = data?.salesTrend ?? [];
@@ -124,6 +182,168 @@ function OverviewPage() {
             </p>
           </article>
         ))}
+      </section>
+
+      <section
+        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        aria-label="Shop reports"
+      >
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="font-semibold text-slate-950">Sales report</h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Completed sales and inventory alerts for the selected UTC date
+              range.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="text-xs font-medium text-slate-600">
+              From
+              <input
+                aria-label="Report start date"
+                type="date"
+                value={startDate}
+                max={endDate}
+                onChange={(event) => setStartDate(event.target.value)}
+                className="mt-1 block min-h-10 rounded-lg border border-slate-200 px-2 text-sm"
+              />
+            </label>
+            <label className="text-xs font-medium text-slate-600">
+              To
+              <input
+                aria-label="Report end date"
+                type="date"
+                value={endDate}
+                min={startDate}
+                max={today}
+                onChange={(event) => setEndDate(event.target.value)}
+                className="mt-1 block min-h-10 rounded-lg border border-slate-200 px-2 text-sm"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => void refreshReport()}
+              disabled={reportLoading || !startDate || !endDate}
+              className="min-h-10 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 disabled:opacity-50"
+            >
+              {reportLoading ? "Loading…" : "Apply"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void exportCsv()}
+              disabled={exporting || reportLoading || !report}
+              className="min-h-10 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {exporting ? "Exporting…" : "Export CSV"}
+            </button>
+          </div>
+        </div>
+        {reportError && (
+          <p
+            role="alert"
+            className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700"
+          >
+            {reportError}
+          </p>
+        )}
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl bg-slate-50 p-4">
+            <p className="text-xs text-slate-500">Sales total</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-950">
+              {report ? money(report.summary.salesMinor, currency) : "—"}
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-50 p-4">
+            <p className="text-xs text-slate-500">Completed sales</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-950">
+              {report?.summary.saleCount.toLocaleString() ?? "—"}
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-50 p-4">
+            <p className="text-xs text-slate-500">Average sale</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-950">
+              {report ? money(report.summary.averageSaleMinor, currency) : "—"}
+            </p>
+          </div>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-800">
+              Daily sales
+            </h3>
+            {!report?.dailySales.length ? (
+              <p className="py-6 text-sm text-slate-500">
+                {reportLoading
+                  ? "Loading report…"
+                  : "No sales in this date range."}
+              </p>
+            ) : (
+              <div className="mt-3 space-y-3">
+                {report.dailySales.map((day) => (
+                  <div
+                    key={day.date}
+                    className="grid grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-3 text-xs"
+                  >
+                    <span className="text-slate-500">{day.date}</span>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-indigo-600"
+                        style={{
+                          width: `${Math.max((day.totalMinor / Math.max(...report.dailySales.map((entry) => entry.totalMinor), 1)) * 100, day.totalMinor ? 2 : 0)}%`,
+                        }}
+                      />
+                    </div>
+                    <span className="w-24 text-right font-medium tabular-nums text-slate-700">
+                      {money(day.totalMinor, currency)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-slate-800">
+                Low-stock products
+              </h3>
+              <Link
+                to="/inventory"
+                className="text-xs font-semibold text-indigo-700 hover:underline"
+              >
+                View inventory
+              </Link>
+            </div>
+            {!report?.lowStockProducts.length ? (
+              <p className="py-6 text-sm text-slate-500">
+                {reportLoading
+                  ? "Loading inventory…"
+                  : "No products are below their reorder level."}
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y divide-slate-100">
+                {report.lowStockProducts.slice(0, 6).map((product) => (
+                  <li
+                    key={product.id}
+                    className="flex items-center justify-between gap-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-slate-800">
+                        {product.name}
+                      </p>
+                      <p className="text-xs text-slate-400">
+                        {product.sku ?? "No SKU"}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-xs font-semibold tabular-nums text-amber-700">
+                      {product.onHandQuantity} / {product.reorderLevel}{" "}
+                      {product.unit}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
