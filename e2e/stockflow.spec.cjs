@@ -71,5 +71,4 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByRole("link", { name: "Inventory" }).click();
   await page.getByRole("button", { name: new RegExp(productName) }).click();
   await expect(page.getByText(/Current balance: 14/)).toBeVisible();
-  },
-);
+});
