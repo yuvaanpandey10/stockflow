@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
+import inventoryRouter from "./inventory.routes.js";
 import { createProductSchema } from "./product.schemas.js";
 import { createProduct, listProducts } from "./product.service.js";
 
@@ -39,5 +40,7 @@ router.post("/", async (req, res, next) => {
     next(error);
   }
 });
+
+router.use(inventoryRouter);
 
 export default router;
