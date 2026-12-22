@@ -45,19 +45,19 @@ POST and PATCH requests under `/api/v1` must include an `Origin` matching the co
 
 ### Health
 
-| Method | Path | Authentication | Description |
-| --- | --- | --- | --- |
-| GET | `/api/health` | Public | Process liveness |
-| GET | `/api/health/ready` | Public | Database readiness; returns `503` if the database is unavailable |
+| Method | Path                | Authentication | Description                                                      |
+| ------ | ------------------- | -------------- | ---------------------------------------------------------------- |
+| GET    | `/api/health`       | Public         | Process liveness                                                 |
+| GET    | `/api/health/ready` | Public         | Database readiness; returns `503` if the database is unavailable |
 
 ### Authentication
 
-| Method | Path | Authentication | Success |
-| --- | --- | --- | --- |
-| POST | `/api/v1/auth/register` | Public, rate-limited | `201`; creates account and starts a session |
-| POST | `/api/v1/auth/login` | Public, rate-limited | `200`; starts/rotates a session |
-| GET | `/api/v1/auth/me` | Session | `200`; returns the current user |
-| POST | `/api/v1/auth/logout` | Session optional | `200`; revokes the current session when present and clears the cookie |
+| Method | Path                    | Authentication       | Success                                                               |
+| ------ | ----------------------- | -------------------- | --------------------------------------------------------------------- |
+| POST   | `/api/v1/auth/register` | Public, rate-limited | `201`; creates account and starts a session                           |
+| POST   | `/api/v1/auth/login`    | Public, rate-limited | `200`; starts/rotates a session                                       |
+| GET    | `/api/v1/auth/me`       | Session              | `200`; returns the current user                                       |
+| POST   | `/api/v1/auth/logout`   | Session optional     | `200`; revokes the current session when present and clears the cookie |
 
 Register body:
 
@@ -81,10 +81,10 @@ Login body:
 
 ### Organizations (shops)
 
-| Method | Path | Authentication | Description |
-| --- | --- | --- | --- |
-| GET | `/api/v1/organizations` | Session | Lists organizations where the user has membership |
-| POST | `/api/v1/organizations` | Session | Creates an organization and its initial owner membership |
+| Method | Path                    | Authentication | Description                                              |
+| ------ | ----------------------- | -------------- | -------------------------------------------------------- |
+| GET    | `/api/v1/organizations` | Session        | Lists organizations where the user has membership        |
+| POST   | `/api/v1/organizations` | Session        | Creates an organization and its initial owner membership |
 
 Create body:
 
@@ -103,13 +103,13 @@ Create body:
 
 All endpoints in this section require a session and `X-Organization-Id`.
 
-| Method | Path | Role | Description |
-| --- | --- | --- | --- |
-| GET | `/api/v1/products` | Any active member | Lists products for the selected shop |
-| POST | `/api/v1/products` | Owner, admin, manager | Creates a product, optionally with opening stock |
-| PATCH | `/api/v1/products/:productId` | Owner, admin, manager | Updates supplied product fields |
-| GET | `/api/v1/products/:productId/movements` | Any active member | Lists a product's stock movement history |
-| POST | `/api/v1/products/:productId/adjustments` | Owner, admin, manager | Records a stock adjustment with a reason |
+| Method | Path                                      | Role                  | Description                                      |
+| ------ | ----------------------------------------- | --------------------- | ------------------------------------------------ |
+| GET    | `/api/v1/products`                        | Any active member     | Lists products for the selected shop             |
+| POST   | `/api/v1/products`                        | Owner, admin, manager | Creates a product, optionally with opening stock |
+| PATCH  | `/api/v1/products/:productId`             | Owner, admin, manager | Updates supplied product fields                  |
+| GET    | `/api/v1/products/:productId/movements`   | Any active member     | Lists a product's stock movement history         |
+| POST   | `/api/v1/products/:productId/adjustments` | Owner, admin, manager | Records a stock adjustment with a reason         |
 
 Create product body:
 
@@ -145,11 +145,11 @@ The delta must be a non-zero integer. A negative adjustment that would make stoc
 
 All endpoints require a session and `X-Organization-Id`. Staff and higher roles can record sales.
 
-| Method | Path | Role | Description |
-| --- | --- | --- | --- |
-| GET | `/api/v1/sales` | Any active member | Lists up to the latest 100 sales for the shop |
-| GET | `/api/v1/sales/:saleId` | Any active member | Reads one sale and its item snapshots |
-| POST | `/api/v1/sales` | Any active member | Creates a sale and deducts stock transactionally |
+| Method | Path                    | Role              | Description                                      |
+| ------ | ----------------------- | ----------------- | ------------------------------------------------ |
+| GET    | `/api/v1/sales`         | Any active member | Lists up to the latest 100 sales for the shop    |
+| GET    | `/api/v1/sales/:saleId` | Any active member | Reads one sale and its item snapshots            |
+| POST   | `/api/v1/sales`         | Any active member | Creates a sale and deducts stock transactionally |
 
 Create sale body:
 
@@ -172,11 +172,11 @@ The cart must contain 1–100 unique product IDs, each with a positive integer q
 
 All endpoints require a session and `X-Organization-Id`.
 
-| Method | Path | Description |
-| --- | --- | --- |
-| GET | `/api/v1/dashboard` | Shop-scoped summary, sales trend, and recent sales |
-| GET | `/api/v1/reports?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD` | Shop-scoped report for an inclusive date range |
-| GET | `/api/v1/reports/sales.csv?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD` | CSV export for the same date range |
+| Method | Path                                                                | Description                                        |
+| ------ | ------------------------------------------------------------------- | -------------------------------------------------- |
+| GET    | `/api/v1/dashboard`                                                 | Shop-scoped summary, sales trend, and recent sales |
+| GET    | `/api/v1/reports?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD`           | Shop-scoped report for an inclusive date range     |
+| GET    | `/api/v1/reports/sales.csv?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD` | CSV export for the same date range                 |
 
 Report dates must be real calendar dates, start must not be after end, and the range may span at most 367 inclusive days. Invalid ranges return `400`.
 
@@ -186,16 +186,16 @@ Errors use a JSON object with `success: false` and a human-readable `message`. V
 
 Common status codes:
 
-| Status | Meaning |
-| --- | --- |
-| 400 | Invalid JSON input, UUID, shop header, or report range |
-| 401 | Session is missing, invalid, expired, or revoked |
-| 403 | Origin is not trusted or the user lacks active shop access/role |
-| 404 | Requested resource does not exist in the active shop |
-| 409 | Business conflict such as duplicate shop slug or insufficient stock |
-| 429 | Authentication rate limit exceeded |
-| 500 | Unexpected server error; use the request ID when contacting an operator |
-| 503 | Readiness check cannot reach a required dependency |
+| Status | Meaning                                                                 |
+| ------ | ----------------------------------------------------------------------- |
+| 400    | Invalid JSON input, UUID, shop header, or report range                  |
+| 401    | Session is missing, invalid, expired, or revoked                        |
+| 403    | Origin is not trusted or the user lacks active shop access/role         |
+| 404    | Requested resource does not exist in the active shop                    |
+| 409    | Business conflict such as duplicate shop slug or insufficient stock     |
+| 429    | Authentication rate limit exceeded                                      |
+| 500    | Unexpected server error; use the request ID when contacting an operator |
+| 503    | Readiness check cannot reach a required dependency                      |
 
 ## Example: list products
 
