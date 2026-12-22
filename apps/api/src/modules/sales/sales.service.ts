@@ -251,7 +251,9 @@ export async function createSale(
     } as const;
   });
 
-  if (result.replayedSaleId) return getSale(organizationId, result.replayedSaleId);
+  if (result.replayedSaleId) {
+    return getSale(organizationId, result.replayedSaleId);
+  }
   return result.sale;
 }
 
