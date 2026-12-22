@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { productApi, type Product, type StockMovement } from "../lib/product-api";
 
@@ -42,7 +42,7 @@ function InventoryPage() {
 
   useEffect(() => { void refreshMovements(); }, [refreshMovements]);
 
-  async function submitAdjustment(event: React.FormEvent<HTMLFormElement>) {
+  async function submitAdjustment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeOrganization || !selected) return;
     const quantityDelta = Number(delta);
