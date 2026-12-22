@@ -16,7 +16,11 @@ export async function createSale(
   idempotencyKey?: string,
 ) {
   const requestHash = createHash("sha256")
-    .update(JSON.stringify([...input.items].sort((a, b) => a.productId.localeCompare(b.productId))))
+    .update(
+      JSON.stringify(
+        [...input.items].sort((a, b) => a.productId.localeCompare(b.productId)),
+      ),
+    )
     .digest("hex");
 
   const result = await db.transaction(async (tx) => {
@@ -54,10 +58,16 @@ export async function createSale(
           )
           .limit(1);
         if (!existingSale) {
-          throw new AppError("Checkout could not be safely replayed. Please retry.", 409);
+          throw new AppError(
+            "Checkout could not be safely replayed. Please retry.",
+            409,
+          );
         }
         if (existingSale.requestHash !== requestHash) {
-          throw new AppError("This idempotency key was already used for a different checkout.", 409);
+          throw new AppError(
+            "This idempotency key was already used for a different checkout.",
+            409,
+          );
         }
         return { replayedSaleId: existingSale.id } as const;
       }
@@ -131,7 +141,9 @@ export async function createSale(
       await tx
         .update(sales)
         .set({ totalMinor })
-        .where(and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)));
+        .where(
+          and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)),
+        );
     } else {
       const [sale] = await tx
         .insert(sales)
@@ -233,7 +245,10 @@ export async function createSale(
       )
       .orderBy(asc(saleItems.productName));
 
-    return { sale: { ...createdSale, items: createdItems }, replayedSaleId: null } as const;
+    return {
+      sale: { ...createdSale, items: createdItems },
+      replayedSaleId: null,
+    } as const;
   });
 
   if (result.replayedSaleId) return getSale(organizationId, result.replayedSaleId);
