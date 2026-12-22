@@ -8,8 +8,9 @@ import { createSessionToken, hashSessionToken } from "./session-token.js";
 import type { LoginInput, RegisterInput } from "./auth.schemas.js";
 
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+let dummyPasswordHash: Promise<string> | undefined;
 const passwordHashOptions = {
-  type: argon2.argon2id,
+  type: argon2.argon2id as 2,
   memoryCost: 19_456,
   timeCost: 2,
   parallelism: 1,
@@ -64,17 +65,25 @@ export async function registerUser(input: RegisterInput) {
   }
 }
 
-export async function loginUser(input: LoginInput, existingToken: string | null) {
+export async function loginUser(
+  input: LoginInput,
+  existingToken: string | null,
+) {
   const emailNormalized = normalizeEmail(input.email);
   const [user] = await db
     .select()
     .from(users)
-    .where(and(eq(users.emailNormalized, emailNormalized), eq(users.isActive, true)))
+    .where(
+      and(eq(users.emailNormalized, emailNormalized), eq(users.isActive, true)),
+    )
     .limit(1);
 
   const hashToVerify =
     user?.passwordHash ??
-    (await argon2.hash("stockflow-invalid-user-password", passwordHashOptions));
+    (await (dummyPasswordHash ??= argon2.hash(
+      "stockflow-invalid-user-password",
+      passwordHashOptions,
+    )));
   const validPassword = await argon2.verify(hashToVerify, input.password);
 
   if (!user || !validPassword) {

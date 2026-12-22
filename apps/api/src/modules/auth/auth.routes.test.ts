@@ -4,9 +4,7 @@ import app from "../../app.js";
 
 describe("authentication routes", () => {
   it("rejects cookie-authenticated mutations without a trusted origin", async () => {
-    const response = await request(app)
-      .post("/api/v1/auth/logout")
-      .send({});
+    const response = await request(app).post("/api/v1/auth/logout").send({});
 
     expect(response.status).toBe(403);
     expect(response.body.message).toBe("Request origin is not allowed.");

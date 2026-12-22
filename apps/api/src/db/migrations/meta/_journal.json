@@ -8,6 +8,13 @@
       "when": 1797869237472,
       "tag": "0000_long_bug",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797917219555,
+      "tag": "0001_amused_zuras",
+      "breakpoints": true
     }
   ]
 }

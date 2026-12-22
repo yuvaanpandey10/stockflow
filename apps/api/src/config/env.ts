@@ -23,10 +23,7 @@ const envSchema = z
       .default("stockflow-local-development-secret-change-before-deploy"),
   })
   .superRefine((value, context) => {
-    if (
-      value.NODE_ENV === "production" &&
-      !process.env.SESSION_SECRET
-    ) {
+    if (value.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
       context.addIssue({
         code: "custom",
         path: ["SESSION_SECRET"],

@@ -6,7 +6,7 @@ import { loginSchema, registerSchema } from "./auth.schemas.js";
 import { loginUser, registerUser, revokeSession } from "./auth.service.js";
 import { readSessionToken } from "./session-token.js";
 
-const router = Router();
+const router: ReturnType<typeof Router> = Router();
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

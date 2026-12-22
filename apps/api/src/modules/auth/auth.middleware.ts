@@ -19,12 +19,16 @@ export const requireAuthentication: RequestHandler = async (req, res, next) => {
   try {
     const token = readSessionToken(req.headers.cookie);
     if (!token) {
-      res.status(401).json({ success: false, message: "Authentication required." });
+      res
+        .status(401)
+        .json({ success: false, message: "Authentication required." });
       return;
     }
     const user = await getSessionUser(token);
     if (!user) {
-      res.status(401).json({ success: false, message: "Authentication required." });
+      res
+        .status(401)
+        .json({ success: false, message: "Authentication required." });
       return;
     }
     req.authUser = user;
