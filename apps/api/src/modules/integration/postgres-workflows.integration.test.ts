@@ -400,4 +400,42 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       movements.filter((movement) => movement.type === "sale"),
     ).toHaveLength(1);
   });
+
+  it("revokes sessions on logout and rejects expired session tokens", async () => {
+    const activeToken = createSessionToken();
+    await db.insert(sessions).values({
+      userId,
+      tokenHash: hashSessionToken(activeToken),
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+    const activeCookie = `${env.SESSION_COOKIE_NAME}=${activeToken}`;
+
+    const authenticated = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Cookie", activeCookie);
+    expect(authenticated.status).toBe(200);
+
+    const logout = await request(app)
+      .post("/api/v1/auth/logout")
+      .set("Cookie", activeCookie)
+      .set("Origin", env.CLIENT_URL);
+    expect(logout.status).toBe(200);
+
+    const revoked = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Cookie", activeCookie);
+    expect(revoked.status).toBe(401);
+
+    const expiredToken = createSessionToken();
+    await db.insert(sessions).values({
+      userId,
+      tokenHash: hashSessionToken(expiredToken),
+      expiresAt: new Date(Date.now() - 1000),
+    });
+
+    const expired = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Cookie", `${env.SESSION_COOKIE_NAME}=${expiredToken}`);
+    expect(expired.status).toBe(401);
+  });
 });
