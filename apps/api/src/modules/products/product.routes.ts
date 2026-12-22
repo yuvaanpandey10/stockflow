@@ -3,8 +3,12 @@ import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
 import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
 import inventoryRouter from "./inventory.routes.js";
-import { createProductSchema } from "./product.schemas.js";
-import { createProduct, listProducts } from "./product.service.js";
+import { createProductSchema, updateProductSchema } from "./product.schemas.js";
+import {
+  createProduct,
+  listProducts,
+  updateProduct,
+} from "./product.service.js";
 
 const router: ReturnType<typeof Router> = Router();
 
@@ -40,6 +44,42 @@ router.post(
         parsed.data,
       );
       res.status(201).json({ success: true, product });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+router.patch(
+  "/:productId",
+  requireOrganizationRole("owner", "admin", "manager"),
+  async (req, res, next) => {
+    const parsed = updateProductSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid product details.",
+        errors: parsed.error.flatten().fieldErrors,
+      });
+      return;
+    }
+
+    const productId = req.params.productId;
+    if (typeof productId !== "string") {
+      res.status(400).json({
+        success: false,
+        message: "Invalid product identifier.",
+      });
+      return;
+    }
+
+    try {
+      const product = await updateProduct(
+        req.activeOrganization!.id,
+        productId,
+        parsed.data,
+      );
+      res.status(200).json({ success: true, product });
     } catch (error) {
       next(error);
     }

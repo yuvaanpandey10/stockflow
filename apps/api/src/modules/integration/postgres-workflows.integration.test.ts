@@ -493,6 +493,14 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       });
     expect(createProductAttempt.status).toBe(403);
 
+    const editProductAttempt = await request(app)
+      .patch(`/api/v1/products/${productAId}`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send({ name: "Staff Restricted Edit" });
+    expect(editProductAttempt.status).toBe(403);
+
     const adjustmentAttempt = await request(app)
       .post(`/api/v1/products/${productAId}/adjustments`)
       .set("Cookie", cookie)
@@ -754,5 +762,66 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .delete(memberships)
       .where(eq(memberships.organizationId, organizationId));
     await db.delete(organizations).where(eq(organizations.id, organizationId));
+  });
+
+  it("updates product details without changing stock or crossing shop boundaries", async () => {
+    const before = (await listProducts(organizationAId)).find(
+      (product) => product.id === productAId,
+    );
+    if (!before) throw new Error("Integration product fixture is missing.");
+
+    const cookie = `${env.SESSION_COOKIE_NAME}=${sessionToken}`;
+    const origin = env.CLIENT_URL;
+    const updated = await request(app)
+      .patch(`/api/v1/products/${productAId}`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send({
+        name: "Updated Integration Widget",
+        sellingPriceMinor: 2750,
+        reorderLevel: 5,
+      });
+    expect(updated.status).toBe(200);
+    expect(updated.body.product).toMatchObject({
+      id: productAId,
+      name: "Updated Integration Widget",
+      sellingPriceMinor: 2750,
+      reorderLevel: 5,
+      onHandQuantity: before.onHandQuantity,
+    });
+
+    const crossShopEdit = await request(app)
+      .patch(`/api/v1/products/${productAId}`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationBId)
+      .set("Origin", origin)
+      .send({ name: "Cross-Shop Edit Attempt" });
+    expect(crossShopEdit.status).toBe(404);
+
+    const conflictingSku = `EDIT-CONFLICT-${randomUUID().slice(0, 8).toUpperCase()}`;
+    await createProduct(organizationAId, userId, {
+      name: "Existing SKU Product",
+      sku: conflictingSku,
+      description: null,
+      sellingPriceMinor: 1000,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 0,
+      reorderLevel: 0,
+    });
+
+    const skuConflict = await request(app)
+      .patch(`/api/v1/products/${productAId}`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send({ sku: conflictingSku });
+    expect(skuConflict.status).toBe(409);
+
+    const [afterConflict] = (await listProducts(organizationAId)).filter(
+      (product) => product.id === productAId,
+    );
+    expect(afterConflict.sku).not.toBe(conflictingSku);
   });
 });

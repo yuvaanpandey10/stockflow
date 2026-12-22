@@ -26,3 +26,43 @@ export const createProductSchema = z.object({
 });
 
 export type CreateProductInput = z.infer<typeof createProductSchema>;
+
+export const updateProductSchema = z
+  .object({
+    name: z.string().trim().min(2).max(180).optional(),
+    sku: z
+      .string()
+      .trim()
+      .max(80)
+      .transform((value) => value.toUpperCase() || null)
+      .optional(),
+    description: z
+      .string()
+      .trim()
+      .max(1000)
+      .transform((value) => value || null)
+      .optional(),
+    sellingPriceMinor: z
+      .number()
+      .int()
+      .min(0)
+      .max(Number.MAX_SAFE_INTEGER)
+      .optional(),
+    costPriceMinor: z
+      .number()
+      .int()
+      .min(0)
+      .max(Number.MAX_SAFE_INTEGER)
+      .nullable()
+      .optional(),
+    unit: z.string().trim().min(1).max(24).optional(),
+    reorderLevel: z.number().int().min(0).max(2_147_483_647).optional(),
+  })
+  .refine(
+    (input) => Object.values(input).some((value) => value !== undefined),
+    {
+      message: "At least one product field must be provided.",
+    },
+  );
+
+export type UpdateProductInput = z.infer<typeof updateProductSchema>;
