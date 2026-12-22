@@ -6,7 +6,7 @@ import { z } from "zod";
 const currentDirectory = dirname(fileURLToPath(import.meta.url));
 
 dotenv.config({
-  path: resolve(currentDirectory, "../../.env"),
+  path: resolve(currentDirectory, "../../../../.env"),
 });
 
 const envSchema = z
