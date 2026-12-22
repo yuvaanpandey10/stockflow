@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { ProductApiError, productApi, type Product } from "../lib/product-api";
 
@@ -21,7 +27,9 @@ function ProductPage() {
     activeOrganization?.role === "manager";
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
-  const [stockFilter, setStockFilter] = useState<"all" | "low" | "in-stock">("all");
+  const [stockFilter, setStockFilter] = useState<
+    "all" | "low" | "in-stock"
+  >("all");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -307,7 +315,9 @@ function ProductPage() {
                 aria-label="Filter products by stock status"
                 className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
                 onChange={(event) =>
-                  setStockFilter(event.target.value as "all" | "low" | "in-stock")
+                  setStockFilter(
+                    event.target.value as "all" | "low" | "in-stock",
+                  )
                 }
                 value={stockFilter}
               >
