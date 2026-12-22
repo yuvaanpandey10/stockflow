@@ -1,0 +1,103 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import request from "supertest";
+import { AppError } from "../../utils/app-error.js";
+
+const authState = vi.hoisted(() => ({
+  authenticated: true,
+  authorized: true,
+}));
+
+vi.mock("../auth/auth.middleware.js", () => ({
+  requireAuthentication: (req: any, res: any, next: any) => {
+    if (!authState.authenticated) {
+      return res.status(401).json({ success: false, message: "Authentication required." });
+    }
+    req.authUser = { id: "user-1", email: "owner@example.com", firstName: "Shop", lastName: "Owner" };
+    next();
+  },
+}));
+
+vi.mock("../organizations/organization-context.middleware.js", () => ({
+  requireOrganizationMembership: (req: any, res: any, next: any) => {
+    if (!authState.authorized) {
+      return res.status(403).json({ success: false, message: "Shop access denied." });
+    }
+    req.activeOrganization = { id: "organization-1", role: "owner" };
+    next();
+  },
+}));
+
+vi.mock("./inventory.service.js", () => ({
+  adjustProductStock: vi.fn(),
+  listProductMovements: vi.fn(),
+}));
+
+import app from "../../app.js";
+import { adjustProductStock, listProductMovements } from "./inventory.service.js";
+
+describe("inventory routes", () => {
+  beforeEach(() => {
+    authState.authenticated = true;
+    authState.authorized = true;
+    vi.clearAllMocks();
+  });
+
+  it("requires authentication for stock history", async () => {
+    authState.authenticated = false;
+    const response = await request(app).get("/api/v1/products/product-1/movements");
+    expect(response.status).toBe(401);
+    expect(listProductMovements).not.toHaveBeenCalled();
+  });
+
+  it("requires active shop membership for adjustments", async () => {
+    authState.authorized = false;
+    const response = await request(app).post("/api/v1/products/product-1/adjustments").send({
+      quantityDelta: 4,
+      reason: "Count correction",
+    });
+    expect(response.status).toBe(403);
+    expect(adjustProductStock).not.toHaveBeenCalled();
+  });
+
+  it("rejects zero adjustments and missing reasons", async () => {
+    const response = await request(app).post("/api/v1/products/product-1/adjustments").send({
+      quantityDelta: 0,
+      reason: " ",
+    });
+    expect(response.status).toBe(400);
+    expect(adjustProductStock).not.toHaveBeenCalled();
+  });
+
+  it("records a validated adjustment for the active shop and actor", async () => {
+    vi.mocked(adjustProductStock).mockResolvedValue({
+      product: { id: "product-1", name: "Tea", onHandQuantity: 12, reorderLevel: 2 },
+      movement: { id: "movement-1", type: "adjustment", quantityDelta: 4, quantityAfter: 12, reason: "Count correction", createdAt: new Date() },
+    });
+    const response = await request(app).post("/api/v1/products/product-1/adjustments").send({
+      quantityDelta: 4,
+      reason: "Count correction",
+    });
+    expect(response.status).toBe(201);
+    expect(adjustProductStock).toHaveBeenCalledWith("organization-1", "product-1", "user-1", {
+      quantityDelta: 4,
+      reason: "Count correction",
+    });
+  });
+
+  it("returns product movement history for the active shop", async () => {
+    vi.mocked(listProductMovements).mockResolvedValue([]);
+    const response = await request(app).get("/api/v1/products/product-1/movements");
+    expect(response.status).toBe(200);
+    expect(listProductMovements).toHaveBeenCalledWith("organization-1", "product-1");
+    expect(response.body.movements).toEqual([]);
+  });
+
+  it("preserves stock conflict errors from the service", async () => {
+    vi.mocked(adjustProductStock).mockRejectedValue(new AppError("This adjustment would make stock negative.", 409));
+    const response = await request(app).post("/api/v1/products/product-1/adjustments").send({
+      quantityDelta: -100,
+      reason: "Damaged stock",
+    });
+    expect(response.status).toBe(409);
+  });
+});
