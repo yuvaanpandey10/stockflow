@@ -109,6 +109,7 @@ GitHub Actions runs the formatting check, API test suite, API TypeScript build, 
 ## Engineering principles
 
 - Enforce tenant authorization on the server for every tenant-scoped operation.
+- Enforce shop roles on privileged actions: owners, admins, and managers can create products and adjust stock; staff can record sales and view products and movement history.
 - Keep money in integer minor units; do not use floating-point arithmetic for prices.
 - Make checkout and inventory writes transactional.
 - Preserve stock movement history and completed-sale price snapshots.
