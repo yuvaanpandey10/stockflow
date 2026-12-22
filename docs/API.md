@@ -145,10 +145,10 @@ The delta must be a non-zero integer. A negative adjustment that would make stoc
 
 All endpoints require a session and `X-Organization-Id`. Staff and higher roles can record sales.
 
-| Method | Path                    | Role              | Description                                      |
-| ------ | ----------------------- | ----------------- | ------------------------------------------------ |
-| GET    | `/api/v1/sales`         | Any active member | Lists up to the latest 100 sales for the shop    |
-| GET    | `/api/v1/sales/:saleId` | Any active member | Reads one sale and its item snapshots            |
+| Method | Path                    | Role              | Description                                                                                   |
+| ------ | ----------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/sales`         | Any active member | Lists up to the latest 100 sales for the shop                                                 |
+| GET    | `/api/v1/sales/:saleId` | Any active member | Reads one sale and its item snapshots                                                         |
 | POST   | `/api/v1/sales`         | Any active member | Creates a sale and deducts stock transactionally; supports `Idempotency-Key` for safe retries |
 
 Create sale body:
