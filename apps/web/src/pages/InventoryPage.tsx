@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import {
   productApi,
@@ -13,6 +13,8 @@ function InventoryPage() {
     activeOrganization?.role === "admin" ||
     activeOrganization?.role === "manager";
   const [products, setProducts] = useState<Product[]>([]);
+  const [search, setSearch] = useState("");
+  const [stockFilter, setStockFilter] = useState<"all" | "low">("all");
   const [selectedId, setSelectedId] = useState("");
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [delta, setDelta] = useState("1");
@@ -24,6 +26,8 @@ function InventoryPage() {
   useEffect(() => {
     setSelectedId("");
     setProducts([]);
+    setSearch("");
+    setStockFilter("all");
   }, [activeOrganization?.id]);
 
   const refreshProducts = useCallback(async () => {
@@ -48,6 +52,17 @@ function InventoryPage() {
 
   const selected =
     products.find((product) => product.id === selectedId) ?? null;
+  const filteredProducts = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return products.filter((product) => {
+      const matchesSearch =
+        !term ||
+        product.name.toLowerCase().includes(term) ||
+        product.sku?.toLowerCase().includes(term);
+      const isLowStock = product.onHandQuantity <= product.reorderLevel;
+      return matchesSearch && (stockFilter === "all" || isLowStock);
+    });
+  }, [products, search, stockFilter]);
 
   const refreshMovements = useCallback(async () => {
     if (!activeOrganization || !selectedId) {
@@ -144,15 +159,45 @@ function InventoryPage() {
       <section className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <h2 className="font-semibold text-slate-950">Select a product</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px]">
+            <label className="text-xs font-medium text-slate-600">
+              Search inventory
+              <input
+                aria-label="Search inventory products"
+                className={inputClass}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Name or SKU"
+                value={search}
+              />
+            </label>
+            <label className="text-xs font-medium text-slate-600">
+              Stock status
+              <select
+                aria-label="Filter inventory by stock status"
+                className={inputClass}
+                onChange={(event) =>
+                  setStockFilter(event.target.value as "all" | "low")
+                }
+                value={stockFilter}
+              >
+                <option value="all">All stock</option>
+                <option value="low">Low stock</option>
+              </select>
+            </label>
+          </div>
           {loading ? (
             <p className="py-6 text-sm text-slate-500">Loading inventory…</p>
           ) : products.length === 0 ? (
             <p className="py-6 text-sm text-slate-500">
               Add a product before adjusting stock.
             </p>
+          ) : filteredProducts.length === 0 ? (
+            <p className="py-6 text-sm text-slate-500">
+              No products match your search and stock filter.
+            </p>
           ) : (
             <div className="mt-4 space-y-2">
-              {products.map((product) => (
+              {filteredProducts.map((product) => (
                 <button
                   key={product.id}
                   className={
