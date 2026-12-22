@@ -400,6 +400,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       movements.filter((movement) => movement.type === "sale"),
     ).toHaveLength(1);
   });
+
   it("revokes sessions on logout and rejects expired session tokens", async () => {
     const activeToken = createSessionToken();
     await db.insert(sessions).values({
