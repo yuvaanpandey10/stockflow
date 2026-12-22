@@ -31,9 +31,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
           <h1 className="mt-2 text-xl font-semibold text-slate-950">
             We couldn't restore your session.
           </h1>
-          <p className="mt-3 text-sm leading-6 text-slate-500">
-            {authError}
-          </p>
+          <p className="mt-3 text-sm leading-6 text-slate-500">{authError}</p>
           <button
             className="mt-6 min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             onClick={() => void refreshSession()}
@@ -47,13 +45,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   }
 
   if (status === "unauthenticated") {
-    return (
-      <Navigate
-        replace
-        to="/login"
-        state={{ from: location.pathname }}
-      />
-    );
+    return <Navigate replace to="/login" state={{ from: location.pathname }} />;
   }
 
   return children;

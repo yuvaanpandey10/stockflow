@@ -40,8 +40,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
-  const destination =
-    (location.state as { from?: string } | null)?.from ?? "/";
+  const destination = (location.state as { from?: string } | null)?.from ?? "/";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,8 +94,8 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             Run your business with a clearer view.
           </h1>
           <p className="mt-6 max-w-lg text-base leading-8 text-slate-300">
-            Keep products, stock, and sales connected. Spend less time
-            searching for answers and more time moving your business forward.
+            Keep products, stock, and sales connected. Spend less time searching
+            for answers and more time moving your business forward.
           </p>
           <div className="mt-12 grid max-w-lg grid-cols-3 gap-3">
             {["Know your stock", "Track changes", "Make decisions"].map(

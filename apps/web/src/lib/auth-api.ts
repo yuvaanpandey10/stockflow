@@ -38,10 +38,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(
-  path: string,
-  init: RequestInit = {},
-): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
 
   if (init.body && !headers.has("Content-Type")) {
@@ -64,8 +61,7 @@ async function request<T>(
   }
 
   const payload = (await response.json().catch(() => null)) as
-    | (ApiErrorPayload & { user?: AuthUser })
-    | null;
+    (ApiErrorPayload & { user?: AuthUser }) | null;
 
   if (!response.ok) {
     const fieldErrors =

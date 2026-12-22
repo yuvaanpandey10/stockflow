@@ -14,11 +14,7 @@ import {
   type RegisterInput,
 } from "../lib/auth-api";
 
-type AuthStatus =
-  | "loading"
-  | "authenticated"
-  | "unauthenticated"
-  | "error";
+type AuthStatus = "loading" | "authenticated" | "unauthenticated" | "error";
 
 type AuthContextValue = {
   user: AuthUser | null;

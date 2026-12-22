@@ -1,11 +1,5 @@
 ﻿import { useState } from "react";
-import {
-  BrowserRouter,
-  Link,
-  NavLink,
-  Route,
-  Routes,
-} from "react-router";
+import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
 import { GuestRoute, ProtectedRoute } from "./components/AuthStatus";
 import AuthPage from "./pages/AuthPage";
@@ -69,7 +63,9 @@ function DashboardLayout() {
               end
               to="/"
             >
-              <span aria-hidden="true" className="text-base">◫</span>
+              <span aria-hidden="true" className="text-base">
+                ◫
+              </span>
               Overview
             </NavLink>
             {[
