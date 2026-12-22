@@ -1,21 +1,21 @@
 name: Format dashboard PR files
 
 on:
-  push:
-    branches:
-      - feat/dashboard-analytics
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: write
 
 jobs:
   format:
+    if: github.event.pull_request.number == 15
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PR branch
         uses: actions/checkout@v4
         with:
-          ref: feat/dashboard-analytics
+          ref: ${{ github.event.pull_request.head.ref }}
           persist-credentials: true
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -40,4 +40,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add apps/api/src/modules/dashboard/dashboard.service.ts apps/web/src/pages/OverviewPage.tsx apps/web/src/pages/SalesPage.tsx
           git commit -m "style: apply Prettier to dashboard files"
-          git push origin HEAD:feat/dashboard-analytics
+          git push origin HEAD:${{ github.event.pull_request.head.ref }}
