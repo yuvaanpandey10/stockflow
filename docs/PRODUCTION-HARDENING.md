@@ -14,7 +14,7 @@ This document tracks operational controls required before StockFlow is exposed a
 - [ ] Review and resolve all CodeQL alerts.
 - [ ] Review dependency alerts and keep direct/transitive dependencies updated.
 - [ ] Confirm secret scanning and push protection are enabled; investigate historical findings.
-- [ ] Add browser-level tests for owner onboarding, product creation, stock receipt, and sale creation.
+- [x] Add browser-level tests for owner onboarding, product creation, stock receipt, and sale creation.
 - [ ] Verify tenant isolation, role restrictions, sale idempotency, transaction rollback, and concurrent stock deduction against PostgreSQL.
 - [ ] Configure production secrets outside GitHub source control.
 - [ ] Configure HTTPS, trusted web origins, secure cookies, and production CORS settings.
