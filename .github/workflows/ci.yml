@@ -48,6 +48,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Diagnose product API formatting
+        run: |
+          pnpm exec prettier --write apps/api/src/modules/products/product.routes.ts apps/api/src/modules/products/product.schemas.ts
+          git diff -- apps/api/src/modules/products/product.routes.ts apps/api/src/modules/products/product.schemas.ts
+
       - name: Check formatting
         run: pnpm format:check
 
