@@ -661,10 +661,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     const unknownAccount = await request(app)
       .post("/api/v1/auth/login")
       .set("Origin", origin)
-      .send({
-        email: `missing-${randomUUID()}@example.test`,
-        password,
-      });
+      .send({ email: `missing-${randomUUID()}@example.test`, password });
 
     expect(wrongPassword.status).toBe(401);
     expect(unknownAccount.status).toBe(401);
