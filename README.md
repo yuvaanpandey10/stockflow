@@ -93,7 +93,7 @@ Start the web application in a second terminal:
 pnpm --filter @stockflow/web dev
 ```
 
-The web app runs at [http://localhost:5173](http://localhost:5173) and proxies API requests to [http://localhost:4000](http://localhost:4000). The API health endpoint is available at [http://localhost:4000/api/health](http://localhost:4000/api/health).
+The web app runs at [http://localhost:5173](http://localhost:5173) and proxies API requests to [http://localhost:4000](http://localhost:4000). The API liveness endpoint is [http://localhost:4000/api/health](http://localhost:4000/api/health); database readiness is checked at [http://localhost:4000/api/health/ready](http://localhost:4000/api/health/ready) and returns HTTP 503 when PostgreSQL is unavailable.
 
 ### Verify changes
 
