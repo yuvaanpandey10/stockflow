@@ -24,7 +24,12 @@ import InventoryPage from "./pages/InventoryPage";
 function DashboardLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const pageTitle = location.pathname === "/products" ? "Products" : location.pathname === "/inventory" ? "Inventory" : "Overview";
+  const pageTitle =
+    location.pathname === "/products"
+      ? "Products"
+      : location.pathname === "/inventory"
+        ? "Inventory"
+        : "Overview";
   const {
     organizations,
     activeOrganization,
@@ -112,12 +117,16 @@ function DashboardLayout() {
               className={({ isActive }) =>
                 [
                   "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
-                  isActive ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
+                  isActive
+                    ? "bg-indigo-50 text-indigo-700"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
                 ].join(" ")
               }
               to="/inventory"
             >
-              <span aria-hidden="true" className="text-base">▤</span>
+              <span aria-hidden="true" className="text-base">
+                ▤
+              </span>
               Inventory
             </NavLink>
             {[
