@@ -129,6 +129,7 @@ GitHub Actions runs the formatting check, API test suite, API TypeScript build, 
 - [Product requirements](docs/PRD.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Database design](docs/DATABASE.md)
+- [HTTP API reference](docs/API.md)
 - [Development roadmap](docs/DEVELOPMENT-ROADMAP.md)
 - [Production hardening checklist](docs/PRODUCTION-HARDENING.md)
 - [Operations runbook: backups, restore, deployment, and rollback](docs/OPERATIONS.md)
