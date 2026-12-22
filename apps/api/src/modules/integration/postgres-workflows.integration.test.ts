@@ -119,18 +119,19 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
   it(
     "keeps stock balances, movements, and sale snapshots consistent",
     async () => {
-    const adjustment = await adjustProductStock(
-      organizationAId,
-      productAId,
-      userId,
-      { quantityDelta: 5, reason: "Integration stock receipt" },
-    );
-    expect(adjustment.product.onHandQuantity).toBe(15);
-    expect(adjustment.movement.quantityAfter).toBe(15);
+      const adjustment = await adjustProductStock(
+        organizationAId,
+        productAId,
+        userId,
+        { quantityDelta: 5, reason: "Integration stock receipt" },
+      );
+      expect(adjustment.product.onHandQuantity).toBe(15);
+      expect(adjustment.movement.quantityAfter).toBe(15);
 
-    const sale = await createSale(organizationAId, userId, {
-      items: [{ productId: productAId, quantity: 4 }],
-    });
+      const sale = await createSale(organizationAId, userId, {
+        items: [{ productId: productAId, quantity: 4 }],
+    },
+  );
 
     expect(sale.currencyCode).toBe("NPR");
     expect(sale.totalMinor).toBe(10000);
@@ -190,16 +191,17 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
   it(
     "prevents concurrent checkouts from overselling the same product",
     async () => {
-    const product = await createProduct(organizationAId, userId, {
-      name: "Concurrent Widget",
-      sku: `RACE-${randomUUID().slice(0, 8)}`,
-      description: null,
-      sellingPriceMinor: 1000,
-      costPriceMinor: null,
-      unit: "each",
-      openingQuantity: 5,
-      reorderLevel: 0,
-    });
+      const product = await createProduct(organizationAId, userId, {
+        name: "Concurrent Widget",
+        sku: `RACE-${randomUUID().slice(0, 8)}`,
+        description: null,
+        sellingPriceMinor: 1000,
+        costPriceMinor: null,
+        unit: "each",
+        openingQuantity: 5,
+        reorderLevel: 0,
+    },
+  );
     concurrentProductId = product.id;
 
     const results = await Promise.allSettled([
