@@ -1,10 +1,4 @@
-import {
-  BrowserRouter,
-  Link,
-  NavLink,
-  Route,
-  Routes,
-} from "react-router";
+import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
 import NotFoundPage from "./pages/NotFoundPage";
 import OverviewPage from "./pages/OverviewPage";
 

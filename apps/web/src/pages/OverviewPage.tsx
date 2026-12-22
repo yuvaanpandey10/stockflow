@@ -27,8 +27,7 @@ const setupSteps = [
   {
     number: "02",
     title: "Build your catalogue",
-    description:
-      "Organize products, categories, prices, and stock thresholds.",
+    description: "Organize products, categories, prices, and stock thresholds.",
     status: "Coming soon",
   },
   {
@@ -52,8 +51,8 @@ function OverviewPage() {
             A clearer view of your stock.
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-            Welcome to StockFlow. Your workspace foundation is ready; the
-            tools to manage products, inventory, and sales are being built.
+            Welcome to StockFlow. Your workspace foundation is ready; the tools
+            to manage products, inventory, and sales are being built.
           </p>
         </div>
         <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
@@ -65,7 +64,10 @@ function OverviewPage() {
         </span>
       </section>
 
-      <section aria-label="Business summary" className="grid gap-4 md:grid-cols-3">
+      <section
+        aria-label="Business summary"
+        className="grid gap-4 md:grid-cols-3"
+      >
         {summaryItems.map((item) => (
           <article
             className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-950/[0.02]"
@@ -75,9 +77,7 @@ function OverviewPage() {
             <p className="mt-5 text-3xl font-semibold tracking-tight text-slate-300">
               {item.value}
             </p>
-            <p className="mt-2 text-xs leading-5 text-slate-400">
-              {item.note}
-            </p>
+            <p className="mt-2 text-xs leading-5 text-slate-400">{item.note}</p>
           </article>
         ))}
       </section>
