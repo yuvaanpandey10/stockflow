@@ -21,18 +21,16 @@ All tenant-owned reads and writes are scoped to the authenticated user's active 
 
 ## Technology
 
-| Area | Technology |
-| --- | --- |
-| Language | TypeScript |
-| Web | React 19, Vite, Tailwind CSS |
-| Routing | React Router |
-| API | Node.js, Express 5 |
-| Validation | Zod |
-| Database | PostgreSQL |
-| ORM and migrations | Drizzle ORM / Drizzle Kit |
-| API tests | Vitest and Supertest |
-| Workspace | pnpm monorepo |
-| CI | GitHub Actions |
+- **Language:** TypeScript.
+- **Web:** React 19, Vite, and Tailwind CSS.
+- **Routing:** React Router.
+- **API:** Node.js and Express 5.
+- **Validation:** Zod.
+- **Database:** PostgreSQL.
+- **ORM and migrations:** Drizzle ORM and Drizzle Kit.
+- **API tests:** Vitest and Supertest.
+- **Workspace:** pnpm monorepo.
+- **CI:** GitHub Actions.
 
 The repository pins Node.js 26 and pnpm 12.30.1. See [Architecture](docs/ARCHITECTURE.md), [Database design](docs/DATABASE.md), and [Product requirements](docs/PRD.md) for design details and constraints.
 
@@ -64,13 +62,11 @@ Copy-Item .env.example .env
 
 The API and Drizzle migration configuration both load this root-level `.env` file.
 
-| Variable | Purpose | Default/example |
-| --- | --- | --- |
-| `NODE_ENV` | Runtime environment | `development` |
-| `PORT` | API port | `4000` |
-| `CLIENT_URL` | Exact trusted web origin | `http://localhost:5173` |
-| `DATABASE_URL` | PostgreSQL connection URL | `postgresql://stockflow:stockflow@localhost:5432/stockflow` |
-| `SESSION_SECRET` | Secret used to HMAC session-token verifiers; at least 32 characters | Replace the example value locally |
+- `NODE_ENV`: runtime environment; defaults to `development`.
+- `PORT`: API port; defaults to `4000`.
+- `CLIENT_URL`: exact trusted web origin; defaults to `http://localhost:5173`.
+- `DATABASE_URL`: PostgreSQL connection URL; the example points to a local `stockflow` database.
+- `SESSION_SECRET`: secret used to HMAC session-token verifiers; provide at least 32 characters and replace the example value locally.
 
 Never commit `.env` or use the example session secret outside local development. Production must provide a strong secret and HTTPS.
 
