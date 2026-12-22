@@ -21,10 +21,9 @@ This document tracks operational controls required before StockFlow is exposed a
 - [ ] Configure production secrets outside GitHub source control.
 - [ ] Configure HTTPS, trusted web origins, secure cookies, and production CORS settings.
 - [ ] Configure error monitoring and operational alerting.
-- [ ] Document database backup frequency, retention, and point-in-time recovery capabilities.
-- [ ] Perform and record a database restore drill before launch.
+- [x] Document backup frequency, retention recommendations, restore steps, and deployment/rollback procedures in [the operations runbook](OPERATIONS.md).
+- [ ] Configure provider-managed backups/PITR and perform and record a database restore drill before launch.
 - [ ] Complete keyboard, screen-reader, responsive, and cross-browser checks.
-- [ ] Publish deployment and rollback procedures.
 
 ## Deployment gate
 

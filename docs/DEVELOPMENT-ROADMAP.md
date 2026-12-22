@@ -94,7 +94,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - [x] Run dependency and secret scanning in CI.
 - [x] Add structured logs and request IDs.
 - [ ] Add error monitoring and readiness checks.
-- [ ] Document backup/restore and deployment procedures.
+- [x] Document backup/restore and deployment procedures.
 - [ ] Perform keyboard, screen-reader, responsive, and cross-browser checks.
 
 **Exit criteria:** all required CI checks pass; no known critical/high-severity security issue remains unresolved; deployment and restore procedures are tested.
