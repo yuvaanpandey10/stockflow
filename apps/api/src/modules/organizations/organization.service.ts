@@ -11,12 +11,18 @@ function isSlugConflict(error: unknown): boolean {
     code?: string;
     constraint_name?: string;
     constraint?: string;
+    cause?: unknown;
   };
-  return (
+
+  if (
     candidate.code === "23505" &&
     (candidate.constraint_name === "organizations_slug_uidx" ||
       candidate.constraint === "organizations_slug_uidx")
-  );
+  ) {
+    return true;
+  }
+
+  return candidate.cause !== undefined && isSlugConflict(candidate.cause);
 }
 
 export async function createOrganization(
