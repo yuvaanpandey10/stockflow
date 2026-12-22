@@ -143,7 +143,8 @@ function ProductPage() {
               Add a product
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Set the starting stock. StockFlow records it as an opening movement.
+              Set the starting stock. StockFlow records it as an opening
+              movement.
             </p>
           </div>
           {formError && (
