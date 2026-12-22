@@ -10,7 +10,8 @@ export const requireOrganizationRole = (
     if (!role || !allowedRoles.includes(role)) {
       res.status(403).json({
         success: false,
-        message: "You do not have permission to perform this action in this shop.",
+        message:
+          "You do not have permission to perform this action in this shop.",
       });
       return;
     }
