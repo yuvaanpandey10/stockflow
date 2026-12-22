@@ -130,25 +130,35 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
   });
 
   it("blocks cross-shop stock mutations, movement reads, and sale reads", async () => {
-    const [before] = await listProducts(organizationAId);
-    expect(before).toBeDefined();
+    const product = await createProduct(organizationAId, userId, {
+      name: "Isolation Widget",
+      sku: `ISOLATION-${randomUUID().slice(0, 8)}`,
+      description: null,
+      sellingPriceMinor: 1500,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 10,
+      reorderLevel: 1,
+    });
 
     await expect(
-      adjustProductStock(organizationBId, productAId, userId, {
+      adjustProductStock(organizationBId, product.id, userId, {
         quantityDelta: 1,
         reason: "Cross-shop mutation attempt",
       }),
     ).rejects.toMatchObject({ statusCode: 404 });
 
     await expect(
-      listProductMovements(organizationBId, productAId),
+      listProductMovements(organizationBId, product.id),
     ).rejects.toMatchObject({ statusCode: 404 });
 
-    const [after] = await listProducts(organizationAId);
-    expect(after.onHandQuantity).toBe(before.onHandQuantity);
+    const [after] = (await listProducts(organizationAId)).filter(
+      (item) => item.id === product.id,
+    );
+    expect(after.onHandQuantity).toBe(10);
 
     const sale = await createSale(organizationAId, userId, {
-      items: [{ productId: productAId, quantity: 1 }],
+      items: [{ productId: product.id, quantity: 1 }],
     });
 
     await expect(getSale(organizationBId, sale.id)).rejects.toMatchObject({
