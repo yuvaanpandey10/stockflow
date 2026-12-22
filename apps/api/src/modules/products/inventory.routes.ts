@@ -1,5 +1,7 @@
 import { Router } from "express";
-import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
+import {
+  requireOrganizationRole,
+} from "../organizations/organization-role.middleware.js";
 import { adjustStockSchema, productIdSchema } from "./inventory.schemas.js";
 import {
   adjustProductStock,
