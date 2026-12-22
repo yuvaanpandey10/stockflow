@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FormEvent,
 } from "react";
@@ -25,6 +26,7 @@ function ProductPage() {
     activeOrganization?.role === "owner" ||
     activeOrganization?.role === "admin" ||
     activeOrganization?.role === "manager";
+  const formRef = useRef<HTMLElement | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [search, setSearch] = useState("");
@@ -66,7 +68,7 @@ function ProductPage() {
   useEffect(() => {
     setSearch("");
     setStockFilter("all");
-    setEditingProduct(null);
+    cancelEditing();
     void refresh();
   }, [refresh]);
 
@@ -83,6 +85,7 @@ function ProductPage() {
     setReorderLevel(String(product.reorderLevel));
     setUnit(product.unit);
     setFormError(null);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function cancelEditing() {
@@ -200,7 +203,10 @@ function ProductPage() {
       </section>
 
       {canManageCatalog ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <section
+          ref={formRef}
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+        >
           <div className="mb-5">
             <h2 className="text-lg font-semibold text-slate-950">
               {editingProduct ? "Edit product" : "Add a product"}
