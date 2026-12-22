@@ -1,5 +1,12 @@
 ﻿import { useState } from "react";
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from "react-router";
+import {
+  BrowserRouter,
+  Link,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
 import {
   ActiveOrganizationProvider,
@@ -16,7 +23,8 @@ import ProductPage from "./pages/ProductPage";
 function DashboardLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const pageTitle = location.pathname === "/products" ? "Products" : "Overview";
+  const pageTitle =
+    location.pathname === "/products" ? "Products" : "Overview";
   const {
     organizations,
     activeOrganization,
@@ -95,7 +103,7 @@ function DashboardLayout() {
               }
               to="/products"
             >
-              <span aria-hidden="true" className="text-base">▦</span>
+              <span aria-hidden="true" className="text-base">\n                ▦\n              </span>
               Products
             </NavLink>
             {[
@@ -212,7 +220,7 @@ function DashboardLayout() {
         )}
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
-          {location.pathname === "/products" ? <ProductPage /> : <OverviewPage />}
+          {location.pathname === "/products" ? (\n            <ProductPage />\n          ) : (\n            <OverviewPage />\n          )}
         </main>
 
         <footer className="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-400 sm:px-8">
