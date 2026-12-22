@@ -247,6 +247,87 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     });
   });
 
+  it("does not deduct any item when a multi-product checkout has insufficient stock", async () => {
+    const first = await createProduct(organizationAId, userId, {
+      name: "Atomic Checkout First",
+      sku: `ATOMIC-FIRST-${randomUUID().slice(0, 8)}`,
+      description: null,
+      sellingPriceMinor: 1000,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 0,
+      reorderLevel: 0,
+    });
+    const second = await createProduct(organizationAId, userId, {
+      name: "Atomic Checkout Second",
+      sku: `ATOMIC-SECOND-${randomUUID().slice(0, 8)}`,
+      description: null,
+      sellingPriceMinor: 1500,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 0,
+      reorderLevel: 0,
+    });
+
+    const [availableProduct, constrainedProduct] = [first, second].sort(
+      (a, b) => a.id.localeCompare(b.id),
+    );
+    await adjustProductStock(organizationAId, availableProduct.id, userId, {
+      quantityDelta: 5,
+      reason: "Atomic checkout fixture",
+    });
+    await adjustProductStock(organizationAId, constrainedProduct.id, userId, {
+      quantityDelta: 1,
+      reason: "Atomic checkout fixture",
+    });
+
+    const salesBefore = await listSales(organizationAId);
+    const availableMovementsBefore = await listProductMovements(
+      organizationAId,
+      availableProduct.id,
+    );
+    const constrainedMovementsBefore = await listProductMovements(
+      organizationAId,
+      constrainedProduct.id,
+    );
+
+    await expect(
+      createSale(organizationAId, userId, {
+        items: [
+          { productId: availableProduct.id, quantity: 1 },
+          { productId: constrainedProduct.id, quantity: 2 },
+        ],
+      }),
+    ).rejects.toMatchObject({ statusCode: 409 });
+
+    const salesAfter = await listSales(organizationAId);
+    const productsAfter = await listProducts(organizationAId);
+    const availableAfter = productsAfter.find(
+      (product) => product.id === availableProduct.id,
+    );
+    const constrainedAfter = productsAfter.find(
+      (product) => product.id === constrainedProduct.id,
+    );
+    const availableMovementsAfter = await listProductMovements(
+      organizationAId,
+      availableProduct.id,
+    );
+    const constrainedMovementsAfter = await listProductMovements(
+      organizationAId,
+      constrainedProduct.id,
+    );
+
+    expect(salesAfter).toHaveLength(salesBefore.length);
+    expect(availableAfter?.onHandQuantity).toBe(5);
+    expect(constrainedAfter?.onHandQuantity).toBe(1);
+    expect(availableMovementsAfter).toHaveLength(
+      availableMovementsBefore.length,
+    );
+    expect(constrainedMovementsAfter).toHaveLength(
+      constrainedMovementsBefore.length,
+    );
+  });
+
   it("rolls back a checkout when stock is insufficient", async () => {
     const salesBefore = await listSales(organizationAId);
     const movementsBefore = await listProductMovements(
@@ -265,11 +346,13 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       organizationAId,
       productAId,
     );
-    const [product] = await listProducts(organizationAId);
+    const product = (await listProducts(organizationAId)).find(
+      (candidate) => candidate.id === productAId,
+    );
 
     expect(salesAfter).toHaveLength(salesBefore.length);
     expect(movementsAfter).toHaveLength(movementsBefore.length);
-    expect(product.onHandQuantity).toBe(11);
+    expect(product?.onHandQuantity).toBe(11);
   });
 
   it("completes an authenticated shop workflow without leaking data across shops", async () => {
