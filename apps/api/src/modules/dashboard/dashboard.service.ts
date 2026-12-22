@@ -39,6 +39,9 @@ export async function getDashboardSummary(
 
   const [todaySummary] = await db
     .select({
+      todaySalesMinor: sql<number>`
+        coalesce(sum(${sales.totalMinor}), 0)::bigint
+      `,
       todaySaleCount: count(),
     })
     .from(sales)
@@ -107,9 +110,6 @@ export async function getDashboardSummary(
     summary: {
       productCount: Number(productSummary?.productCount ?? 0),
       lowStockCount: Number(productSummary?.lowStockCount ?? 0),
-      todaySalesMinor: sql<number>`
-        coalesce(sum(${sales.totalMinor}), 0)::bigint
-      `,
       todaySalesMinor: Number(todaySummary?.todaySalesMinor ?? 0),
       todaySaleCount: Number(todaySummary?.todaySaleCount ?? 0),
     },
