@@ -72,7 +72,7 @@ jobs:
         run: pnpm --filter @stockflow/web build
 
       - name: Install Playwright test runner
-        run: npm install --prefix "$RUNNER_TEMP/stockflow-playwright" --no-save --package-lock=false @playwright/test@1.66.1
+        run: npm install --prefix "$RUNNER_TEMP/stockflow-playwright" --no-save --package-lock=false @playwright/test@1.66.1 @axe-core/playwright@4.10.2
 
       - name: Install Chromium
         run: >-
