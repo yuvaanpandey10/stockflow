@@ -1,7 +1,11 @@
 import { Router } from "express";
 import { requireAuthentication } from "../auth/auth.middleware.js";
-import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
-import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
+import {
+  requireOrganizationMembership,
+} from "../organizations/organization-context.middleware.js";
+import {
+  requireOrganizationRole,
+} from "../organizations/organization-role.middleware.js";
 import inventoryRouter from "./inventory.routes.js";
 import { createProductSchema } from "./product.schemas.js";
 import { createProduct, listProducts } from "./product.service.js";
