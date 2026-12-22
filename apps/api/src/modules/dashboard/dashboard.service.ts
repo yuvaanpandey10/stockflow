@@ -1,17 +1,24 @@
-import { and, count, desc, eq, gte, lt, lte, sql, sum } from "drizzle-orm";
+import { and, count, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { products } from "../../db/schema/products.js";
 import { sales } from "../../db/schema/sales.js";
 import { users } from "../../db/schema/users.js";
 
 function utcDayStart(date: Date) {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+  );
 }
 
-export async function getDashboardSummary(organizationId: string, now = new Date()) {
+export async function getDashboardSummary(
+  organizationId: string,
+  now = new Date(),
+) {
   const todayStart = utcDayStart(now);
   const tomorrowStart = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
-  const trendStart = new Date(todayStart.getTime() - 6 * 24 * 60 * 60 * 1000);
+  const trendStart = new Date(
+    todayStart.getTime() - 6 * 24 * 60 * 60 * 1000,
+  );
 
   const [productSummary] = await db
     .select({
@@ -19,7 +26,12 @@ export async function getDashboardSummary(organizationId: string, now = new Date
       lowStockCount: sql<number>`count(*) filter (where ${products.onHandQuantity} <= ${products.reorderLevel})::int`,
     })
     .from(products)
-    .where(and(eq(products.organizationId, organizationId), eq(products.isActive, true)));
+    .where(
+      and(
+        eq(products.organizationId, organizationId),
+        eq(products.isActive, true),
+      ),
+    );
 
   const [todaySummary] = await db
     .select({
@@ -27,11 +39,13 @@ export async function getDashboardSummary(organizationId: string, now = new Date
       todaySaleCount: count(),
     })
     .from(sales)
-    .where(and(
-      eq(sales.organizationId, organizationId),
-      gte(sales.createdAt, todayStart),
-      lt(sales.createdAt, tomorrowStart),
-    ));
+    .where(
+      and(
+        eq(sales.organizationId, organizationId),
+        gte(sales.createdAt, todayStart),
+        lt(sales.createdAt, tomorrowStart),
+      ),
+    );
 
   const trendRows = await db
     .select({
@@ -40,9 +54,19 @@ export async function getDashboardSummary(organizationId: string, now = new Date
       saleCount: count(),
     })
     .from(sales)
-    .where(and(eq(sales.organizationId, organizationId), gte(sales.createdAt, trendStart), lt(sales.createdAt, tomorrowStart)))
-    .groupBy(sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`)
-    .orderBy(sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`);
+    .where(
+      and(
+        eq(sales.organizationId, organizationId),
+        gte(sales.createdAt, trendStart),
+        lt(sales.createdAt, tomorrowStart),
+      ),
+    )
+    .groupBy(
+      sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`,
+    )
+    .orderBy(
+      sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`,
+    );
 
   const recentSales = await db
     .select({
