@@ -16,7 +16,7 @@ describe("sales report CSV", () => {
     (untrustedName) => {
       const csv = salesReportCsv([{ ...sale, firstName: untrustedName }]);
 
-      expect(csv).toContain(`"'\u0024{untrustedName} Owner"`);
+      expect(csv).toContain(`"'${untrustedName} Owner"`);
     },
   );
 
@@ -25,6 +25,6 @@ describe("sales report CSV", () => {
       { ...sale, firstName: "=1+1", lastName: 'Owner "A"' },
     ]);
 
-    expect(csv).toContain('"\u0027=1+1 Owner ""A"""');
+    expect(csv).toContain(`"\'=1+1 Owner ""A"""`);
   });
 });
