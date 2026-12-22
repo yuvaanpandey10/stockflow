@@ -33,7 +33,15 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByLabel("Timezone").fill("Asia/Kathmandu");
   await page.getByRole("button", { name: "Create shop" }).click();
   await expect(page.getByRole("link", { name: "Products" })).toBeVisible();
-  await page.getByRole("link", { name: "Products" }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileNavigation = page.getByRole("navigation", {
+    name: "Mobile navigation",
+  });
+  await expect(mobileNavigation).toBeVisible();
+  await expect(
+    mobileNavigation.getByRole("link", { name: "Products" }),
+  ).toBeVisible();
+  await mobileNavigation.getByRole("link", { name: "Products" }).click();
   await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();
   await page.getByLabel("Product name").fill(productName);
   await page.getByLabel(/SKU/).fill(sku);
