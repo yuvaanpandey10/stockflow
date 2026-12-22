@@ -151,7 +151,9 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
         0,
       ),
     ).toBe(11);
-    expect(movements.find((movement) => movement.type === "sale")).toMatchObject({
+    expect(
+      movements.find((movement) => movement.type === "sale"),
+    ).toMatchObject({
       type: "sale",
       quantityDelta: -4,
       quantityAfter: 11,
@@ -226,6 +228,8 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
         0,
       ),
     ).toBe(1);
-    expect(movements.filter((movement) => movement.type === "sale")).toHaveLength(1);
+    expect(
+      movements.filter((movement) => movement.type === "sale"),
+    ).toHaveLength(1);
   });
 });
