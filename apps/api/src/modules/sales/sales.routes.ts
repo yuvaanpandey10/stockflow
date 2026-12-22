@@ -50,6 +50,7 @@ router.post("/", async (req, res, next) => {
       req.activeOrganization!.id,
       req.authUser!.id,
       parsed.data,
+      req.get("Idempotency-Key"),
     );
     res.status(201).json({ success: true, sale });
   } catch (error) {
