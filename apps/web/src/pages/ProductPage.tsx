@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
-import {
-  ProductApiError,
-  productApi,
-  type Product,
-} from "../lib/product-api";
+import { ProductApiError, productApi, type Product } from "../lib/product-api";
 
 function formatMoney(minor: number, currencyCode: string) {
   try {
@@ -45,9 +41,7 @@ function ProductPage() {
       setProducts(await productApi.list(activeOrganization.id));
     } catch (caught) {
       setError(
-        caught instanceof Error
-          ? caught.message
-          : "Unable to load products.",
+        caught instanceof Error ? caught.message : "Unable to load products.",
       );
     } finally {
       setLoading(false);

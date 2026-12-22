@@ -23,8 +23,7 @@ import ProductPage from "./pages/ProductPage";
 function DashboardLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const pageTitle =
-    location.pathname === "/products" ? "Products" : "Overview";
+  const pageTitle = location.pathname === "/products" ? "Products" : "Overview";
   const {
     organizations,
     activeOrganization,
