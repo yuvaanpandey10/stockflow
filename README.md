@@ -1,34 +1,131 @@
 # StockFlow
 
-**A multi-tenant inventory and sales management platform for small retail businesses.**
+**A multi-tenant inventory and sales management application for small retail businesses.**
 
-StockFlow is a portfolio-grade full-stack application for managing products, stock movements, sales, and team access. It is being developed as a **modular monolith** with a TypeScript React frontend, a TypeScript Express API, and PostgreSQL.
+StockFlow is a TypeScript full-stack portfolio project built as a modular monolith. It helps shop owners manage products, track stock movements, record sales, and review shop-level performance.
 
-> **Project status:** Planning and repository foundation. Product functionality has not been implemented yet.
+> **Project status:** Core application workflows are implemented and covered by automated API tests and CI. The project is still under active development; it has not been deployed as a public production service.
 
-## Product goals
+## Features
 
-- Give a small business a reliable view of its products and stock.
-- Record sales without allowing inventory to become negative.
-- Keep an auditable history of stock changes and important user actions.
-- Isolate each business workspace so one shop cannot access another shop's data.
-- Demonstrate professional engineering practices: documented decisions, tests, CI, security controls, and a reproducible setup.
+- **Authentication:** registration, login, logout, and revocable server-side sessions using HttpOnly cookies.
+- **Shop workspaces:** create a shop, select an active shop, and verify membership on protected API requests.
+- **Product catalogue:** create and list products with shop-scoped SKU uniqueness and opening stock.
+- **Inventory:** record stock adjustments with a reason and maintain a movement history.
+- **Sales:** check out multi-item sales using server-side prices, transactional stock deduction, and sale-item snapshots.
+- **Dashboard:** shop-scoped product, low-stock, and sales metrics with recent sales and a seven-day trend.
+- **Reports:** date-range sales summaries, daily totals, low-stock products, and CSV export.
+- **Security and operations:** trusted-Origin checks on API mutations, CORS restrictions, security headers, authentication rate limits, request IDs, and structured request logging.
 
-## Planned technology
+All tenant-owned reads and writes are scoped to the authenticated user's active shop. A client-supplied shop ID is only a selector; membership is verified by the API.
 
-| Area                 | Technology                   |
-| -------------------- | ---------------------------- |
-| Language             | TypeScript (strict mode)     |
-| Web                  | React, Vite, Tailwind CSS    |
-| Routing and data     | React Router, TanStack Query |
-| Forms and validation | React Hook Form, Zod         |
-| API                  | Node.js, Express             |
-| Database             | PostgreSQL, Drizzle ORM      |
-| Testing              | Vitest, Playwright           |
-| Workspace            | pnpm monorepo                |
-| CI                   | GitHub Actions               |
+## Technology
 
-The repository currently pins Node.js 26.13.0, pnpm 12.30.1, and Prettier 3.10.3. Application dependency versions will be selected and locked in Phase 1. See [Architecture](docs/ARCHITECTURE.md) for the rationale and boundaries.
+| Area | Technology |
+| --- | --- |
+| Language | TypeScript |
+| Web | React 19, Vite, Tailwind CSS |
+| Routing | React Router |
+| API | Node.js, Express 5 |
+| Validation | Zod |
+| Database | PostgreSQL |
+| ORM and migrations | Drizzle ORM / Drizzle Kit |
+| API tests | Vitest and Supertest |
+| Workspace | pnpm monorepo |
+| CI | GitHub Actions |
+
+The repository pins Node.js 26 and pnpm 12.30.1. See [Architecture](docs/ARCHITECTURE.md), [Database design](docs/DATABASE.md), and [Product requirements](docs/PRD.md) for design details and constraints.
+
+## Repository layout
+
+```text
+apps/
+  api/                 Express API, business modules, Drizzle schema/migrations
+  web/                 React application
+docs/                  Product, architecture, database, and roadmap documents
+.github/workflows/     CI workflows
+```
+
+## Local development
+
+### Prerequisites
+
+- Node.js **26.13.0** or later
+- pnpm **12.30.1** or later
+- PostgreSQL running locally, with an empty database named `stockflow`
+
+### Configure the environment
+
+From the repository root, copy the example file and update the database URL if your local PostgreSQL credentials differ:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The API and Drizzle migration configuration both load this root-level `.env` file.
+
+| Variable | Purpose | Default/example |
+| --- | --- | --- |
+| `NODE_ENV` | Runtime environment | `development` |
+| `PORT` | API port | `4000` |
+| `CLIENT_URL` | Exact trusted web origin | `http://localhost:5173` |
+| `DATABASE_URL` | PostgreSQL connection URL | `postgresql://stockflow:stockflow@localhost:5432/stockflow` |
+| `SESSION_SECRET` | Secret used to HMAC session-token verifiers; at least 32 characters | Replace the example value locally |
+
+Never commit `.env` or use the example session secret outside local development. Production must provide a strong secret and HTTPS.
+
+### Install and migrate
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm --filter @stockflow/api db:migrate
+```
+
+The migration command applies the committed Drizzle migrations to the database specified by `DATABASE_URL`. Do not use `db:push` for shared or production databases.
+
+### Run the applications
+
+Start the API in one PowerShell terminal:
+
+```powershell
+pnpm --filter @stockflow/api dev
+```
+
+Start the web application in a second terminal:
+
+```powershell
+pnpm --filter @stockflow/web dev
+```
+
+The web app runs at [http://localhost:5173](http://localhost:5173) and proxies API requests to [http://localhost:4000](http://localhost:4000). The API health endpoint is available at [http://localhost:4000/api/health](http://localhost:4000/api/health).
+
+### Verify changes
+
+```powershell
+pnpm format:check
+pnpm --filter @stockflow/api test
+pnpm --filter @stockflow/api build
+pnpm --filter @stockflow/web build
+```
+
+GitHub Actions runs the formatting check, API test suite, API TypeScript build, and web TypeScript/production build on pull requests and pushes to `main`.
+
+## Engineering principles
+
+- Enforce tenant authorization on the server for every tenant-scoped operation.
+- Keep money in integer minor units; do not use floating-point arithmetic for prices.
+- Make checkout and inventory writes transactional.
+- Preserve stock movement history and completed-sale price snapshots.
+- Validate untrusted input at API boundaries.
+- Keep secrets out of source control and logs.
+- Add tests for security boundaries and business invariants alongside implementation.
+
+## Current limitations
+
+- The application is actively developed and is not yet deployed as a public production service.
+- Browser-level Playwright coverage, full real-PostgreSQL workflow/concurrency tests, and production monitoring are still planned.
+- Role-specific permissions beyond verified shop membership need further policy definition and coverage.
+- No open-source license has been selected yet.
 
 ## Documentation
 
@@ -38,43 +135,6 @@ The repository currently pins Node.js 26.13.0, pnpm 12.30.1, and Prettier 3.10.3
 - [Development roadmap](docs/DEVELOPMENT-ROADMAP.md)
 - [Architecture decision records](docs/adr/)
 
-## Planned repository layout
-
-```text
-apps/
-  web/                 React application
-  api/                 Express API
-packages/
-  contracts/           Shared request/response schemas and types
-docs/                  Product and engineering documentation
-e2e/                   Browser-level tests
-.github/               Issue and pull request templates
-```
-
-## Local development
-
-The application workspace is not wired up yet. The root package currently supports formatting checks only. Web/API package scripts, database migrations, and full local setup instructions will be added in Phase 1. Copy `.env.example` to `.env` when the application is implemented; never commit `.env` or real secrets.
-
-## Engineering workflow
-
-1. Pick a scoped issue from the GitHub Project board.
-2. Create a branch using `feat/`, `fix/`, `docs/`, or `chore/`.
-3. Implement the smallest complete change and add/update tests.
-4. Run formatting, linting, type-checking, and relevant tests locally.
-5. Open a pull request against `main`, complete the checklist, and review the diff.
-6. Merge only after required CI checks pass.
-
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), for example `feat(products): add product creation`.
-
-## Project principles
-
-- Prefer a clear modular monolith over premature microservices.
-- Enforce tenant authorization on the server for every tenant-scoped operation.
-- Treat completed sales and inventory movements as auditable business records.
-- Keep money in integer minor units and avoid floating-point arithmetic.
-- Make important write operations transactional and safe under concurrency.
-- Never claim a feature, test, or deployment exists until it has actually been implemented and verified.
-
 ## License
 
-No license has been selected yet. Choose one before publishing the repository as open source.
+No license has been selected yet. All rights are reserved unless and until a license is added.
