@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("../config/env.js", () => ({
   env: {
     NODE_ENV: "test",
-    SENTRY_DSN: "https://test@o1.ingest.sentry.io/42",
+    SENTRY_DSN: "https://deadbeef@o1.ingest.sentry.io/42",
   },
 }));
 
@@ -28,7 +28,7 @@ describe("reportServerError", () => {
       { headers: Record<string, string>; body: string },
     ];
     expect(url.toString()).toBe("https://o1.ingest.sentry.io/42/envelope/");
-    expect(options.headers["X-Sentry-Auth"]).toContain("sentry_key=test");
+    expect(options.headers["X-Sentry-Auth"]).toContain("sentry_key=deadbeef");
     expect(options.body).toContain('"value":"Unhandled API error"');
     expect(options.body).not.toContain(secretMessage);
     expect(options.body).not.toContain("hunter2");
