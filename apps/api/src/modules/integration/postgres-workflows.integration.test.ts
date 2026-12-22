@@ -535,4 +535,43 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .send({ items: [{ productId: productAId, quantity: 1 }] });
     expect(revokedCheckout.status).toBe(403);
   });
+  it("rejects an otherwise valid session after its account is deactivated", async () => {
+    const [inactiveUser] = await db
+      .insert(users)
+      .values({
+        emailNormalized: `inactive-${randomUUID()}@example.test`,
+        passwordHash: "integration-test-only",
+        firstName: "Inactive",
+        lastName: "Account",
+      })
+      .returning({ id: users.id });
+
+    if (!inactiveUser) throw new Error("Could not create inactive integration user.");
+
+    const token = createSessionToken();
+    await db.insert(sessions).values({
+      userId: inactiveUser.id,
+      tokenHash: hashSessionToken(token),
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+    const cookie = `${env.SESSION_COOKIE_NAME}=${token}`;
+
+    const beforeDeactivation = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Cookie", cookie);
+    expect(beforeDeactivation.status).toBe(200);
+
+    await db
+      .update(users)
+      .set({ isActive: false })
+      .where(eq(users.id, inactiveUser.id));
+
+    const afterDeactivation = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Cookie", cookie);
+    expect(afterDeactivation.status).toBe(401);
+
+    await db.delete(users).where(eq(users.id, inactiveUser.id));
+  });
+
 });
