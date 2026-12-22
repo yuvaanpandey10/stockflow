@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { productApi, type Product } from "../lib/product-api";
 import { salesApi, type Sale } from "../lib/sales-api";
@@ -351,7 +351,7 @@ export default function SalesPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {sales.map((sale) => (
-                  <>
+                  <Fragment key={sale.id}>
                     <tr key={sale.id}>
                       <td className="px-5 py-4 font-mono text-xs text-slate-600">
                         <button
@@ -413,7 +413,7 @@ export default function SalesPage() {
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 ))}
               </tbody>
             </table>
