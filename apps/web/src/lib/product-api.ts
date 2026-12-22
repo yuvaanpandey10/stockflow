@@ -53,7 +53,10 @@ async function request<T>(
       credentials: "include",
     });
   } catch {
-    throw new ProductApiError("Unable to reach StockFlow. Check your connection and try again.", 0);
+    throw new ProductApiError(
+      "Unable to reach StockFlow. Check your connection and try again.",
+      0,
+    );
   }
 
   const payload = (await response.json().catch(() => null)) as {
@@ -62,11 +65,17 @@ async function request<T>(
   } | null;
 
   if (!response.ok) {
-    const fieldErrors = payload?.errors && typeof payload.errors === "object" && !Array.isArray(payload.errors)
-      ? payload.errors as Record<string, string[]>
-      : {};
+    const fieldErrors =
+      payload?.errors &&
+      typeof payload.errors === "object" &&
+      !Array.isArray(payload.errors)
+        ? (payload.errors as Record<string, string[]>)
+        : {};
+
     throw new ProductApiError(
-      typeof payload?.message === "string" ? payload.message : "Something went wrong. Please try again.",
+      typeof payload?.message === "string"
+        ? payload.message
+        : "Something went wrong. Please try again.",
       response.status,
       fieldErrors,
     );
@@ -84,7 +93,10 @@ export const productApi = {
     return result.products;
   },
 
-  async create(organizationId: string, input: CreateProductInput): Promise<Product> {
+  async create(
+    organizationId: string,
+    input: CreateProductInput,
+  ): Promise<Product> {
     const result = await request<{ success: boolean; product: Product }>(
       "",
       organizationId,
