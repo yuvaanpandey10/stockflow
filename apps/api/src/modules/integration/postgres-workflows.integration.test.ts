@@ -716,4 +716,43 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     );
     expect(matchingProducts).toHaveLength(1);
   });
+
+  it("returns a conflict when creating a shop with an existing slug", async () => {
+    const slug = `duplicate-shop-${randomUUID()}`;
+    const cookie = `${env.SESSION_COOKIE_NAME}=${sessionToken}`;
+    const origin = env.CLIENT_URL;
+    const input = {
+      name: "Duplicate Slug Integration Shop",
+      slug,
+      currencyCode: "NPR",
+      timezone: "Asia/Kathmandu",
+    };
+
+    const created = await request(app)
+      .post("/api/v1/organizations")
+      .set("Cookie", cookie)
+      .set("Origin", origin)
+      .send(input);
+    expect(created.status).toBe(201);
+
+    const organizationId = created.body.organization.id as string;
+    const duplicate = await request(app)
+      .post("/api/v1/organizations")
+      .set("Cookie", cookie)
+      .set("Origin", origin)
+      .send(input);
+    expect(duplicate.status).toBe(409);
+    expect(duplicate.body.message).toContain("already in use");
+
+    const matchingOrganizations = await db
+      .select({ id: organizations.id })
+      .from(organizations)
+      .where(eq(organizations.slug, slug));
+    expect(matchingOrganizations).toHaveLength(1);
+
+    await db
+      .delete(memberships)
+      .where(eq(memberships.organizationId, organizationId));
+    await db.delete(organizations).where(eq(organizations.id, organizationId));
+  });
 });
