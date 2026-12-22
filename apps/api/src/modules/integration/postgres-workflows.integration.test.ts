@@ -139,6 +139,35 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(await listSales(organizationBId)).toHaveLength(0);
   });
 
+  it("denies access to a suspended shop while preserving access to another shop", async () => {
+    const cookie = `${env.SESSION_COOKIE_NAME}=${sessionToken}`;
+
+    await db
+      .update(organizations)
+      .set({ status: "suspended" })
+      .where(eq(organizations.id, organizationAId));
+
+    try {
+      const suspendedShopProducts = await request(app)
+        .get("/api/v1/products")
+        .set("Cookie", cookie)
+        .set("X-Organization-Id", organizationAId);
+      const activeShopProducts = await request(app)
+        .get("/api/v1/products")
+        .set("Cookie", cookie)
+        .set("X-Organization-Id", organizationBId);
+
+      expect(suspendedShopProducts.status).toBe(403);
+      expect(activeShopProducts.status).toBe(200);
+      expect(activeShopProducts.body.products).toHaveLength(0);
+    } finally {
+      await db
+        .update(organizations)
+        .set({ status: "active" })
+        .where(eq(organizations.id, organizationAId));
+    }
+  });
+
   it("blocks cross-shop stock mutations, movement reads, and sale reads", async () => {
     const product = await createProduct(organizationAId, userId, {
       name: "Isolation Widget",
