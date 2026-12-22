@@ -43,6 +43,7 @@ function OverviewPage() {
   }, [refresh]);
 
   const currency = activeOrganization?.currencyCode ?? "USD";
+  const salesTrend = data?.salesTrend ?? [];
   const summaryItems = [
     {
       label: "Active products",
@@ -66,7 +67,9 @@ function OverviewPage() {
 
   return (
     <div className="space-y-8">
-      <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+      <section
+        className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"
+      >
         <div>
           <p className="text-sm font-medium text-indigo-700">
             YOUR BUSINESS, IN VIEW
@@ -127,8 +130,12 @@ function OverviewPage() {
         ))}
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section
+        className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]"
+      >
+        <article
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        >
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-semibold text-slate-950">
@@ -157,9 +164,9 @@ function OverviewPage() {
               role="img"
               aria-label="Bar chart of daily sales totals for the last seven days"
             >
-              {data?.salesTrend.map((day) => {
+              {salesTrend.map((day) => {
                 const maximum = Math.max(
-                  ...data.salesTrend.map((entry) => entry.totalMinor),
+                  ...salesTrend.map((entry) => entry.totalMinor),
                   1,
                 );
                 const width = Math.max(
