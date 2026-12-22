@@ -7,10 +7,17 @@ import type { CreateProductInput } from "./product.schemas.js";
 
 function isSkuConflict(error: unknown): boolean {
   if (typeof error !== "object" || error === null) return false;
-  const candidate = error as { code?: string; constraint_name?: string; constraint?: string };
-  return candidate.code === "23505" &&
+  const candidate = error as {
+    code?: string;
+    constraint_name?: string;
+    constraint?: string;
+  };
+
+  return (
+    candidate.code === "23505" &&
     (candidate.constraint_name === "products_organization_sku_uidx" ||
-      candidate.constraint === "products_organization_sku_uidx");
+      candidate.constraint === "products_organization_sku_uidx")
+  );
 }
 
 export async function listProducts(organizationId: string) {
@@ -29,7 +36,12 @@ export async function listProducts(organizationId: string) {
       createdAt: products.createdAt,
     })
     .from(products)
-    .where(and(eq(products.organizationId, organizationId), eq(products.isActive, true)))
+    .where(
+      and(
+        eq(products.organizationId, organizationId),
+        eq(products.isActive, true),
+      ),
+    )
     .orderBy(asc(products.name), asc(products.id));
 }
 
@@ -85,7 +97,10 @@ export async function createProduct(
     });
   } catch (error) {
     if (isSkuConflict(error)) {
-      throw new AppError("That SKU is already used by another product in this shop.", 409);
+      throw new AppError(
+        "That SKU is already used by another product in this shop.",
+        409,
+      );
     }
     throw error;
   }
