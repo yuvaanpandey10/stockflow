@@ -1,6 +1,10 @@
 ﻿import { useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
+import {
+  ActiveOrganizationProvider,
+  useActiveOrganization,
+} from "./auth/ActiveOrganizationProvider";
 import { GuestRoute, ProtectedRoute } from "./components/AuthStatus";
 import AuthPage from "./pages/AuthPage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -10,6 +14,13 @@ import ShopOnboardingPage from "./pages/ShopOnboardingPage";
 
 function DashboardLayout() {
   const { user, logout } = useAuth();
+  const {
+    organizations,
+    activeOrganization,
+    loading: organizationsLoading,
+    error: organizationsError,
+    selectOrganization,
+  } = useActiveOrganization();
   const [signingOut, setSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
@@ -122,6 +133,36 @@ function DashboardLayout() {
               </p>
             </div>
             <div className="flex min-w-0 items-center gap-3">
+              {organizations.length > 0 && (
+                <label className="flex min-w-0 items-center gap-2 text-xs font-medium text-slate-500">
+                  <span className="hidden sm:inline">Shop</span>
+                  <select
+                    aria-label="Active shop"
+                    className="min-h-9 max-w-40 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/20"
+                    onChange={(event) => selectOrganization(event.target.value)}
+                    value={activeOrganization?.id ?? ""}
+                  >
+                    {organizations.map((organization) => (
+                      <option key={organization.id} value={organization.id}>
+                        {organization.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {organizationsLoading && (
+                <span className="hidden text-xs text-slate-400 md:inline">
+                  Loading shops…
+                </span>
+              )}
+              {organizationsError && (
+                <span
+                  className="hidden max-w-40 truncate text-xs text-rose-600 md:inline"
+                  role="status"
+                >
+                  Shop list unavailable
+                </span>
+              )}
               <span className="hidden max-w-48 truncate text-sm text-slate-600 sm:inline">
                 {user?.firstName} {user?.lastName}
               </span>
@@ -214,7 +255,9 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppRoutes />
+        <ActiveOrganizationProvider>
+          <AppRoutes />
+        </ActiveOrganizationProvider>
       </AuthProvider>
     </BrowserRouter>
   );
