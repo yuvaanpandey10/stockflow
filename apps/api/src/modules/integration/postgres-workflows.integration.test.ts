@@ -493,6 +493,14 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       });
     expect(createProductAttempt.status).toBe(403);
 
+    const editProductAttempt = await request(app)
+      .patch(`/api/v1/products/${productAId}`)
+      .set("Cookie", cookie)
+      .set("X-Organization-Id", organizationAId)
+      .set("Origin", origin)
+      .send({ name: "Staff Restricted Edit" });
+    expect(editProductAttempt.status).toBe(403);
+
     const adjustmentAttempt = await request(app)
       .post(`/api/v1/products/${productAId}/adjustments`)
       .set("Cookie", cookie)
