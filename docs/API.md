@@ -149,7 +149,7 @@ All endpoints require a session and `X-Organization-Id`. Staff and higher roles 
 | ------ | ----------------------- | ----------------- | ------------------------------------------------ |
 | GET    | `/api/v1/sales`         | Any active member | Lists up to the latest 100 sales for the shop    |
 | GET    | `/api/v1/sales/:saleId` | Any active member | Reads one sale and its item snapshots            |
-| POST   | `/api/v1/sales`         | Any active member | Creates a sale and deducts stock transactionally |
+| POST   | `/api/v1/sales`         | Any active member | Creates a sale and deducts stock transactionally; supports `Idempotency-Key` for safe retries |
 
 Create sale body:
 
@@ -166,7 +166,7 @@ Create sale body:
 
 The cart must contain 1–100 unique product IDs, each with a positive integer quantity. Client-supplied prices or additional item properties are rejected. The API locks products, checks available stock, snapshots product/price details, deducts balances, and records stock movements in one database transaction. Insufficient stock or unavailable products return a conflict/not-found response.
 
-**Current limitation:** the implemented checkout route does not yet accept an idempotency key or replay a previous checkout response. Clients should not automatically retry an ambiguous checkout result; idempotent checkout is tracked as production-hardening work.
+Clients may send an `Idempotency-Key` header (1–255 printable ASCII characters) for safe checkout retries. Keys are scoped to the selected shop and retained with the sale. Repeating the same key and equivalent cart returns the original sale without another stock deduction. Reusing a key with a different cart returns `409`. Requests without a key retain the legacy non-idempotent behavior; clients should send a unique key for each intended checkout and reuse it only when retrying that same checkout.
 
 ### Dashboard and reports
 
