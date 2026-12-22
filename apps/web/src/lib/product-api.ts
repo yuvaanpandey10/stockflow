@@ -96,6 +96,7 @@ export type StockMovement = {
 };
 
 export type AdjustStockInput = { quantityDelta: number; reason: string };
+export type AdjustedProduct = Pick<Product, "id" | "name" | "onHandQuantity" | "reorderLevel">;
 
 export const productApi = {
   async list(organizationId: string): Promise<Product[]> {
@@ -125,8 +126,8 @@ export const productApi = {
     return result.movements;
   },
 
-  async adjustStock(organizationId: string, productId: string, input: AdjustStockInput): Promise<Product> {
-    const result = await request<{ success: boolean; product: Product }>(
+  async adjustStock(organizationId: string, productId: string, input: AdjustStockInput): Promise<AdjustedProduct> {
+    const result = await request<{ success: boolean; product: AdjustedProduct }>(
       `/${productId}/adjustments`, organizationId,
       { method: "POST", body: JSON.stringify(input) },
     );
