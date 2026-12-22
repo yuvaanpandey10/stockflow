@@ -11,7 +11,6 @@ An **organization** is the tenant and security boundary in the database. A small
 
 The implemented schema creates `organizations`, `users`, `memberships`, `categories`, `products`, `stock_movements`, `sessions`, `sales`, and `sale_items`. The diagram below reflects the current Drizzle schema; it is not a future-state model.
 
-
 ## 2. Current entity-relationship diagram
 
 ```mermaid
