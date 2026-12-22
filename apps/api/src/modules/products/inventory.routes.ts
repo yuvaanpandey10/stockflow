@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
 import { adjustStockSchema, productIdSchema } from "./inventory.schemas.js";
 import {
   adjustProductStock,
@@ -27,36 +28,40 @@ router.get("/:productId/movements", async (req, res, next) => {
   }
 });
 
-router.post("/:productId/adjustments", async (req, res, next) => {
-  const parsedProductId = productIdSchema.safeParse(req.params.productId);
-  if (!parsedProductId.success) {
-    res
-      .status(400)
-      .json({ success: false, message: "Invalid product identifier." });
-    return;
-  }
+router.post(
+  "/:productId/adjustments",
+  requireOrganizationRole("owner", "admin", "manager"),
+  async (req, res, next) => {
+    const parsedProductId = productIdSchema.safeParse(req.params.productId);
+    if (!parsedProductId.success) {
+      res
+        .status(400)
+        .json({ success: false, message: "Invalid product identifier." });
+      return;
+    }
 
-  const parsed = adjustStockSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({
-      success: false,
-      message: "Invalid stock adjustment.",
-      errors: parsed.error.flatten().fieldErrors,
-    });
-    return;
-  }
+    const parsed = adjustStockSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid stock adjustment.",
+        errors: parsed.error.flatten().fieldErrors,
+      });
+      return;
+    }
 
-  try {
-    const result = await adjustProductStock(
-      req.activeOrganization!.id,
-      parsedProductId.data,
-      req.authUser!.id,
-      parsed.data,
-    );
-    res.status(201).json({ success: true, ...result });
-  } catch (error) {
-    next(error);
-  }
-});
+    try {
+      const result = await adjustProductStock(
+        req.activeOrganization!.id,
+        parsedProductId.data,
+        req.authUser!.id,
+        parsed.data,
+      );
+      res.status(201).json({ success: true, ...result });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 export default router;

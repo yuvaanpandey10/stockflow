@@ -4,6 +4,7 @@ import request from "supertest";
 const authState = vi.hoisted(() => ({
   authenticated: true,
   authorized: true,
+  role: "owner",
 }));
 
 vi.mock("../auth/auth.middleware.js", () => ({
@@ -30,7 +31,7 @@ vi.mock("../organizations/organization-context.middleware.js", () => ({
         .status(403)
         .json({ success: false, message: "Shop access denied." });
     }
-    req.activeOrganization = { id: "organization-1", role: "owner" };
+    req.activeOrganization = { id: "organization-1", role: authState.role };
     next();
   },
 }));
@@ -50,6 +51,7 @@ describe("product routes", () => {
   beforeEach(() => {
     authState.authenticated = true;
     authState.authorized = true;
+    authState.role = "owner";
     vi.clearAllMocks();
   });
 
@@ -67,6 +69,20 @@ describe("product routes", () => {
     expect(listProducts).not.toHaveBeenCalled();
   });
 
+  it("denies staff from creating products", async () => {
+    authState.role = "staff";
+
+    const response = await post("/api/v1/products").send({
+      name: "Green Tea",
+      sellingPriceMinor: 12500,
+      openingQuantity: 8,
+      reorderLevel: 2,
+    });
+
+    expect(response.status).toBe(403);
+    expect(createProduct).not.toHaveBeenCalled();
+  });
+
   it("validates product input before creating", async () => {
     const response = await post("/api/v1/products").send({
       name: " ",
@@ -76,7 +92,8 @@ describe("product routes", () => {
     expect(createProduct).not.toHaveBeenCalled();
   });
 
-  it("lists products for the verified active shop", async () => {
+  it("allows staff to view products for the active shop", async () => {
+    authState.role = "staff";
     vi.mocked(listProducts).mockResolvedValue([]);
     const response = await request(app).get("/api/v1/products");
     expect(response.status).toBe(200);

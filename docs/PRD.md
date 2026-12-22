@@ -61,17 +61,19 @@ These can be considered after the core stock and sales workflows are reliable.
 
 ## 5. Roles and permissions
 
-| Capability                            | Owner |            Staff            |
-| ------------------------------------- | :---: | :-------------------------: |
-| View shop dashboard                   |  Yes  |             Yes             |
-| View products and stock               |  Yes  |             Yes             |
-| Create/update products and categories |  Yes  | Optional policy; default no |
-| Record a sale                         |  Yes  |             Yes             |
-| Record a stock adjustment             |  Yes  |  Configurable; default no   |
-| View inventory movement history       |  Yes  |             Yes             |
-| Manage members and roles              |  Yes  |             No              |
-| Update shop settings                  |  Yes  |             No              |
-| View activity log                     |  Yes  |     Limited; default no     |
+| Capability                            | Owner | Admin | Manager | Staff |
+| ------------------------------------- | :---: | :---: | :-----: | :---: |
+| View shop dashboard                   |  Yes  |  Yes  |   Yes   |  Yes  |
+| View products and stock               |  Yes  |  Yes  |   Yes   |  Yes  |
+| Create/update products and categories |  Yes  |  Yes  |   Yes   |  No   |
+| Record a sale                         |  Yes  |  Yes  |   Yes   |  Yes  |
+| Record a stock adjustment             |  Yes  |  Yes  |   Yes   |  No   |
+| View inventory movement history       |  Yes  |  Yes  |   Yes   |  Yes  |
+| Manage members and roles              |  Yes  |  No   |   No    |  No   |
+| Update shop settings                  |  Yes  |  No   |   No    |  No   |
+| View activity log                     |  Yes  |  No   |   No    |  No   |
+
+The MVP default is deliberately restrictive for staff: staff can sell and view stock history, but only owners, admins, and managers can create products or adjust inventory.
 
 Authorization must be checked server-side. Hiding a button in the web app is not an authorization control.
 
@@ -226,7 +228,7 @@ For the portfolio release, success means:
 ## 12. Open questions to resolve during implementation
 
 1. Email verification and password reset provider for the deployed demo.
-2. Whether staff may create products or make stock adjustments; default MVP policy is restricted.
+2. Whether to add shop-configurable overrides for the default staff restrictions on product creation and stock adjustments.
 3. Whether order cancellation is allowed to staff or owner only; default owner-only.
 4. Hosting provider and production database backup strategy.
 5. Whether to support a demo login or short-lived reviewer invitation.

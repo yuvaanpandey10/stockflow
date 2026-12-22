@@ -109,6 +109,7 @@ GitHub Actions runs the formatting check, API test suite, API TypeScript build, 
 ## Engineering principles
 
 - Enforce tenant authorization on the server for every tenant-scoped operation.
+- Enforce shop roles on privileged actions: owners, admins, and managers can create products and adjust stock; staff can record sales and view products and movement history.
 - Keep money in integer minor units; do not use floating-point arithmetic for prices.
 - Make checkout and inventory writes transactional.
 - Preserve stock movement history and completed-sale price snapshots.
@@ -120,7 +121,7 @@ GitHub Actions runs the formatting check, API test suite, API TypeScript build, 
 
 - The application is actively developed and is not yet deployed as a public production service.
 - Browser-level Playwright coverage, full real-PostgreSQL workflow/concurrency tests, and production monitoring are still planned.
-- Role-specific permissions beyond verified shop membership need further policy definition and coverage.
+- Fine-grained permissions for future operations such as member management, shop settings, and sale cancellation still need policy definition and tests.
 - No open-source license has been selected yet.
 
 ## Documentation

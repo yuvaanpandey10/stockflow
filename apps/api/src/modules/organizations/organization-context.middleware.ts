@@ -4,12 +4,14 @@ import { db } from "../../db/client.js";
 import { memberships } from "../../db/schema/memberships.js";
 import { organizations } from "../../db/schema/organizations.js";
 
+export type OrganizationRole = "owner" | "admin" | "manager" | "staff";
+
 declare global {
   namespace Express {
     interface Request {
       activeOrganization?: {
         id: string;
-        role: "owner" | "admin" | "manager" | "staff";
+        role: OrganizationRole;
       };
     }
   }
