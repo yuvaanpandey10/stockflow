@@ -75,7 +75,7 @@ describe("organization routes", () => {
     expect(createOrganization).not.toHaveBeenCalled();
   });
 
-  it("creates a shop for the authenticated user and returns owner membership", async () => {
+  it("creates a shop for the authenticated user", async () => {
     vi.mocked(createOrganization).mockResolvedValue({
       id: "organization-1",
       name: "My Shop",
@@ -106,7 +106,7 @@ describe("organization routes", () => {
     });
   });
 
-  it("returns a safe conflict response when a slug is already taken", async () => {
+  it("returns a conflict when a shop URL is already taken", async () => {
     vi.mocked(createOrganization).mockRejectedValue(
       new AppError("That shop URL is already in use. Choose another one.", 409),
     );
@@ -119,7 +119,7 @@ describe("organization routes", () => {
     expect(response.body.message).toContain("already in use");
   });
 
-  it("lists only organizations returned for the authenticated user", async () => {
+  it("lists organizations for the authenticated user", async () => {
     vi.mocked(listUserOrganizations).mockResolvedValue([
       {
         id: "organization-1",
