@@ -1,0 +1,114 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import request from "supertest";
+
+const authState = vi.hoisted(() => ({
+  authenticated: true,
+  authorized: true,
+}));
+
+vi.mock("../auth/auth.middleware.js", () => ({
+  requireAuthentication: (req: any, res: any, next: any) => {
+    if (!authState.authenticated) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Authentication required." });
+    }
+    req.authUser = {
+      id: "user-1",
+      email: "owner@example.com",
+      firstName: "Shop",
+      lastName: "Owner",
+    };
+    next();
+  },
+}));
+
+vi.mock("../organizations/organization-context.middleware.js", () => ({
+  requireOrganizationMembership: (req: any, res: any, next: any) => {
+    if (!authState.authorized) {
+      return res
+        .status(403)
+        .json({ success: false, message: "Shop access denied." });
+    }
+    req.activeOrganization = { id: "organization-1", role: "owner" };
+    next();
+  },
+}));
+
+vi.mock("./product.service.js", () => ({
+  createProduct: vi.fn(),
+  listProducts: vi.fn(),
+}));
+
+import app from "../../app.js";
+import { createProduct, listProducts } from "./product.service.js";
+
+describe("product routes", () => {
+  beforeEach(() => {
+    authState.authenticated = true;
+    authState.authorized = true;
+    vi.clearAllMocks();
+  });
+
+  it("requires authentication", async () => {
+    authState.authenticated = false;
+    const response = await request(app).get("/api/v1/products");
+    expect(response.status).toBe(401);
+    expect(listProducts).not.toHaveBeenCalled();
+  });
+
+  it("requires verified shop membership", async () => {
+    authState.authorized = false;
+    const response = await request(app).get("/api/v1/products");
+    expect(response.status).toBe(403);
+    expect(listProducts).not.toHaveBeenCalled();
+  });
+
+  it("validates product input before creating", async () => {
+    const response = await request(app).post("/api/v1/products").send({
+      name: " ",
+      sellingPriceMinor: -10,
+    });
+    expect(response.status).toBe(400);
+    expect(createProduct).not.toHaveBeenCalled();
+  });
+
+  it("lists products for the verified active shop", async () => {
+    vi.mocked(listProducts).mockResolvedValue([]);
+    const response = await request(app).get("/api/v1/products");
+    expect(response.status).toBe(200);
+    expect(listProducts).toHaveBeenCalledWith("organization-1");
+    expect(response.body.products).toEqual([]);
+  });
+
+  it("creates a product for the verified shop and signed-in user", async () => {
+    vi.mocked(createProduct).mockResolvedValue({
+      id: "product-1",
+      name: "Green Tea",
+      sku: "GT-01",
+      sellingPriceMinor: 12500,
+      onHandQuantity: 8,
+      reorderLevel: 2,
+      isActive: true,
+    } as any);
+
+    const response = await request(app).post("/api/v1/products").send({
+      name: "Green Tea",
+      sku: "gt-01",
+      sellingPriceMinor: 12500,
+      openingQuantity: 8,
+      reorderLevel: 2,
+    });
+
+    expect(response.status).toBe(201);
+    expect(createProduct).toHaveBeenCalledWith("organization-1", "user-1", {
+      name: "Green Tea",
+      sku: "GT-01",
+      description: null,
+      sellingPriceMinor: 12500,
+      unit: "each",
+      openingQuantity: 8,
+      reorderLevel: 2,
+    });
+  });
+});

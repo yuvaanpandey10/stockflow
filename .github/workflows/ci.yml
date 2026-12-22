@@ -1,0 +1,45 @@
+name: StockFlow CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  api:
+    name: API checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.30.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Run API tests
+        run: pnpm --filter @stockflow/api test
+        env:
+          DATABASE_URL: postgres://stockflow:stockflow@127.0.0.1:5432/stockflow
+          SESSION_SECRET: stockflow-ci-test-session-secret-at-least-32-bytes
+
+      - name: Build API
+        run: pnpm --filter @stockflow/api build
+
+      - name: Build web application
+        run: pnpm --filter @stockflow/web build

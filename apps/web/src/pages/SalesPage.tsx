@@ -1,0 +1,436 @@
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
+import { productApi, type Product } from "../lib/product-api";
+import { salesApi, type Sale } from "../lib/sales-api";
+
+type CartLine = { productId: string; quantity: number };
+
+function money(minor: number, currency: string) {
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency,
+    }).format(minor / 100);
+  } catch {
+    return `${currency} ${(minor / 100).toFixed(2)}`;
+  }
+}
+
+export default function SalesPage() {
+  const { activeOrganization } = useActiveOrganization();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [sales, setSales] = useState<Sale[]>([]);
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [checkingOut, setCheckingOut] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [expandedSaleId, setExpandedSaleId] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (!activeOrganization) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const [productRows, saleRows] = await Promise.all([
+        productApi.list(activeOrganization.id),
+        salesApi.list(activeOrganization.id),
+      ]);
+      setProducts(productRows);
+      setSales(saleRows);
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : "Unable to load sales.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [activeOrganization]);
+
+  useEffect(() => {
+    setProducts([]);
+    setSales([]);
+    setCart([]);
+    setError(null);
+    setSuccess(null);
+    void refresh();
+  }, [refresh]);
+
+  const filteredProducts = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return products.filter(
+      (product) =>
+        !term ||
+        product.name.toLowerCase().includes(term) ||
+        product.sku?.toLowerCase().includes(term),
+    );
+  }, [products, search]);
+
+  const cartLines = cart
+    .map((line) => ({
+      ...line,
+      product: products.find((product) => product.id === line.productId)!,
+    }))
+    .filter((line) => line.product);
+  const totalMinor = cartLines.reduce(
+    (sum, line) => sum + line.product.sellingPriceMinor * line.quantity,
+    0,
+  );
+  const totalIsSafe = Number.isSafeInteger(totalMinor);
+  const currency = activeOrganization?.currencyCode ?? "USD";
+
+  function add(product: Product) {
+    if (product.onHandQuantity < 1) return;
+    setCart((current) => {
+      const existing = current.find((line) => line.productId === product.id);
+      if (existing) {
+        return current.map((line) =>
+          line.productId === product.id
+            ? {
+                ...line,
+                quantity: Math.min(product.onHandQuantity, line.quantity + 1),
+              }
+            : line,
+        );
+      }
+      return [...current, { productId: product.id, quantity: 1 }];
+    });
+    setError(null);
+    setSuccess(null);
+  }
+
+  function changeQuantity(productId: string, quantity: number) {
+    const product = products.find((item) => item.id === productId);
+    if (!product) return;
+    if (quantity <= 0) {
+      setCart((current) =>
+        current.filter((line) => line.productId !== productId),
+      );
+      return;
+    }
+    setCart((current) =>
+      current.map((line) =>
+        line.productId === productId
+          ? {
+              ...line,
+              quantity: Math.min(product.onHandQuantity, quantity),
+            }
+          : line,
+      ),
+    );
+  }
+
+  async function checkout() {
+    if (!activeOrganization || cart.length === 0) return;
+    setCheckingOut(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const sale = await salesApi.create(activeOrganization.id, cart);
+      setCart([]);
+      setSuccess(
+        `Sale recorded · ${money(sale.totalMinor, sale.currencyCode)}`,
+      );
+      await refresh();
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Checkout failed. Please try again.",
+      );
+    } finally {
+      setCheckingOut(false);
+    }
+  }
+
+  const inputClass =
+    "min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
+
+  return (
+    <div className="space-y-8">
+      <header>
+        <p className="text-sm font-medium text-indigo-700">SALES MANAGEMENT</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+          Sales & checkout
+        </h1>
+        <p className="mt-2 text-sm text-slate-500">
+          Build a cart, confirm the sale, and let StockFlow update inventory
+          automatically.
+        </p>
+      </header>
+
+      {error && (
+        <p
+          role="alert"
+          className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+        >
+          {error}
+        </p>
+      )}
+      {success && (
+        <p
+          role="status"
+          className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+        >
+          {success}
+        </p>
+      )}
+
+      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.75fr)]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-semibold text-slate-950">Choose products</h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Only active products with available stock can be added.
+              </p>
+            </div>
+            <span className="text-xs text-slate-500">
+              {products.length} products
+            </span>
+          </div>
+          <input
+            aria-label="Search products"
+            className={inputClass + " mt-4"}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search by product name or SKU"
+            value={search}
+          />
+          {loading ? (
+            <p className="py-8 text-sm text-slate-500">Loading products…</p>
+          ) : filteredProducts.length === 0 ? (
+            <p className="py-8 text-sm text-slate-500">
+              No matching products found.
+            </p>
+          ) : (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {filteredProducts.map((product) => (
+                <article
+                  key={product.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
+                >
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-semibold text-slate-900">
+                      {product.name}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {product.sku ?? "No SKU"} · {product.onHandQuantity}{" "}
+                      {product.unit} available
+                    </p>
+                    <p className="mt-2 text-sm font-semibold text-slate-800">
+                      {money(product.sellingPriceMinor, currency)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={product.onHandQuantity < 1}
+                    onClick={() => add(product)}
+                    className="min-h-9 shrink-0 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                  >
+                    Add
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold text-slate-950">Current sale</h2>
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+              {cartLines.length} items
+            </span>
+          </div>
+          {cartLines.length === 0 ? (
+            <p className="py-8 text-center text-sm text-slate-500">
+              Your cart is empty. Add a product to get started.
+            </p>
+          ) : (
+            <div className="mt-4 divide-y divide-slate-100">
+              {cartLines.map((line) => (
+                <div key={line.productId} className="py-3">
+                  <div className="flex justify-between gap-3">
+                    <p className="text-sm font-medium text-slate-800">
+                      {line.product.name}
+                    </p>
+                    <p className="text-sm font-semibold tabular-nums text-slate-900">
+                      {money(
+                        line.product.sellingPriceMinor * line.quantity,
+                        currency,
+                      )}
+                    </p>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between">
+                    <p className="text-xs text-slate-500">
+                      {money(line.product.sellingPriceMinor, currency)} each
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <button
+                        aria-label={`Decrease ${line.product.name} quantity`}
+                        type="button"
+                        onClick={() =>
+                          changeQuantity(line.productId, line.quantity - 1)
+                        }
+                        className="size-7 rounded-md border border-slate-200 text-slate-600"
+                      >
+                        −
+                      </button>
+                      <span className="min-w-5 text-center text-sm tabular-nums">
+                        {line.quantity}
+                      </span>
+                      <button
+                        aria-label={`Increase ${line.product.name} quantity`}
+                        type="button"
+                        disabled={line.quantity >= line.product.onHandQuantity}
+                        onClick={() =>
+                          changeQuantity(line.productId, line.quantity + 1)
+                        }
+                        className="size-7 rounded-md border border-slate-200 text-slate-600 disabled:opacity-40"
+                      >
+                        +
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => changeQuantity(line.productId, 0)}
+                        className="ml-1 text-xs font-medium text-rose-600"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="mt-4 border-t border-slate-200 pt-4">
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-medium text-slate-600">Total</span>
+              <span className="text-xl font-semibold tabular-nums text-slate-950">
+                {money(totalMinor, currency)}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void checkout()}
+              disabled={checkingOut || cartLines.length === 0 || !totalIsSafe}
+              className="mt-4 min-h-12 w-full rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+            >
+              {checkingOut ? "Processing sale…" : "Complete sale"}
+            </button>
+            <p className="mt-2 text-center text-xs text-slate-400">
+              Prices and stock are verified again on the server.
+            </p>
+          </div>
+        </aside>
+      </section>
+
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-100 px-5 py-4">
+          <h2 className="font-semibold text-slate-950">Recent sales</h2>
+          <p className="mt-1 text-xs text-slate-500">
+            The latest 100 completed checkouts for this shop.
+          </p>
+        </div>
+        {sales.length === 0 ? (
+          <p className="p-6 text-sm text-slate-500">
+            {loading ? "Loading sales…" : "No sales recorded yet."}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-5 py-3">Sale</th>
+                  <th className="px-5 py-3">Date</th>
+                  <th className="px-5 py-3">Items</th>
+                  <th className="px-5 py-3">Recorded by</th>
+                  <th className="px-5 py-3 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {sales.map((sale) => (
+                  <Fragment key={sale.id}>
+                    <tr>
+                      <td className="px-5 py-4 font-mono text-xs text-slate-600">
+                        <button
+                          type="button"
+                          aria-expanded={expandedSaleId === sale.id}
+                          aria-controls={`sale-details-${sale.id}`}
+                          onClick={() =>
+                            setExpandedSaleId((current) =>
+                              current === sale.id ? null : sale.id,
+                            )
+                          }
+                          className="font-semibold text-indigo-700 hover:underline"
+                        >
+                          #{sale.id.slice(0, 8).toUpperCase()}
+                        </button>
+                      </td>
+                      <td className="px-5 py-4 text-slate-600">
+                        {new Date(sale.createdAt).toLocaleString()}
+                      </td>
+                      <td className="px-5 py-4 text-slate-600">
+                        {sale.items.reduce(
+                          (sum, item) => sum + item.quantity,
+                          0,
+                        )}{" "}
+                        units
+                      </td>
+                      <td className="px-5 py-4 text-slate-600">
+                        {sale.createdByFirstName} {sale.createdByLastName}
+                      </td>
+                      <td className="px-5 py-4 text-right font-semibold tabular-nums text-slate-900">
+                        {money(sale.totalMinor, sale.currencyCode)}
+                      </td>
+                    </tr>
+                    {expandedSaleId === sale.id && (
+                      <tr id={`sale-details-${sale.id}`}>
+                        <td colSpan={5} className="bg-slate-50 px-5 py-4">
+                          <div className="space-y-2">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                              Sale item breakdown
+                            </p>
+                            <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+                              {sale.items.map((item) => (
+                                <div
+                                  key={item.id}
+                                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
+                                >
+                                  <div className="min-w-0">
+                                    <p className="font-medium text-slate-800">
+                                      {item.productName}
+                                    </p>
+                                    <p className="mt-1 text-xs text-slate-500">
+                                      {item.sku ?? "No SKU"} · {item.quantity}{" "}
+                                      {item.unit} ×{" "}
+                                      {money(
+                                        item.unitPriceMinor,
+                                        sale.currencyCode,
+                                      )}
+                                    </p>
+                                  </div>
+                                  <p className="font-semibold tabular-nums text-slate-900">
+                                    {money(
+                                      item.lineTotalMinor,
+                                      sale.currencyCode,
+                                    )}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

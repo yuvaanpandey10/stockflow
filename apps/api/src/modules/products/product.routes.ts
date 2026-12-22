@@ -1,0 +1,46 @@
+import { Router } from "express";
+import { requireAuthentication } from "../auth/auth.middleware.js";
+import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
+import inventoryRouter from "./inventory.routes.js";
+import { createProductSchema } from "./product.schemas.js";
+import { createProduct, listProducts } from "./product.service.js";
+
+const router: ReturnType<typeof Router> = Router();
+
+router.use(requireAuthentication, requireOrganizationMembership);
+
+router.get("/", async (req, res, next) => {
+  try {
+    const products = await listProducts(req.activeOrganization!.id);
+    res.status(200).json({ success: true, products });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/", async (req, res, next) => {
+  const parsed = createProductSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid product details.",
+      errors: parsed.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  try {
+    const product = await createProduct(
+      req.activeOrganization!.id,
+      req.authUser!.id,
+      parsed.data,
+    );
+    res.status(201).json({ success: true, product });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.use(inventoryRouter);
+
+export default router;
