@@ -34,6 +34,9 @@ jobs:
 
       - name: Run API tests
         run: pnpm --filter @stockflow/api test
+        env:
+          DATABASE_URL: postgres://stockflow:stockflow@127.0.0.1:5432/stockflow
+          SESSION_SECRET: stockflow-ci-test-session-secret-at-least-32-bytes
 
       - name: Build API
         run: pnpm --filter @stockflow/api build

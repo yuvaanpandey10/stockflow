@@ -9,7 +9,7 @@
 
 An **organization** is the tenant and security boundary in the database. A small business may be presented as a shop in the product UI, but persisted tenant ownership uses `organization_id` consistently. An organization may later contain multiple physical locations without changing the tenant identity.
 
-This first database foundation creates `organizations`, `users`, `memberships`, `categories`, `products`, and `stock_movements`. Orders, order items, activity logs, and sessions are later feature migrations; their intended logical model is described below so the foundation remains compatible with the product requirements.
+The initial schema creates `organizations`, `users`, `memberships`, `categories`, `products`, `stock_movements`, and `sessions`. Orders, order items, and activity logs remain later feature migrations.
 
 ## 2. Design principles
 
@@ -134,7 +134,7 @@ Organization, nullable actor, action, entity type/id, minimal safe JSON metadata
 
 ### `sessions`
 
-User, unique token hash, expiry, creation time, and nullable last-seen time. Store only a hash of the opaque cookie token. Expired sessions are removed by a scheduled maintenance task.
+User, unique HMAC-SHA-256 token verifier, expiry, creation time, nullable last-seen time, and nullable revocation time. The browser receives a 256-bit opaque token; only its keyed verifier is stored in PostgreSQL. Sign-out and session rotation set `revoked_at`.
 
 ## 5. Transaction boundaries
 
