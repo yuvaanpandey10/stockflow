@@ -15,6 +15,10 @@ function formatMoney(minor: number, currencyCode: string) {
 
 function ProductPage() {
   const { activeOrganization } = useActiveOrganization();
+  const canManageCatalog =
+    activeOrganization?.role === "owner" ||
+    activeOrganization?.role === "admin" ||
+    activeOrganization?.role === "manager";
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -132,121 +136,132 @@ function ProductPage() {
         </span>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-        <div className="mb-5">
-          <h2 className="text-lg font-semibold text-slate-950">
-            Add a product
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Set the starting stock. StockFlow records it as an opening movement.
-          </p>
-        </div>
-        {formError && (
-          <p
-            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800"
-            role="alert"
-          >
-            {formError}
-          </p>
-        )}
-        <form
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          onSubmit={handleSubmit}
-        >
-          <label className="text-sm font-medium text-slate-700 sm:col-span-2">
-            Product name
-            <input
-              className={inputClass}
-              maxLength={180}
-              minLength={2}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="e.g. Himalayan Green Tea"
-              required
-              value={name}
-            />
-          </label>
-          <label className="text-sm font-medium text-slate-700">
-            SKU <span className="font-normal text-slate-400">(optional)</span>
-            <input
-              className={inputClass}
-              maxLength={80}
-              onChange={(event) => setSku(event.target.value)}
-              placeholder="e.g. TEA-001"
-              value={sku}
-            />
-          </label>
-          <label className="text-sm font-medium text-slate-700">
-            Unit
-            <input
-              className={inputClass}
-              maxLength={24}
-              onChange={(event) => setUnit(event.target.value)}
-              required
-              value={unit}
-            />
-          </label>
-          <label className="text-sm font-medium text-slate-700">
-            Selling price ({activeOrganization?.currencyCode})
-            <input
-              className={inputClass}
-              inputMode="decimal"
-              min="0"
-              onChange={(event) => setSellingPrice(event.target.value)}
-              placeholder="0.00"
-              required
-              step="0.01"
-              type="number"
-              value={sellingPrice}
-            />
-          </label>
-          <label className="text-sm font-medium text-slate-700">
-            Cost price ({activeOrganization?.currencyCode})
-            <input
-              className={inputClass}
-              inputMode="decimal"
-              min="0"
-              onChange={(event) => setCostPrice(event.target.value)}
-              placeholder="Optional"
-              step="0.01"
-              type="number"
-              value={costPrice}
-            />
-          </label>
-          <label className="text-sm font-medium text-slate-700">
-            Opening stock
-            <input
-              className={inputClass}
-              min="0"
-              onChange={(event) => setOpeningQuantity(event.target.value)}
-              required
-              step="1"
-              type="number"
-              value={openingQuantity}
-            />
-          </label>
-          <label className="text-sm font-medium text-slate-700">
-            Low-stock alert at
-            <input
-              className={inputClass}
-              min="0"
-              onChange={(event) => setReorderLevel(event.target.value)}
-              required
-              step="1"
-              type="number"
-              value={reorderLevel}
-            />
-          </label>
-          <div className="flex items-end sm:col-span-2 lg:col-span-4">
-            <button
-              className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={submitting || !activeOrganization}
-              type="submit"
-            >
-              {submitting ? "Saving product…" : "Add product"}
-            </button>
+      {canManageCatalog ? (
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="mb-5">
+            <h2 className="text-lg font-semibold text-slate-950">
+              Add a product
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Set the starting stock. StockFlow records it as an opening
+              movement.
+            </p>
           </div>
-        </form>
-      </section>
+          {formError && (
+            <p
+              className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800"
+              role="alert"
+            >
+              {formError}
+            </p>
+          )}
+          <form
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            onSubmit={handleSubmit}
+          >
+            <label className="text-sm font-medium text-slate-700 sm:col-span-2">
+              Product name
+              <input
+                className={inputClass}
+                maxLength={180}
+                minLength={2}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="e.g. Himalayan Green Tea"
+                required
+                value={name}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              SKU <span className="font-normal text-slate-400">(optional)</span>
+              <input
+                className={inputClass}
+                maxLength={80}
+                onChange={(event) => setSku(event.target.value)}
+                placeholder="e.g. TEA-001"
+                value={sku}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Unit
+              <input
+                className={inputClass}
+                maxLength={24}
+                onChange={(event) => setUnit(event.target.value)}
+                required
+                value={unit}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Selling price ({activeOrganization?.currencyCode})
+              <input
+                className={inputClass}
+                inputMode="decimal"
+                min="0"
+                onChange={(event) => setSellingPrice(event.target.value)}
+                placeholder="0.00"
+                required
+                step="0.01"
+                type="number"
+                value={sellingPrice}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Cost price ({activeOrganization?.currencyCode})
+              <input
+                className={inputClass}
+                inputMode="decimal"
+                min="0"
+                onChange={(event) => setCostPrice(event.target.value)}
+                placeholder="Optional"
+                step="0.01"
+                type="number"
+                value={costPrice}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Opening stock
+              <input
+                className={inputClass}
+                min="0"
+                onChange={(event) => setOpeningQuantity(event.target.value)}
+                required
+                step="1"
+                type="number"
+                value={openingQuantity}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Low-stock alert at
+              <input
+                className={inputClass}
+                min="0"
+                onChange={(event) => setReorderLevel(event.target.value)}
+                required
+                step="1"
+                type="number"
+                value={reorderLevel}
+              />
+            </label>
+            <div className="flex items-end sm:col-span-2 lg:col-span-4">
+              <button
+                className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={submitting || !activeOrganization}
+                type="submit"
+              >
+                {submitting ? "Saving product…" : "Add product"}
+              </button>
+            </div>
+          </form>
+        </section>
+      ) : (
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <h2 className="font-semibold text-slate-950">Catalogue access</h2>
+          <p className="mt-2 text-sm text-slate-500">
+            You can view this shop’s products. Product creation is reserved for
+            owners, admins, and managers.
+          </p>
+        </section>
+      )}
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-100 px-5 py-4 sm:px-6">

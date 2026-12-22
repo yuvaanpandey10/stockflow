@@ -8,6 +8,10 @@ import {
 
 function InventoryPage() {
   const { activeOrganization } = useActiveOrganization();
+  const canAdjustStock =
+    activeOrganization?.role === "owner" ||
+    activeOrganization?.role === "admin" ||
+    activeOrganization?.role === "manager";
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [movements, setMovements] = useState<StockMovement[]>([]);
@@ -121,7 +125,9 @@ function InventoryPage() {
           Inventory
         </h1>
         <p className="mt-2 text-sm text-slate-500">
-          Adjust stock with a reason and keep a clear audit trail for{" "}
+          {canAdjustStock
+            ? "Adjust stock with a reason and keep a clear audit trail for "
+            : "Review stock balances and movement history for "}
           {activeOrganization?.name ?? "your shop"}.
         </p>
       </header>
@@ -184,54 +190,68 @@ function InventoryPage() {
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="font-semibold text-slate-950">
-            Record a stock adjustment
-          </h2>
-          {selected ? (
+          {canAdjustStock ? (
             <>
-              <p className="mt-1 text-sm text-slate-500">
-                {selected.name} · Current balance:{" "}
-                <strong className="text-slate-800">
-                  {selected.onHandQuantity} {selected.unit}
-                </strong>
-              </p>
-              <form className="mt-5 space-y-4" onSubmit={submitAdjustment}>
-                <label className="block text-sm font-medium text-slate-700">
-                  Quantity change (+ adds stock, − removes stock)
-                  <input
-                    className={inputClass}
-                    inputMode="numeric"
-                    onChange={(event) => setDelta(event.target.value)}
-                    required
-                    step="1"
-                    type="number"
-                    value={delta}
-                  />
-                </label>
-                <label className="block text-sm font-medium text-slate-700">
-                  Reason
-                  <textarea
-                    className={inputClass + " min-h-24 py-3"}
-                    maxLength={240}
-                    onChange={(event) => setReason(event.target.value)}
-                    placeholder="e.g. Physical count correction or damaged items"
-                    required
-                    value={reason}
-                  />
-                </label>
-                <button
-                  className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-                  disabled={saving}
-                  type="submit"
-                >
-                  {saving ? "Recording…" : "Record adjustment"}
-                </button>
-              </form>
+              <h2 className="font-semibold text-slate-950">
+                Record a stock adjustment
+              </h2>
+              {selected ? (
+                <>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {selected.name} · Current balance:{" "}
+                    <strong className="text-slate-800">
+                      {selected.onHandQuantity} {selected.unit}
+                    </strong>
+                  </p>
+                  <form className="mt-5 space-y-4" onSubmit={submitAdjustment}>
+                    <label className="block text-sm font-medium text-slate-700">
+                      Quantity change (+ adds stock, − removes stock)
+                      <input
+                        className={inputClass}
+                        inputMode="numeric"
+                        onChange={(event) => setDelta(event.target.value)}
+                        required
+                        step="1"
+                        type="number"
+                        value={delta}
+                      />
+                    </label>
+                    <label className="block text-sm font-medium text-slate-700">
+                      Reason
+                      <textarea
+                        className={inputClass + " min-h-24 py-3"}
+                        maxLength={240}
+                        onChange={(event) => setReason(event.target.value)}
+                        placeholder="e.g. Physical count correction or damaged items"
+                        required
+                        value={reason}
+                      />
+                    </label>
+                    <button
+                      className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      disabled={saving}
+                      type="submit"
+                    >
+                      {saving ? "Recording…" : "Record adjustment"}
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <p className="mt-4 text-sm text-slate-500">
+                  Choose a product to record a stock adjustment.
+                </p>
+              )}
             </>
           ) : (
-            <p className="mt-4 text-sm text-slate-500">
-              Choose a product to record a stock adjustment.
-            </p>
+            <>
+              <h2 className="font-semibold text-slate-950">
+                Read-only inventory access
+              </h2>
+              <p className="mt-2 text-sm text-slate-500">
+                You can review stock balances and movement history. Ask an
+                owner, admin, or manager to record stock adjustments.
+              </p>
+            </>
           )}
         </div>
       </section>
