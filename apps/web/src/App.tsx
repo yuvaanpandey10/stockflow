@@ -1,144 +1,207 @@
+﻿import { useState } from "react";
 import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
+import { AuthProvider, useAuth } from "./auth/AuthProvider";
+import { GuestRoute, ProtectedRoute } from "./components/AuthStatus";
+import AuthPage from "./pages/AuthPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OverviewPage from "./pages/OverviewPage";
+
+function DashboardLayout() {
+  const { user, logout } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+
+  async function handleLogout() {
+    setSigningOut(true);
+    setLogoutError(null);
+
+    try {
+      await logout();
+    } catch (error) {
+      setLogoutError(
+        error instanceof Error
+          ? error.message
+          : "Unable to sign out. Please try again.",
+      );
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-950">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
+        <div className="flex h-20 items-center px-7">
+          <Link
+            aria-label="StockFlow home"
+            className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600"
+            to="/"
+          >
+            <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
+              S
+            </span>
+            <span className="text-lg font-semibold tracking-tight">
+              StockFlow
+            </span>
+          </Link>
+        </div>
+
+        <div className="px-5 pt-7">
+          <p className="px-3 text-xs font-semibold tracking-[0.16em] text-slate-400 uppercase">
+            Workspace
+          </p>
+          <nav aria-label="Main navigation" className="mt-3 space-y-1">
+            <NavLink
+              className={({ isActive }) =>
+                [
+                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
+                  isActive
+                    ? "bg-indigo-50 text-indigo-700"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
+                ].join(" ")
+              }
+              end
+              to="/"
+            >
+              <span aria-hidden="true" className="text-base">
+                ◫
+              </span>
+              Overview
+            </NavLink>
+            {[
+              ["▦", "Products"],
+              ["▤", "Inventory"],
+              ["↗", "Sales"],
+            ].map(([icon, label]) => (
+              <div
+                aria-disabled="true"
+                className="flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2.5 text-sm text-slate-400"
+                key={label}
+              >
+                <span className="flex items-center gap-3">
+                  <span aria-hidden="true">{icon}</span>
+                  {label}
+                </span>
+                <span className="text-[10px] font-semibold tracking-wide uppercase">
+                  Soon
+                </span>
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <div className="mt-auto border-t border-slate-100 p-5">
+          <div className="rounded-xl bg-slate-50 p-4">
+            <p className="text-xs font-semibold text-slate-700">
+              Built for small business
+            </p>
+            <p className="mt-1 text-xs leading-5 text-slate-500">
+              Clear stock records. Confident decisions.
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <div className="flex min-h-screen flex-col lg:pl-64">
+        <header className="border-b border-slate-200 bg-white">
+          <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+            <div className="flex items-center gap-3 lg:hidden">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
+                S
+              </span>
+              <span className="font-semibold tracking-tight">StockFlow</span>
+            </div>
+            <div className="hidden min-w-0 lg:block">
+              <p className="text-xs font-medium text-slate-400">
+                YOUR WORKSPACE
+              </p>
+              <p className="mt-1 text-sm font-semibold text-slate-800">
+                Overview
+              </p>
+            </div>
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="hidden max-w-48 truncate text-sm text-slate-600 sm:inline">
+                {user?.firstName} {user?.lastName}
+              </span>
+              <span
+                aria-label={`${user?.firstName ?? "Account"} profile`}
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-700"
+                role="img"
+              >
+                {`${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase()}
+              </span>
+              <button
+                className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60"
+                disabled={signingOut}
+                onClick={() => void handleLogout()}
+                type="button"
+              >
+                {signingOut ? "Signing out…" : "Sign out"}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {logoutError && (
+          <div
+            aria-live="polite"
+            className="border-b border-rose-200 bg-rose-50 px-5 py-3 text-center text-sm text-rose-800"
+            role="alert"
+          >
+            {logoutError}
+          </div>
+        )}
+
+        <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
+          <OverviewPage />
+        </main>
+
+        <footer className="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-400 sm:px-8">
+          StockFlow · Inventory, in control
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route
+        element={
+          <GuestRoute>
+            <AuthPage mode="login" />
+          </GuestRoute>
+        }
+        path="/login"
+      />
+      <Route
+        element={
+          <GuestRoute>
+            <AuthPage mode="register" />
+          </GuestRoute>
+        }
+        path="/register"
+      />
+      <Route
+        element={
+          <ProtectedRoute>
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
+        path="/"
+      />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+}
 
 function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-slate-50 text-slate-950">
-        <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
-          <div className="flex h-20 items-center px-7">
-            <Link
-              aria-label="StockFlow home"
-              className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600"
-              to="/"
-            >
-              <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
-                S
-              </span>
-              <span className="text-lg font-semibold tracking-tight">
-                StockFlow
-              </span>
-            </Link>
-          </div>
-
-          <div className="px-5 pt-7">
-            <p className="px-3 text-xs font-semibold tracking-[0.16em] text-slate-400 uppercase">
-              Workspace
-            </p>
-            <nav aria-label="Main navigation" className="mt-3 space-y-1">
-              <NavLink
-                className={({ isActive }) =>
-                  [
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
-                    isActive
-                      ? "bg-indigo-50 text-indigo-700"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
-                  ].join(" ")
-                }
-                end
-                to="/"
-              >
-                <span aria-hidden="true" className="text-base">
-                  ◫
-                </span>
-                Overview
-              </NavLink>
-              <div
-                aria-disabled="true"
-                className="flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2.5 text-sm text-slate-400"
-              >
-                <span className="flex items-center gap-3">
-                  <span aria-hidden="true">▦</span>
-                  Products
-                </span>
-                <span className="text-[10px] font-semibold tracking-wide uppercase">
-                  Soon
-                </span>
-              </div>
-              <div
-                aria-disabled="true"
-                className="flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2.5 text-sm text-slate-400"
-              >
-                <span className="flex items-center gap-3">
-                  <span aria-hidden="true">▤</span>
-                  Inventory
-                </span>
-                <span className="text-[10px] font-semibold tracking-wide uppercase">
-                  Soon
-                </span>
-              </div>
-              <div
-                aria-disabled="true"
-                className="flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2.5 text-sm text-slate-400"
-              >
-                <span className="flex items-center gap-3">
-                  <span aria-hidden="true">↗</span>
-                  Sales
-                </span>
-                <span className="text-[10px] font-semibold tracking-wide uppercase">
-                  Soon
-                </span>
-              </div>
-            </nav>
-          </div>
-
-          <div className="mt-auto border-t border-slate-100 p-5">
-            <div className="rounded-xl bg-slate-50 p-4">
-              <p className="text-xs font-semibold text-slate-700">
-                Built for small business
-              </p>
-              <p className="mt-1 text-xs leading-5 text-slate-500">
-                Clear stock records. Confident decisions.
-              </p>
-            </div>
-          </div>
-        </aside>
-
-        <div className="flex min-h-screen flex-col lg:pl-64">
-          <header className="border-b border-slate-200 bg-white">
-            <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-              <div className="flex items-center gap-3 lg:hidden">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
-                  S
-                </span>
-                <span className="font-semibold tracking-tight">StockFlow</span>
-              </div>
-              <div className="hidden lg:block">
-                <p className="text-xs font-medium text-slate-400">
-                  YOUR WORKSPACE
-                </p>
-                <p className="mt-1 text-sm font-semibold text-slate-800">
-                  Overview
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="hidden rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 sm:inline-flex">
-                  Preview environment
-                </span>
-                <span
-                  aria-label="Workspace owner"
-                  className="flex size-9 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700"
-                  role="img"
-                >
-                  OW
-                </span>
-              </div>
-            </div>
-          </header>
-
-          <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
-            <Routes>
-              <Route element={<OverviewPage />} path="/" />
-              <Route element={<NotFoundPage />} path="*" />
-            </Routes>
-          </main>
-
-          <footer className="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-400 sm:px-8">
-            StockFlow · Inventory, in control
-          </footer>
-        </div>
-      </div>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
     </BrowserRouter>
   );
 }
