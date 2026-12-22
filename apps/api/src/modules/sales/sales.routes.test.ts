@@ -81,7 +81,9 @@ describe("sales routes", () => {
     expect(createSale).not.toHaveBeenCalled();
   });
 
-  it("creates a sale using the authenticated shop and validated cart", async () => {
+  it(
+    "creates a sale using the authenticated shop and validated cart",
+    async () => {
     vi.mocked(createSale).mockResolvedValue({
       id: saleId,
       currencyCode: "USD",
