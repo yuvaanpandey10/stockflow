@@ -352,7 +352,7 @@ export default function SalesPage() {
               <tbody className="divide-y divide-slate-100">
                 {sales.map((sale) => (
                   <Fragment key={sale.id}>
-                    <tr key={sale.id}>
+                    <tr>
                       <td className="px-5 py-4 font-mono text-xs text-slate-600">
                         <button
                           type="button"
@@ -383,7 +383,7 @@ export default function SalesPage() {
                       </td>
                     </tr>
                     {expandedSaleId === sale.id && (
-                      <tr id={`sale-details-${sale.id}`} key={`${sale.id}-details`}>
+                      <tr id={`sale-details-${sale.id}`}>
                         <td colSpan={5} className="bg-slate-50 px-5 py-4">
                           <div className="space-y-2">
                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -400,7 +400,9 @@ export default function SalesPage() {
                                       {item.productName}
                                     </p>
                                     <p className="mt-1 text-xs text-slate-500">
-                                      {item.sku ?? "No SKU"} · {item.quantity} {item.unit} × {money(item.unitPriceMinor, sale.currencyCode)}
+                                      {item.sku ?? "No SKU"} · {item.quantity}{" "}
+                                      {item.unit} ×{" "}
+                                      {money(item.unitPriceMinor, sale.currencyCode)}
                                     </p>
                                   </div>
                                   <p className="font-semibold tabular-nums text-slate-900">
