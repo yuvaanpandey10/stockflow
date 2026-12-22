@@ -22,25 +22,46 @@ async function request(organizationId: string, path: string) {
       credentials: "include",
     });
   } catch {
-    throw new ProductApiError("Unable to reach StockFlow. Check your connection and try again.", 0);
+    throw new ProductApiError(
+      "Unable to reach StockFlow. Check your connection and try again.",
+      0,
+    );
   }
   if (!response.ok) {
-    const payload = await response.json().catch(() => null) as { message?: unknown } | null;
-    throw new ProductApiError(typeof payload?.message === "string" ? payload.message : "Unable to load report.", response.status);
+    const payload = (await response.json().catch(() => null)) as {
+      message?: unknown;
+    } | null;
+    throw new ProductApiError(
+      typeof payload?.message === "string"
+        ? payload.message
+        : "Unable to load report.",
+      response.status,
+    );
   }
   return response;
 }
 
 export const reportsApi = {
-  async get(organizationId: string, startDate: string, endDate: string): Promise<ShopReport> {
+  async get(
+    organizationId: string,
+    startDate: string,
+    endDate: string,
+  ): Promise<ShopReport> {
     const query = new URLSearchParams({ startDate, endDate });
     const response = await request(organizationId, `/api/v1/reports?${query}`);
-    const payload = await response.json() as { report: ShopReport };
+    const payload = (await response.json()) as { report: ShopReport };
     return payload.report;
   },
-  async exportSales(organizationId: string, startDate: string, endDate: string): Promise<Blob> {
+  async exportSales(
+    organizationId: string,
+    startDate: string,
+    endDate: string,
+  ): Promise<Blob> {
     const query = new URLSearchParams({ startDate, endDate });
-    const response = await request(organizationId, `/api/v1/reports/sales.csv?${query}`);
+    const response = await request(
+      organizationId,
+      `/api/v1/reports/sales.csv?${query}`,
+    );
     return response.blob();
   },
 };

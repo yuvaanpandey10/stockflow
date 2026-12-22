@@ -8,11 +8,16 @@ export type ReportRange = { startDate: string; endDate: string };
 
 function dateRange({ startDate, endDate }: ReportRange) {
   const start = new Date(`${startDate}T00:00:00.000Z`);
-  const endExclusive = new Date(new Date(`${endDate}T00:00:00.000Z`).getTime() + 86400000);
+  const endExclusive = new Date(
+    new Date(`${endDate}T00:00:00.000Z`).getTime() + 86400000,
+  );
   return { start, endExclusive };
 }
 
-export async function getShopReport(organizationId: string, range: ReportRange) {
+export async function getShopReport(
+  organizationId: string,
+  range: ReportRange,
+) {
   const { start, endExclusive } = dateRange(range);
   const conditions = and(
     eq(sales.organizationId, organizationId),
@@ -49,11 +54,13 @@ export async function getShopReport(organizationId: string, range: ReportRange) 
       unit: products.unit,
     })
     .from(products)
-    .where(and(
-      eq(products.organizationId, organizationId),
-      eq(products.isActive, true),
-      sql`${products.onHandQuantity} <= ${products.reorderLevel}`,
-    ))
+    .where(
+      and(
+        eq(products.organizationId, organizationId),
+        eq(products.isActive, true),
+        sql`${products.onHandQuantity} <= ${products.reorderLevel}`,
+      ),
+    )
     .orderBy(asc(products.onHandQuantity), asc(products.name))
     .limit(100);
 
@@ -96,14 +103,26 @@ function csvCell(value: string | number | Date | null) {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
-export function salesReportCsv(rows: Awaited<ReturnType<typeof getShopReport>>["sales"]) {
-  const header = ["Sale ID", "Date (UTC)", "Staff", "Currency", "Total (minor units)"];
-  const lines = rows.map((sale) => [
-    sale.id,
-    sale.createdAt,
-    `${sale.firstName} ${sale.lastName}`,
-    sale.currencyCode,
-    sale.totalMinor,
-  ].map(csvCell).join(","));
+export function salesReportCsv(
+  rows: Awaited<ReturnType<typeof getShopReport>>["sales"],
+) {
+  const header = [
+    "Sale ID",
+    "Date (UTC)",
+    "Staff",
+    "Currency",
+    "Total (minor units)",
+  ];
+  const lines = rows.map((sale) =>
+    [
+      sale.id,
+      sale.createdAt,
+      `${sale.firstName} ${sale.lastName}`,
+      sale.currencyCode,
+      sale.totalMinor,
+    ]
+      .map(csvCell)
+      .join(","),
+  );
   return [header.map(csvCell).join(","), ...lines].join("\r\n");
 }
