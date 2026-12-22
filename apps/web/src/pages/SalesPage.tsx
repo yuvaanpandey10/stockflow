@@ -186,8 +186,12 @@ export default function SalesPage() {
         </p>
       )}
 
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.75fr)]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section
+        className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.75fr)]"
+      >
+        <div
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-semibold text-slate-950">
@@ -251,10 +255,14 @@ export default function SalesPage() {
           )}
         </div>
 
-        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <aside
+          className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        >
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-slate-950">Current sale</h2>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+            <span
+              className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"
+            >
               {cartLines.length} items
             </span>
           </div>
@@ -347,7 +355,9 @@ export default function SalesPage() {
         </aside>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section
+        className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+      >
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="font-semibold text-slate-950">Recent sales</h2>
           <p className="mt-1 text-xs text-slate-500">
@@ -361,7 +371,9 @@ export default function SalesPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <thead
+                className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500"
+              >
                 <tr>
                   <th className="px-5 py-3">Sale</th>
                   <th className="px-5 py-3">Date</th>
