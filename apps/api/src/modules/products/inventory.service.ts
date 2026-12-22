@@ -24,8 +24,9 @@ export async function adjustProductStock(
           eq(products.id, productId),
           eq(products.organizationId, organizationId),
           eq(products.isActive, true),
-          sql`${products.onHandQuantity} + ${input.quantityDelta} >= 0`,
-          sql`${products.onHandQuantity} + ${input.quantityDelta} <= 2147483647`,
+          input.quantityDelta > 0
+            ? sql`${products.onHandQuantity} <= ${2_147_483_647 - input.quantityDelta}`
+            : sql`${products.onHandQuantity} >= ${-input.quantityDelta}`,
         ),
       )
       .returning({
