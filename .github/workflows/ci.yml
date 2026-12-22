@@ -48,6 +48,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Print formatted browser test
+        run: pnpm exec prettier e2e/stockflow.spec.cjs
+
       - name: Check formatting
         run: pnpm format:check
 
