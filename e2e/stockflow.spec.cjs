@@ -18,8 +18,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByLabel("Last name").fill("E2E");
   await page.getByLabel("Email address").fill(email);
   await page
-    .getByLabel("Password", { exact: false })
-    .locator("input")
+    .locator('input[autocomplete="new-password"]')
     .fill("StockFlow-E2E-Password-42!");
   await page.getByRole("button", { name: "Create account" }).click();
 
