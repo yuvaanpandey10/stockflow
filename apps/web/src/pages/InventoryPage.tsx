@@ -23,7 +23,7 @@ function InventoryPage() {
     try {
       const result = await productApi.list(activeOrganization.id);
       setProducts(result);
-      if (!selectedId && result.length) setSelectedId(result[0].id);
+      if (!selectedId && result[0]) setSelectedId(result[0].id);
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "Unable to load inventory.",
