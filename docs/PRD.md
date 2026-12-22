@@ -69,11 +69,11 @@ These can be considered after the core stock and sales workflows are reliable.
 | Record a sale                         |  Yes  |  Yes  |   Yes   |  Yes  |
 | Record a stock adjustment             |  Yes  |  Yes  |   Yes   |  No   |
 | View inventory movement history       |  Yes  |  Yes  |   Yes   |  Yes  |
+| Manage members and roles              |  Yes  |  No   |   No    |  No   |
+| Update shop settings                  |  Yes  |  No   |   No    |  No   |
+| View activity log                     |  Yes  |  No   |   No    |  No   |
 
 The MVP default is deliberately restrictive for staff: staff can sell and view stock history, but only owners, admins, and managers can create products or adjust inventory.
-| Manage members and roles              |  Yes  |             No              |
-| Update shop settings                  |  Yes  |             No              |
-| View activity log                     |  Yes  |     Limited; default no     |
 
 Authorization must be checked server-side. Hiding a button in the web app is not an authorization control.
 
