@@ -1,8 +1,8 @@
 const { expect, test } = require("@playwright/test");
 
-test(
-  "an owner can onboard, create a product, receive stock, and complete a sale",
-  async ({ page }) => {
+test("an owner can onboard, create a product, receive stock, and complete a sale", async ({
+  page,
+}) => {
     const suffix = `${Date.now().toString(36)}-${Math.random()
       .toString(36)
       .slice(2, 8)}`;
