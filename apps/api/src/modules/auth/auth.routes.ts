@@ -35,10 +35,7 @@ function setSessionCookie(
 
 // Rate limiting is applied only to credential-submission endpoints.
 
-router.post(
-  "/register",
-  authLimiter,
-  async (req, res, next) => {
+router.post("/register", authLimiter, async (req, res, next) => {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -55,13 +52,9 @@ router.post(
     } catch (error) {
       next(error);
     }
-  },
-);
+});
 
-router.post(
-  "/login",
-  authLimiter,
-  async (req, res, next) => {
+router.post("/login", authLimiter, async (req, res, next) => {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
