@@ -23,6 +23,8 @@ export type CreateProductInput = {
   reorderLevel?: number;
 };
 
+export type UpdateProductInput = Omit<CreateProductInput, "openingQuantity">;
+
 export class ProductApiError extends Error {
   constructor(
     message: string,
@@ -118,6 +120,19 @@ export const productApi = {
       "",
       organizationId,
       { method: "POST", body: JSON.stringify(input) },
+    );
+    return result.product;
+  },
+
+  async update(
+    organizationId: string,
+    productId: string,
+    input: UpdateProductInput,
+  ): Promise<Product> {
+    const result = await request<{ success: boolean; product: Product }>(
+      `/${productId}`,
+      organizationId,
+      { method: "PATCH", body: JSON.stringify(input) },
     );
     return result.product;
   },
