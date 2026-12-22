@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import {
   BrowserRouter,
   Link,
@@ -20,6 +20,7 @@ import OrganizationGate from "./components/OrganizationGate";
 import ShopOnboardingPage from "./pages/ShopOnboardingPage";
 import ProductPage from "./pages/ProductPage";
 import InventoryPage from "./pages/InventoryPage";
+import SalesPage from "./pages/SalesPage";
 
 function DashboardLayout() {
   const { user, logout } = useAuth();
@@ -29,7 +30,9 @@ function DashboardLayout() {
       ? "Products"
       : location.pathname === "/inventory"
         ? "Inventory"
-        : "Overview";
+        : location.pathname === "/sales"
+          ? "Sales"
+          : "Overview";
   const {
     organizations,
     activeOrganization,
@@ -129,21 +132,20 @@ function DashboardLayout() {
               </span>
               Inventory
             </NavLink>
-            {[["↗", "Sales"]].map(([icon, label]) => (
-              <div
-                aria-disabled="true"
-                className="flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2.5 text-sm text-slate-400"
-                key={label}
-              >
-                <span className="flex items-center gap-3">
-                  <span aria-hidden="true">{icon}</span>
-                  {label}
-                </span>
-                <span className="text-[10px] font-semibold tracking-wide uppercase">
-                  Soon
-                </span>
-              </div>
-            ))}
+            <NavLink
+              className={({ isActive }) =>
+                [
+                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
+                  isActive
+                    ? "bg-indigo-50 text-indigo-700"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
+                ].join(" ")
+              }
+              to="/sales"
+            >
+              <span aria-hidden="true" className="text-base">↗</span>
+              Sales
+            </NavLink>
           </nav>
         </div>
 
@@ -244,6 +246,8 @@ function DashboardLayout() {
             <ProductPage />
           ) : location.pathname === "/inventory" ? (
             <InventoryPage />
+          ) : location.pathname === "/sales" ? (
+            <SalesPage />
           ) : (
             <OverviewPage />
           )}
@@ -305,6 +309,16 @@ function AppRoutes() {
           </ProtectedRoute>
         }
         path="/inventory"
+      />
+      <Route
+        element={
+          <ProtectedRoute>
+            <OrganizationGate mode="dashboard">
+              <DashboardLayout />
+            </OrganizationGate>
+          </ProtectedRoute>
+        }
+        path="/sales"
       />
       <Route
         element={
