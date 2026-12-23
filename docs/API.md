@@ -21,7 +21,7 @@ Credential submission is rate-limited. Registration and login bodies are validat
 
 ### Shop selection and tenant authorization
 
-Every endpoint under products, sales, dashboard, and reports requires:
+Every endpoint under categories, products, sales, dashboard, and reports requires:
 
 ```http
 X-Organization-Id: <organization UUID>
@@ -33,7 +33,7 @@ Organization listing and creation are user-scoped and do not require this header
 
 ### Mutating requests
 
-POST and PATCH requests under `/api/v1` must include an `Origin` matching the configured `CLIENT_URL`. An untrusted or missing Origin is rejected with `403`. Send JSON with `Content-Type: application/json`.
+POST, PATCH, and DELETE requests under `/api/v1` must include an `Origin` matching the configured `CLIENT_URL`. An untrusted or missing Origin is rejected with `403`. Send JSON with `Content-Type: application/json`.
 
 ### Money and quantities
 
@@ -99,6 +99,28 @@ Create body:
 
 `currencyCode` defaults to `USD`; `timezone` defaults to `UTC`. The slug is normalized to lowercase and must contain lowercase letters/numbers separated by single hyphens.
 
+### Categories
+
+All category endpoints require a session and `X-Organization-Id`. Reads are available to any active shop member. Create, update, and delete operations require the owner, admin, or manager role.
+
+| Method | Path | Role | Description |
+| ------ | ---- | ---- | ----------- |
+| GET | `/api/v1/categories` | Any active member | Lists categories belonging to the selected shop |
+| POST | `/api/v1/categories` | Owner, admin, manager | Creates a category |
+| PATCH | `/api/v1/categories/:categoryId` | Owner, admin, manager | Updates a category name or description |
+| DELETE | `/api/v1/categories/:categoryId` | Owner, admin, manager | Deletes a category only when no products reference it |
+
+Create category body:
+
+```json
+{
+  "name": "Beverages",
+  "description": "Tea, coffee, and other drinks"
+}
+```
+
+The name is required, trimmed, internal whitespace is collapsed, and its maximum length is 120 characters. Description is optional, nullable, and limited to 500 characters. Names are unique within a shop without regard to letter case; duplicates return `409`. Category IDs must be UUIDs. A category referenced by any product cannot be deleted: the API returns `409` until products are unassigned or reassigned. Category deletion uses the existing restrictive foreign key and does not alter product records.
+
 ### Products and inventory
 
 All endpoints in this section require a session and `X-Organization-Id`.
@@ -128,7 +150,7 @@ Create product body:
 
 Required fields are `name` and `sellingPriceMinor`. `sku`, `description`, and `costPriceMinor` may be omitted; `unit`, `openingQuantity`, and `reorderLevel` default to `each`, `0`, and `0`.
 
-Update product accepts one or more of: `name`, `sku`, `description`, `sellingPriceMinor`, `costPriceMinor`, `unit`, and `reorderLevel`. At least one field is required. Product IDs are UUIDs.
+Update product accepts one or more of: `name`, `sku`, `description`, `categoryId`, `sellingPriceMinor`, `costPriceMinor`, `unit`, and `reorderLevel`. Set `categoryId` to `null` to remove the product's category. At least one field is required. Product IDs are UUIDs.
 
 Stock adjustment body:
 
@@ -212,4 +234,4 @@ For browser clients, use credentialed fetch requests and let the browser manage 
 
 ## Scope and omissions
 
-This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API does not expose category management, member invitations/management, product archive/delete, sale cancellation, password reset, or email verification routes. An OpenAPI document and generated client types have not yet been added.
+This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API does not expose member invitations/management, product archive/delete, sale cancellation, password reset, or email verification routes. An OpenAPI document and generated client types have not yet been added.
