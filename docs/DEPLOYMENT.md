@@ -10,7 +10,7 @@ Create a web service from `https://github.com/yuvaanpandey10/stockflow` on `main
 - Region: Singapore
 - Plan: Free
 - Runtime: Node
-- Build command: `corepack enable && pnpm install --frozen-lockfile && pnpm --filter @stockflow/api build`
+- Build command: `pnpm install --frozen-lockfile && pnpm --filter @stockflow/api build`
 - Start command: `pnpm --filter @stockflow/api start`
 - Health check: `/api/health/ready`
 
@@ -27,7 +27,7 @@ Do not use a different Neon project or a Render-managed database for this deploy
 
 Create a Pages project named `stockflow` connected to this GitHub repository and the `main` branch. Use the repository root as the project root:
 
-- Build command: `corepack enable && pnpm install --frozen-lockfile && pnpm --filter @stockflow/web build`
+- Build command: `pnpm install --frozen-lockfile && pnpm --filter @stockflow/web build`
 - Build output directory: `apps/web/dist`
 - Functions directory: `apps/web/functions`
 
@@ -35,14 +35,14 @@ Set these Pages environment variables for production:
 
 - `NODE_VERSION=26.15.1` (matches the repository's `.node-version`)
 - `PNPM_VERSION=12.30.1`
-- `API_ORIGIN=https://stockflow-api.onrender.com` (use the actual Render service hostname)
+- `API_ORIGIN=https://stockflow-api-gxh1.onrender.com`
 
 The Pages Function at `apps/web/functions/api/[[path]].ts` proxies same-origin `/api/*` requests to Render. This keeps the browser session cookie on the Pages origin and avoids cross-site cookie restrictions.
 
 ## Deployment order and verification
 
-1. Configure the Render service environment variables, then deploy the API.
-2. Verify `https://<render-host>/api/health/ready` returns HTTP 200.
+1. Configure the Render service build command and environment variables, then deploy the API.
+2. Verify `https://stockflow-api-gxh1.onrender.com/api/health/ready` returns HTTP 200.
 3. Create the Cloudflare Pages project and set its environment variables.
 4. Verify the Pages URL, registration/login, session persistence, logout, and authenticated API calls.
 
