@@ -10,8 +10,21 @@ module.exports = {
   reporter: "list",
   use: {
     baseURL: "http://localhost:5173",
-    browserName: "chromium",
     headless: true,
     trace: "retain-on-failure",
   },
+  projects: [
+    {
+      name: "chromium",
+      use: { browserName: "chromium" },
+    },
+    {
+      name: "firefox",
+      use: { browserName: "firefox" },
+    },
+    {
+      name: "webkit",
+      use: { browserName: "webkit" },
+    },
+  ],
 };
