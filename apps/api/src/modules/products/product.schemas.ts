@@ -68,3 +68,13 @@ export const updateProductSchema = z
   );
 
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
+
+export const listProductsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(1_000_000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  search: z.string().trim().max(100).default(""),
+  sortBy: z.enum(["name", "sku", "price", "stock", "createdAt"]).default("name"),
+  sortDirection: z.enum(["asc", "desc"]).default("asc"),
+});
+
+export type ListProductsQuery = z.infer<typeof listProductsQuerySchema>;
