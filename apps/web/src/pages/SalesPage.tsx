@@ -226,7 +226,7 @@ export default function SalesPage() {
                     type="button"
                     disabled={product.onHandQuantity < 1}
                     onClick={() => add(product)}
-                    className="min-h-9 shrink-0 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                    className="min-h-9 shrink-0 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600"
                   >
                     Add
                   </button>
@@ -315,11 +315,11 @@ export default function SalesPage() {
               type="button"
               onClick={() => void checkout()}
               disabled={checkingOut || cartLines.length === 0 || !totalIsSafe}
-              className="mt-4 min-h-12 w-full rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+              className="mt-4 min-h-12 w-full rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600"
             >
               {checkingOut ? "Processing sale…" : "Complete sale"}
             </button>
-            <p className="mt-2 text-center text-xs text-slate-400">
+            <p className="mt-2 text-center text-xs text-slate-600">
               Prices and stock are verified again on the server.
             </p>
           </div>
