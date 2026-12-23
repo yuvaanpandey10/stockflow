@@ -150,9 +150,24 @@ describeWithDatabase("Category API integration", () => {
     expect(updated.status).toBe(200);
     expect(updated.body.category.description).toBe("Coffee, tea, and cocoa");
 
+    const renamed = await mutation(
+      "patch",
+      `/api/v1/categories/${categoryId}`,
+      organizationAId,
+    ).send({ name: "Hot Beverages" });
+    expect(renamed.status).toBe(200);
+    expect(renamed.body.category.description).toBe("Coffee, tea, and cocoa");
+
     const duplicate = await mutation("post", "/api/v1/categories", organizationAId)
       .send({ name: "hot drinks" });
     expect(duplicate.status).toBe(409);
+
+    const duplicateRename = await mutation(
+      "patch",
+      `/api/v1/categories/${categoryId}`,
+      organizationAId,
+    ).send({ name: "hot beverages" });
+    expect(duplicateRename.status).toBe(409);
 
     const invalid = await mutation("post", "/api/v1/categories", organizationAId)
       .send({ name: "   " });
@@ -203,6 +218,14 @@ describeWithDatabase("Category API integration", () => {
 
     const categoryAId = categoryA.body.category.id as string;
     const categoryBId = categoryB.body.category.id as string;
+    const invalidCategoryId = await mutation("post", "/api/v1/products", organizationAId)
+      .send({
+        name: "Invalid Category ID Product",
+        sellingPriceMinor: 1000,
+        categoryId: "not-a-uuid",
+      });
+    expect(invalidCategoryId.status).toBe(400);
+
     const crossShopProduct = await mutation("post", "/api/v1/products", organizationAId)
       .send({
         name: "Cross-Shop Category Product",
