@@ -30,6 +30,7 @@ function ProductPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<"name" | "sku" | "price" | "stock" | "createdAt">("name");
   const [stockFilter, setStockFilter] = useState<"all" | "low" | "in-stock">(
     "all",
   );
@@ -55,7 +56,7 @@ function ProductPage() {
     setLoading(true);
     setError(null);
     try {
-      setProducts(await productApi.list(activeOrganization.id));
+      setProducts(await productApi.list(activeOrganization.id, { search, sortBy }));
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "Unable to load products.",
@@ -63,12 +64,16 @@ function ProductPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeOrganization]);
+  }, [activeOrganization, search, sortBy]);
 
   useEffect(() => {
     setSearch("");
+    setSortBy("name");
     setStockFilter("all");
     cancelEditing();
+  }, [activeOrganization?.id]);
+
+  useEffect(() => {
     void refresh();
   }, [refresh]);
 
@@ -360,7 +365,7 @@ function ProductPage() {
               Showing {filteredProducts.length} of {products.length} products
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-[minmax(220px,1fr)_160px]">
+          <div className="grid gap-3 sm:grid-cols-[minmax(220px,1fr)_160px_150px]">
             <label className="text-xs font-medium text-slate-600">
               Search products
               <input
@@ -386,6 +391,23 @@ function ProductPage() {
                 <option value="all">All products</option>
                 <option value="low">Low stock</option>
                 <option value="in-stock">In stock</option>
+              </select>
+            </label>
+            <label className="text-xs font-medium text-slate-600">
+              Sort by
+              <select
+                aria-label="Sort products"
+                className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                onChange={(event) =>
+                  setSortBy(event.target.value as typeof sortBy)
+                }
+                value={sortBy}
+              >
+                <option value="name">Name</option>
+                <option value="sku">SKU</option>
+                <option value="price">Price</option>
+                <option value="stock">Stock</option>
+                <option value="createdAt">Date added</option>
               </select>
             </label>
           </div>
