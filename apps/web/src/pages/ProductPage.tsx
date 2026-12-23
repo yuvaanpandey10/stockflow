@@ -545,7 +545,9 @@ function ProductPage() {
                               }
                               type="button"
                             >
-                              {archivingProductId === product.id ? "Archiving…" : "Archive"}
+                              {archivingProductId === product.id
+                                ? "Archiving…"
+                                : "Archive"}
                             </button>
                           </div>
                         </td>
