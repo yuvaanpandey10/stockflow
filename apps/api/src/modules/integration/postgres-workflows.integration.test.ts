@@ -1010,9 +1010,9 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     ).rejects.toMatchObject({ statusCode: 409 });
 
     expect(await listSales(organizationAId)).toHaveLength(salesBefore.length);
-    expect(await listProductMovements(organizationAId, product.id)).toHaveLength(
-      movementsBefore.length,
-    );
+    expect(
+      await listProductMovements(organizationAId, product.id),
+    ).toHaveLength(movementsBefore.length);
     const [archivedProduct] = await db
       .select({ onHandQuantity: products.onHandQuantity })
       .from(products)
@@ -1053,5 +1053,4 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .where(eq(products.id, product.id));
     expect(unchangedProduct?.onHandQuantity).toBe(3);
   });
-
 });
