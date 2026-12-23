@@ -18,7 +18,7 @@ import {
   adjustProductStock,
   listProductMovements,
 } from "../products/inventory.service.js";
-import { createProduct, listProducts } from "../products/product.service.js";
+import { archiveProduct, createProduct, listProducts } from "../products/product.service.js";
 import { createSale, getSale, listSales } from "../sales/sales.service.js";
 
 const describeWithDatabase =
@@ -394,6 +394,35 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(salesAfter).toHaveLength(salesBefore.length);
     expect(movementsAfter).toHaveLength(movementsBefore.length);
     expect(product?.onHandQuantity).toBe(11);
+  });
+
+  it("archives only zero-stock products and preserves historical records", async () => {
+    const product = await createProduct(organizationAId, userId, {
+      name: "Archive Workflow Product",
+      sku: `ARCHIVE-${randomUUID().slice(0, 8)}`,
+      description: null,
+      sellingPriceMinor: 900,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 2,
+      reorderLevel: 0,
+    });
+
+    await expect(archiveProduct(organizationAId, product.id)).rejects.toMatchObject({
+      statusCode: 409,
+    });
+
+    await adjustProductStock(organizationAId, product.id, userId, {
+      quantityDelta: -2,
+      reason: "Clear stock before product archive",
+    });
+
+    const archived = await archiveProduct(organizationAId, product.id);
+    expect(archived).toMatchObject({ id: product.id, isActive: false });
+    expect((await listProducts(organizationAId)).map((item) => item.id)).not.toContain(product.id);
+    await expect(archiveProduct(organizationAId, product.id)).rejects.toMatchObject({
+      statusCode: 404,
+    });
   });
 
   it("completes an authenticated shop workflow without leaking data across shops", async () => {
