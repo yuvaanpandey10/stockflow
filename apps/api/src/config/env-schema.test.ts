@@ -24,7 +24,9 @@ describe("production environment validation", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.flatten().fieldErrors.SESSION_SECRET).toBeDefined();
+      expect(
+        result.error.flatten().fieldErrors.SESSION_SECRET,
+      ).toBeDefined();
     }
   });
 
@@ -35,7 +37,9 @@ describe("production environment validation", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.flatten().fieldErrors.DATABASE_URL).toBeDefined();
+      expect(
+        result.error.flatten().fieldErrors.DATABASE_URL,
+      ).toBeDefined();
     }
   });
 
@@ -47,7 +51,9 @@ describe("production environment validation", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.flatten().fieldErrors.CLIENT_URL).toBeDefined();
+      expect(
+        result.error.flatten().fieldErrors.CLIENT_URL,
+      ).toBeDefined();
     }
   });
 
