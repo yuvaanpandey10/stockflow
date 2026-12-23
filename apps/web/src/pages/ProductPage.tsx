@@ -7,7 +7,11 @@ import {
   type FormEvent,
 } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
-import { ProductApiError, productApi, type Product } from "../lib/product-api";
+import {
+  ProductApiError,
+  productApi,
+  type Product,
+} from "../lib/product-api";
 
 function formatMoney(minor: number, currencyCode: string) {
   try {
@@ -35,7 +39,9 @@ function ProductPage() {
   );
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [archivingProductId, setArchivingProductId] = useState<string | null>(null);
+  const [archivingProductId, setArchivingProductId] = useState<string | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -531,7 +537,10 @@ function ProductPage() {
                             </button>
                             <button
                               className="text-sm font-semibold text-rose-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                              disabled={product.onHandQuantity !== 0 || archivingProductId === product.id}
+                              disabled={
+                                product.onHandQuantity !== 0 ||
+                                archivingProductId === product.id
+                              }
                               onClick={() => void handleArchive(product)}
                               title={
                                 product.onHandQuantity !== 0
@@ -540,7 +549,9 @@ function ProductPage() {
                               }
                               type="button"
                             >
-                              {archivingProductId === product.id ? "Archiving…" : "Archive"}
+                              {archivingProductId === product.id
+                                ? "Archiving…"
+                                : "Archive"}
                             </button>
                           </div>
                         </td>
