@@ -46,7 +46,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 ## Phase 3 — Product catalogue
 
 - [x] Implement shop-scoped category API and product category assignment.
-- [ ] Implement product create/read/update/archive.
+- [x] Implement product create/read/update.\n- [ ] Implement product archive (preserve historical sales and stock-movement references).
 - [ ] Enforce per-shop SKU uniqueness.
 - [ ] Add server-side pagination, search, and sorting.
 - [ ] Build product list, detail, and form UI.
@@ -98,7 +98,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - [ ] Configure Sentry alert rules/access controls and validate a production-like event (requires Sentry project and notification-channel access).
 - [x] Document backup/restore and deployment procedures.
 - [x] Add automated axe accessibility scans, keyboard-focus assertions, responsive viewport checks, and critical-flow E2E coverage in Chromium, Firefox, and WebKit.
-- [ ] Complete manual keyboard, screen-reader (NVDA/VoiceOver), and physical-device checks.
+- [ ] Complete manual keyboard, screen-reader (NVDA/VoiceOver), and physical-device checks using the [manual accessibility release checklist](ACCESSIBILITY-MANUAL-TEST-PLAN.md); record actual results.
 
 **Exit criteria:** all required CI checks pass; no known critical/high-severity security issue remains unresolved; deployment and restore procedures are tested.
 
