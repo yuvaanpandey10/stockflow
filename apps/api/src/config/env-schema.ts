@@ -27,7 +27,8 @@ export const envSchema = z
       context.addIssue({
         code: "custom",
         path: ["SESSION_SECRET"],
-        message: "SESSION_SECRET must be replaced with a unique production secret.",
+        message:
+          "SESSION_SECRET must be replaced with a unique production secret.",
       });
     }
 
