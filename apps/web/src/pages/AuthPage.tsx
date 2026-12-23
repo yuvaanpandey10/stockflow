@@ -111,7 +111,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             )}
           </div>
         </div>
-        <p className="relative text-xs text-slate-500">
+        <p className="relative text-xs text-slate-400">
           Clear stock records. Confident decisions.
         </p>
       </section>

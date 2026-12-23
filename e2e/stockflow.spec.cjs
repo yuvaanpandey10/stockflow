@@ -32,9 +32,21 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(
     page.getByRole("heading", { name: "Create your account" }),
   ).toBeVisible();
+  await expectAccessiblePage(page, "registration");
 
-  await page.getByLabel("First name").fill("StockFlow");
-  await page.getByLabel("Last name").fill("E2E");
+  const firstNameInput = page.getByLabel("First name");
+  const lastNameInput = page.getByLabel("Last name");
+  await firstNameInput.focus();
+  await expect(firstNameInput).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(lastNameInput).toBeFocused();
+  const registrationFocusRing = await lastNameInput.evaluate(
+    (element) => window.getComputedStyle(element).boxShadow,
+  );
+  expect(registrationFocusRing).not.toBe("none");
+
+  await firstNameInput.fill("StockFlow");
+  await lastNameInput.fill("E2E");
   await page.getByLabel("Email address").fill(email);
   await page
     .locator('input[autocomplete="new-password"]')
@@ -44,7 +56,20 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(
     page.getByRole("heading", { name: "Create your shop" }),
   ).toBeVisible();
-  await page.getByLabel("Shop name").fill(shopName);
+  await expectAccessiblePage(page, "shop onboarding");
+
+  const shopNameInput = page.getByLabel("Shop name");
+  const shopUrlInput = page.getByLabel("Shop URL");
+  await shopNameInput.focus();
+  await expect(shopNameInput).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(shopUrlInput).toBeFocused();
+  const onboardingFocusRing = await shopUrlInput.evaluate(
+    (element) => window.getComputedStyle(element.parentElement).boxShadow,
+  );
+  expect(onboardingFocusRing).not.toBe("none");
+
+  await shopNameInput.fill(shopName);
   await page.getByLabel("Shop URL").fill(`e2e-${suffix}`);
   await page.getByLabel("Currency code").fill("NPR");
   await page.getByLabel("Timezone").fill("Asia/Kathmandu");
