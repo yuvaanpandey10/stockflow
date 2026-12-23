@@ -5,7 +5,7 @@ const categoryName = z
   .trim()
   .min(1)
   .max(120)
-  .transform((value) => value.replace(/\\s+/g, " "));
+  .transform((value) => value.replace(/\s+/g, " "));
 
 const createDescription = z
   .string()
