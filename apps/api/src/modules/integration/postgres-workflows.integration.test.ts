@@ -24,7 +24,8 @@ import { createSale, getSale, listSales } from "../sales/sales.service.js";
 const describeWithDatabase =
   process.env.RUN_DB_INTEGRATION === "true" ? describe : describe.skip;
 
-describeWithDatabase("PostgreSQL workflow integration", () => {\n  const listQuery = { page: 1, pageSize: 100, search: "", sortBy: "name" as const, sortDirection: "asc" as const };
+describeWithDatabase("PostgreSQL workflow integration", () => {
+  const listQuery = { page: 1, pageSize: 100, search: "", sortBy: "name" as const, sortDirection: "asc" as const };
   let userId = "";
   let sessionToken = "";
   let organizationAId = "";
