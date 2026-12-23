@@ -4,6 +4,8 @@ This document tracks operational controls required before StockFlow is exposed a
 
 ## Automated security checks
 
+- **GitHub Actions token permissions:** the main CI workflow explicitly grants only `contents: read` and `pull-requests: read`. Do not add write permissions to pull-request CI unless a narrowly scoped job and documented need require them.
+
 - **CodeQL:** analyzes the TypeScript/JavaScript code on pull requests and pushes to `main`, with a weekly scheduled scan. Findings must be triaged; a clean workflow run does not prove the absence of vulnerabilities.
 - **Dependency review:** checks pull-request dependency changes and fails on high-severity known vulnerabilities.
 - **Dependabot:** proposes weekly updates for pnpm workspace dependencies and GitHub Actions.
