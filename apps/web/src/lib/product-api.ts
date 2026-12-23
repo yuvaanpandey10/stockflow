@@ -138,8 +138,10 @@ export const productApi = {
   },
 
   async archive(organizationId: string, productId: string): Promise<void> {
-    await request<{ success: boolean; product: { id: string; isActive: boolean } }>(
-      `/${productId}/archive`,
+    await request<{
+      success: boolean;
+      product: { id: string; isActive: boolean };
+    }>(`/${productId}/archive`,
       organizationId,
       { method: "POST" },
     );
