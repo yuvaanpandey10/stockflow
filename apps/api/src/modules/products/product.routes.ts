@@ -3,7 +3,7 @@ import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
 import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
 import inventoryRouter from "./inventory.routes.js";
-import { createProductSchema, updateProductSchema } from "./product.schemas.js";
+import { createProductSchema, listProductsQuerySchema, updateProductSchema } from "./product.schemas.js";
 import {
   createProduct,
   listProducts,
@@ -15,9 +15,19 @@ const router: ReturnType<typeof Router> = Router();
 router.use(requireAuthentication, requireOrganizationMembership);
 
 router.get("/", async (req, res, next) => {
+  const parsed = listProductsQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid product listing filters.",
+      errors: parsed.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
   try {
-    const products = await listProducts(req.activeOrganization!.id);
-    res.status(200).json({ success: true, products });
+    const result = await listProducts(req.activeOrganization!.id, parsed.data);
+    res.status(200).json({ success: true, ...result });
   } catch (error) {
     next(error);
   }
