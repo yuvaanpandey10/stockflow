@@ -143,7 +143,6 @@ StockFlow can report unexpected API 5xx failures to a Sentry project when `SENTR
 5. Trigger a synthetic, non-sensitive 5xx in a staging environment and confirm the event arrives. Verify that the event contains only a generic error description, sanitized error type, source basenames/line numbers, environment, and component tag.
 6. Confirm no request URL, query string, body, headers, cookies, IP address, user identity, or original exception message is present. Keep Sentry's server-side data scrubbing enabled as an additional layer.
 
-
 ### Recommended initial alert policy
 
 Create these two project-level alerts for the API project. Treat the thresholds below as conservative starting values for a small deployment; review them against real traffic after launch.
