@@ -144,12 +144,14 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
         organizationBId,
         productBId,
       );
-      expect(
-        movementsA.filter((movement) => movement.type === "sale"),
-      ).toHaveLength(1);
-      expect(
-        movementsB.filter((movement) => movement.type === "sale"),
-      ).toHaveLength(1);
+      const saleMovementsA = movementsA.filter(
+        (movement) => movement.type === "sale",
+      );
+      const saleMovementsB = movementsB.filter(
+        (movement) => movement.type === "sale",
+      );
+      expect(saleMovementsA).toHaveLength(1);
+      expect(saleMovementsB).toHaveLength(1);
 
       await expect(
         createSale(
