@@ -103,11 +103,11 @@ Create body:
 
 All category endpoints require a session and `X-Organization-Id`. Reads are available to any active shop member. Create, update, and delete operations require the owner, admin, or manager role.
 
-| Method | Path | Role | Description |
-| ------ | ---- | ---- | ----------- |
-| GET | `/api/v1/categories` | Any active member | Lists categories belonging to the selected shop |
-| POST | `/api/v1/categories` | Owner, admin, manager | Creates a category |
-| PATCH | `/api/v1/categories/:categoryId` | Owner, admin, manager | Updates a category name or description |
+| Method | Path                             | Role                  | Description                                           |
+| ------ | -------------------------------- | --------------------- | ----------------------------------------------------- |
+| GET    | `/api/v1/categories`             | Any active member     | Lists categories belonging to the selected shop       |
+| POST   | `/api/v1/categories`             | Owner, admin, manager | Creates a category                                    |
+| PATCH  | `/api/v1/categories/:categoryId` | Owner, admin, manager | Updates a category name or description                |
 | DELETE | `/api/v1/categories/:categoryId` | Owner, admin, manager | Deletes a category only when no products reference it |
 
 Create category body:
@@ -215,7 +215,7 @@ Common status codes:
 | 401    | Session is missing, invalid, expired, or revoked                        |
 | 403    | Origin is not trusted or the user lacks active shop access/role         |
 | 404    | Requested resource does not exist in the active shop                    |
-| 409    | Duplicate category name, category in use, or insufficient stock |
+| 409    | Duplicate category name, category in use, or insufficient stock         |
 | 429    | Authentication rate limit exceeded                                      |
 | 500    | Unexpected server error; use the request ID when contacting an operator |
 | 503    | Readiness check cannot reach a required dependency                      |
