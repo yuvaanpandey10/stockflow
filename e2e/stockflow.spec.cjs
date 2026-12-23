@@ -65,7 +65,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.keyboard.press("Tab");
   await expect(shopUrlInput).toBeFocused();
   const onboardingFocusRing = await shopUrlInput.evaluate(
-    (element) => window.getComputedStyle(element).boxShadow,
+    (element) => window.getComputedStyle(element.parentElement).boxShadow,
   );
   expect(onboardingFocusRing).not.toBe("none");
 
