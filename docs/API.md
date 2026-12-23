@@ -127,7 +127,7 @@ All endpoints in this section require a session and `X-Organization-Id`.
 
 | Method | Path                                      | Role                  | Description                                      |
 | ------ | ----------------------------------------- | --------------------- | ------------------------------------------------ |
-| GET    | `/api/v1/products`                        | Any active member     | Lists products for the selected shop             |
+| GET    | `/api/v1/products`                        | Any active member     | Lists active products with server-side search, sorting, and pagination |
 | POST   | `/api/v1/products`                        | Owner, admin, manager | Creates a product, optionally with opening stock |
 | PATCH  | `/api/v1/products/:productId`             | Owner, admin, manager | Updates supplied product fields                  |
 | GET    | `/api/v1/products/:productId/movements`   | Any active member     | Lists a product's stock movement history         |
