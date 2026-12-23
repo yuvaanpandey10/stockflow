@@ -213,6 +213,13 @@ describeWithDatabase("Category API integration", () => {
       staffToken,
     ).send({ name: "Staff Category" });
     expect(denied.status).toBe(403);
+
+    await db
+      .update(memberships)
+      .set({ status: "suspended" })
+      .where(eq(memberships.userId, staffId));
+    const suspendedStaffRead = await shop(organizationAId, staffToken);
+    expect(suspendedStaffRead.status).toBe(403);
   });
 
   it("supports product category assignment and protects referenced categories", async () => {
