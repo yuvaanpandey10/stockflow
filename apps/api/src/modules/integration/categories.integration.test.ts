@@ -31,7 +31,12 @@ describeWithDatabase("Category API integration", () => {
       .get("/api/v1/categories")
       .set("Cookie", cookie(token))
       .set("X-Organization-Id", organizationId);
-  const mutation = (method: "post" | "patch" | "delete", path: string, organizationId: string, token = ownerToken) =>
+  const mutation = (
+    method: "post" | "patch" | "delete",
+    path: string,
+    organizationId: string,
+    token = ownerToken,
+  ) =>
     request(app)[method](path)
       .set("Cookie", cookie(token))
       .set("X-Organization-Id", organizationId)
@@ -57,7 +62,9 @@ describeWithDatabase("Category API integration", () => {
       })
       .returning({ id: users.id });
 
-    if (!owner || !staff) throw new Error("Could not create category test users.");
+    if (!owner || !staff) {
+      throw new Error("Could not create category test users.");
+    }
     ownerId = owner.id;
     staffId = staff.id;
     ownerToken = createSessionToken();
@@ -158,8 +165,11 @@ describeWithDatabase("Category API integration", () => {
     expect(renamed.status).toBe(200);
     expect(renamed.body.category.description).toBe("Coffee, tea, and cocoa");
 
-    const duplicate = await mutation("post", "/api/v1/categories", organizationAId)
-      .send({ name: "hot beverages" });
+    const duplicate = await mutation(
+      "post",
+      "/api/v1/categories",
+      organizationAId,
+    ).send({ name: "hot beverages" });
     expect(duplicate.status).toBe(409);
 
     const secondCategory = await mutation(
@@ -176,8 +186,11 @@ describeWithDatabase("Category API integration", () => {
     ).send({ name: "cold drinks" });
     expect(duplicateRename.status).toBe(409);
 
-    const invalid = await mutation("post", "/api/v1/categories", organizationAId)
-      .send({ name: "   " });
+    const invalid = await mutation(
+      "post",
+      "/api/v1/categories",
+      organizationAId,
+    ).send({ name: "   " });
     expect(invalid.status).toBe(400);
 
     const crossShopUpdate = await mutation(
@@ -223,33 +236,48 @@ describeWithDatabase("Category API integration", () => {
   });
 
   it("supports product category assignment and protects referenced categories", async () => {
-    const categoryA = await mutation("post", "/api/v1/categories", organizationAId)
-      .send({ name: "Beverages" });
-    const categoryB = await mutation("post", "/api/v1/categories", organizationBId)
-      .send({ name: "Other Shop Category" });
+    const categoryA = await mutation(
+      "post",
+      "/api/v1/categories",
+      organizationAId,
+    ).send({ name: "Beverages" });
+    const categoryB = await mutation(
+      "post",
+      "/api/v1/categories",
+      organizationBId,
+    ).send({ name: "Other Shop Category" });
     expect(categoryA.status).toBe(201);
     expect(categoryB.status).toBe(201);
 
     const categoryAId = categoryA.body.category.id as string;
     const categoryBId = categoryB.body.category.id as string;
-    const invalidCategoryId = await mutation("post", "/api/v1/products", organizationAId)
-      .send({
+    const invalidCategoryId = await mutation(
+      "post",
+      "/api/v1/products",
+      organizationAId,
+    ).send({
         name: "Invalid Category ID Product",
         sellingPriceMinor: 1000,
         categoryId: "not-a-uuid",
       });
     expect(invalidCategoryId.status).toBe(400);
 
-    const crossShopProduct = await mutation("post", "/api/v1/products", organizationAId)
-      .send({
+    const crossShopProduct = await mutation(
+      "post",
+      "/api/v1/products",
+      organizationAId,
+    ).send({
         name: "Cross-Shop Category Product",
         sellingPriceMinor: 1000,
         categoryId: categoryBId,
       });
     expect(crossShopProduct.status).toBe(404);
 
-    const createdProduct = await mutation("post", "/api/v1/products", organizationAId)
-      .send({
+    const createdProduct = await mutation(
+      "post",
+      "/api/v1/products",
+      organizationAId,
+    ).send({
         name: "Category Assigned Product",
         sellingPriceMinor: 1000,
         categoryId: categoryAId,
