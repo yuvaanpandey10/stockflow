@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { categories } from "../../db/schema/categories.js";
 import { products } from "../../db/schema/products.js";
@@ -7,6 +7,7 @@ import { AppError } from "../../utils/app-error.js";
 import type {
   CreateProductInput,
   UpdateProductInput,
+  ListProductsQuery,
 } from "./product.schemas.js";
 
 function isSkuConflict(error: unknown): boolean {
@@ -29,177 +30,67 @@ function isSkuConflict(error: unknown): boolean {
   return candidate.cause !== undefined && isSkuConflict(candidate.cause);
 }
 
-export async function listProducts(organizationId: string) {
-  return db
-    .select({
-      id: products.id,
-      name: products.name,
-      sku: products.sku,
-      description: products.description,
-      categoryId: products.categoryId,
-      sellingPriceMinor: products.sellingPriceMinor,
-      costPriceMinor: products.costPriceMinor,
-      unit: products.unit,
-      onHandQuantity: products.onHandQuantity,
-      reorderLevel: products.reorderLevel,
-      isActive: products.isActive,
-      createdAt: products.createdAt,
-    })
-    .from(products)
-    .where(
-      and(
-        eq(products.organizationId, organizationId),
-        eq(products.isActive, true),
-      ),
-    )
-    .orderBy(asc(products.name), asc(products.id));
-}
-
-export async function createProduct(
+export async function listProducts(
   organizationId: string,
-  actorUserId: string,
-  input: CreateProductInput,
+  query: ListProductsQuery,
 ) {
-  try {
-    return await db.transaction(async (tx) => {
-      if (input.categoryId) {
-        const [category] = await tx
-          .select({ id: categories.id })
-          .from(categories)
-          .where(
-            and(
-              eq(categories.id, input.categoryId),
-              eq(categories.organizationId, organizationId),
-            ),
-          )
-          .limit(1);
-
-        if (!category) {
-          throw new AppError(
-            "The selected category does not exist in this shop.",
-            404,
-          );
-        }
-      }
-
-      const [product] = await tx
-        .insert(products)
-        .values({
-          organizationId,
-          name: input.name,
-          sku: input.sku,
-          description: input.description,
-          categoryId: input.categoryId ?? null,
-          sellingPriceMinor: input.sellingPriceMinor,
-          costPriceMinor: input.costPriceMinor ?? null,
-          unit: input.unit,
-          onHandQuantity: input.openingQuantity,
-          reorderLevel: input.reorderLevel,
-        })
-        .returning({
-          id: products.id,
-          name: products.name,
-          sku: products.sku,
-          description: products.description,
-          categoryId: products.categoryId,
-          sellingPriceMinor: products.sellingPriceMinor,
-          costPriceMinor: products.costPriceMinor,
-          unit: products.unit,
-          onHandQuantity: products.onHandQuantity,
-          reorderLevel: products.reorderLevel,
-          isActive: products.isActive,
-          createdAt: products.createdAt,
-        });
-
-      if (!product) throw new Error("Product insert did not return a row.");
-
-      if (input.openingQuantity > 0) {
-        await tx.insert(stockMovements).values({
-          organizationId,
-          productId: product.id,
-          actorUserId,
-          type: "opening_balance",
-          quantityDelta: input.openingQuantity,
-          quantityAfter: input.openingQuantity,
-          reason: "Opening stock when product was created",
-        });
-      }
-
-      return product;
-    });
-  } catch (error) {
-    if (isSkuConflict(error)) {
-      throw new AppError(
-        "That SKU is already used by another product in this shop.",
-        409,
-      );
-    }
-    throw error;
+  const filters = [
+    eq(products.organizationId, organizationId),
+    eq(products.isActive, true),
+  ];
+  if (query.search) {
+    const term = `%${query.search.replace(/[\\\\%_]/g, "\\\\$&")}%`;
+    filters.push(
+      or(ilike(products.name, term), ilike(products.sku, term))!,
+    );
   }
-}
 
-export async function updateProduct(
-  organizationId: string,
-  productId: string,
-  input: UpdateProductInput,
-) {
-  try {
-    return await db.transaction(async (tx) => {
-      if (input.categoryId) {
-        const [category] = await tx
-          .select({ id: categories.id })
-          .from(categories)
-          .where(
-            and(
-              eq(categories.id, input.categoryId),
-              eq(categories.organizationId, organizationId),
-            ),
-          )
-          .limit(1);
+  const where = and(...filters);
+  const sortColumns = {
+    name: products.name,
+    sku: products.sku,
+    price: products.sellingPriceMinor,
+    stock: products.onHandQuantity,
+    createdAt: products.createdAt,
+  } as const;
+  const sortColumn = sortColumns[query.sortBy];
+  const order = query.sortDirection === "desc"
+    ? [desc(sortColumn), asc(products.id)]
+    : [asc(sortColumn), asc(products.id)];
+  const offset = (query.page - 1) * query.pageSize;
 
-        if (!category) {
-          throw new AppError(
-            "The selected category does not exist in this shop.",
-            404,
-          );
-        }
-      }
+  const [items, totalRows] = await Promise.all([
+    db
+      .select({
+        id: products.id,
+        name: products.name,
+        sku: products.sku,
+        description: products.description,
+        categoryId: products.categoryId,
+        sellingPriceMinor: products.sellingPriceMinor,
+        costPriceMinor: products.costPriceMinor,
+        unit: products.unit,
+        onHandQuantity: products.onHandQuantity,
+        reorderLevel: products.reorderLevel,
+        isActive: products.isActive,
+        createdAt: products.createdAt,
+      })
+      .from(products)
+      .where(where)
+      .orderBy(...order)
+      .limit(query.pageSize)
+      .offset(offset),
+    db.select({ total: count() }).from(products).where(where),
+  ]);
 
-      const [product] = await tx
-        .update(products)
-        .set({ ...input, updatedAt: new Date() })
-        .where(
-          and(
-            eq(products.id, productId),
-            eq(products.organizationId, organizationId),
-            eq(products.isActive, true),
-          ),
-        )
-        .returning({
-          id: products.id,
-          name: products.name,
-          sku: products.sku,
-          description: products.description,
-          categoryId: products.categoryId,
-          sellingPriceMinor: products.sellingPriceMinor,
-          costPriceMinor: products.costPriceMinor,
-          unit: products.unit,
-          onHandQuantity: products.onHandQuantity,
-          reorderLevel: products.reorderLevel,
-          isActive: products.isActive,
-          createdAt: products.createdAt,
-        });
-
-      if (!product) throw new AppError("Product not found.", 404);
-      return product;
-    });
-  } catch (error) {
-    if (isSkuConflict(error)) {
-      throw new AppError(
-        "That SKU is already used by another product in this shop.",
-        409,
-      );
-    }
-    throw error;
-  }
+  const total = totalRows[0]?.total ?? 0;
+  return {
+    products: items,
+    pagination: {
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+      totalPages: Math.ceil(total / query.pageSize),
+    },
+  };
 }
