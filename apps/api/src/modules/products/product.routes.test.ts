@@ -120,10 +120,7 @@ describe("product routes", () => {
     });
     const response = await post("/api/v1/products/product-1/archive");
     expect(response.status).toBe(200);
-    expect(archiveProduct).toHaveBeenCalledWith(
-      "organization-1",
-      "product-1",
-    );
+    expect(archiveProduct).toHaveBeenCalledWith("organization-1", "product-1");
     expect(response.body.product).toEqual({
       id: "product-1",
       isActive: false,
