@@ -130,9 +130,7 @@ describeWithDatabase("Category API integration", () => {
     }
   }, 15000);
 
-  it(
-    "creates, lists, updates, and deletes categories within the selected shop",
-    async () => {
+  it("handles shop-scoped category CRUD and duplicates", async () => {
     const created = await mutation(
       "post",
       "/api/v1/categories",
@@ -220,9 +218,7 @@ describeWithDatabase("Category API integration", () => {
     expect(missing.status).toBe(404);
   });
 
-  it(
-    "allows active staff to read categories but denies category mutations",
-    async () => {
+  it("enforces active-member reads and staff mutation restrictions", async () => {
     const staffList = await shop(organizationAId, staffToken);
     expect(staffList.status).toBe(200);
 
@@ -242,9 +238,7 @@ describeWithDatabase("Category API integration", () => {
     expect(suspendedStaffRead.status).toBe(403);
   });
 
-  it(
-    "supports product category assignment and protects referenced categories",
-    async () => {
+  it("assigns product categories and protects referenced categories", async () => {
     const categoryA = await mutation(
       "post",
       "/api/v1/categories",
