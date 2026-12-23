@@ -4,8 +4,10 @@ import { envSchema } from "./env-schema.js";
 const productionEnvironment = {
   NODE_ENV: "production",
   CLIENT_URL: "https://stockflow.example.com",
-  DATABASE_URL: "postgresql://stockflow:secret@db.example.com:5432/stockflow",
-  SESSION_SECRET: "a-unique-production-session-secret-with-more-than-32-bytes",
+  DATABASE_URL:
+    "postgresql://stockflow:secret@db.example.com:5432/stockflow",
+  SESSION_SECRET:
+    "a-unique-production-session-secret-with-more-than-32-bytes",
 };
 
 describe("production environment validation", () => {
