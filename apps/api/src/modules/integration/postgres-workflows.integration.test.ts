@@ -139,6 +139,75 @@ describeWithDatabase("PostgreSQL workflow integration", () => {\n  const listQue
     expect(await listSales(organizationBId)).toHaveLength(0);
   });
 
+
+  it("searches, sorts, and paginates products within the selected shop", async () => {
+    const prefix = `LIST-${randomUUID().slice(0, 8)}`;
+    await createProduct(organizationAId, userId, {
+      name: `${prefix} Zulu`,
+      sku: `${prefix}-Z`,
+      description: null,
+      sellingPriceMinor: 3000,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 3,
+      reorderLevel: 0,
+    });
+    await createProduct(organizationAId, userId, {
+      name: `${prefix} Alpha`,
+      sku: `${prefix}-A`,
+      description: null,
+      sellingPriceMinor: 1000,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 1,
+      reorderLevel: 0,
+    });
+
+    const firstPage = await listProducts(organizationAId, {
+      page: 1,
+      pageSize: 1,
+      search: prefix,
+      sortBy: "name",
+      sortDirection: "asc",
+    });
+    const secondPage = await listProducts(organizationAId, {
+      page: 2,
+      pageSize: 1,
+      search: prefix,
+      sortBy: "name",
+      sortDirection: "asc",
+    });
+    expect(firstPage.products).toHaveLength(1);
+    expect(firstPage.products[0]?.name).toBe(`${prefix} Alpha`);
+    expect(secondPage.products[0]?.name).toBe(`${prefix} Zulu`);
+    expect(firstPage.pagination).toMatchObject({
+      page: 1,
+      pageSize: 1,
+      total: 2,
+      totalPages: 2,
+    });
+
+    const priceSorted = await listProducts(organizationAId, {
+      page: 1,
+      pageSize: 2,
+      search: prefix,
+      sortBy: "price",
+      sortDirection: "desc",
+    });
+    expect(priceSorted.products.map((product) => product.sellingPriceMinor))
+      .toEqual([3000, 1000]);
+
+    const otherShop = await listProducts(organizationBId, {
+      page: 1,
+      pageSize: 10,
+      search: prefix,
+      sortBy: "name",
+      sortDirection: "asc",
+    });
+    expect(otherShop.products).toHaveLength(0);
+    expect(otherShop.pagination.total).toBe(0);
+  });
+
   it("denies access to a suspended shop while preserving access to another shop", async () => {
     const cookie = `${env.SESSION_COOKIE_NAME}=${sessionToken}`;
 
