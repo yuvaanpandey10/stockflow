@@ -114,15 +114,16 @@ describe("product routes", () => {
   });
 
   it("archives a product within the active shop", async () => {
+    const productId = "00000000-0000-4000-8000-000000000001";
     vi.mocked(archiveProduct).mockResolvedValue({
-      id: "product-1",
+      id: productId,
       isActive: false,
     });
-    const response = await post("/api/v1/products/product-1/archive");
+    const response = await post(`/api/v1/products/${productId}/archive`);
     expect(response.status).toBe(200);
-    expect(archiveProduct).toHaveBeenCalledWith("organization-1", "product-1");
+    expect(archiveProduct).toHaveBeenCalledWith("organization-1", productId);
     expect(response.body.product).toEqual({
-      id: "product-1",
+      id: productId,
       isActive: false,
     });
   });
