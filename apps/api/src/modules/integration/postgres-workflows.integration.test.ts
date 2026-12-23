@@ -131,10 +131,8 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
   });
 
   it("isolates product reads and rejects cross-shop checkout", async () => {
-    const shopAProducts = await listProducts(organizationAId, listQuery)
-      .products;
-    const shopBProducts = await listProducts(organizationBId, listQuery)
-      .products;
+    const shopAProducts = (await listProducts(organizationAId, listQuery)).products;
+    const shopBProducts = (await listProducts(organizationBId, listQuery)).products;
 
     expect(shopAProducts.map((product) => product.id)).toContain(productAId);
     expect(shopBProducts).toHaveLength(0);
