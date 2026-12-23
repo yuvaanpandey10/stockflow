@@ -1,0 +1,49 @@
+import { z } from "zod";
+
+const LOCAL_SESSION_SECRET =
+  "stockflow-local-development-secret-change-before-deploy";
+
+export const envSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(["development", "test", "production"])
+      .default("development"),
+    PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    CLIENT_URL: z.string().url().default("http://localhost:5173"),
+    DATABASE_URL: z.string().url().optional(),
+    SENTRY_DSN: z
+      .string()
+      .url()
+      .refine((value) => value.startsWith("https://"), {
+        message: "SENTRY_DSN must use HTTPS.",
+      })
+      .optional(),
+    SESSION_SECRET: z.string().min(32).default(LOCAL_SESSION_SECRET),
+  })
+  .superRefine((value, context) => {
+    if (value.NODE_ENV !== "production") return;
+
+    if (value.SESSION_SECRET === LOCAL_SESSION_SECRET) {
+      context.addIssue({
+        code: "custom",
+        path: ["SESSION_SECRET"],
+        message: "SESSION_SECRET must be replaced with a unique production secret.",
+      });
+    }
+
+    if (!value.DATABASE_URL) {
+      context.addIssue({
+        code: "custom",
+        path: ["DATABASE_URL"],
+        message: "DATABASE_URL must be configured in production.",
+      });
+    }
+
+    if (!value.CLIENT_URL.startsWith("https://")) {
+      context.addIssue({
+        code: "custom",
+        path: ["CLIENT_URL"],
+        message: "CLIENT_URL must use HTTPS in production.",
+      });
+    }
+  });
