@@ -94,11 +94,15 @@ describe("product routes", () => {
 
   it("allows staff to view products for the active shop", async () => {
     authState.role = "staff";
-    vi.mocked(listProducts).mockResolvedValue({\n      products: [],\n      pagination: { page: 1, pageSize: 20, total: 0, totalPages: 0 },\n    });
+    vi.mocked(listProducts).mockResolvedValue({
+      products: [],
+      pagination: { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+    });
     const response = await request(app).get("/api/v1/products");
     expect(response.status).toBe(200);
-    expect(listProducts).toHaveBeenCalledWith("organization-1");
+    expect(listProducts).toHaveBeenCalledWith("organization-1", { page: 1, pageSize: 20, search: "", sortBy: "name", sortDirection: "asc" });
     expect(response.body.products).toEqual([]);
+    expect(response.body.pagination.total).toBe(0);
   });
 
   it("creates a product for the verified shop and signed-in user", async () => {
