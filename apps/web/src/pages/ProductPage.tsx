@@ -7,11 +7,7 @@ import {
   type FormEvent,
 } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
-import {
-  ProductApiError,
-  productApi,
-  type Product,
-} from "../lib/product-api";
+import { ProductApiError, productApi, type Product } from "../lib/product-api";
 
 function formatMoney(minor: number, currencyCode: string) {
   try {
@@ -39,9 +35,9 @@ function ProductPage() {
   );
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [archivingProductId, setArchivingProductId] = useState<string | null>(
-    null,
-  );
+  const [archivingProductId, setArchivingProductId] = useState<
+    string | null
+  >(null);
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [name, setName] = useState("");
