@@ -85,7 +85,9 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
         await db
           .delete(saleItems)
           .where(eq(saleItems.organizationId, organizationId));
-        await db.delete(sales).where(eq(sales.organizationId, organizationId));
+        await db
+          .delete(sales)
+          .where(eq(sales.organizationId, organizationId));
         await db
           .delete(stockMovements)
           .where(eq(stockMovements.organizationId, organizationId));
