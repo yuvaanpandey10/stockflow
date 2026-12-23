@@ -29,29 +29,6 @@ function isSkuConflict(error: unknown): boolean {
   return candidate.cause !== undefined && isSkuConflict(candidate.cause);
 }
 
-async function assertCategoryInShop(
-  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
-  organizationId: string,
-  categoryId: string | null | undefined,
-) {
-  if (categoryId === undefined || categoryId === null) return;
-
-  const [category] = await tx
-    .select({ id: categories.id })
-    .from(categories)
-    .where(
-      and(
-        eq(categories.id, categoryId),
-        eq(categories.organizationId, organizationId),
-      ),
-    )
-    .limit(1);
-
-  if (!category) {
-    throw new AppError("The selected category does not exist in this shop.", 404);
-  }
-}
-
 export async function listProducts(organizationId: string) {
   return db
     .select({
@@ -85,7 +62,25 @@ export async function createProduct(
 ) {
   try {
     return await db.transaction(async (tx) => {
-      await assertCategoryInShop(tx, organizationId, input.categoryId);
+      if (input.categoryId) {
+        const [category] = await tx
+          .select({ id: categories.id })
+          .from(categories)
+          .where(
+            and(
+              eq(categories.id, input.categoryId),
+              eq(categories.organizationId, organizationId),
+            ),
+          )
+          .limit(1);
+
+        if (!category) {
+          throw new AppError(
+            "The selected category does not exist in this shop.",
+            404,
+          );
+        }
+      }
 
       const [product] = await tx
         .insert(products)
@@ -150,7 +145,25 @@ export async function updateProduct(
 ) {
   try {
     return await db.transaction(async (tx) => {
-      await assertCategoryInShop(tx, organizationId, input.categoryId);
+      if (input.categoryId) {
+        const [category] = await tx
+          .select({ id: categories.id })
+          .from(categories)
+          .where(
+            and(
+              eq(categories.id, input.categoryId),
+              eq(categories.organizationId, organizationId),
+            ),
+          )
+          .limit(1);
+
+        if (!category) {
+          throw new AppError(
+            "The selected category does not exist in this shop.",
+            404,
+          );
+        }
+      }
 
       const [product] = await tx
         .update(products)
