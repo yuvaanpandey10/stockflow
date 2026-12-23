@@ -106,7 +106,7 @@ export type AdjustedProduct = Pick<
 export const productApi = {
   async list(organizationId: string): Promise<Product[]> {
     const result = await request<{ success: boolean; products: Product[] }>(
-      "",
+      "?pageSize=100",
       organizationId,
     );
     return result.products;
