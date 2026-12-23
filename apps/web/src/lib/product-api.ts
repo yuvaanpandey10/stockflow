@@ -104,9 +104,16 @@ export type AdjustedProduct = Pick<
 >;
 
 export const productApi = {
-  async list(organizationId: string): Promise<Product[]> {
+  async list(
+    organizationId: string,
+    options: { search?: string; sortBy?: "name" | "sku" | "price" | "stock" | "createdAt"; sortDirection?: "asc" | "desc" } = {},
+  ): Promise<Product[]> {
+    const params = new URLSearchParams({ page: "1", pageSize: "100" });
+    if (options.search) params.set("search", options.search);
+    if (options.sortBy) params.set("sortBy", options.sortBy);
+    if (options.sortDirection) params.set("sortDirection", options.sortDirection);
     const result = await request<{ success: boolean; products: Product[] }>(
-      "?pageSize=100",
+      `?${params.toString()}`,
       organizationId,
     );
     return result.products;
