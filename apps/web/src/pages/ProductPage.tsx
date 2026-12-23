@@ -30,7 +30,9 @@ function ProductPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState<"name" | "sku" | "price" | "stock" | "createdAt">("name");
+  const [sortBy, setSortBy] = useState<
+    "name" | "sku" | "price" | "stock" | "createdAt"
+  >("name");
   const [stockFilter, setStockFilter] = useState<"all" | "low" | "in-stock">(
     "all",
   );
@@ -56,7 +58,9 @@ function ProductPage() {
     setLoading(true);
     setError(null);
     try {
-      setProducts(await productApi.list(activeOrganization.id, { search, sortBy }));
+      setProducts(
+        await productApi.list(activeOrganization.id, { search, sortBy }),
+      );
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "Unable to load products.",

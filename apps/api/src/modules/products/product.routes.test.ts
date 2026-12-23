@@ -100,11 +100,16 @@ describe("product routes", () => {
     });
     const response = await request(app).get("/api/v1/products");
     expect(response.status).toBe(200);
-    expect(listProducts).toHaveBeenCalledWith("organization-1", { page: 1, pageSize: 20, search: "", sortBy: "name", sortDirection: "asc" });
+    expect(listProducts).toHaveBeenCalledWith("organization-1", {
+      page: 1,
+      pageSize: 20,
+      search: "",
+      sortBy: "name",
+      sortDirection: "asc",
+    });
     expect(response.body.products).toEqual([]);
     expect(response.body.pagination.total).toBe(0);
   });
-
 
   it("validates product listing filters before querying", async () => {
     const response = await request(app).get(

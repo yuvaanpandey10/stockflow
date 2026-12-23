@@ -3,7 +3,11 @@ import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
 import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
 import inventoryRouter from "./inventory.routes.js";
-import { createProductSchema, listProductsQuerySchema, updateProductSchema } from "./product.schemas.js";
+import {
+  createProductSchema,
+  listProductsQuerySchema,
+  updateProductSchema,
+} from "./product.schemas.js";
 import {
   createProduct,
   listProducts,

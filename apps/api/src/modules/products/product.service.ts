@@ -40,9 +40,7 @@ export async function listProducts(
   ];
   if (query.search) {
     const term = `%${query.search.replace(/[\\\\%_]/g, "\\\\$&")}%`;
-    filters.push(
-      or(ilike(products.name, term), ilike(products.sku, term))!,
-    );
+    filters.push(or(ilike(products.name, term), ilike(products.sku, term))!);
   }
 
   const where = and(...filters);
@@ -54,9 +52,10 @@ export async function listProducts(
     createdAt: products.createdAt,
   } as const;
   const sortColumn = sortColumns[query.sortBy];
-  const order = query.sortDirection === "desc"
-    ? [desc(sortColumn), asc(products.id)]
-    : [asc(sortColumn), asc(products.id)];
+  const order =
+    query.sortDirection === "desc"
+      ? [desc(sortColumn), asc(products.id)]
+      : [asc(sortColumn), asc(products.id)];
   const offset = (query.page - 1) * query.pageSize;
 
   const [items, totalRows] = await Promise.all([
