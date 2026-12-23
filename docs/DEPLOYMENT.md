@@ -33,7 +33,7 @@ Create a Pages project named `stockflow` connected to this GitHub repository and
 
 Set these Pages environment variables for production:
 
-- `NODE_VERSION=26.13.0`
+- `NODE_VERSION=26.15.1` (matches the repository's `.node-version`)
 - `PNPM_VERSION=12.30.1`
 - `API_ORIGIN=https://stockflow-api.onrender.com` (use the actual Render service hostname)
 
