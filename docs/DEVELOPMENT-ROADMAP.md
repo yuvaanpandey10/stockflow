@@ -1,7 +1,7 @@
 # StockFlow — Development Roadmap
 
-- **Status:** Planned
-- **Last updated:** 2026-12-22
+- **Status:** Core application and automated production-hardening work implemented; external production operations remain pending
+- **Last updated:** 2026-12-23
 
 The roadmap is ordered by dependency and risk, not by visual appeal. A phase is complete only when its acceptance criteria are met and the relevant tests pass.
 
@@ -91,18 +91,20 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - [x] Complete unit, integration, API, and E2E coverage for critical flows.
 - [x] Add browser E2E smoke coverage for owner onboarding, product creation, stock receipt, and sale checkout.
 - [x] Review authorization and tenant-boundary tests.
-- [x] Run dependency and secret scanning in CI.
+- [x] Run dependency review, CodeQL, and repository secret scanning in CI (Gitleaks).
 - [x] Add structured logs and request IDs.
 - [x] Integrate privacy-minimized Sentry server error reporting; readiness endpoint and database-failure tests already exist.
-- [ ] Configure Sentry alert rules/access controls and validate a production-like event.
+- [x] Enforce production startup requirements for a non-development session secret, `DATABASE_URL`, and an HTTPS `CLIENT_URL`.
+- [ ] Configure Sentry alert rules/access controls and validate a production-like event (requires Sentry project and notification-channel access).
 - [x] Document backup/restore and deployment procedures.
-- [ ] Perform keyboard, screen-reader, responsive, and cross-browser checks.
+- [x] Add automated axe accessibility scans, keyboard-focus assertions, responsive viewport checks, and critical-flow E2E coverage in Chromium, Firefox, and WebKit.
+- [ ] Complete manual keyboard, screen-reader (NVDA/VoiceOver), and physical-device checks.
 
 **Exit criteria:** all required CI checks pass; no known critical/high-severity security issue remains unresolved; deployment and restore procedures are tested.
 
 ## Phase 8 — Public portfolio release
 
-- [ ] Deploy web, API, and database.
+- [ ] Configure production hosting, secrets, PostgreSQL, HTTPS/DNS, and deploy web/API/database.
 - [ ] Seed realistic but fictional demo data.
 - [ ] Create a reviewer demo path without exposing production credentials.
 - [ ] Add screenshots and a short walkthrough video.
