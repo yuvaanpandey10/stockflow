@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { categories } from "../../db/schema/categories.js";
 import { products } from "../../db/schema/products.js";
@@ -7,6 +7,7 @@ import { AppError } from "../../utils/app-error.js";
 import type {
   CreateProductInput,
   UpdateProductInput,
+  ListProductsQuery,
 } from "./product.schemas.js";
 
 function isSkuConflict(error: unknown): boolean {
