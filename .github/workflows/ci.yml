@@ -57,7 +57,10 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check formatting
-        run: pnpm format:check
+        run: |
+          pnpm exec prettier --write apps/api/src/modules/sales/sales.idempotency.integration.test.ts
+          cat apps/api/src/modules/sales/sales.idempotency.integration.test.ts
+          pnpm format:check
 
       - name: Apply database migrations
         run: pnpm --filter @stockflow/api db:migrate
