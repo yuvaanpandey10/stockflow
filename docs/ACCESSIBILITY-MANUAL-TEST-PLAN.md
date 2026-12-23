@@ -6,15 +6,15 @@ This checklist records the human verification that automated axe scans, browser 
 
 Record the application commit, browser/OS versions, assistive technology version, viewport/device, tester, and date. Test the same release candidate that is intended for review.
 
-| Field | Result |
-| --- | --- |
-| Commit SHA | |
-| Preview URL | |
-| Tester and date | |
-| Browser and version | |
-| OS and version | |
-| Screen reader and version (if applicable) | |
-| Device / viewport | |
+| Field                                     | Result |
+| ----------------------------------------- | ------ |
+| Commit SHA                                |        |
+| Preview URL                               |        |
+| Tester and date                           |        |
+| Browser and version                       |        |
+| OS and version                            |        |
+| Screen reader and version (if applicable) |        |
+| Device / viewport                         |        |
 
 ## Keyboard-only checks
 
@@ -57,15 +57,15 @@ Test at minimum one narrow phone viewport, one tablet-sized viewport, and one de
 
 For each applicable workflow, record Pass, Fail, or Blocked and link any issue.
 
-| Workflow | Keyboard | Screen reader | Narrow device | Notes / issue |
-| --- | --- | --- | --- | --- |
-| Register / sign in | | | | |
-| Create shop / select active shop | | | | |
-| View and search products | | | | |
-| Create and edit a product | | | | |
-| Receive / adjust stock | | | | |
-| Complete a sale | | | | |
-| View dashboard and reports | | | | |
+| Workflow                         | Keyboard | Screen reader | Narrow device | Notes / issue |
+| -------------------------------- | -------- | ------------- | ------------- | ------------- |
+| Register / sign in               |          |               |               |               |
+| Create shop / select active shop |          |               |               |               |
+| View and search products         |          |               |               |               |
+| Create and edit a product        |          |               |               |               |
+| Receive / adjust stock           |          |               |               |               |
+| Complete a sale                  |          |               |               |               |
+| View dashboard and reports       |          |               |               |               |
 
 ## Defect recording and exit criteria
 
