@@ -94,7 +94,7 @@ describe("product routes", () => {
 
   it("allows staff to view products for the active shop", async () => {
     authState.role = "staff";
-    vi.mocked(listProducts).mockResolvedValue([]);
+    vi.mocked(listProducts).mockResolvedValue({\n      products: [],\n      pagination: { page: 1, pageSize: 20, total: 0, totalPages: 0 },\n    });
     const response = await request(app).get("/api/v1/products");
     expect(response.status).toBe(200);
     expect(listProducts).toHaveBeenCalledWith("organization-1");
