@@ -141,10 +141,7 @@ export const productApi = {
     await request<{
       success: boolean;
       product: { id: string; isActive: boolean };
-    }>(`/${productId}/archive`,
-      organizationId,
-      { method: "POST" },
-    );
+    }>(`/${productId}/archive`, organizationId, { method: "POST" });
   },
 
   async movements(
