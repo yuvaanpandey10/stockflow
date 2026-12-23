@@ -7,6 +7,7 @@ import { requestContextMiddleware } from "./middleware/request-context.middlewar
 import { requireTrustedOriginForMutations } from "./middleware/trusted-origin.middleware.js";
 import { notFoundHandler } from "./middleware/not-found.middleware.js";
 import authRouter from "./modules/auth/auth.routes.js";
+import categoryRouter from "./modules/categories/category.routes.js";
 import dashboardRouter from "./modules/dashboard/dashboard.routes.js";
 import organizationRouter from "./modules/organizations/organization.routes.js";
 import productRouter from "./modules/products/product.routes.js";
@@ -23,6 +24,7 @@ app.use(express.json({ limit: "1mb" }));
 app.use("/api/health", healthRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/organizations", organizationRouter);
+app.use("/api/v1/categories", categoryRouter);
 app.use("/api/v1/products", productRouter);
 app.use("/api/v1/sales", salesRouter);
 app.use("/api/v1/dashboard", dashboardRouter);

@@ -1,5 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "../../db/client.js";
+import { categories } from "../../db/schema/categories.js";
 import { products } from "../../db/schema/products.js";
 import { stockMovements } from "../../db/schema/stock-movements.js";
 import { AppError } from "../../utils/app-error.js";
@@ -35,6 +36,7 @@ export async function listProducts(organizationId: string) {
       name: products.name,
       sku: products.sku,
       description: products.description,
+      categoryId: products.categoryId,
       sellingPriceMinor: products.sellingPriceMinor,
       costPriceMinor: products.costPriceMinor,
       unit: products.unit,
@@ -60,6 +62,26 @@ export async function createProduct(
 ) {
   try {
     return await db.transaction(async (tx) => {
+      if (input.categoryId) {
+        const [category] = await tx
+          .select({ id: categories.id })
+          .from(categories)
+          .where(
+            and(
+              eq(categories.id, input.categoryId),
+              eq(categories.organizationId, organizationId),
+            ),
+          )
+          .limit(1);
+
+        if (!category) {
+          throw new AppError(
+            "The selected category does not exist in this shop.",
+            404,
+          );
+        }
+      }
+
       const [product] = await tx
         .insert(products)
         .values({
@@ -67,6 +89,7 @@ export async function createProduct(
           name: input.name,
           sku: input.sku,
           description: input.description,
+          categoryId: input.categoryId ?? null,
           sellingPriceMinor: input.sellingPriceMinor,
           costPriceMinor: input.costPriceMinor ?? null,
           unit: input.unit,
@@ -78,6 +101,7 @@ export async function createProduct(
           name: products.name,
           sku: products.sku,
           description: products.description,
+          categoryId: products.categoryId,
           sellingPriceMinor: products.sellingPriceMinor,
           costPriceMinor: products.costPriceMinor,
           unit: products.unit,
@@ -120,32 +144,55 @@ export async function updateProduct(
   input: UpdateProductInput,
 ) {
   try {
-    const [product] = await db
-      .update(products)
-      .set({ ...input, updatedAt: new Date() })
-      .where(
-        and(
-          eq(products.id, productId),
-          eq(products.organizationId, organizationId),
-          eq(products.isActive, true),
-        ),
-      )
-      .returning({
-        id: products.id,
-        name: products.name,
-        sku: products.sku,
-        description: products.description,
-        sellingPriceMinor: products.sellingPriceMinor,
-        costPriceMinor: products.costPriceMinor,
-        unit: products.unit,
-        onHandQuantity: products.onHandQuantity,
-        reorderLevel: products.reorderLevel,
-        isActive: products.isActive,
-        createdAt: products.createdAt,
-      });
+    return await db.transaction(async (tx) => {
+      if (input.categoryId) {
+        const [category] = await tx
+          .select({ id: categories.id })
+          .from(categories)
+          .where(
+            and(
+              eq(categories.id, input.categoryId),
+              eq(categories.organizationId, organizationId),
+            ),
+          )
+          .limit(1);
 
-    if (!product) throw new AppError("Product not found.", 404);
-    return product;
+        if (!category) {
+          throw new AppError(
+            "The selected category does not exist in this shop.",
+            404,
+          );
+        }
+      }
+
+      const [product] = await tx
+        .update(products)
+        .set({ ...input, updatedAt: new Date() })
+        .where(
+          and(
+            eq(products.id, productId),
+            eq(products.organizationId, organizationId),
+            eq(products.isActive, true),
+          ),
+        )
+        .returning({
+          id: products.id,
+          name: products.name,
+          sku: products.sku,
+          description: products.description,
+          categoryId: products.categoryId,
+          sellingPriceMinor: products.sellingPriceMinor,
+          costPriceMinor: products.costPriceMinor,
+          unit: products.unit,
+          onHandQuantity: products.onHandQuantity,
+          reorderLevel: products.reorderLevel,
+          isActive: products.isActive,
+          createdAt: products.createdAt,
+        });
+
+      if (!product) throw new AppError("Product not found.", 404);
+      return product;
+    });
   } catch (error) {
     if (isSkuConflict(error)) {
       throw new AppError(

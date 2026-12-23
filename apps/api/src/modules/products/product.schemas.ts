@@ -12,6 +12,7 @@ export const createProductSchema = z.object({
   name: z.string().trim().min(2).max(180),
   sku: optionalText(80).transform((value) => value?.toUpperCase() ?? null),
   description: optionalText(1000),
+  categoryId: z.string().uuid().nullable().optional(),
   sellingPriceMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
   costPriceMinor: z
     .number()
@@ -42,6 +43,7 @@ export const updateProductSchema = z
       .max(1000)
       .transform((value) => value || null)
       .optional(),
+    categoryId: z.string().uuid().nullable().optional(),
     sellingPriceMinor: z
       .number()
       .int()

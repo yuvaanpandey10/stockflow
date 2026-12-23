@@ -45,7 +45,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 ## Phase 3 — Product catalogue
 
-- [ ] Implement categories.
+- [x] Implement shop-scoped category API and product category assignment.
 - [ ] Implement product create/read/update/archive.
 - [ ] Enforce per-shop SKU uniqueness.
 - [ ] Add server-side pagination, search, and sorting.
