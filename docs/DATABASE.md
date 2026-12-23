@@ -239,7 +239,7 @@ Lock the product row, calculate the resulting balance, reject a negative result,
 
 ### Create sale
 
-In one transaction: lock affected product rows in deterministic ID order; validate active products and available stock; insert the sale and line snapshots; decrement balances; insert sale movements. Any failure rolls back all writes. The current schema and route do not yet implement an idempotency key or replayable response.
+In one transaction: lock affected product rows in deterministic ID order; validate active products and available stock; insert the sale and line snapshots; decrement balances; insert sale movements. Any failure rolls back all writes. The current schema stores a shop-scoped idempotency key and request hash. When a client supplies `Idempotency-Key`, the API returns the original sale for an equivalent retry and rejects reuse of the same key with a different cart. Requests without a key remain non-idempotent; clients should send a unique key for each intended checkout and reuse it only for retries of that checkout.
 
 Sale cancellation and compensating stock movements are future work; there is no cancellation route in the current API.
 
@@ -256,6 +256,6 @@ Integration tests against PostgreSQL must cover tenant-scoped foreign keys, uniq
 - PostgreSQL row-level security as defense in depth.
 - Single-owner enforcement strategy beyond service-level invariant checks.
 - Search-specific indexes after query patterns are measured.
-- Sale idempotency keys and replayable checkout responses.
+- Optional idempotency keys for sale creation are implemented; clients must supply the key to receive retry protection.
 - Sale cancellation and compensating reversal workflows.
 - Activity/audit log table and associated retention policy.

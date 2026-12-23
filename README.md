@@ -4,7 +4,7 @@
 
 StockFlow is a TypeScript full-stack portfolio project built as a modular monolith. It helps shop owners manage products, track stock movements, record sales, and review shop-level performance.
 
-> **Project status:** Core application workflows are implemented and covered by automated API tests and CI. The project is still under active development; it has not been deployed as a public production service.
+> **Project status:** StockFlow is deployed as a public preview at [stockflow-web-a02.pages.dev](https://stockflow-web-a02.pages.dev/), with its API hosted on Render and PostgreSQL on Neon. Core workflows are implemented and covered by automated tests. It is **not yet production-ready**: external monitoring, verified backups/restore, manual accessibility testing, and several planned product capabilities remain outstanding.
 
 ## Features
 
@@ -48,7 +48,7 @@ docs/                  Product, architecture, database, and roadmap documents
 
 ### Prerequisites
 
-- Node.js **26.13.0** or later
+- Node.js **26.15.1** (see `.node-version`)
 - pnpm **12.30.1** or later
 - PostgreSQL running locally, with an empty database named `stockflow`
 
@@ -119,10 +119,10 @@ GitHub Actions runs the formatting check, API test suite, API TypeScript build, 
 
 ## Current limitations
 
-- The application is actively developed and is not yet deployed as a public production service.
+- The application is a public preview, not a production service. Render's free service may sleep after inactivity; the first API request can be delayed while it wakes.
 - Browser-level Playwright coverage exercises owner registration, shop onboarding, product creation, stock receipt, and sale checkout in Chromium, Firefox, and WebKit. Automated axe scans, keyboard-focus assertions, and responsive viewport checks run in CI. Manual screen-reader/device testing and production monitoring configuration remain outstanding.
-- Fine-grained permissions for future operations such as member management, shop settings, and sale cancellation still need policy definition and tests.
-- No open-source license has been selected yet.
+- The API does not yet expose category management, member invitations/management, product archive/delete, sale cancellation, password reset, or email verification. These are explicitly listed in [the API scope and omissions](docs/API.md).
+- No open-source license has been selected; all rights are reserved.
 
 ## Documentation
 
