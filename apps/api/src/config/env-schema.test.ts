@@ -16,7 +16,8 @@ describe("production environment validation", () => {
   it("rejects the local development session secret in production", () => {
     const result = envSchema.safeParse({
       ...productionEnvironment,
-      SESSION_SECRET: "stockflow-local-development-secret-change-before-deploy",
+      SESSION_SECRET:
+        "stockflow-local-development-secret-change-before-deploy",
     });
 
     expect(result.success).toBe(false);
@@ -26,7 +27,8 @@ describe("production environment validation", () => {
   });
 
   it("requires a database URL in production", () => {
-    const { DATABASE_URL: _databaseUrl, ...configuration } = productionEnvironment;
+    const { DATABASE_URL: _databaseUrl, ...configuration } =
+      productionEnvironment;
     const result = envSchema.safeParse(configuration);
 
     expect(result.success).toBe(false);
