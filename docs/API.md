@@ -140,6 +140,7 @@ Create product body:
   "name": "Green Tea",
   "sku": "GT-01",
   "description": "Loose-leaf green tea",
+  "categoryId": "11111111-1111-4111-8111-111111111111",
   "sellingPriceMinor": 12500,
   "costPriceMinor": 7500,
   "unit": "each",
