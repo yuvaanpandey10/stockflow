@@ -105,6 +105,34 @@ describe("product routes", () => {
     expect(response.body.pagination.total).toBe(0);
   });
 
+
+  it("validates product listing filters before querying", async () => {
+    const response = await request(app).get(
+      "/api/v1/products?page=0&pageSize=1000&sortBy=unsafe",
+    );
+    expect(response.status).toBe(400);
+    expect(listProducts).not.toHaveBeenCalled();
+  });
+
+  it("passes validated search, pagination, and sorting to the service", async () => {
+    vi.mocked(listProducts).mockResolvedValue({
+      products: [],
+      pagination: { page: 2, pageSize: 10, total: 0, totalPages: 0 },
+    });
+    const response = await request(app).get(
+      "/api/v1/products?page=2&pageSize=10&search=green%20tea&sortBy=price&sortDirection=desc",
+    );
+    expect(response.status).toBe(200);
+    expect(listProducts).toHaveBeenCalledWith("organization-1", {
+      page: 2,
+      pageSize: 10,
+      search: "green tea",
+      sortBy: "price",
+      sortDirection: "desc",
+    });
+    expect(response.body.pagination.page).toBe(2);
+  });
+
   it("creates a product for the verified shop and signed-in user", async () => {
     vi.mocked(createProduct).mockResolvedValue({
       id: "product-1",
