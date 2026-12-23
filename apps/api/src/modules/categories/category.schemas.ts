@@ -37,7 +37,9 @@ export const updateCategorySchema = z
   })
   .refine(
     (input) => input.name !== undefined || input.description !== undefined,
-    { message: "At least one category field must be provided." },
+    {
+      message: "At least one category field must be provided.",
+    },
   );
 
 export const categoryIdSchema = z.string().uuid();
