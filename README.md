@@ -121,7 +121,7 @@ GitHub Actions runs the formatting check, API test suite, API TypeScript build, 
 
 - The application is a public preview, not a production service. Render's free service may sleep after inactivity; the first API request can be delayed while it wakes.
 - Browser-level Playwright coverage exercises owner registration, shop onboarding, product creation, stock receipt, and sale checkout in Chromium, Firefox, and WebKit. Automated axe scans, keyboard-focus assertions, and responsive viewport checks run in CI. Manual screen-reader/device testing and production monitoring configuration remain outstanding.
-- The API does not yet expose category management, member invitations/management, product archive/delete, sale cancellation, password reset, or email verification. These are explicitly listed in [the API scope and omissions](docs/API.md).
+- The API does not yet expose member invitations/management, product archive/delete, sale cancellation, password reset, or email verification. These are explicitly listed in [the API scope and omissions](docs/API.md).
 - No open-source license has been selected; all rights are reserved.
 
 ## Documentation
