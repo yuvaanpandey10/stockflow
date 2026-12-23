@@ -31,7 +31,10 @@ vi.mock("../organizations/organization-context.middleware.js", () => ({
         .status(403)
         .json({ success: false, message: "Shop access denied." });
     }
-    req.activeOrganization = { id: "organization-1", role: authState.role };
+    req.activeOrganization = {
+      id: "organization-1",
+      role: authState.role,
+    };
     next();
   },
 }));
