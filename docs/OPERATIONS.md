@@ -143,4 +143,31 @@ StockFlow can report unexpected API 5xx failures to a Sentry project when `SENTR
 5. Trigger a synthetic, non-sensitive 5xx in a staging environment and confirm the event arrives. Verify that the event contains only a generic error description, sanitized error type, source basenames/line numbers, environment, and component tag.
 6. Confirm no request URL, query string, body, headers, cookies, IP address, user identity, or original exception message is present. Keep Sentry's server-side data scrubbing enabled as an additional layer.
 
+### Recommended initial alert policy
+
+Create these two project-level alerts for the API project. Treat the thresholds below as conservative starting values for a small deployment; review them against real traffic after launch.
+
+- **New unhandled API error:** when a new issue is first seen in the production environment, notify the on-call operator immediately.
+- **Sustained API error spike:** when more than 5 error events occur in 5 minutes in the production environment, notify the on-call operator. Group repeated events by issue to avoid notification floods.
+
+For both alerts:
+
+- Filter to the production environment and the `stockflow-api` component where the alert type supports those filters. Keep staging events separate so synthetic tests do not page the production operator.
+- Route notifications to a monitored team channel or on-call destination, and add a named owner plus a backup contact. Do not route alerts only to an unattended personal inbox.
+- Use a short evaluation window for new issues and a sustained threshold for spikes. Tune the spike threshold after observing normal traffic; do not silently disable alerts to reduce noise.
+- Grant project access only to operators who need it. Use the least-privilege roles available, require strong account security, and review membership when responsibilities change.
+- Set event retention to the shortest period that still meets incident-response and operational needs and is supported by the Sentry plan. Confirm server-side data scrubbing and avoid enabling request, user, IP, or default PII collection for this integration.
+
+### Alert and event acceptance test
+
+In staging, trigger one controlled synthetic API 5xx using a non-sensitive test operation or a temporary test-only mechanism that is not exposed in production. Do not add a public production crash route. Confirm all of the following:
+
+1. The event appears in the intended Sentry project with the staging environment and `stockflow-api` component.
+2. The new-issue alert fires and reaches the configured notification destination.
+3. Repeated synthetic events exercise the spike rule and generate the expected notification without an uncontrolled alert storm.
+4. The event contains the generic description and sanitized error type only; inspect the event payload and confirm request data, credentials, personal data, IP address, and the original exception message are absent.
+5. The operator acknowledges the notification and can open the issue using their assigned access level.
+
+Record the date, tested environment, alert names and thresholds, notification destination, event/issue reference (not the DSN), recipient acknowledgement, and privacy inspection result in the restricted operations record. Remove any temporary test mechanism immediately after the test. If Sentry access, a staging DSN, or an authorized notification destination is unavailable, leave this acceptance item open rather than marking monitoring as validated.
+
 This integration intentionally avoids sending request/user context and exception messages because those may contain credentials or customer data. The Sentry DSN is an ingest identifier, not a substitute for access controls. A successful code integration does not mean alert routing or production monitoring has been validated.
