@@ -159,14 +159,21 @@ describeWithDatabase("Category API integration", () => {
     expect(renamed.body.category.description).toBe("Coffee, tea, and cocoa");
 
     const duplicate = await mutation("post", "/api/v1/categories", organizationAId)
-      .send({ name: "hot drinks" });
+      .send({ name: "hot beverages" });
     expect(duplicate.status).toBe(409);
+
+    const secondCategory = await mutation(
+      "post",
+      "/api/v1/categories",
+      organizationAId,
+    ).send({ name: "Cold Drinks" });
+    expect(secondCategory.status).toBe(201);
 
     const duplicateRename = await mutation(
       "patch",
       `/api/v1/categories/${categoryId}`,
       organizationAId,
-    ).send({ name: "hot beverages" });
+    ).send({ name: "cold drinks" });
     expect(duplicateRename.status).toBe(409);
 
     const invalid = await mutation("post", "/api/v1/categories", organizationAId)
