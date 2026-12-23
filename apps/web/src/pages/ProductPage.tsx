@@ -35,9 +35,9 @@ function ProductPage() {
   );
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [archivingProductId, setArchivingProductId] = useState<
-    string | null
-  >(null);
+  const [archivingProductId, setArchivingProductId] = useState<string | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [name, setName] = useState("");
