@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const LOCAL_SESSION_SECRET =
+export const LOCAL_SESSION_SECRET =
   "stockflow-local-development-secret-change-before-deploy";
 
 export const envSchema = z
