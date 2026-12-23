@@ -131,8 +131,11 @@ describeWithDatabase("Category API integration", () => {
   }, 15000);
 
   it("creates, lists, updates, and deletes categories within the selected shop", async () => {
-    const created = await mutation("post", "/api/v1/categories", organizationAId)
-      .send({ name: "  Hot   Drinks ", description: "Tea and coffee" });
+    const created = await mutation(
+      "post",
+      "/api/v1/categories",
+      organizationAId,
+    ).send({ name: "  Hot   Drinks ", description: "Tea and coffee" });
 
     expect(created.status).toBe(201);
     expect(created.body.category).toMatchObject({
@@ -256,10 +259,10 @@ describeWithDatabase("Category API integration", () => {
       "/api/v1/products",
       organizationAId,
     ).send({
-        name: "Invalid Category ID Product",
-        sellingPriceMinor: 1000,
-        categoryId: "not-a-uuid",
-      });
+      name: "Invalid Category ID Product",
+      sellingPriceMinor: 1000,
+      categoryId: "not-a-uuid",
+    });
     expect(invalidCategoryId.status).toBe(400);
 
     const crossShopProduct = await mutation(
@@ -267,10 +270,10 @@ describeWithDatabase("Category API integration", () => {
       "/api/v1/products",
       organizationAId,
     ).send({
-        name: "Cross-Shop Category Product",
-        sellingPriceMinor: 1000,
-        categoryId: categoryBId,
-      });
+      name: "Cross-Shop Category Product",
+      sellingPriceMinor: 1000,
+      categoryId: categoryBId,
+    });
     expect(crossShopProduct.status).toBe(404);
 
     const createdProduct = await mutation(
@@ -278,10 +281,10 @@ describeWithDatabase("Category API integration", () => {
       "/api/v1/products",
       organizationAId,
     ).send({
-        name: "Category Assigned Product",
-        sellingPriceMinor: 1000,
-        categoryId: categoryAId,
-      });
+      name: "Category Assigned Product",
+      sellingPriceMinor: 1000,
+      categoryId: categoryAId,
+    });
     expect(createdProduct.status).toBe(201);
     const productId = createdProduct.body.product.id as string;
     expect(createdProduct.body.product.categoryId).toBe(categoryAId);
