@@ -218,7 +218,7 @@ describeWithDatabase("Category API integration", () => {
     expect(missing.status).toBe(404);
   });
 
-  it("enforces active-member reads and staff mutation restrictions", async () => {
+  it("checks member reads and staff mutation rights", async () => {
     const staffList = await shop(organizationAId, staffToken);
     expect(staffList.status).toBe(200);
 
@@ -238,7 +238,7 @@ describeWithDatabase("Category API integration", () => {
     expect(suspendedStaffRead.status).toBe(403);
   });
 
-  it("assigns product categories and protects referenced categories", async () => {
+  it("assigns product categories and protects them", async () => {
     const categoryA = await mutation(
       "post",
       "/api/v1/categories",
