@@ -105,67 +105,58 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     }
   }, 15000);
 
-  it(
-    "scopes an idempotency key to its shop and replays each shop independently",
-    async () => {
-      const key = `shared-checkout-${randomUUID()}`;
-      const inputA = { items: [{ productId: productAId, quantity: 2 }] };
-      const inputB = { items: [{ productId: productBId, quantity: 2 }] };
+  it("scopes an idempotency key to its shop and replays each shop independently", async () => {
+    const key = `shared-checkout-${randomUUID()}`;
+    const inputA = { items: [{ productId: productAId, quantity: 2 }] };
+    const inputB = { items: [{ productId: productBId, quantity: 2 }] };
 
-      const firstA = await createSale(organizationAId, userId, inputA, key);
-      const replayA = await createSale(organizationAId, userId, inputA, key);
-      const firstB = await createSale(organizationBId, userId, inputB, key);
-      const replayB = await createSale(organizationBId, userId, inputB, key);
+    const firstA = await createSale(organizationAId, userId, inputA, key);
+    const replayA = await createSale(organizationAId, userId, inputA, key);
+    const firstB = await createSale(organizationBId, userId, inputB, key);
+    const replayB = await createSale(organizationBId, userId, inputB, key);
 
-      if (!firstA || !replayA || !firstB || !replayB) {
-        throw new Error("Idempotency scope fixtures were not created.");
-      }
+    if (!firstA || !replayA || !firstB || !replayB) {
+      throw new Error("Idempotency scope fixtures were not created.");
+    }
 
-      expect(replayA.id).toBe(firstA.id);
-      expect(replayB.id).toBe(firstB.id);
-      expect(firstA.id).not.toBe(firstB.id);
-      expect(firstA.currencyCode).toBe("NPR");
-      expect(firstB.currencyCode).toBe("USD");
+    expect(replayA.id).toBe(firstA.id);
+    expect(replayB.id).toBe(firstB.id);
+    expect(firstA.id).not.toBe(firstB.id);
+    expect(firstA.currencyCode).toBe("NPR");
+    expect(firstB.currencyCode).toBe("USD");
 
-      const productA = (await listProducts(organizationAId)).find(
-        (product) => product.id === productAId,
-      );
-      const productB = (await listProducts(organizationBId)).find(
-        (product) => product.id === productBId,
-      );
-      expect(productA?.onHandQuantity).toBe(3);
-      expect(productB?.onHandQuantity).toBe(3);
+    const productA = (await listProducts(organizationAId)).find(
+      (product) => product.id === productAId,
+    );
+    const productB = (await listProducts(organizationBId)).find(
+      (product) => product.id === productBId,
+    );
+    expect(productA?.onHandQuantity).toBe(3);
+    expect(productB?.onHandQuantity).toBe(3);
 
-      const movementsA = await listProductMovements(
+    const movementsA = await listProductMovements(organizationAId, productAId);
+    const movementsB = await listProductMovements(organizationBId, productBId);
+    const saleMovementsA = movementsA.filter(
+      (movement) => movement.type === "sale",
+    );
+    const saleMovementsB = movementsB.filter(
+      (movement) => movement.type === "sale",
+    );
+    expect(saleMovementsA).toHaveLength(1);
+    expect(saleMovementsB).toHaveLength(1);
+
+    await expect(
+      createSale(
         organizationAId,
-        productAId,
-      );
-      const movementsB = await listProductMovements(
-        organizationBId,
-        productBId,
-      );
-      const saleMovementsA = movementsA.filter(
-        (movement) => movement.type === "sale",
-      );
-      const saleMovementsB = movementsB.filter(
-        (movement) => movement.type === "sale",
-      );
-      expect(saleMovementsA).toHaveLength(1);
-      expect(saleMovementsB).toHaveLength(1);
+        userId,
+        { items: [{ productId: productAId, quantity: 1 }] },
+        key,
+      ),
+    ).rejects.toMatchObject({ statusCode: 409 });
 
-      await expect(
-        createSale(
-          organizationAId,
-          userId,
-          { items: [{ productId: productAId, quantity: 1 }] },
-          key,
-        ),
-      ).rejects.toMatchObject({ statusCode: 409 });
-
-      const unchangedA = (await listProducts(organizationAId)).find(
-        (product) => product.id === productAId,
-      );
-      expect(unchangedA?.onHandQuantity).toBe(3);
-    },
-  );
+    const unchangedA = (await listProducts(organizationAId)).find(
+      (product) => product.id === productAId,
+    );
+    expect(unchangedA?.onHandQuantity).toBe(3);
+  });
 });
