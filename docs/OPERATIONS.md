@@ -148,10 +148,8 @@ StockFlow can report unexpected API 5xx failures to a Sentry project when `SENTR
 
 Create these two project-level alerts for the API project. Treat the thresholds below as conservative starting values for a small deployment; review them against real traffic after launch.
 
-| Alert | Trigger | Action |
-| --- | --- | --- |
-| New unhandled API error | A new issue is first seen in the production environment | Notify the on-call operator immediately. |
-| Sustained API error spike | More than 5 error events in 5 minutes in the production environment | Notify the on-call operator; group repeated events by issue to avoid notification floods. |
+- **New unhandled API error:** when a new issue is first seen in the production environment, notify the on-call operator immediately.
+- **Sustained API error spike:** when more than 5 error events occur in 5 minutes in the production environment, notify the on-call operator. Group repeated events by issue to avoid notification floods.
 
 For both alerts:
 
