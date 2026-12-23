@@ -47,45 +47,6 @@ const isCategoryInUse = (error: unknown) =>
         candidate.constraint === "products_organization_category_fk"),
   );
 
-async function lockCategoryName(
-  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
-  organizationId: string,
-  name: string,
-) {
-  const lockKey = `${organizationId}:${name.toLocaleLowerCase("en-US")}`;
-  await tx.execute(
-    sql`select pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`,
-  );
-}
-
-async function ensureNameAvailable(
-  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
-  organizationId: string,
-  name: string,
-  excludeCategoryId?: string,
-) {
-  const conditions = [
-    eq(categories.organizationId, organizationId),
-    sql`lower(${categories.name}) = lower(${name})`,
-  ];
-  if (excludeCategoryId) {
-    conditions.push(sql`${categories.id} <> ${excludeCategoryId}` as never);
-  }
-
-  const [existing] = await tx
-    .select({ id: categories.id })
-    .from(categories)
-    .where(and(...conditions))
-    .limit(1);
-
-  if (existing) {
-    throw new AppError(
-      "A category with this name already exists in this shop.",
-      409,
-    );
-  }
-}
-
 export async function listCategories(organizationId: string) {
   return db
     .select({
@@ -106,15 +67,35 @@ export async function createCategory(
 ) {
   try {
     return await db.transaction(async (tx) => {
-      await lockCategoryName(tx, organizationId, input.name);
-      await ensureNameAvailable(tx, organizationId, input.name);
+      const lockKey = `${organizationId}:${input.name.toLocaleLowerCase("en-US")}`;
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`,
+      );
+
+      const [existing] = await tx
+        .select({ id: categories.id })
+        .from(categories)
+        .where(
+          and(
+            eq(categories.organizationId, organizationId),
+            sql`lower(${categories.name}) = lower(${input.name})`,
+          ),
+        )
+        .limit(1);
+
+      if (existing) {
+        throw new AppError(
+          "A category with this name already exists in this shop.",
+          409,
+        );
+      }
 
       const [category] = await tx
         .insert(categories)
         .values({
           organizationId,
           name: input.name,
-          description: input.description ?? null,
+          description: input.description,
         })
         .returning({
           id: categories.id,
@@ -146,13 +127,29 @@ export async function updateCategory(
   try {
     return await db.transaction(async (tx) => {
       if (input.name !== undefined) {
-        await lockCategoryName(tx, organizationId, input.name);
-        await ensureNameAvailable(
-          tx,
-          organizationId,
-          input.name,
-          categoryId,
+        const lockKey = `${organizationId}:${input.name.toLocaleLowerCase("en-US")}`;
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`,
         );
+
+        const [existing] = await tx
+          .select({ id: categories.id })
+          .from(categories)
+          .where(
+            and(
+              eq(categories.organizationId, organizationId),
+              sql`lower(${categories.name}) = lower(${input.name})`,
+              sql`${categories.id} <> ${categoryId}`,
+            ),
+          )
+          .limit(1);
+
+        if (existing) {
+          throw new AppError(
+            "A category with this name already exists in this shop.",
+            409,
+          );
+        }
       }
 
       const [category] = await tx
