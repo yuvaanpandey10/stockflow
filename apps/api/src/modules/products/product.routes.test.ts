@@ -43,7 +43,11 @@ vi.mock("./product.service.js", () => ({
 }));
 
 import app from "../../app.js";
-import { archiveProduct, createProduct, listProducts } from "./product.service.js";
+import {
+  archiveProduct,
+  createProduct,
+  listProducts,
+} from "./product.service.js";
 
 const post = (path: string) =>
   request(app).post(path).set("Origin", "http://localhost:5173");
@@ -116,7 +120,10 @@ describe("product routes", () => {
     });
     const response = await post("/api/v1/products/product-1/archive");
     expect(response.status).toBe(200);
-    expect(archiveProduct).toHaveBeenCalledWith("organization-1", "product-1");
+    expect(archiveProduct).toHaveBeenCalledWith(
+      "organization-1",
+      "product-1",
+    );
     expect(response.body.product).toEqual({
       id: "product-1",
       isActive: false,
