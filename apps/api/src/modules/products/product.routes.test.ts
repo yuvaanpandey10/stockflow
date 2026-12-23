@@ -43,7 +43,11 @@ vi.mock("./product.service.js", () => ({
 }));
 
 import app from "../../app.js";
-import { archiveProduct, createProduct, listProducts } from "./product.service.js";
+import {
+  archiveProduct,
+  createProduct,
+  listProducts,
+} from "./product.service.js";
 
 const post = (path: string) =>
   request(app).post(path).set("Origin", "http://localhost:5173");
