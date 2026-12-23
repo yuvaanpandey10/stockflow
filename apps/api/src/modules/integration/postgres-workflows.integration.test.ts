@@ -992,16 +992,16 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       openingQuantity: 4,
       reorderLevel: 0,
     });
-    await db
-      .update(products)
-      .set({ isActive: false })
-      .where(eq(products.id, product.id));
-
     const salesBefore = await listSales(organizationAId);
     const movementsBefore = await listProductMovements(
       organizationAId,
       product.id,
     );
+
+    await db
+      .update(products)
+      .set({ isActive: false })
+      .where(eq(products.id, product.id));
 
     await expect(
       createSale(organizationAId, userId, {
