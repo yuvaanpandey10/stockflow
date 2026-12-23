@@ -79,7 +79,7 @@ function DashboardLayout() {
         </div>
 
         <div className="px-5 pt-7">
-          <p className="px-3 text-xs font-semibold tracking-[0.16em] text-slate-400 uppercase">
+          <p className="px-3 text-xs font-semibold tracking-[0.16em] text-slate-600 uppercase">
             Workspace
           </p>
           <nav aria-label="Main navigation" className="mt-3 space-y-1">
@@ -173,7 +173,7 @@ function DashboardLayout() {
               <span className="font-semibold tracking-tight">StockFlow</span>
             </div>
             <div className="hidden min-w-0 lg:block">
-              <p className="text-xs font-medium text-slate-400">
+              <p className="text-xs font-medium text-slate-600">
                 YOUR WORKSPACE
               </p>
               <p className="mt-1 text-sm font-semibold text-slate-800">
@@ -199,7 +199,7 @@ function DashboardLayout() {
                 </label>
               )}
               {organizationsLoading && (
-                <span className="hidden text-xs text-slate-400 md:inline">
+                <span className="hidden text-xs text-slate-600 md:inline">
                   Loading shops…
                 </span>
               )}
@@ -283,7 +283,7 @@ function DashboardLayout() {
           )}
         </main>
 
-        <footer className="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-400 sm:px-8">
+        <footer className="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-600 sm:px-8">
           StockFlow · Inventory, in control
         </footer>
       </div>
