@@ -89,7 +89,9 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
         await db
           .delete(stockMovements)
           .where(eq(stockMovements.organizationId, organizationId));
-        await db.delete(products).where(eq(products.organizationId, organizationId));
+        await db
+          .delete(products)
+          .where(eq(products.organizationId, organizationId));
         await db
           .delete(memberships)
           .where(eq(memberships.organizationId, organizationId));
@@ -134,8 +136,14 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
       expect(productA?.onHandQuantity).toBe(3);
       expect(productB?.onHandQuantity).toBe(3);
 
-      const movementsA = await listProductMovements(organizationAId, productAId);
-      const movementsB = await listProductMovements(organizationBId, productBId);
+      const movementsA = await listProductMovements(
+        organizationAId,
+        productAId,
+      );
+      const movementsB = await listProductMovements(
+        organizationBId,
+        productBId,
+      );
       expect(
         movementsA.filter((movement) => movement.type === "sale"),
       ).toHaveLength(1);
