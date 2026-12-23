@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { envSchema } from "./env-schema.js";
+import { envSchema, LOCAL_SESSION_SECRET } from "./env-schema.js";
 
 const productionEnvironment = {
   NODE_ENV: "production",
@@ -16,7 +16,7 @@ describe("production environment validation", () => {
   it("rejects the local development session secret in production", () => {
     const result = envSchema.safeParse({
       ...productionEnvironment,
-      SESSION_SECRET: "stockflow-local-development-secret-change-before-deploy",
+      SESSION_SECRET: LOCAL_SESSION_SECRET,
     });
 
     expect(result.success).toBe(false);
