@@ -37,7 +37,8 @@ describeWithDatabase("Category API integration", () => {
     organizationId: string,
     token = ownerToken,
   ) =>
-    request(app)[method](path)
+    request(app)
+      [method](path)
       .set("Cookie", cookie(token))
       .set("X-Organization-Id", organizationId)
       .set("Origin", env.CLIENT_URL);
