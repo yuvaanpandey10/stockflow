@@ -236,7 +236,10 @@ export default function SalesPage() {
           )}
         </div>
 
-        <section aria-label="Current sale" className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <section
+          aria-label="Current sale"
+          className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        >
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-slate-950">Current sale</h2>
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
