@@ -79,7 +79,7 @@ function DashboardLayout() {
         </div>
 
         <div className="px-5 pt-7">
-          <p className="px-3 text-xs font-semibold tracking-[0.16em] text-slate-400 uppercase">
+          <p className="px-3 text-xs font-semibold tracking-[0.16em] text-slate-600 uppercase">
             Workspace
           </p>
           <nav aria-label="Main navigation" className="mt-3 space-y-1">
@@ -165,7 +165,7 @@ function DashboardLayout() {
 
       <div className="flex min-h-screen flex-col lg:pl-64">
         <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+          <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:flex-nowrap sm:gap-4 sm:px-8 sm:py-0">
             <div className="flex items-center gap-3 lg:hidden">
               <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
                 S
@@ -173,20 +173,20 @@ function DashboardLayout() {
               <span className="font-semibold tracking-tight">StockFlow</span>
             </div>
             <div className="hidden min-w-0 lg:block">
-              <p className="text-xs font-medium text-slate-400">
+              <p className="text-xs font-medium text-slate-600">
                 YOUR WORKSPACE
               </p>
               <p className="mt-1 text-sm font-semibold text-slate-800">
                 {pageTitle}
               </p>
             </div>
-            <div className="flex min-w-0 items-center gap-3">
+            <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:flex-nowrap sm:gap-3">
               {organizations.length > 0 && (
                 <label className="flex min-w-0 items-center gap-2 text-xs font-medium text-slate-500">
                   <span className="hidden sm:inline">Shop</span>
                   <select
                     aria-label="Active shop"
-                    className="min-h-9 max-w-40 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/20"
+                    className="min-h-9 min-w-0 max-w-32 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/20 sm:max-w-40"
                     onChange={(event) => selectOrganization(event.target.value)}
                     value={activeOrganization?.id ?? ""}
                   >
@@ -199,7 +199,7 @@ function DashboardLayout() {
                 </label>
               )}
               {organizationsLoading && (
-                <span className="hidden text-xs text-slate-400 md:inline">
+                <span className="hidden text-xs text-slate-600 md:inline">
                   Loading shops…
                 </span>
               )}
@@ -283,7 +283,7 @@ function DashboardLayout() {
           )}
         </main>
 
-        <footer className="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-400 sm:px-8">
+        <footer className="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-600 sm:px-8">
           StockFlow · Inventory, in control
         </footer>
       </div>

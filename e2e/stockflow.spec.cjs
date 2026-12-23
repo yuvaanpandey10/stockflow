@@ -1,6 +1,22 @@
 const { expect, test } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 
+async function expectAccessiblePage(page, name) {
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations, `Accessibility violations on ${name}`).toEqual([]);
+}
+
+async function expectNoHorizontalOverflow(page, viewportWidth) {
+  const dimensions = await page.evaluate(() => ({
+    documentWidth: document.documentElement.scrollWidth,
+    viewportWidth: document.documentElement.clientWidth,
+  }));
+  expect(
+    dimensions.documentWidth,
+    `Horizontal overflow at ${viewportWidth}px viewport: ${JSON.stringify(dimensions)}`,
+  ).toBeLessThanOrEqual(dimensions.viewportWidth);
+}
+
 test("an owner can onboard, create a product, receive stock, and complete a sale", async ({
   page,
 }) => {
@@ -34,6 +50,11 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByLabel("Timezone").fill("Asia/Kathmandu");
   await page.getByRole("button", { name: "Create shop" }).click();
   await expect(page.getByRole("link", { name: "Products" })).toBeVisible();
+  await expectAccessiblePage(page, "business overview");
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expectNoHorizontalOverflow(page, width);
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileNavigation = page.getByRole("navigation", {
     name: "Mobile navigation",
@@ -60,6 +81,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();
   await expect(productsLink).toHaveAttribute("aria-current", "page");
+  await expectAccessiblePage(page, "products");
   await page.getByLabel("Product name").fill(productName);
   await page.getByLabel(/SKU/).fill(sku);
   await page.getByLabel("Unit").fill("each");
@@ -75,6 +97,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
 
   await page.getByRole("link", { name: "Inventory" }).click();
   await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
+  await expectAccessiblePage(page, "inventory");
   await page.getByRole("button", { name: new RegExp(productName) }).click();
   await page.getByLabel(/Quantity change/).fill("5");
   await page.getByLabel("Reason").fill("E2E stock receipt");
@@ -86,6 +109,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(
     page.getByRole("heading", { name: "Sales & checkout" }),
   ).toBeVisible();
+  await expectAccessiblePage(page, "sales and checkout");
   const productCard = page.locator("article").filter({ hasText: productName });
   await expect(productCard).toBeVisible();
   await productCard.getByRole("button", { name: "Add" }).click();

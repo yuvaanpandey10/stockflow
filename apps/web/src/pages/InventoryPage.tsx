@@ -222,7 +222,7 @@ function InventoryPage() {
                     <span className="block text-sm font-semibold text-slate-900">
                       {product.name}
                     </span>
-                    <span className="mt-0.5 block text-xs text-slate-500">
+                    <span className="mt-0.5 block text-xs text-slate-700">
                       {product.sku ?? "No SKU"}
                     </span>
                   </span>
@@ -230,7 +230,7 @@ function InventoryPage() {
                     <span className="block text-sm font-semibold tabular-nums text-slate-900">
                       {product.onHandQuantity}
                     </span>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-slate-700">
                       {product.unit} in stock
                     </span>
                   </span>
@@ -325,7 +325,12 @@ function InventoryPage() {
             No stock movements recorded yet.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div
+            aria-label={`Stock movement history for ${selected.name}`}
+            className="overflow-x-auto"
+            role="region"
+            tabIndex={0}
+          >
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>

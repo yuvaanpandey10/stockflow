@@ -226,7 +226,7 @@ export default function SalesPage() {
                     type="button"
                     disabled={product.onHandQuantity < 1}
                     onClick={() => add(product)}
-                    className="min-h-9 shrink-0 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                    className="min-h-9 shrink-0 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600"
                   >
                     Add
                   </button>
@@ -236,7 +236,10 @@ export default function SalesPage() {
           )}
         </div>
 
-        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <section
+          aria-label="Current sale"
+          className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        >
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-slate-950">Current sale</h2>
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
@@ -315,15 +318,15 @@ export default function SalesPage() {
               type="button"
               onClick={() => void checkout()}
               disabled={checkingOut || cartLines.length === 0 || !totalIsSafe}
-              className="mt-4 min-h-12 w-full rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+              className="mt-4 min-h-12 w-full rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600"
             >
               {checkingOut ? "Processing sale…" : "Complete sale"}
             </button>
-            <p className="mt-2 text-center text-xs text-slate-400">
+            <p className="mt-2 text-center text-xs text-slate-600">
               Prices and stock are verified again on the server.
             </p>
           </div>
-        </aside>
+        </section>
       </section>
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -338,7 +341,12 @@ export default function SalesPage() {
             {loading ? "Loading sales…" : "No sales recorded yet."}
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div
+            aria-label="Recent sales history"
+            className="overflow-x-auto"
+            role="region"
+            tabIndex={0}
+          >
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>

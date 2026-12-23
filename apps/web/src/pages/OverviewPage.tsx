@@ -168,7 +168,7 @@ function OverviewPage() {
             <p className="mt-5 text-3xl font-semibold tracking-tight text-slate-950">
               {loading && !data ? "…" : item.value}
             </p>
-            <p className="mt-2 text-xs leading-5 text-slate-400">
+            <p className="mt-2 text-xs leading-5 text-slate-600">
               {item.href ? (
                 <Link
                   className="text-indigo-700 hover:underline"
@@ -330,7 +330,7 @@ function OverviewPage() {
                       <p className="truncate text-sm font-medium text-slate-800">
                         {product.name}
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-slate-600">
                         {product.sku ?? "No SKU"}
                       </p>
                     </div>
@@ -437,7 +437,7 @@ function OverviewPage() {
                     <p className="truncate text-sm font-medium text-slate-800">
                       {sale.createdByFirstName} {sale.createdByLastName}
                     </p>
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-slate-600">
                       {new Date(sale.createdAt).toLocaleString()}
                     </p>
                   </div>
@@ -451,7 +451,7 @@ function OverviewPage() {
         </article>
       </section>
 
-      <p className="text-center text-xs text-slate-400">
+      <p className="text-center text-xs text-slate-600">
         All figures are scoped to the selected shop. Sales totals reflect
         completed checkouts only.
       </p>

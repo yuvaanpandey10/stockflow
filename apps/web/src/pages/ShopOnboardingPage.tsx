@@ -61,7 +61,7 @@ function ShopOnboardingPage() {
   }
 
   const inputClass =
-    "mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
+    "mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
 
   function fieldError(field: string) {
     const message = fieldErrors[field]?.[0];
@@ -138,7 +138,7 @@ function ShopOnboardingPage() {
                 Shop URL
               </label>
               <div className="mt-2 flex min-h-12 items-center overflow-hidden rounded-xl border border-slate-200 bg-white focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10">
-                <span className="whitespace-nowrap pl-4 text-sm text-slate-400">
+                <span className="whitespace-nowrap pl-4 text-sm text-slate-600">
                   stockflow.app/
                 </span>
                 <input
@@ -157,7 +157,7 @@ function ShopOnboardingPage() {
                   value={slug}
                 />
               </div>
-              <p className="mt-1.5 text-xs text-slate-400">
+              <p className="mt-1.5 text-xs text-slate-600">
                 Lowercase letters, numbers, and hyphens. This must be unique.
               </p>
               {fieldError("slug")}
@@ -184,7 +184,7 @@ function ShopOnboardingPage() {
                   required
                   value={currencyCode}
                 />
-                <p className="mt-1.5 text-xs text-slate-400">
+                <p className="mt-1.5 text-xs text-slate-600">
                   Three-letter currency code, such as USD or NPR.
                 </p>
                 {fieldError("currencyCode")}
@@ -206,7 +206,7 @@ function ShopOnboardingPage() {
                   required
                   value={timezone}
                 />
-                <p className="mt-1.5 text-xs text-slate-400">
+                <p className="mt-1.5 text-xs text-slate-600">
                   Your browser’s timezone is prefilled.
                 </p>
                 {fieldError("timezone")}
@@ -223,7 +223,7 @@ function ShopOnboardingPage() {
           </form>
         </section>
 
-        <p className="mt-6 text-center text-xs leading-5 text-slate-400">
+        <p className="mt-6 text-center text-xs leading-5 text-slate-600">
           Your shop and owner access are created together securely.
         </p>
       </div>

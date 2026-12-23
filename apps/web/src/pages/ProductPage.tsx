@@ -185,7 +185,7 @@ function ProductPage() {
   }, [products, search, stockFilter]);
 
   const inputClass =
-    "mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
+    "mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
 
   return (
     <div className="space-y-8">
@@ -245,7 +245,7 @@ function ProductPage() {
               />
             </label>
             <label className="text-sm font-medium text-slate-700">
-              SKU <span className="font-normal text-slate-400">(optional)</span>
+              SKU <span className="font-normal text-slate-600">(optional)</span>
               <input
                 className={inputClass}
                 maxLength={80}
@@ -457,7 +457,7 @@ function ProductPage() {
                         <p className="font-semibold text-slate-900">
                           {product.name}
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-400">
+                        <p className="mt-0.5 text-xs text-slate-600">
                           per {product.unit}
                         </p>
                       </td>

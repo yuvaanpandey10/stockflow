@@ -6,7 +6,7 @@ import { ApiError } from "../lib/auth-api";
 type AuthMode = "login" | "register";
 
 const inputClass =
-  "mt-2 block min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
+  "mt-2 block min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
 
 function BrandMark() {
   return (
@@ -236,7 +236,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 </span>
               )}
               {isRegister && (
-                <span className="mt-2 block text-xs text-slate-400">
+                <span className="mt-2 block text-xs text-slate-600">
                   Use at least 12 characters.
                 </span>
               )}
@@ -268,7 +268,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             </Link>
           </p>
 
-          <p className="mt-12 text-center text-xs leading-5 text-slate-400">
+          <p className="mt-12 text-center text-xs leading-5 text-slate-600">
             By continuing, you agree to use StockFlow responsibly and keep your
             account credentials secure.
           </p>
