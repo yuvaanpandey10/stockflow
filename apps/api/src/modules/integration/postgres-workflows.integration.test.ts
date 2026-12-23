@@ -980,4 +980,78 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     );
     expect(afterConflict.sku).not.toBe(conflictingSku);
   });
+
+  it("rejects checkout of an archived product without writing a sale", async () => {
+    const product = await createProduct(organizationAId, userId, {
+      name: "Archived Checkout Product",
+      sku: `ARCHIVED-${randomUUID().slice(0, 8)}`,
+      description: null,
+      sellingPriceMinor: 1200,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 4,
+      reorderLevel: 0,
+    });
+    await db
+      .update(products)
+      .set({ isActive: false })
+      .where(eq(products.id, product.id));
+
+    const salesBefore = await listSales(organizationAId);
+    const movementsBefore = await listProductMovements(
+      organizationAId,
+      product.id,
+    );
+
+    await expect(
+      createSale(organizationAId, userId, {
+        items: [{ productId: product.id, quantity: 1 }],
+      }),
+    ).rejects.toMatchObject({ statusCode: 409 });
+
+    expect(await listSales(organizationAId)).toHaveLength(salesBefore.length);
+    expect(await listProductMovements(organizationAId, product.id)).toHaveLength(
+      movementsBefore.length,
+    );
+    const [archivedProduct] = await db
+      .select({ onHandQuantity: products.onHandQuantity })
+      .from(products)
+      .where(eq(products.id, product.id));
+    expect(archivedProduct?.onHandQuantity).toBe(4);
+  });
+
+  it("rejects unsafe monetary line totals and rolls back checkout writes", async () => {
+    const product = await createProduct(organizationAId, userId, {
+      name: "Maximum Price Checkout Product",
+      sku: `MAX-PRICE-${randomUUID().slice(0, 8)}`,
+      description: null,
+      sellingPriceMinor: Number.MAX_SAFE_INTEGER,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 3,
+      reorderLevel: 0,
+    });
+    const salesBefore = await listSales(organizationAId);
+    const movementsBefore = await listProductMovements(
+      organizationAId,
+      product.id,
+    );
+
+    await expect(
+      createSale(organizationAId, userId, {
+        items: [{ productId: product.id, quantity: 2 }],
+      }),
+    ).rejects.toMatchObject({ statusCode: 400 });
+
+    expect(await listSales(organizationAId)).toHaveLength(salesBefore.length);
+    expect(await listProductMovements(organizationAId, product.id)).toHaveLength(
+      movementsBefore.length,
+    );
+    const [unchangedProduct] = await db
+      .select({ onHandQuantity: products.onHandQuantity })
+      .from(products)
+      .where(eq(products.id, product.id));
+    expect(unchangedProduct?.onHandQuantity).toBe(3);
+  });
+
 });
