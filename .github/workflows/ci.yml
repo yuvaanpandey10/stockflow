@@ -1,5 +1,10 @@
 name: StockFlow CI
 
+# Pull-request code is untrusted; CI only needs read access to repository content and PR metadata.
+permissions:
+  contents: read
+  pull-requests: read
+
 on:
   pull_request:
     branches: [main]
