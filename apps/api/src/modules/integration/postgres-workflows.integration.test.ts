@@ -18,7 +18,11 @@ import {
   adjustProductStock,
   listProductMovements,
 } from "../products/inventory.service.js";
-import { archiveProduct, createProduct, listProducts } from "../products/product.service.js";
+import {
+  archiveProduct,
+  createProduct,
+  listProducts,
+} from "../products/product.service.js";
 import { createSale, getSale, listSales } from "../sales/sales.service.js";
 
 const describeWithDatabase =
@@ -408,9 +412,9 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       reorderLevel: 0,
     });
 
-    await expect(archiveProduct(organizationAId, product.id)).rejects.toMatchObject({
-      statusCode: 409,
-    });
+    await expect(
+      archiveProduct(organizationAId, product.id),
+    ).rejects.toMatchObject({ statusCode: 409 });
 
     await adjustProductStock(organizationAId, product.id, userId, {
       quantityDelta: -2,
@@ -419,10 +423,12 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
 
     const archived = await archiveProduct(organizationAId, product.id);
     expect(archived).toMatchObject({ id: product.id, isActive: false });
-    expect((await listProducts(organizationAId)).map((item) => item.id)).not.toContain(product.id);
-    await expect(archiveProduct(organizationAId, product.id)).rejects.toMatchObject({
-      statusCode: 404,
-    });
+    expect(
+      (await listProducts(organizationAId)).map((item) => item.id),
+    ).not.toContain(product.id);
+    await expect(
+      archiveProduct(organizationAId, product.id),
+    ).rejects.toMatchObject({ statusCode: 404 });
   });
 
   it("completes an authenticated shop workflow without leaking data across shops", async () => {
