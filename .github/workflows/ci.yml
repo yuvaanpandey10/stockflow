@@ -77,7 +77,7 @@ jobs:
       - name: Install Chromium
         run: >-
           "$RUNNER_TEMP/stockflow-playwright/node_modules/.bin/playwright"
-          install --with-deps chromium
+          install --with-deps chromium firefox webkit
 
       - name: Start API and web servers
         run: |
