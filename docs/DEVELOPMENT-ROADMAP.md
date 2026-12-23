@@ -88,7 +88,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 ## Phase 7 — Production hardening
 
-- [ ] Complete unit, integration, API, and E2E coverage for critical flows.
+- [x] Complete unit, integration, API, and E2E coverage for critical flows.
 - [x] Add browser E2E smoke coverage for owner onboarding, product creation, stock receipt, and sale checkout.
 - [x] Review authorization and tenant-boundary tests.
 - [x] Run dependency and secret scanning in CI.
