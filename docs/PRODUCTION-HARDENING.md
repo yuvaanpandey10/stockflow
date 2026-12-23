@@ -26,7 +26,7 @@ This document tracks operational controls required before StockFlow is exposed a
 - [ ] Configure Sentry alert rules, access controls, retention, and validate a production-like event.
 - [x] Document backup frequency, retention recommendations, restore steps, and deployment/rollback procedures in [the operations runbook](OPERATIONS.md).
 - [ ] Configure provider-managed backups/PITR and perform and record a database restore drill before launch.
-- [ ] Complete keyboard, screen-reader, responsive, and cross-browser checks.
+- [ ] Complete manual keyboard, screen-reader, responsive, and physical-device checks using the [manual accessibility release checklist](ACCESSIBILITY-MANUAL-TEST-PLAN.md). Record actual results before release.
 
 ## Deployment gate
 
