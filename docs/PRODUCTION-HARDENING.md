@@ -17,7 +17,7 @@ This document tracks operational controls required before StockFlow is exposed a
 - [ ] Review dependency alerts and keep direct/transitive dependencies updated.
 - [ ] Confirm secret scanning and push protection are enabled; investigate historical findings.
 - [x] Add browser-level tests for owner onboarding, product creation, stock receipt, and sale creation.
-- [ ] Verify tenant isolation, role restrictions, sale idempotency, transaction rollback, and concurrent stock deduction against PostgreSQL.
+- [x] Verify tenant isolation, role restrictions, shop-scoped sale idempotency, transaction rollback, and concurrent stock deduction against PostgreSQL (covered by the PostgreSQL workflow and idempotency integration tests; required CI checks pass).
 - [ ] Configure production secrets outside GitHub source control.
 - [ ] Configure HTTPS, trusted web origins, secure cookies, and production CORS settings.
 - [x] Integrate privacy-minimized Sentry server error reporting (optional `SENTRY_DSN`; no request/user data or exception messages are sent).
