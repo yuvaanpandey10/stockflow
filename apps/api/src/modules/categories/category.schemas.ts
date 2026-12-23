@@ -13,7 +13,7 @@ const createDescription = z
   .max(500)
   .nullable()
   .optional()
-  .transform((value) => value ?? null);
+  .transform((value) => value?.trim() || null);
 
 const updateDescription = z
   .string()
