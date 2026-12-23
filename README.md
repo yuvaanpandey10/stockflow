@@ -120,7 +120,7 @@ GitHub Actions runs the formatting check, API test suite, API TypeScript build, 
 ## Current limitations
 
 - The application is actively developed and is not yet deployed as a public production service.
-- Browser-level Playwright coverage now exercises owner registration, shop onboarding, product creation, stock receipt, and sale checkout in CI. Broader role-specific browser coverage, cross-browser checks, and production monitoring remain planned.
+- Browser-level Playwright coverage exercises owner registration, shop onboarding, product creation, stock receipt, and sale checkout in Chromium, Firefox, and WebKit. Automated axe scans, keyboard-focus assertions, and responsive viewport checks run in CI. Manual screen-reader/device testing and production monitoring configuration remain outstanding.
 - Fine-grained permissions for future operations such as member management, shop settings, and sale cancellation still need policy definition and tests.
 - No open-source license has been selected yet.
 
