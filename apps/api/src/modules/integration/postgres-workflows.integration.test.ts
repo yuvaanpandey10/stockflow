@@ -24,7 +24,7 @@ import { createSale, getSale, listSales } from "../sales/sales.service.js";
 const describeWithDatabase =
   process.env.RUN_DB_INTEGRATION === "true" ? describe : describe.skip;
 
-describeWithDatabase("PostgreSQL workflow integration", () => {
+describeWithDatabase("PostgreSQL workflow integration", () => {\n  const listQuery = { page: 1, pageSize: 100, search: "", sortBy: "name" as const, sortDirection: "asc" as const };
   let userId = "";
   let sessionToken = "";
   let organizationAId = "";
@@ -124,8 +124,8 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
   });
 
   it("isolates product reads and rejects cross-shop checkout", async () => {
-    const shopAProducts = await listProducts(organizationAId);
-    const shopBProducts = await listProducts(organizationBId);
+    const shopAProducts = await listProducts(organizationAId, listQuery).products;
+    const shopBProducts = await listProducts(organizationBId, listQuery).products;
 
     expect(shopAProducts.map((product) => product.id)).toContain(productAId);
     expect(shopBProducts).toHaveLength(0);
@@ -191,7 +191,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       listProductMovements(organizationBId, product.id),
     ).rejects.toMatchObject({ statusCode: 404 });
 
-    const [after] = (await listProducts(organizationAId)).filter(
+    const [after] = (await listProducts(organizationAId, listQuery).products).filter(
       (item) => item.id === product.id,
     );
     expect(after.onHandQuantity).toBe(10);
@@ -233,7 +233,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       lineTotalMinor: 10000,
     });
 
-    const [product] = await listProducts(organizationAId);
+    const [product] = await listProducts(organizationAId, listQuery).products;
     expect(product.onHandQuantity).toBe(11);
 
     const movements = await listProductMovements(organizationAId, productAId);
@@ -269,7 +269,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     }
     expect(replay.id).toBe(first.id);
     expect(replay.totalMinor).toBe(first.totalMinor);
-    const after = (await listProducts(organizationAId)).find(
+    const after = (await listProducts(organizationAId, listQuery).products).find(
       (item) => item.id === product.id,
     );
     expect(after?.onHandQuantity).toBe(3);
@@ -342,7 +342,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     ).rejects.toMatchObject({ statusCode: 409 });
 
     const salesAfter = await listSales(organizationAId);
-    const productsAfter = await listProducts(organizationAId);
+    const productsAfter = await listProducts(organizationAId, listQuery).products;
     const availableAfter = productsAfter.find(
       (product) => product.id === availableProduct.id,
     );
@@ -387,7 +387,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       organizationAId,
       productAId,
     );
-    const product = (await listProducts(organizationAId)).find(
+    const product = (await listProducts(organizationAId, listQuery).products).find(
       (candidate) => candidate.id === productAId,
     );
 
@@ -536,7 +536,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(fulfilled).toHaveLength(1);
     expect(rejected).toHaveLength(1);
 
-    const shopProducts = await listProducts(organizationAId);
+    const shopProducts = await listProducts(organizationAId, listQuery).products;
     const remainingProduct = shopProducts.find(
       (item) => item.id === concurrentProductId,
     );
@@ -872,7 +872,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       "That SKU is already used by another product in this shop.",
     );
 
-    const matchingProducts = (await listProducts(organizationAId)).filter(
+    const matchingProducts = (await listProducts(organizationAId, listQuery).products).filter(
       (product) => product.sku === sku,
     );
     expect(matchingProducts).toHaveLength(1);
@@ -918,7 +918,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
   });
 
   it("updates product details without changing stock or crossing shop boundaries", async () => {
-    const before = (await listProducts(organizationAId)).find(
+    const before = (await listProducts(organizationAId, listQuery).products).find(
       (product) => product.id === productAId,
     );
     if (!before) throw new Error("Integration product fixture is missing.");
@@ -975,7 +975,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .send({ sku: conflictingSku });
     expect(skuConflict.status).toBe(409);
 
-    const [afterConflict] = (await listProducts(organizationAId)).filter(
+    const [afterConflict] = (await listProducts(organizationAId, listQuery).products).filter(
       (product) => product.id === productAId,
     );
     expect(afterConflict.sku).not.toBe(conflictingSku);
