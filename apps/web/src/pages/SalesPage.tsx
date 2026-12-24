@@ -146,7 +146,13 @@ export default function SalesPage() {
   }
 
   async function cancel(sale: Sale) {
-    if (!activeOrganization || activeOrganization.role !== "owner" || sale.status !== "completed") return;
+    if (
+      !activeOrganization ||
+      activeOrganization.role !== "owner" ||
+      sale.status !== "completed"
+    ) {
+      return;
+    }
     const confirmed = window.confirm(
       `Cancel sale #${sale.id.slice(0, 8).toUpperCase()}? This restores the sold quantities to inventory. The original sale history will be preserved.`,
     );
@@ -159,11 +165,16 @@ export default function SalesPage() {
       setSuccess("Sale cancelled and stock restored.");
       await refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Unable to cancel this sale. Please try again.");
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Unable to cancel this sale. Please try again.",
+      );
     } finally {
       setCancellingSaleId(null);
     }
   }
+
   const inputClass =
     "min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
 
@@ -353,7 +364,7 @@ export default function SalesPage() {
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="font-semibold text-slate-950">Recent sales</h2>
           <p className="mt-1 text-xs text-slate-500">
-            The latest 100 completed checkouts for this shop.
+            The latest 100 sales for this shop, including cancelled sales.
           </p>
         </div>
         {sales.length === 0 ? (
@@ -419,7 +430,9 @@ export default function SalesPage() {
                               : "rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"
                           }
                         >
-                          {sale.status === "cancelled" ? "Cancelled" : "Completed"}
+                          {sale.status === "cancelled"
+                            ? "Cancelled"
+                            : "Completed"}
                         </span>
                       </td>
                       <td className="px-5 py-4 text-right font-semibold tabular-nums text-slate-900">
@@ -434,7 +447,9 @@ export default function SalesPage() {
                               onClick={() => void cancel(sale)}
                               className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                              {cancellingSaleId === sale.id ? "Cancelling…" : "Cancel sale"}
+                              {cancellingSaleId === sale.id
+                                ? "Cancelling…"
+                                : "Cancel sale"}
                             </button>
                           )}
                       </td>
