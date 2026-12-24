@@ -1,6 +1,6 @@
 ﻿# StockFlow — Development Roadmap
 
-- **Status:** Core application and automated production-hardening work implemented; external production operations remain pending
+- **Status:** Core application workflows are implemented; shared contracts, linting, measured query optimization, and external release operations remain pending
 - **Last updated:** 2026-12-24
 
 The roadmap is ordered by dependency and risk, not by visual appeal. A phase is complete only when its acceptance criteria are met and the relevant tests pass.
@@ -9,37 +9,41 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 **Deliverables:** PRD, architecture, database design, roadmap, initial ADRs, repository conventions.
 
-- [ ] Review and accept the MVP scope.
-- [ ] Confirm owner/staff permissions.
-- [ ] Review data model and transaction boundaries.
-- [ ] Create GitHub repository and project board.
-- [ ] Add issue labels and templates.
+- [ ] Review and accept the MVP scope (the PRD remains a draft pending maintainer approval).
+- [x] Document and implement the owner/staff permission matrix.
+- [x] Review and document the data model and transaction boundaries.
+- [x] Create the GitHub repository.
+- [ ] Create or verify the GitHub project board.
+- [x] Add repository issue labels and issue templates.
 
 **Exit criteria:** product boundaries and critical business invariants are documented; no feature implementation begins with unresolved core data-integrity decisions.
 
 ## Phase 1 — Monorepo and developer experience
 
-- [ ] Initialize pnpm workspace and root scripts.
-- [ ] Create `apps/web`, `apps/api`, and `packages/contracts` packages.
-- [ ] Configure TypeScript strict mode and shared compiler options.
+- [x] Initialize the pnpm workspace and root development/build/format scripts.
+- [x] Create the `apps/web` and `apps/api` workspace packages.
+- [ ] Create `packages/contracts` as a consumable workspace package (it currently contains documentation only).
+- [x] Configure TypeScript strict mode and shared compiler options.
 - [x] Set up React, Vite, Tailwind CSS, and React Router.
-- [ ] Set up Express API with `/api/v1/health` and centralized error handling.
-- [ ] Configure Drizzle and local PostgreSQL development environment.
-- [ ] Add ESLint, Prettier, Vitest, and Playwright.
-- [ ] Add `.env.example`, environment validation, and secret-safe `.gitignore`.
-- [ ] Add GitHub Actions for install, lint, format check, type-check, tests, and build.
+- [x] Set up the Express API with `/api/v1/health` and centralized error handling.
+- [x] Configure Drizzle and the documented local PostgreSQL development environment.
+- [ ] Add ESLint and repository lint scripts.
+- [x] Add Prettier, Vitest, and Playwright.
+- [x] Add `.env.example`, environment validation, and a secret-safe `.gitignore`.
+- [x] Add GitHub Actions for install, format check, tests, TypeScript checks through builds, and builds.
+- [ ] Add lint execution to the required GitHub Actions workflow.
 
 **Exit criteria:** clean checkout can be installed and started using documented commands; web and API health checks work; CI passes.
 
 ## Phase 2 — Identity, shops, and authorization
 
-- [ ] Implement user registration and login.
-- [ ] Add secure server-side sessions and sign-out.
-- [ ] Create shop and owner membership transaction.
-- [ ] Add active-shop selection and membership checks.
-- [ ] Implement owner/staff permission policies.
-- [ ] Add security headers, CORS, rate limits, and CSRF protection.
-- [ ] Add cross-tenant access tests.
+- [x] Implement user registration and login.
+- [x] Add secure server-side sessions and sign-out.
+- [x] Create shop and owner membership in one transaction.
+- [x] Add active-shop selection and membership checks.
+- [x] Implement owner/staff permission policies.
+- [x] Add security headers, CORS, rate limits, and CSRF protection.
+- [x] Add cross-tenant access tests.
 
 **Exit criteria:** two isolated demo shops can be used in integration tests; a user cannot access another shop's records by changing request parameters.
 
