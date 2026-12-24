@@ -102,6 +102,8 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - [x] Enforce production startup requirements for a non-development session secret, `DATABASE_URL`, and an HTTPS `CLIENT_URL`.
 - [ ] Configure Sentry alert rules/access controls and validate a production-like event (requires Sentry project and notification-channel access).
 - [x] Document backup/restore and deployment procedures.
+
+- **Deferred operational work (maintainer decision, 2026-12-24):** Do not configure database snapshots/PITR or run a restore drill as part of the current work. This is a deferral, not completion: no backup schedule or successful restore has been verified. Revisit before public production launch; the production-hardening checklist remains a launch gate.
 - [x] Add automated axe accessibility scans, keyboard-focus assertions, responsive viewport checks, and critical-flow E2E coverage in Chromium, Firefox, and WebKit.
 - [ ] Complete manual keyboard, screen-reader (NVDA/VoiceOver), and physical-device checks using the [manual accessibility release checklist](ACCESSIBILITY-MANUAL-TEST-PLAN.md); record actual results.
 
