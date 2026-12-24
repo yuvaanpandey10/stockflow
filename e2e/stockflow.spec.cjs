@@ -153,6 +153,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(page.getByText(/Current balance: 15/)).toBeVisible();
   await expect(page.getByText("E2E supplier delivery")).toBeVisible();
   await expect(page.getByText("receipt", { exact: true })).toBeVisible();
+  await expectAccessiblePage(page, "inventory after stock receipt");
 
   await page.getByRole("link", { name: "Sales" }).click();
   await expect(
@@ -165,6 +166,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByRole("button", { name: "Complete sale" }).click();
   await expect(page.getByRole("status")).toContainText("Sale recorded");
   await expect(productCard).toContainText("14 each available");
+  await expectAccessiblePage(page, "sales after checkout");
 
   await page.getByRole("link", { name: "Inventory" }).click();
   await page.getByRole("button", { name: new RegExp(productName) }).click();
