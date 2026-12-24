@@ -68,7 +68,7 @@ export async function reportServerError(error: unknown): Promise<void> {
       timestamp: Date.now() / 1000,
       platform: "node",
       level: "error",
-      environment: env.NODE_ENV,
+      environment: env.SENTRY_ENVIRONMENT ?? env.NODE_ENV,
       tags: { component: "stockflow-api" },
       exception: {
         values: [
