@@ -122,6 +122,7 @@ export const productApi = {
       page?: number;
       pageSize?: number;
       search?: string;
+      stockStatus?: "all" | "low" | "in-stock";
       sortBy?: "name" | "sku" | "price" | "stock" | "createdAt";
       sortDirection?: "asc" | "desc";
     } = {},
@@ -131,6 +132,8 @@ export const productApi = {
       pageSize: String(options.pageSize ?? 20),
     });
     if (options.search) params.set("search", options.search);
+    if (options.stockStatus && options.stockStatus !== "all")
+      params.set("stockStatus", options.stockStatus);
     if (options.sortBy) params.set("sortBy", options.sortBy);
     if (options.sortDirection)
       params.set("sortDirection", options.sortDirection);
