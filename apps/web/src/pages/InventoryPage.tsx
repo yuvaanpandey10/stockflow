@@ -40,7 +40,7 @@ function InventoryPage() {
     if (!activeOrganization) return;
     setLoading(true);
     try {
-      const result = await productApi.list(activeOrganization.id);
+      const result = await productApi.listAll(activeOrganization.id);
       setProducts(result);
       if (!selectedId && result[0]) setSelectedId(result[0].id);
     } catch (caught) {
