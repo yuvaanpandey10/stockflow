@@ -4,7 +4,9 @@ import { requireOrganizationMembership } from "../organizations/organization-con
 import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
 import inventoryRouter from "./inventory.routes.js";
 import { createProductSchema, updateProductSchema } from "./product.schemas.js";
+import { productIdSchema } from "./inventory.schemas.js";
 import {
+  archiveProduct,
   createProduct,
   listProducts,
   updateProduct,
@@ -78,6 +80,30 @@ router.patch(
         req.activeOrganization!.id,
         productId,
         parsed.data,
+      );
+      res.status(200).json({ success: true, product });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+router.post(
+  "/:productId/archive",
+  requireOrganizationRole("owner", "admin", "manager"),
+  async (req, res, next) => {
+    const parsedProductId = productIdSchema.safeParse(req.params.productId);
+    if (!parsedProductId.success) {
+      res
+        .status(400)
+        .json({ success: false, message: "Invalid product identifier." });
+      return;
+    }
+
+    try {
+      const product = await archiveProduct(
+        req.activeOrganization!.id,
+        parsedProductId.data,
       );
       res.status(200).json({ success: true, product });
     } catch (error) {

@@ -203,3 +203,42 @@ export async function updateProduct(
     throw error;
   }
 }
+
+export async function archiveProduct(
+  organizationId: string,
+  productId: string,
+) {
+  const [archived] = await db
+    .update(products)
+    .set({ isActive: false, updatedAt: new Date() })
+    .where(
+      and(
+        eq(products.id, productId),
+        eq(products.organizationId, organizationId),
+        eq(products.isActive, true),
+        eq(products.onHandQuantity, 0),
+      ),
+    )
+    .returning({ id: products.id, isActive: products.isActive });
+
+  if (archived) return archived;
+
+  const [existing] = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(
+      and(
+        eq(products.id, productId),
+        eq(products.organizationId, organizationId),
+        eq(products.isActive, true),
+      ),
+    )
+    .limit(1);
+
+  if (!existing) throw new AppError("Product not found.", 404);
+
+  throw new AppError(
+    "Products with stock on hand cannot be archived. Record a stock adjustment to zero first.",
+    409,
+  );
+}

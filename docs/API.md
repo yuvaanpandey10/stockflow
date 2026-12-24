@@ -130,6 +130,7 @@ All endpoints in this section require a session and `X-Organization-Id`.
 | GET    | `/api/v1/products`                        | Any active member     | Lists products for the selected shop             |
 | POST   | `/api/v1/products`                        | Owner, admin, manager | Creates a product, optionally with opening stock |
 | PATCH  | `/api/v1/products/:productId`             | Owner, admin, manager | Updates supplied product fields                  |
+| POST   | `/api/v1/products/:productId/archive`     | Owner, admin, manager | Archives a product only when its stock is zero   |
 | GET    | `/api/v1/products/:productId/movements`   | Any active member     | Lists a product's stock movement history         |
 | POST   | `/api/v1/products/:productId/adjustments` | Owner, admin, manager | Records a stock adjustment with a reason         |
 
@@ -235,4 +236,4 @@ For browser clients, use credentialed fetch requests and let the browser manage 
 
 ## Scope and omissions
 
-This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API does not expose member invitations/management, product archive/delete, sale cancellation, password reset, or email verification routes. An OpenAPI document and generated client types have not yet been added.
+This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API does not expose member invitations/management, sale cancellation, password reset, or email verification routes. An OpenAPI document and generated client types have not yet been added.

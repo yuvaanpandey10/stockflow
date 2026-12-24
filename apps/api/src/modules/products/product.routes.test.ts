@@ -37,12 +37,17 @@ vi.mock("../organizations/organization-context.middleware.js", () => ({
 }));
 
 vi.mock("./product.service.js", () => ({
+  archiveProduct: vi.fn(),
   createProduct: vi.fn(),
   listProducts: vi.fn(),
 }));
 
 import app from "../../app.js";
-import { createProduct, listProducts } from "./product.service.js";
+import {
+  archiveProduct,
+  createProduct,
+  listProducts,
+} from "./product.service.js";
 
 const post = (path: string) =>
   request(app).post(path).set("Origin", "http://localhost:5173");
@@ -99,6 +104,34 @@ describe("product routes", () => {
     expect(response.status).toBe(200);
     expect(listProducts).toHaveBeenCalledWith("organization-1");
     expect(response.body.products).toEqual([]);
+  });
+
+  it("denies staff from archiving products", async () => {
+    authState.role = "staff";
+    const response = await post("/api/v1/products/product-1/archive");
+    expect(response.status).toBe(403);
+    expect(archiveProduct).not.toHaveBeenCalled();
+  });
+
+  it("archives a product within the active shop", async () => {
+    const productId = "00000000-0000-4000-8000-000000000001";
+    vi.mocked(archiveProduct).mockResolvedValue({
+      id: productId,
+      isActive: false,
+    });
+    const response = await post(`/api/v1/products/${productId}/archive`);
+    expect(response.status).toBe(200);
+    expect(archiveProduct).toHaveBeenCalledWith("organization-1", productId);
+    expect(response.body.product).toEqual({
+      id: productId,
+      isActive: false,
+    });
+  });
+
+  it("rejects an invalid product identifier before archiving", async () => {
+    const response = await post("/api/v1/products/not-a-uuid/archive");
+    expect(response.status).toBe(400);
+    expect(archiveProduct).not.toHaveBeenCalled();
   });
 
   it("creates a product for the verified shop and signed-in user", async () => {
