@@ -13,6 +13,7 @@ const completedSaleCondition = sql<boolean>`not exists (
     and ${stockMovements.sourceId} = ${sales.id}
     and ${stockMovements.type} = 'sale_reversal'
 )`;
+
 function utcDayStart(date: Date) {
   return new Date(
     Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
@@ -95,7 +96,9 @@ export async function getDashboardSummary(
     })
     .from(sales)
     .innerJoin(users, eq(sales.createdByUserId, users.id))
-    .where(and(eq(sales.organizationId, organizationId), completedSaleCondition))
+    .where(
+      and(eq(sales.organizationId, organizationId), completedSaleCondition),
+    )
     .orderBy(desc(sales.createdAt), desc(sales.id))
     .limit(5);
 
