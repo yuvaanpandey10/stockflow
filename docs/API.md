@@ -132,7 +132,8 @@ All endpoints in this section require a session and `X-Organization-Id`.
 | PATCH                             | `/api/v1/products/:productId`             | Owner, admin, manager | Updates supplied product fields                                        |
 | POST                              | `/api/v1/products/:productId/archive`     | Owner, admin, manager | Archives a product only when its stock is zero                         |
 | GET                               | `/api/v1/products/:productId/movements`   | Any active member     | Lists a product's stock movement history                               |
-| POST                              | `/api/v1/products/:productId/receipts`    | Owner, admin, manager | Receives stock with a positive quantity and reason                     |\n| POST                              | `/api/v1/products/:productId/adjustments` | Owner, admin, manager | Records a signed stock adjustment with a reason                        |
+| POST                              | `/api/v1/products/:productId/receipts`    | Owner, admin, manager | Receives stock with a positive quantity and reason                     |
+| POST                              | `/api/v1/products/:productId/adjustments` | Owner, admin, manager | Records a signed stock adjustment with a reason                        |
 | Product listing query parameters: |
 
 | Parameter       | Default | Allowed values / limits                      | Description                                   |
