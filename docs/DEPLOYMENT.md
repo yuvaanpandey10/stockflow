@@ -1,12 +1,21 @@
 # StockFlow deployment
 
-StockFlow uses Neon PostgreSQL for its existing database, Render for the Express API, and Cloudflare Pages for the React frontend.
+StockFlow's current public preview uses Neon PostgreSQL for its database, Render for the Express API, and Cloudflare Pages for the React frontend.
 
-## Render API service
+## Current preview
 
-Create a web service from `https://github.com/yuvaanpandey10/stockflow` on `main`:
+- **Frontend:** [https://stockflow-web-a02.pages.dev/](https://stockflow-web-a02.pages.dev/)
+- **API origin:** `https://stockflow-api-gxh1.onrender.com`
+- **API readiness endpoint:** `https://stockflow-api-gxh1.onrender.com/api/health/ready`
 
-- Name: `stockflow-api`
+The Cloudflare Pages Function at `apps/web/functions/api/[[path]].ts` proxies same-origin `/api/*` requests to the configured `API_ORIGIN`. Browser requests should use the Pages origin so the session cookie remains first-party.
+
+These are the currently documented preview endpoints, not a guarantee of production availability or a production-readiness claim. Verify the live health endpoint and sign-in flow before relying on the preview.
+
+## Existing Render API service
+
+The current API service is documented as `stockflow-api` on Render:
+
 - Region: Singapore
 - Plan: Free
 - Runtime: Node
@@ -14,36 +23,49 @@ Create a web service from `https://github.com/yuvaanpandey10/stockflow` on `main
 - Start command: `pnpm --filter @stockflow/api start`
 - Health check: `/api/health/ready`
 
-Set these environment variables in the Render service:
+Required environment variables:
 
 - `NODE_ENV=production`
-- `CLIENT_URL=https://stockflow.pages.dev` (replace with the exact Pages/custom domain origin if it differs)
-- `DATABASE_URL`: the StockFlow Neon `neondb` connection string, using the pooled hostname and the dedicated `stockflow_app` role
-- `SESSION_SECRET`: a unique random secret of at least 32 characters
+- `CLIENT_URL=https://stockflow-web-a02.pages.dev` — this must be the exact frontend origin used by reviewers. If the Pages production domain or custom domain changes, update this value to match.
+- `DATABASE_URL`: the existing StockFlow Neon `neondb` connection string, using the pooled hostname and the dedicated `stockflow_app` role.
+- `SESSION_SECRET`: a unique random secret of at least 32 characters.
 
-Do not use a different Neon project or a Render-managed database for this deployment.
+Do not create a replacement database or point the service at a different Neon project as part of routine deployment documentation work. Never commit database credentials or session secrets.
 
-## Cloudflare Pages frontend
+## Existing Cloudflare Pages frontend
 
-Create a Pages project named `stockflow` connected to this GitHub repository and the `main` branch. Use the repository root as the project root:
+The current frontend preview is documented at `stockflow-web-a02.pages.dev`. Its Pages project is connected to this GitHub repository. The repository root is the project root:
 
 - Build command: `pnpm install --frozen-lockfile && pnpm --filter @stockflow/web build`
 - Build output directory: `apps/web/dist`
 - Functions directory: `apps/web/functions`
 
-Set these Pages environment variables for production:
+Required Pages environment variables:
 
-- `NODE_VERSION=26.15.1` (matches the repository's `.node-version`)
+- `NODE_VERSION=26.15.1` (matches `.node-version`)
 - `PNPM_VERSION=12.30.1`
 - `API_ORIGIN=https://stockflow-api-gxh1.onrender.com`
 
-The Pages Function at `apps/web/functions/api/[[path]].ts` proxies same-origin `/api/*` requests to Render. This keeps the browser session cookie on the Pages origin and avoids cross-site cookie restrictions.
+The Pages Function rejects missing, invalid, or non-HTTPS API origins. It forwards same-origin `/api/*` requests to Render.
 
-## Deployment order and verification
+## Deployment verification
 
-1. Configure the Render service build command and environment variables, then deploy the API.
-2. Verify `https://stockflow-api-gxh1.onrender.com/api/health/ready` returns HTTP 200.
-3. Create the Cloudflare Pages project and set its environment variables.
-4. Verify the Pages URL, registration/login, session persistence, logout, and authenticated API calls.
+Before treating a deployment as usable, verify:
 
-Never commit database credentials or session secrets to Git.
+1. The Render readiness endpoint returns HTTP 200.
+2. The Pages preview loads over HTTPS.
+3. Registration and login work using a new test account and fictional data.
+4. The session persists across page navigation and authenticated API requests.
+5. Logout invalidates the session.
+6. Product creation, stock receipt, and sale checkout work end to end.
+7. Render logs and the browser console show no unexpected errors.
+
+Use a non-production preview and fictional test data for verification. Do not paste credentials into logs, commit them, or use real customer data.
+
+## Release safety
+
+- Configure secrets in the hosting providers' secret stores, not in GitHub source control or build artifacts.
+- Use separate credentials and databases for preview/staging and production.
+- Apply committed migrations with `pnpm --filter @stockflow/api db:migrate`; do not use `db:push` against shared or production databases.
+- Take and verify a pre-deployment backup before a production migration. The current backup/PITR configuration and restore drill are explicitly deferred and remain a production-launch gate.
+- Do not describe StockFlow as production-ready until the production-hardening checklist and operational acceptance tests have been completed.
