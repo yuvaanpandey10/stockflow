@@ -67,22 +67,22 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 ## Phase 5 — Orders and sales
 
-- [ ] Implement order and order-item schemas.
-- [ ] Implement atomic sale creation with row locks.
-- [ ] Add idempotency support.
-- [ ] Snapshot product name, SKU, price, and currency on order items.
+- [x] Implement order and order-item schemas.
+- [x] Implement atomic sale creation with row locks.
+- [x] Add idempotency support.
+- [x] Snapshot product name, SKU, unit price, and currency on sales and order items.
 - [x] Implement owner-only cancellation with compensating stock-reversal movements; preserve the original sale and exclude cancelled sales from revenue reports.
-- [ ] Build cart/checkout-like sale form and order detail/history UI.
-- [ ] Add concurrency and rollback integration tests.
+- [x] Build cart/checkout-like sale form and order detail/history UI.
+- [x] Add concurrency and rollback integration tests.
 
 **Exit criteria:** simultaneous sale attempts cannot oversell; retries do not duplicate an order; failed operations leave no partial writes.
 
 ## Phase 6 — Dashboard and reports
 
-- [ ] Implement shop-scoped dashboard queries.
-- [ ] Add sales summaries and low-stock summaries.
-- [ ] Build charts with accessible alternatives.
-- [ ] Add date range filters and CSV export.
+- [x] Implement shop-scoped dashboard queries.
+- [x] Add sales summaries and low-stock summaries.
+- [x] Build charts with accessible alternatives, including a screen-reader data table for the seven-day trend.
+- [x] Add date range filters and CSV export.
 - [ ] Review and optimize measured slow queries.
 
 **Exit criteria:** figures reconcile with orders and inventory; dashboard is useful at demo dataset size.
