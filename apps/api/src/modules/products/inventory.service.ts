@@ -6,17 +6,19 @@ import { users } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app-error.js";
 import type { AdjustStockInput } from "./inventory.schemas.js";
 
-export async function adjustProductStock(
+async function recordStockMovement(
   organizationId: string,
   productId: string,
   actorUserId: string,
-  input: AdjustStockInput,
+  quantityDelta: number,
+  reason: string,
+  type: "adjustment" | "receipt",
 ) {
   return db.transaction(async (tx) => {
     const [product] = await tx
       .update(products)
       .set({
-        onHandQuantity: sql`${products.onHandQuantity} + ${input.quantityDelta}`,
+        onHandQuantity: sql`${products.onHandQuantity} + ${quantityDelta}`,
         updatedAt: new Date(),
       })
       .where(
@@ -24,9 +26,9 @@ export async function adjustProductStock(
           eq(products.id, productId),
           eq(products.organizationId, organizationId),
           eq(products.isActive, true),
-          input.quantityDelta > 0
-            ? sql`${products.onHandQuantity} <= ${2_147_483_647 - input.quantityDelta}`
-            : sql`${products.onHandQuantity} >= ${-input.quantityDelta}`,
+          quantityDelta > 0
+            ? sql`${products.onHandQuantity} <= ${2_147_483_647 - quantityDelta}`
+            : sql`${products.onHandQuantity} >= ${-quantityDelta}`,
         ),
       )
       .returning({
@@ -53,7 +55,9 @@ export async function adjustProductStock(
         throw new AppError("Product not found in this shop.", 404);
       }
       throw new AppError(
-        "This adjustment would make stock negative or exceed the supported quantity.",
+        type === "receipt"
+          ? "This receipt would exceed the supported stock quantity."
+          : "This adjustment would make stock negative or exceed the supported quantity.",
         409,
       );
     }
@@ -64,10 +68,10 @@ export async function adjustProductStock(
         organizationId,
         productId,
         actorUserId,
-        type: "adjustment",
-        quantityDelta: input.quantityDelta,
+        type,
+        quantityDelta,
         quantityAfter: product.onHandQuantity,
-        reason: input.reason,
+        reason,
       })
       .returning({
         id: stockMovements.id,
@@ -80,6 +84,38 @@ export async function adjustProductStock(
 
     return { product, movement };
   });
+}
+
+export function adjustProductStock(
+  organizationId: string,
+  productId: string,
+  actorUserId: string,
+  input: AdjustStockInput,
+) {
+  return recordStockMovement(
+    organizationId,
+    productId,
+    actorUserId,
+    input.quantityDelta,
+    input.reason,
+    "adjustment",
+  );
+}
+
+export function receiveProductStock(
+  organizationId: string,
+  productId: string,
+  actorUserId: string,
+  input: ReceiveStockInput,
+) {
+  return recordStockMovement(
+    organizationId,
+    productId,
+    actorUserId,
+    input.quantity,
+    input.reason,
+    "receipt",
+  );
 }
 
 export async function listProductMovements(
