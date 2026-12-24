@@ -175,6 +175,16 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       reorderLevel: 0,
     });
 
+    await createProduct(organizationAId, userId, {
+      name: `${prefix} Low`,
+      sku: `${prefix}-L`,
+      description: null,
+      sellingPriceMinor: 2000,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 0,
+      reorderLevel: 1,
+    });
     const firstPage = await listProducts(organizationAId, {
       page: 1,
       pageSize: 1,
@@ -191,12 +201,20 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     });
     expect(firstPage.products).toHaveLength(1);
     expect(firstPage.products[0]?.name).toBe(`${prefix} Alpha`);
-    expect(secondPage.products[0]?.name).toBe(`${prefix} Zulu`);
+    expect(secondPage.products[0]?.name).toBe(`${prefix} Low`);
+    const thirdPage = await listProducts(organizationAId, {
+      page: 3,
+      pageSize: 1,
+      search: prefix,
+      sortBy: "name",
+      sortDirection: "asc",
+    });
+    expect(thirdPage.products[0]?.name).toBe(`${prefix} Zulu`);
     expect(firstPage.pagination).toMatchObject({
       page: 1,
       pageSize: 1,
-      total: 2,
-      totalPages: 2,
+      total: 3,
+      totalPages: 3,
     });
 
     const priceSorted = await listProducts(organizationAId, {
@@ -208,8 +226,29 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     });
     expect(
       priceSorted.products.map((product) => product.sellingPriceMinor),
-    ).toEqual([3000, 1000]);
+    ).toEqual([3000, 2000, 1000]);
 
+    const lowStock = await listProducts(organizationAId, {
+      page: 1,
+      pageSize: 10,
+      search: prefix,
+      sortBy: "name",
+      sortDirection: "asc",
+      stockStatus: "low",
+    });
+    expect(lowStock.products.map((product) => product.name)).toEqual([`${prefix} Low`]);
+    expect(lowStock.pagination.total).toBe(1);
+
+    const inStock = await listProducts(organizationAId, {
+      page: 1,
+      pageSize: 10,
+      search: prefix,
+      sortBy: "name",
+      sortDirection: "asc",
+      stockStatus: "in-stock",
+    });
+    expect(inStock.products).toHaveLength(2);
+    expect(inStock.pagination.total).toBe(2);
     const otherShop = await listProducts(organizationBId, {
       page: 1,
       pageSize: 10,
