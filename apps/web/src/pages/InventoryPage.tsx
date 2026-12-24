@@ -161,7 +161,7 @@ function InventoryPage() {
         </h1>
         <p className="mt-2 text-sm text-slate-500">
           {canAdjustStock
-            ? "Receive stock or make a reasoned adjustment, with a clear audit trail for "
+            ? "Receive stock and make reasoned adjustments for "
             : "Review stock balances and movement history for "}
           {activeOrganization?.name ?? "your shop"}.
         </p>
