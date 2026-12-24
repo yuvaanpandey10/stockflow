@@ -414,22 +414,22 @@ function OverviewPage() {
             <div className="sr-only">
               <table className="w-px table-fixed">
                 <caption>Daily sales totals for the last seven days</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Date (UTC)</th>
-                  <th scope="col">Completed sales</th>
-                  <th scope="col">Sales total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {salesTrend.map((day) => (
-                  <tr key={day.date}>
-                    <th scope="row">{day.date}</th>
-                    <td>{day.saleCount}</td>
-                    <td>{money(day.totalMinor, currency)}</td>
+                <thead>
+                  <tr>
+                    <th scope="col">Date (UTC)</th>
+                    <th scope="col">Completed sales</th>
+                    <th scope="col">Sales total</th>
                   </tr>
-                ))}
-              </tbody>
+                </thead>
+                <tbody>
+                  {salesTrend.map((day) => (
+                    <tr key={day.date}>
+                      <th scope="row">{day.date}</th>
+                      <td>{day.saleCount}</td>
+                      <td>{money(day.totalMinor, currency)}</td>
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             </div>
           )}
