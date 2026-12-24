@@ -121,6 +121,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
 
   const productRow = page.getByRole("row").filter({ hasText: productName });
   await expect(productRow).toBeVisible();
+  await expect(productRow).toContainText(sku);
   await expect(productRow).toContainText("10");
   await productRow.getByRole("button", { name: "View" }).click();
   await expect(
