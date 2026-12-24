@@ -266,7 +266,9 @@ export async function cancelSale(
     const [sale] = await tx
       .select({ id: sales.id })
       .from(sales)
-      .where(and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)))
+      .where(
+        and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)),
+      )
       .for("update")
       .limit(1);
     if (!sale) throw new AppError("Sale not found.", 404);
