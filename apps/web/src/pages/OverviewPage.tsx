@@ -410,6 +410,27 @@ function OverviewPage() {
               })}
             </div>
           )}
+          {data && (
+            <table className="sr-only">
+              <caption>Daily sales totals for the last seven days</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Date (UTC)</th>
+                  <th scope="col">Completed sales</th>
+                  <th scope="col">Sales total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {salesTrend.map((day) => (
+                  <tr key={day.date}>
+                    <th scope="row">{day.date}</th>
+                    <td>{day.saleCount}</td>
+                    <td>{money(day.totalMinor, currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </article>
 
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
