@@ -167,7 +167,13 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     ).rejects.toMatchObject({ statusCode: 409 });
 
     const unchangedA = (
-      await listProducts(organizationAId, { page: 1, pageSize: 100, search: '', sortBy: 'name', sortDirection: 'asc' })
+      await listProducts(organizationAId, {
+        page: 1,
+        pageSize: 100,
+        search: "",
+        sortBy: "name",
+        sortDirection: "asc",
+      })
     ).products.find((product) => product.id === productAId);
     expect(unchangedA?.onHandQuantity).toBe(3);
   });
