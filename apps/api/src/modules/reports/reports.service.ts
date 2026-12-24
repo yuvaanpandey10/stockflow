@@ -16,7 +16,6 @@ const completedSaleCondition = sql<boolean>`not exists (
     and ${stockMovements.type} = 'sale_reversal'
 )`;
 
-
 function dateRange({ startDate, endDate }: ReportRange) {
   const start = new Date(`${startDate}T00:00:00.000Z`);
   const endExclusive = new Date(
