@@ -55,9 +55,7 @@ export const createOrganizationSchema = z
     }
   });
 
-export type CreateOrganizationInput = z.output<
-  typeof createOrganizationSchema
->;
+export type CreateOrganizationInput = z.output<typeof createOrganizationSchema>;
 export type CreateOrganizationRequest = z.input<
   typeof createOrganizationSchema
 >;
@@ -201,12 +199,7 @@ export type ProductDto = {
 
 export type StockMovementDto = {
   id: string;
-  type:
-    | "opening_balance"
-    | "receipt"
-    | "sale"
-    | "adjustment"
-    | "sale_reversal";
+  type: "opening_balance" | "receipt" | "sale" | "adjustment" | "sale_reversal";
   quantityDelta: number;
   quantityAfter: number;
   reason: string | null;

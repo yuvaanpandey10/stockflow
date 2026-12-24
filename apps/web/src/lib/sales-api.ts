@@ -56,10 +56,7 @@ export const salesApi = {
     return request<Sale[]>(``, organizationId);
   },
 
-  create(
-    organizationId: string,
-    items: CreateSaleRequest["items"],
-  ) {
+  create(organizationId: string, items: CreateSaleRequest["items"]) {
     return request<Sale>(``, organizationId, {
       method: "POST",
       body: JSON.stringify({ items }),

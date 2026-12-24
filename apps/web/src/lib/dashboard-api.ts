@@ -1,7 +1,4 @@
-import type {
-  DashboardDataDto,
-  DashboardSaleDto,
-} from "@stockflow/contracts";
+import type { DashboardDataDto, DashboardSaleDto } from "@stockflow/contracts";
 import { ProductApiError } from "./product-api";
 
 export type DashboardSale = DashboardSaleDto;
