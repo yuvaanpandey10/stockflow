@@ -1,6 +1,6 @@
 # Dashboard and report query-plan review
 
-**Status:** Measurement procedure; no performance result is claimed by this document.
+**Status:** Measurement procedure and synthetic baseline; no production-scale result is claimed by this document.
 
 This procedure supports the Phase 6 roadmap item, “Review and optimize measured slow queries.” Run it only against a disposable local PostgreSQL database or an isolated CI/test database populated with synthetic data. Do not run benchmark fixtures or experimental index changes against production.
 
@@ -157,4 +157,55 @@ Do not use a hard latency threshold from a developer laptop as a production SLO.
 
 ## Current evidence status
 
-No representative-data query plans or benchmark timings have been captured as part of this review yet. Therefore, no index change is justified and the Phase 6 roadmap checkbox remains open. This document establishes a repeatable, non-production measurement procedure; it is not a performance result.
+The synthetic baseline below records query plans and timings from an isolated demo-scale workload. It completes the measured-query review for that workload only; it does not establish production-scale performance or a production SLO.
+
+## 2026-12-24 synthetic baseline
+
+**Status:** Baseline captured on an isolated Neon test project. This is a synthetic workload result, not a production SLO or a claim about production data.
+
+### Environment
+
+- PostgreSQL 18.7, Neon AWS Singapore region.
+- Compute: 0.25 CU; shared_buffers=128MB, work_mem=4MB, effective_cache_size=819MB, max_parallel_workers_per_gather=2.
+- Schema/index shape was loaded from the current StockFlow migration definitions into a new empty test project. No production connection or data was used.
+- The fixture is deterministic and single-use on a newly migrated, disposable database: scripts/benchmark/stockflow-query-benchmark-seed.sql.
+
+### Fixture
+
+| Tenant                   | Products | Active products |  Sales | Stock movements |
+| ------------------------ | -------- | --------------: | -----: | --------------: |
+| Large synthetic tenant   | 25,000   |          23,530 | 50,000 |          27,500 |
+| Small synthetic tenant A | 1,000    |             942 |  1,000 |           1,050 |
+| Small synthetic tenant B | 1,000    |             942 |  1,000 |           1,050 |
+
+The fixture includes archived products, low-stock products, date-distributed sales, opening-balance movements, and sale-reversal movements. Query results were organization-scoped; counts for the three tenants remained isolated.
+
+### Warm-cache median execution times
+
+Each query was executed three times after ANALYZE; the median of the three executions is shown. Times are database execution time in milliseconds, not end-to-end API latency.
+
+- **Dashboard active/low-stock counts:** Large tenant: 5.105 ms; small tenant A: 0.332 ms.
+- **Completed sales aggregate (January):** Large tenant: 4.788 ms; small tenant A: 0.191 ms.
+- **Seven-day sales trend:** Large tenant: 2.812 ms; small tenant A: not captured.
+- **Five latest completed sales:** Large tenant: 0.089 ms; small tenant A: 0.132 ms.
+- **Low-stock product listing:** Large tenant: 3.772 ms; small tenant A: 0.310 ms.
+- **Sales report listing (January):** Large tenant: 7.325 ms; small tenant A: not captured.
+
+### Plan observations and decision
+
+- The completed-sales aggregate and trend use sales_organization_created_idx for the organization/date range and stock_movements_source_idx for the reversal anti-join.
+- The five-latest-sales query uses a backward scan of sales_organization_created_idx and point lookups through stock_movements_source_idx; it returned five rows in 0.089 ms median.
+- Product count and low-stock listing use sequential scans over the 25,000-row product table (589 shared-hit blocks). The low-stock query uses a top-N in-memory sort; no temporary I/O was recorded.
+- All captured runs had zero shared-read blocks and zero temporary read/write blocks, so this was a warm-cache run. Do not interpret these numbers as cold-cache or production latency.
+- Planner estimates were close for the date-filtered sales rows and active products. The reversal anti-join estimate was low relative to actual reversal rows, but the current plan remained fast on this fixture.
+- No additional index or query rewrite is justified by this baseline alone. In particular, adding a product index for the low-stock predicate would add write/storage cost without demonstrated benefit at this dataset size. Re-measure with a larger fixture or production-like staging workload before changing indexes.
+
+### Reproduction
+
+1. Create a new disposable PostgreSQL database and apply the repository migrations with the documented Drizzle migration command.
+2. Run scripts/benchmark/stockflow-query-benchmark-seed.sql once.
+3. Use the query statements in this document's **Capture plans** section, replacing the organization UUID with the large tenant UUID above.
+4. Run each query three or more times after ANALYZE; retain JSON plans and compare median execution time, shared buffers, temp I/O, estimated rows, and actual rows.
+5. Never run the seed script or experimental index changes against production.
+
+**Conclusion:** The Phase 6 measured-query review is complete for this synthetic demo-scale workload. Existing indexes are used effectively for date-filtered sales and reversal lookups; no speculative index change was made. This does not establish production-scale performance.
