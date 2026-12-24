@@ -96,11 +96,11 @@ describe("sales routes", () => {
         totalMinor: 12500,
         items: [],
       } as any);
-  
+
       const response = await post("/api/v1/sales").send({
         items: [{ productId, quantity: 2 }],
       });
-  
+
       expect(response.status).toBe(201);
       expect(createSale).toHaveBeenCalledWith(
         "organization-1",
@@ -110,6 +110,7 @@ describe("sales routes", () => {
       );
     },
   );
+
   it("rejects an invalid idempotency key", async () => {
     const response = await post("/api/v1/sales")
       .set("Idempotency-Key", "contains spaces")
