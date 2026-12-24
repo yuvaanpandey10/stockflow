@@ -3,7 +3,7 @@
 - **Status:** Accepted logical and Phase 1 physical design
 - **Database:** PostgreSQL
 - **ORM and migrations:** Drizzle ORM / Drizzle Kit
-- **Last updated:** 2026-12-21
+- **Last updated:** 2026-12-24
 
 ## 1. Tenant terminology and scope
 
@@ -241,7 +241,9 @@ Lock the product row, calculate the resulting balance, reject a negative result,
 
 In one transaction: lock affected product rows in deterministic ID order; validate active products and available stock; insert the sale and line snapshots; decrement balances; insert sale movements. Any failure rolls back all writes. The current schema stores a shop-scoped idempotency key and request hash. When a client supplies `Idempotency-Key`, the API returns the original sale for an equivalent retry and rejects reuse of the same key with a different cart. Requests without a key remain non-idempotent; clients should send a unique key for each intended checkout and reuse it only for retries of that checkout.
 
-Sale cancellation and compensating stock movements are future work; there is no cancellation route in the current API.
+### Cancel sale
+
+Cancellation is an owner-only operation. In one transaction, the API locks the organization-scoped sale, rejects an already-cancelled sale, loads its original item snapshots, locks the affected products in deterministic ID order, restores each product balance, and appends a `sale_reversal` stock movement linked to the original sale (`source_type = 'sale'`, `source_id = sale.id`). The original sale and its items remain intact for history; cancellation is represented by the compensating ledger entries rather than deleting or rewriting the sale. Dashboard and report revenue queries exclude sales with a matching reversal movement. Repeated cancellation attempts are rejected.
 
 ## 7. Reconciliation and integrity
 
@@ -257,5 +259,4 @@ Integration tests against PostgreSQL must cover tenant-scoped foreign keys, uniq
 - Single-owner enforcement strategy beyond service-level invariant checks.
 - Search-specific indexes after query patterns are measured.
 - Optional idempotency keys for sale creation are implemented; clients must supply the key to receive retry protection.
-- Sale cancellation and compensating reversal workflows.
 - Activity/audit log table and associated retention policy.
