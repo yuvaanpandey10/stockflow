@@ -172,7 +172,6 @@ Record the date, tested environment, alert names and thresholds, notification de
 
 This integration intentionally avoids sending request/user context and exception messages because those may contain credentials or customer data. The Sentry DSN is an ingest identifier, not a substitute for access controls. A successful code integration does not mean alert routing or production monitoring has been validated.
 
-
 ## 8. StockFlow Sentry setup record (2026-12-24)
 
 The following setup steps were completed and reported/verified during the initial Sentry configuration:
