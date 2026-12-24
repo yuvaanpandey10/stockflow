@@ -9,14 +9,14 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 **Deliverables:** PRD, architecture, database design, roadmap, initial ADRs, repository conventions.
 
-- [ ] Review and accept the MVP scope (the PRD remains a draft pending maintainer approval).
+- [x] Review and accept the first-release core scope (2026-12-24): login and shop creation; product management; stock management; sales and checkout; dashboard and reports. See the approved scope in the PRD.
 - [x] Document and implement the owner/staff permission matrix.
 - [x] Review and document the data model and transaction boundaries.
 - [x] Create the GitHub repository.
 - [ ] Create or verify the GitHub project board.
 - [x] Add repository issue labels and issue templates.
 
-**Exit criteria:** product boundaries and critical business invariants are documented; no feature implementation begins with unresolved core data-integrity decisions.
+**Exit criteria:** the approved first-release feature boundaries and critical business invariants are documented; unresolved role-policy or operational decisions are tracked separately and do not silently expand the approved feature scope.
 
 ## Phase 1 — Monorepo and developer experience
 
