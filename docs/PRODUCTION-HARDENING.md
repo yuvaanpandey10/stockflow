@@ -25,7 +25,7 @@ This document tracks operational controls required before StockFlow is exposed a
 - [x] Integrate privacy-minimized Sentry server error reporting (optional `SENTRY_DSN`; no request/user data or exception messages are sent).
 - [ ] Configure Sentry alert rules, access controls, retention, and validate a production-like event.
 - [x] Document backup frequency, retention recommendations, restore steps, and deployment/rollback procedures in [the operations runbook](OPERATIONS.md).
-- [ ] Configure provider-managed backups/PITR and perform and record a database restore drill before launch.
+- [ ] **DEFERRED (maintainer decision, 2026-12-24):** Provider-managed backups/PITR and a database restore drill are intentionally not being configured in the current work. No production snapshot or restore test was performed. This remains a mandatory production-launch gate; revisit when an appropriate backup plan and restore-test environment are available.
 - [ ] Complete manual keyboard, screen-reader, responsive, and physical-device checks using the [manual accessibility release checklist](ACCESSIBILITY-MANUAL-TEST-PLAN.md). Record actual results before release.
 
 ## Deployment gate
