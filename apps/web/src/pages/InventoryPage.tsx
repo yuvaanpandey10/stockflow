@@ -24,7 +24,9 @@ function InventoryPage() {
   const [selectedId, setSelectedId] = useState("");
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [delta, setDelta] = useState("1");
-  const [movementMode, setMovementMode] = useState<"receipt" | "adjustment">("receipt");
+  const [movementMode, setMovementMode] = useState<
+    "receipt" | "adjustment"
+  >("receipt");
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -272,7 +274,9 @@ function InventoryPage() {
                       <select
                         className={inputClass}
                         onChange={(event) =>
-                          setMovementMode(event.target.value as "receipt" | "adjustment")
+                          setMovementMode(
+                            event.target.value as "receipt" | "adjustment",
+                          )
                         }
                         value={movementMode}
                       >
@@ -301,7 +305,11 @@ function InventoryPage() {
                         className={inputClass + " min-h-24 py-3"}
                         maxLength={240}
                         onChange={(event) => setReason(event.target.value)}
-                        placeholder={movementMode === "receipt" ? "e.g. Supplier delivery or purchase order" : "e.g. Physical count correction or damaged items"}
+                        placeholder={
+                          movementMode === "receipt"
+                            ? "e.g. Supplier delivery or purchase order"
+                            : "e.g. Physical count correction or damaged items"
+                        }
                         required
                         value={reason}
                       />
