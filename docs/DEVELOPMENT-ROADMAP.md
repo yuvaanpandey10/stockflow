@@ -87,7 +87,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - [x] Add sales summaries and low-stock summaries.
 - [x] Build charts with accessible alternatives, including a screen-reader data table for the seven-day trend.
 - [x] Add date range filters and CSV export.
-- [ ] Review and optimize measured slow queries.
+- [ ] Review and optimize measured slow queries (see the [repeatable query-plan review procedure](QUERY-PERFORMANCE-REVIEW.md)).
 
 **Exit criteria:** figures reconcile with orders and inventory; dashboard is useful at demo dataset size.
 
