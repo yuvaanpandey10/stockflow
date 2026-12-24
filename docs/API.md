@@ -132,7 +132,7 @@ All endpoints in this section require a session and `X-Organization-Id`.
 | PATCH                             | `/api/v1/products/:productId`             | Owner, admin, manager | Updates supplied product fields                                        |
 | POST                              | `/api/v1/products/:productId/archive`     | Owner, admin, manager | Archives a product only when its stock is zero                         |
 | GET                               | `/api/v1/products/:productId/movements`   | Any active member     | Lists a product's stock movement history                               |
-| POST                              | `/api/v1/products/:productId/adjustments` | Owner, admin, manager | Records a stock adjustment with a reason                               |
+| POST                              | `/api/v1/products/:productId/receipts`    | Owner, admin, manager | Receives stock with a positive quantity and reason                     |\n| POST                              | `/api/v1/products/:productId/adjustments` | Owner, admin, manager | Records a signed stock adjustment with a reason                        |
 | Product listing query parameters: |
 
 | Parameter       | Default | Allowed values / limits                      | Description                                   |
@@ -166,16 +166,27 @@ Required fields are `name` and `sellingPriceMinor`. `sku`, `description`, and `c
 
 Update product accepts one or more of: `name`, `sku`, `description`, `categoryId`, `sellingPriceMinor`, `costPriceMinor`, `unit`, and `reorderLevel`. Set `categoryId` to `null` to remove the product's category. At least one field is required. Product IDs are UUIDs.
 
-Stock adjustment body:
+Stock receipt body:
 
 ```json
 {
-  "quantityDelta": 5,
+  "quantity": 5,
   "reason": "Supplier delivery"
 }
 ```
 
-The delta must be a non-zero integer. A negative adjustment that would make stock negative is rejected with `409`.
+Receipts require a positive whole-number quantity and a non-empty reason. The product balance and `receipt` movement are written in one database transaction. A receipt that would exceed the supported stock quantity is rejected with `409`.
+
+Stock adjustment body:
+
+```json
+{
+  "quantityDelta": -2,
+  "reason": "Damaged items"
+}
+```
+
+The adjustment delta must be a non-zero integer. A negative adjustment that would make stock negative is rejected with `409`. Sale checkout and cancellation also record stock-out and reversal movements transactionally.
 
 ### Sales
 
