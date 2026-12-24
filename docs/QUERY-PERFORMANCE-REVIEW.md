@@ -1,6 +1,6 @@
 # Dashboard and report query-plan review
 
-**Status:** Measurement procedure; no performance result is claimed by this document.
+**Status:** Measurement procedure and synthetic baseline; no production-scale result is claimed by this document.
 
 This procedure supports the Phase 6 roadmap item, “Review and optimize measured slow queries.” Run it only against a disposable local PostgreSQL database or an isolated CI/test database populated with synthetic data. Do not run benchmark fixtures or experimental index changes against production.
 
@@ -157,8 +157,7 @@ Do not use a hard latency threshold from a developer laptop as a production SLO.
 
 ## Current evidence status
 
-No representative-data query plans or benchmark timings have been captured as part of this review yet. Therefore, no index change is justified and the Phase 6 roadmap checkbox remains open. This document establishes a repeatable, non-production measurement procedure; it is not a performance result.
-
+The synthetic baseline below records query plans and timings from an isolated demo-scale workload. It completes the measured-query review for that workload only; it does not establish production-scale performance or a production SLO.
 
 ## 2026-12-24 synthetic baseline
 
@@ -185,14 +184,14 @@ The fixture includes archived products, low-stock products, date-distributed sal
 
 Each query was executed three times after ANALYZE; the median of the three executions is shown. Times are database execution time in milliseconds, not end-to-end API latency.
 
-| Query | Large tenant (25k products / 50k sales) | Small tenant A (1k products / 1k sales) |
-| --- | ---: | ---: |
-| Dashboard active/low-stock counts | 5.105 ms | 0.332 ms |
-| Completed sales aggregate (January) | 4.788 ms | 0.191 ms |
-| Seven-day sales trend | 2.812 ms | Not captured |
-| Five latest completed sales | 0.089 ms | 0.132 ms |
-| Low-stock product listing | 3.772 ms | 0.310 ms |
-| Sales report listing (January) | 7.325 ms | Not captured |
+| Query                             | Large tenant (25k products / 50k sales) | Small tenant A (1k products / 1k sales) |
+| --------------------------------- | --------------------------------------- | -------------------------------------- |
+| Dashboard active/low-stock counts | 5.105 ms                                | 0.332 ms                               |
+| Completed sales aggregate (January) | 4.788 ms                               | 0.191 ms                               |
+| Seven-day sales trend             | 2.812 ms                                | Not captured                            |
+| Five latest completed sales       | 0.089 ms                                | 0.132 ms                               |
+| Low-stock product listing         | 3.772 ms                                | 0.310 ms                               |
+| Sales report listing (January)    | 7.325 ms                                | Not captured                            |
 
 ### Plan observations and decision
 
