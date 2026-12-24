@@ -82,9 +82,7 @@ describe("sales routes", () => {
     expect(createSale).not.toHaveBeenCalled();
   });
 
-  it(
-    "creates a sale using the authenticated shop and validated cart",
-    async () => {
+  it("creates a sale using the authenticated shop and validated cart", async () => {
       vi.mocked(createSale).mockResolvedValue({
         id: saleId,
         currencyCode: "USD",
@@ -165,11 +163,7 @@ describe("sales routes", () => {
     const response = await post(`/api/v1/sales/${saleId}/cancel`);
     expect(response.status).toBe(200);
     expect(response.body.sale.status).toBe("cancelled");
-    expect(cancelSale).toHaveBeenCalledWith(
-      "organization-1",
-      "user-1",
-      saleId,
-    );
+    expect(cancelSale).toHaveBeenCalledWith("organization-1", "user-1", saleId);
   });
 
   it("rejects an invalid sale ID before cancellation", async () => {
