@@ -184,14 +184,12 @@ The fixture includes archived products, low-stock products, date-distributed sal
 
 Each query was executed three times after ANALYZE; the median of the three executions is shown. Times are database execution time in milliseconds, not end-to-end API latency.
 
-| Query                               | Large tenant (25k products / 50k sales) | Small tenant A (1k products / 1k sales) |
-| ----------------------------------- | --------------------------------------- | --------------------------------------- |
-| Dashboard active/low-stock counts   | 5.105 ms                                | 0.332 ms                                |
-| Completed sales aggregate (January) | 4.788 ms                                | 0.191 ms                                |
-| Seven-day sales trend               | 2.812 ms                                | Not captured                            |
-| Five latest completed sales         | 0.089 ms                                | 0.132 ms                                |
-| Low-stock product listing           | 3.772 ms                                | 0.310 ms                                |
-| Sales report listing (January)      | 7.325 ms                                | Not captured                            |
+- **Dashboard active/low-stock counts:** Large tenant: 5.105 ms; small tenant A: 0.332 ms.
+- **Completed sales aggregate (January):** Large tenant: 4.788 ms; small tenant A: 0.191 ms.
+- **Seven-day sales trend:** Large tenant: 2.812 ms; small tenant A: not captured.
+- **Five latest completed sales:** Large tenant: 0.089 ms; small tenant A: 0.132 ms.
+- **Low-stock product listing:** Large tenant: 3.772 ms; small tenant A: 0.310 ms.
+- **Sales report listing (January):** Large tenant: 7.325 ms; small tenant A: not captured.
 
 ### Plan observations and decision
 
