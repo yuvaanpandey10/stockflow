@@ -106,7 +106,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - **Deferred operational work (maintainer decision, 2026-12-24):** Do not configure database snapshots/PITR or run a restore drill as part of the current work. This is a deferral, not completion: no backup schedule or successful restore has been verified. Revisit before public production launch; the production-hardening checklist remains a launch gate.
 - [x] Add automated axe accessibility scans, keyboard-focus assertions, responsive viewport checks, and critical-flow E2E coverage in Chromium, Firefox, and WebKit.
 - [x] Complete maintainer-reported keyboard-only and mobile/tablet responsive checks (2026-12-24; detailed environment/results are not yet recorded in the manual checklist).
-- [ ] Complete manual screen-reader checks (NVDA/VoiceOver) using the [manual accessibility release checklist](ACCESSIBILITY-MANUAL-TEST-PLAN.md); record actual results before release.
+- [x] Complete maintainer-reported manual screen-reader testing (2026-12-24). The tester confirmed the pass is complete; screen-reader/browser/OS versions and per-workflow results have not yet been recorded in the manual checklist.
 
 **Exit criteria:** all required CI checks pass; no known critical/high-severity security issue remains unresolved; deployment and restore procedures are tested.
 

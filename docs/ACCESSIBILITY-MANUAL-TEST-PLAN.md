@@ -33,6 +33,8 @@ Use the keyboard without a mouse. Test each workflow from a fresh page load.
 
 Complete at least one supported desktop screen-reader pass (NVDA with Firefox or Chrome on Windows, or VoiceOver with Safari on macOS). If mobile support is part of the release target, also test VoiceOver on iOS or TalkBack on Android.
 
+**Maintainer-reported status (2026-12-24):** manual screen-reader testing has been completed. The specific screen reader, browser/OS versions, tested workflows, and individual pass/fail results were not supplied, so the evidence fields and workflow matrix below remain available for the tester to fill in before release.
+
 - [ ] Page title, headings, landmarks, and navigation structure communicate the page hierarchy.
 - [ ] Links and buttons have meaningful accessible names and announce the correct role/state.
 - [ ] Inputs announce their labels, required state, help text, and validation errors.
@@ -73,4 +75,4 @@ For every failure, record the page and control, exact reproduction steps, expect
 
 A check is complete only when every applicable row has a recorded result. Fix critical blockers before release; create tracked issues for lower-severity defects and document the accepted risk and owner. Re-test fixes with the same assistive technology/device combination. Attach the completed results to the release PR or restricted release record.
 
-**Not yet evidence:** adding this checklist to the repository does not mean manual accessibility testing has been performed. The release-readiness checklist remains open until a human tester records actual results.
+**Evidence limitation:** the maintainer has reported that manual screen-reader testing is complete (2026-12-24), but this checklist does not yet contain the test environment or per-workflow results. Add those details to preserve reproducible release evidence; do not infer individual checklist items passed solely from the overall completion report.
