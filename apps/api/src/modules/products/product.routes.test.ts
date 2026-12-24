@@ -111,7 +111,6 @@ describe("product routes", () => {
       search: "",
       sortBy: "name",
       sortDirection: "asc",
-      stockStatus: undefined,
     });
     expect(response.body.products).toEqual([]);
     expect(response.body.pagination.total).toBe(0);
