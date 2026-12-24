@@ -110,6 +110,7 @@ export type StockMovement = {
 };
 
 export type AdjustStockInput = { quantityDelta: number; reason: string };
+export type ReceiveStockInput = { quantity: number; reason: string };
 export type AdjustedProduct = Pick<
   Product,
   "id" | "name" | "onHandQuantity" | "reorderLevel"
@@ -201,6 +202,21 @@ export const productApi = {
       movements: StockMovement[];
     }>(`/${productId}/movements`, organizationId);
     return result.movements;
+  },
+
+  async receiveStock(
+    organizationId: string,
+    productId: string,
+    input: ReceiveStockInput,
+  ): Promise<AdjustedProduct> {
+    const result = await request<{
+      success: boolean;
+      product: AdjustedProduct;
+    }>(`/${productId}/receipts`, organizationId, {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    return result.product;
   },
 
   async adjustStock(
