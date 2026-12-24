@@ -266,7 +266,9 @@ export async function cancelSale(
     const [sale] = await tx
       .select({ id: sales.id })
       .from(sales)
-      .where(and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)))
+      .where(
+        and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)),
+      )
       .for("update")
       .limit(1);
     if (!sale) throw new AppError("Sale not found.", 404);
@@ -274,24 +276,31 @@ export async function cancelSale(
     const [existingReversal] = await tx
       .select({ id: stockMovements.id })
       .from(stockMovements)
-      .where(and(
-        eq(stockMovements.organizationId, organizationId),
-        eq(stockMovements.sourceType, "sale"),
-        eq(stockMovements.sourceId, saleId),
-        eq(stockMovements.type, "sale_reversal"),
-      ))
+      .where(
+        and(
+          eq(stockMovements.organizationId, organizationId),
+          eq(stockMovements.sourceType, "sale"),
+          eq(stockMovements.sourceId, saleId),
+          eq(stockMovements.type, "sale_reversal"),
+        ),
+      )
       .limit(1);
     if (existingReversal) {
       throw new AppError("This sale has already been cancelled.", 409);
     }
 
     const items = await tx
-      .select({ productId: saleItems.productId, quantity: saleItems.quantity })
+      .select({
+        productId: saleItems.productId,
+        quantity: saleItems.quantity,
+      })
       .from(saleItems)
-      .where(and(
-        eq(saleItems.organizationId, organizationId),
-        eq(saleItems.saleId, saleId),
-      ))
+      .where(
+        and(
+          eq(saleItems.organizationId, organizationId),
+          eq(saleItems.saleId, saleId),
+        ),
+      )
       .orderBy(asc(saleItems.productId));
     if (items.length === 0) {
       throw new AppError("Sale has no items and cannot be cancelled.", 409);
@@ -301,17 +310,22 @@ export async function cancelSale(
     const lockedProducts = await tx
       .select({ id: products.id })
       .from(products)
-      .where(and(
-        eq(products.organizationId, organizationId),
-        sql`${products.id} in (${sql.join(
-          productIds.map((id) => sql`${id}::uuid`),
-          sql`, `,
-        )})`,
-      ))
+      .where(
+        and(
+          eq(products.organizationId, organizationId),
+          sql`${products.id} in (${sql.join(
+            productIds.map((id) => sql`${id}::uuid`),
+            sql`, `,
+          )})`,
+        ),
+      )
       .orderBy(asc(products.id))
       .for("update");
     if (lockedProducts.length !== items.length) {
-      throw new AppError("One or more sale products are no longer available.", 409);
+      throw new AppError(
+        "One or more sale products are no longer available.",
+        409,
+      );
     }
 
     for (const item of items) {
@@ -321,14 +335,19 @@ export async function cancelSale(
           onHandQuantity: sql`${products.onHandQuantity} + ${item.quantity}`,
           updatedAt: new Date(),
         })
-        .where(and(
-          eq(products.id, item.productId),
-          eq(products.organizationId, organizationId),
-          lte(products.onHandQuantity, 2147483647 - item.quantity),
-        ))
+        .where(
+          and(
+            eq(products.id, item.productId),
+            eq(products.organizationId, organizationId),
+            lte(products.onHandQuantity, 2147483647 - item.quantity),
+          ),
+        )
         .returning({ onHandQuantity: products.onHandQuantity });
       if (!updated) {
-        throw new AppError("Stock could not be restored safely for this sale.", 409);
+        throw new AppError(
+          "Stock could not be restored safely for this sale.",
+          409,
+        );
       }
 
       await tx.insert(stockMovements).values({
