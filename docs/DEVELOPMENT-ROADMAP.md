@@ -10,7 +10,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 **Deliverables:** PRD, architecture, database design, roadmap, initial ADRs, repository conventions.
 
 - [x] Review and accept the first-release core scope (2026-12-24): login and shop creation; product management; stock management; sales and checkout; dashboard and reports. See the approved scope in the PRD.
-- [x] Document and implement the owner/staff permission matrix.
+- [x] Document and implement the owner/staff permission matrix; first-release Staff restrictions are fixed, with no shop-configurable overrides (2026-12-24).
 - [x] Review and document the data model and transaction boundaries.
 - [x] Create the GitHub repository.
 - [ ] Create or verify the GitHub project board.

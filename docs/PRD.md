@@ -78,7 +78,7 @@ These can be considered after the core stock and sales workflows are reliable.
 | Update shop settings                  |  Yes  |  No   |   No    |  No   |
 | View activity log                     |  Yes  |  No   |   No    |  No   |
 
-The MVP default is deliberately restrictive for staff: staff can sell and view stock history, but only owners, admins, and managers can create products or adjust inventory.
+The first-release Staff permissions are fixed and cannot be customized per shop: Staff can sell and view stock history, but cannot create or update products, manage categories, or adjust inventory. Only owners, admins, and managers can perform those restricted actions. Configurable Staff permission overrides are out of scope for the first release.
 
 Authorization must be checked server-side. Hiding a button in the web app is not an authorization control.
 
@@ -233,7 +233,6 @@ For the portfolio release, success means:
 ## 12. Open questions to resolve during implementation
 
 1. Email verification and password reset provider for the deployed demo.
-2. Whether to add shop-configurable overrides for the default staff restrictions on product creation and stock adjustments.
-3. Sale cancellation is owner-only for the first release; cancellation restores stock with compensating movements and preserves the original sale.
-4. Hosting provider and production database backup strategy.
-5. Whether to support a demo login or short-lived reviewer invitation.
+2. Sale cancellation is owner-only for the first release; cancellation restores stock with compensating movements and preserves the original sale.
+3. Hosting provider and production database backup strategy.
+4. Whether to support a demo login or short-lived reviewer invitation.
