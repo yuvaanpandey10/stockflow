@@ -1,8 +1,9 @@
 import { Router } from "express";
 import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
+import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
 import { createSaleSchema, saleIdSchema } from "./sales.schemas.js";
-import { createSale, getSale, listSales } from "./sales.service.js";
+import { cancelSale, createSale, getSale, listSales } from "./sales.service.js";
 
 const router: ReturnType<typeof Router> = Router();
 
@@ -17,6 +18,30 @@ router.get("/", async (req, res, next) => {
   }
 });
 
+router.post(
+  "/:saleId/cancel",
+  requireOrganizationRole("owner"),
+  async (req, res, next) => {
+    const parsed = saleIdSchema.safeParse(req.params.saleId);
+    if (!parsed.success) {
+      res
+        .status(400)
+        .json({ success: false, message: "Invalid sale identifier." });
+      return;
+    }
+
+    try {
+      const sale = await cancelSale(
+        req.activeOrganization!.id,
+        req.authUser!.id,
+        parsed.data,
+      );
+      res.status(200).json({ success: true, sale });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 router.get("/:saleId", async (req, res, next) => {
   const parsed = saleIdSchema.safeParse(req.params.saleId);
   if (!parsed.success) {

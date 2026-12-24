@@ -181,11 +181,12 @@ The delta must be a non-zero integer. A negative adjustment that would make stoc
 
 All endpoints require a session and `X-Organization-Id`. Staff and higher roles can record sales.
 
-| Method | Path                    | Role              | Description                                                                                   |
-| ------ | ----------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
-| GET    | `/api/v1/sales`         | Any active member | Lists up to the latest 100 sales for the shop                                                 |
-| GET    | `/api/v1/sales/:saleId` | Any active member | Reads one sale and its item snapshots                                                         |
-| POST   | `/api/v1/sales`         | Any active member | Creates a sale and deducts stock transactionally; supports `Idempotency-Key` for safe retries |
+| Method | Path                           | Role              | Description                                                                        |
+| ------ | ------------------------------ | ----------------- | ---------------------------------------------------------------------------------- |
+| GET    | `/api/v1/sales`                | Any active member | Lists up to the latest 100 sales for the shop                                      |
+| GET    | `/api/v1/sales/:saleId`        | Any active member | Reads one sale, its item snapshots, and its completed/cancelled status             |
+| POST   | `/api/v1/sales`                | Any active member | Creates a sale and deducts stock transactionally; supports `Idempotency-Key`       |
+| POST   | `/api/v1/sales/:saleId/cancel` | Owner only        | Cancels a completed sale and restores stock using compensating inventory movements |
 
 Create sale body:
 
@@ -203,6 +204,8 @@ Create sale body:
 The cart must contain 1–100 unique product IDs, each with a positive integer quantity. Client-supplied prices or additional item properties are rejected. The API locks products, checks available stock, snapshots product/price details, deducts balances, and records stock movements in one database transaction. Insufficient stock or unavailable products return a conflict/not-found response.
 
 Clients may send an `Idempotency-Key` header (1–255 printable ASCII characters) for safe checkout retries. Keys are scoped to the selected shop and retained with the sale. Repeating the same key and equivalent cart returns the original sale without another stock deduction. Reusing a key with a different cart returns `409`. Requests without a key retain the legacy non-idempotent behavior; clients should send a unique key for each intended checkout and reuse it only when retrying that same checkout.
+
+Clients may cancel a completed sale with `POST /api/v1/sales/:saleId/cancel`. Cancellation is owner-only. The API locks the sale and its products, restores each sold quantity, and inserts a positive `sale_reversal` movement linked to the original sale in one transaction. Original sale items, prices, and totals are preserved; the sale is reported with status `cancelled`. Repeated cancellation returns `409` and cannot restore stock twice. If stock cannot be restored within the supported integer range, the transaction is rolled back.
 
 ### Dashboard and reports
 
@@ -222,16 +225,16 @@ Errors use a JSON object with `success: false` and a human-readable `message`. V
 
 Common status codes:
 
-| Status | Meaning                                                                 |
-| ------ | ----------------------------------------------------------------------- |
-| 400    | Invalid JSON input, UUID, shop header, or report range                  |
-| 401    | Session is missing, invalid, expired, or revoked                        |
-| 403    | Origin is not trusted or the user lacks active shop access/role         |
-| 404    | Requested resource does not exist in the active shop                    |
-| 409    | Duplicate category name, category in use, or insufficient stock         |
-| 429    | Authentication rate limit exceeded                                      |
-| 500    | Unexpected server error; use the request ID when contacting an operator |
-| 503    | Readiness check cannot reach a required dependency                      |
+| Status | Meaning                                                                                    |
+| ------ | ------------------------------------------------------------------------------------------ |
+| 400    | Invalid JSON input, UUID, shop header, or report range                                     |
+| 401    | Session is missing, invalid, expired, or revoked                                           |
+| 403    | Origin is not trusted or the user lacks active shop access/role                            |
+| 404    | Requested resource does not exist in the active shop                                       |
+| 409    | Duplicate category name, category in use, insufficient stock, or an already-cancelled sale |
+| 429    | Authentication rate limit exceeded                                                         |
+| 500    | Unexpected server error; use the request ID when contacting an operator                    |
+| 503    | Readiness check cannot reach a required dependency                                         |
 
 ## Example: list products
 
@@ -248,4 +251,4 @@ For browser clients, use credentialed fetch requests and let the browser manage 
 
 ## Scope and omissions
 
-This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API does not expose member invitations/management, sale cancellation, password reset, or email verification routes. An OpenAPI document and generated client types have not yet been added.
+This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API does not expose member invitations/management, password reset, or email verification routes. An OpenAPI document and generated client types have not yet been added.

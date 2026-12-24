@@ -12,7 +12,7 @@ StockFlow is a TypeScript full-stack portfolio project built as a modular monoli
 - **Shop workspaces:** create a shop, select an active shop, and verify membership on protected API requests.
 - **Product catalogue:** create and list products with shop-scoped SKU uniqueness and opening stock.
 - **Inventory:** record stock adjustments with a reason and maintain a movement history.
-- **Sales:** check out multi-item sales using server-side prices, transactional stock deduction, and sale-item snapshots.
+- **Sales:** check out multi-item sales using server-side prices, transactional stock deduction, and sale-item snapshots; owners can cancel a sale with a compensating stock movement while preserving its history.
 - **Dashboard:** shop-scoped product, low-stock, and sales metrics with recent sales and a seven-day trend.
 - **Reports:** date-range sales summaries, daily totals, low-stock products, and CSV export.
 - **Security and operations:** trusted-Origin checks on API mutations, CORS restrictions, security headers, authentication rate limits, request IDs, and structured request logging.
@@ -121,7 +121,7 @@ GitHub Actions runs the formatting check, API test suite, API TypeScript build, 
 
 - The application is a public preview, not a production service. Render's free service may sleep after inactivity; the first API request can be delayed while it wakes.
 - Browser-level Playwright coverage exercises owner registration, shop onboarding, product creation, stock receipt, and sale checkout in Chromium, Firefox, and WebKit. Automated axe scans, keyboard-focus assertions, and responsive viewport checks run in CI. Manual screen-reader/device testing and production monitoring configuration remain outstanding.
-- The API does not yet expose member invitations/management, sale cancellation, password reset, or email verification. Product category management and safe zero-stock product archiving are implemented. See [the API scope and omissions](docs/API.md).
+- The API does not yet expose member invitations/management, password reset, or email verification. Product category management and safe zero-stock product archiving are implemented. See [the API scope and omissions](docs/API.md).
 - No open-source license has been selected; all rights are reserved.
 
 ## Documentation

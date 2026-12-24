@@ -38,13 +38,14 @@ vi.mock("../organizations/organization-context.middleware.js", () => ({
 }));
 
 vi.mock("./sales.service.js", () => ({
+  cancelSale: vi.fn(),
   createSale: vi.fn(),
   getSale: vi.fn(),
   listSales: vi.fn(),
 }));
 
 import app from "../../app.js";
-import { createSale, getSale, listSales } from "./sales.service.js";
+import { cancelSale, createSale, getSale, listSales } from "./sales.service.js";
 
 const productId = "11111111-1111-4111-8111-111111111111";
 const saleId = "22222222-2222-4222-8222-222222222222";
@@ -144,6 +145,30 @@ describe("sales routes", () => {
       { items: [{ productId, quantity: 1 }] },
       undefined,
     );
+  });
+
+  it("allows only the owner to cancel a sale", async () => {
+    authState.role = "staff";
+    const denied = await post(`/api/v1/sales/${saleId}/cancel`);
+    expect(denied.status).toBe(403);
+    expect(cancelSale).not.toHaveBeenCalled();
+
+    authState.role = "owner";
+    vi.mocked(cancelSale).mockResolvedValue({
+      id: saleId,
+      status: "cancelled",
+      items: [],
+    } as any);
+    const response = await post(`/api/v1/sales/${saleId}/cancel`);
+    expect(response.status).toBe(200);
+    expect(response.body.sale.status).toBe("cancelled");
+    expect(cancelSale).toHaveBeenCalledWith("organization-1", "user-1", saleId);
+  });
+
+  it("rejects an invalid sale ID before cancellation", async () => {
+    const response = await post("/api/v1/sales/not-a-uuid/cancel");
+    expect(response.status).toBe(400);
+    expect(cancelSale).not.toHaveBeenCalled();
   });
 
   it("lists and reads sales in the active shop", async () => {

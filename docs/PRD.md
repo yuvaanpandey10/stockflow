@@ -229,6 +229,6 @@ For the portfolio release, success means:
 
 1. Email verification and password reset provider for the deployed demo.
 2. Whether to add shop-configurable overrides for the default staff restrictions on product creation and stock adjustments.
-3. Whether order cancellation is allowed to staff or owner only; default owner-only.
+3. Sale cancellation is owner-only for the first release; cancellation restores stock with compensating movements and preserves the original sale.
 4. Hosting provider and production database backup strategy.
 5. Whether to support a demo login or short-lived reviewer invitation.
