@@ -366,6 +366,7 @@ export async function cancelSale(
 
   return getSale(organizationId, saleId);
 }
+
 export async function getSale(organizationId: string, saleId: string) {
   const [sale] = await db
     .select({
@@ -378,19 +379,23 @@ export async function getSale(organizationId: string, saleId: string) {
     })
     .from(sales)
     .innerJoin(users, eq(sales.createdByUserId, users.id))
-    .where(and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)))
+    .where(
+      and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)),
+    )
     .limit(1);
   if (!sale) throw new AppError("Sale not found.", 404);
 
   const [reversal] = await db
     .select({ id: stockMovements.id })
     .from(stockMovements)
-    .where(and(
-      eq(stockMovements.organizationId, organizationId),
-      eq(stockMovements.sourceType, "sale"),
-      eq(stockMovements.sourceId, saleId),
-      eq(stockMovements.type, "sale_reversal"),
-    ))
+    .where(
+      and(
+        eq(stockMovements.organizationId, organizationId),
+        eq(stockMovements.sourceType, "sale"),
+        eq(stockMovements.sourceId, saleId),
+        eq(stockMovements.type, "sale_reversal"),
+      ),
+    )
     .limit(1);
 
   const items = await db
@@ -413,7 +418,11 @@ export async function getSale(organizationId: string, saleId: string) {
     )
     .orderBy(asc(saleItems.productName));
 
-  return { ...sale, status: reversal ? "cancelled" : "completed", items };
+  return {
+    ...sale,
+    status: reversal ? "cancelled" : "completed",
+    items,
+  };
 }
 
 export async function listSales(organizationId: string) {
@@ -437,15 +446,17 @@ export async function listSales(organizationId: string) {
   const cancelledRows = await db
     .select({ saleId: stockMovements.sourceId })
     .from(stockMovements)
-    .where(and(
-      eq(stockMovements.organizationId, organizationId),
-      eq(stockMovements.sourceType, "sale"),
-      eq(stockMovements.type, "sale_reversal"),
-      sql`${stockMovements.sourceId} in (${sql.join(
-        ids.map((id) => sql`${id}::uuid`),
-        sql`, `,
-      )})`,
-    ));
+    .where(
+      and(
+        eq(stockMovements.organizationId, organizationId),
+        eq(stockMovements.sourceType, "sale"),
+        eq(stockMovements.type, "sale_reversal"),
+        sql`${stockMovements.sourceId} in (${sql.join(
+          ids.map((id) => sql`${id}::uuid`),
+          sql`, `,
+        )})`,
+      ),
+    );
   const cancelledIds = new Set(
     cancelledRows.flatMap((row) => (row.saleId ? [row.saleId] : [])),
   );
