@@ -24,9 +24,9 @@ function InventoryPage() {
   const [selectedId, setSelectedId] = useState("");
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [delta, setDelta] = useState("1");
-  const [movementMode, setMovementMode] = useState<
-    "receipt" | "adjustment"
-  >("receipt");
+  const [movementMode, setMovementMode] = useState<"receipt" | "adjustment">(
+    "receipt",
+  );
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -118,16 +118,14 @@ function InventoryPage() {
     try {
       const updated =
         movementMode === "receipt"
-          ? await productApi.receiveStock(
-              activeOrganization.id,
-              selected.id,
-              { quantity: quantityDelta, reason: reason.trim() },
-            )
-          : await productApi.adjustStock(
-              activeOrganization.id,
-              selected.id,
-              { quantityDelta, reason: reason.trim() },
-            );
+          ? await productApi.receiveStock(activeOrganization.id, selected.id, {
+              quantity: quantityDelta,
+              reason: reason.trim(),
+            })
+          : await productApi.adjustStock(activeOrganization.id, selected.id, {
+              quantityDelta,
+              reason: reason.trim(),
+            });
       setProducts((current) =>
         current.map((item) =>
           item.id === updated.id ? { ...item, ...updated } : item,
