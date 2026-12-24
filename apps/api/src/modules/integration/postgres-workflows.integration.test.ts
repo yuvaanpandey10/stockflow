@@ -219,7 +219,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
 
     const priceSorted = await listProducts(organizationAId, {
       page: 1,
-      pageSize: 2,
+      pageSize: 3,
       search: prefix,
       sortBy: "price",
       sortDirection: "desc",
