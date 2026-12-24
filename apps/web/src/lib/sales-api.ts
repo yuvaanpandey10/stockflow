@@ -15,6 +15,7 @@ export type Sale = {
   id: string;
   currencyCode: string;
   totalMinor: number;
+  status: "completed" | "cancelled";
   createdAt: string;
   createdByFirstName: string;
   createdByLastName: string;
@@ -76,6 +77,12 @@ export const salesApi = {
     return request<Sale>("", organizationId, {
       method: "POST",
       body: JSON.stringify({ items }),
+    });
+  },
+
+  cancel(organizationId: string, saleId: string) {
+    return request<Sale>(`/${saleId}/cancel`, organizationId, {
+      method: "POST",
     });
   },
 };
