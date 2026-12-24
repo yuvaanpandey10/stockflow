@@ -246,7 +246,7 @@ export async function createSale(
       .orderBy(asc(saleItems.productName));
 
     return {
-      sale: { ...createdSale, items: createdItems },
+      sale: { ...createdSale, status: "completed", items: createdItems },
       replayedSaleId: null,
     } as const;
   });
