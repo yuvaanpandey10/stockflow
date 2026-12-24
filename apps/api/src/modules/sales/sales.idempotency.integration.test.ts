@@ -124,6 +124,7 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     const sale = await createSale(organizationAId, userId, {
       items: [{ productId: cancellationProductId, quantity: 2 }],
     });
+    if (!sale) throw new Error("Sale creation failed in cancellation test.");
     expect(sale.status).toBe("completed");
 
     const cancelled = await cancelSale(organizationAId, userId, sale.id);
