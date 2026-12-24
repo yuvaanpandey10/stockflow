@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, lte, or } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { categories } from "../../db/schema/categories.js";
 import { products } from "../../db/schema/products.js";
@@ -41,6 +41,12 @@ export async function listProducts(
   if (query.search) {
     const term = `%${query.search.replace(/[\\\\%_]/g, "\\\\$&")}%`;
     filters.push(or(ilike(products.name, term), ilike(products.sku, term))!);
+  }
+
+  if (query.stockStatus === "low") {
+    filters.push(lte(products.onHandQuantity, products.reorderLevel));
+  } else if (query.stockStatus === "in-stock") {
+    filters.push(gt(products.onHandQuantity, products.reorderLevel));
   }
 
   const where = and(...filters);
