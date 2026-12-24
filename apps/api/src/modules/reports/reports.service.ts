@@ -36,58 +36,59 @@ export async function getShopReport(
     lt(sales.createdAt, endExclusive),
   );
 
-  const [summary] = await db
-    .select({
-      salesMinor: sql<number>`coalesce(sum(${sales.totalMinor}), 0)::bigint`,
-      saleCount: count(),
-    })
-    .from(sales)
-    .where(conditions);
+  const [summaryRows, dailyRows, lowStockProducts, rows] = await Promise.all([
+    db
+      .select({
+        salesMinor: sql<number>`coalesce(sum(${sales.totalMinor}), 0)::bigint`,
+        saleCount: count(),
+      })
+      .from(sales)
+      .where(conditions),
+    db
+      .select({
+        date: sql<string>`to_char(date_trunc('day', ${sales.createdAt} at time zone 'UTC'), 'YYYY-MM-DD')`,
+        totalMinor: sql<number>`sum(${sales.totalMinor})::bigint`,
+        saleCount: count(),
+      })
+      .from(sales)
+      .where(conditions)
+      .groupBy(sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`)
+      .orderBy(sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`),
+    db
+      .select({
+        id: products.id,
+        name: products.name,
+        sku: products.sku,
+        onHandQuantity: products.onHandQuantity,
+        reorderLevel: products.reorderLevel,
+        unit: products.unit,
+      })
+      .from(products)
+      .where(
+        and(
+          eq(products.organizationId, organizationId),
+          eq(products.isActive, true),
+          sql`${products.onHandQuantity} <= ${products.reorderLevel}`,
+        ),
+      )
+      .orderBy(asc(products.onHandQuantity), asc(products.name))
+      .limit(100),
+    db
+      .select({
+        id: sales.id,
+        createdAt: sales.createdAt,
+        currencyCode: sales.currencyCode,
+        totalMinor: sales.totalMinor,
+        firstName: users.firstName,
+        lastName: users.lastName,
+      })
+      .from(sales)
+      .innerJoin(users, eq(sales.createdByUserId, users.id))
+      .where(conditions)
+      .orderBy(desc(sales.createdAt), desc(sales.id)),
+  ]);
 
-  const dailyRows = await db
-    .select({
-      date: sql<string>`to_char(date_trunc('day', ${sales.createdAt} at time zone 'UTC'), 'YYYY-MM-DD')`,
-      totalMinor: sql<number>`sum(${sales.totalMinor})::bigint`,
-      saleCount: count(),
-    })
-    .from(sales)
-    .where(conditions)
-    .groupBy(sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`)
-    .orderBy(sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`);
-
-  const lowStockProducts = await db
-    .select({
-      id: products.id,
-      name: products.name,
-      sku: products.sku,
-      onHandQuantity: products.onHandQuantity,
-      reorderLevel: products.reorderLevel,
-      unit: products.unit,
-    })
-    .from(products)
-    .where(
-      and(
-        eq(products.organizationId, organizationId),
-        eq(products.isActive, true),
-        sql`${products.onHandQuantity} <= ${products.reorderLevel}`,
-      ),
-    )
-    .orderBy(asc(products.onHandQuantity), asc(products.name))
-    .limit(100);
-
-  const rows = await db
-    .select({
-      id: sales.id,
-      createdAt: sales.createdAt,
-      currencyCode: sales.currencyCode,
-      totalMinor: sales.totalMinor,
-      firstName: users.firstName,
-      lastName: users.lastName,
-    })
-    .from(sales)
-    .innerJoin(users, eq(sales.createdByUserId, users.id))
-    .where(conditions)
-    .orderBy(desc(sales.createdAt), desc(sales.id));
+  const [summary] = summaryRows;
 
   return {
     range,
