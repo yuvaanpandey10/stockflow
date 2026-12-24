@@ -171,3 +171,22 @@ In staging, trigger one controlled synthetic API 5xx using a non-sensitive test 
 Record the date, tested environment, alert names and thresholds, notification destination, event/issue reference (not the DSN), recipient acknowledgement, and privacy inspection result in the restricted operations record. Remove any temporary test mechanism immediately after the test. If Sentry access, a staging DSN, or an authorized notification destination is unavailable, leave this acceptance item open rather than marking monitoring as validated.
 
 This integration intentionally avoids sending request/user context and exception messages because those may contain credentials or customer data. The Sentry DSN is an ingest identifier, not a substitute for access controls. A successful code integration does not mean alert routing or production monitoring has been validated.
+
+## 8. StockFlow Sentry setup record (2026-12-24)
+
+The following setup steps were completed and reported/verified during the initial Sentry configuration:
+
+- Created the Sentry organization and the `stockflow-api` Node.js/Express project with Error Monitoring enabled.
+- Added `SENTRY_DSN` to the Render API service environment and observed a successful deployment.
+- Sent a synthetic Sentry envelope directly from an operator workstation. The corrected request returned HTTP 200 and a test event ID.
+- Created a Sentry issue alert in the project.
+- The operator confirmed receipt of a Sentry test email.
+
+The DSN is intentionally not recorded here. The synthetic workstation event proves that the DSN endpoint accepted an event; it does not prove that an actual API 5xx emitted by the deployed application was received. Likewise, receipt of a test email verifies the test notification path, not necessarily that every issue-alert condition and production filter is correct.
+
+### Remaining verification
+
+- Confirm the synthetic event is visible in the `stockflow-api` project and inspect its environment and payload.
+- Review the saved issue alert's trigger, project/environment filters, and recipient routing. Confirm it targets the intended production issues and does not page on the `sentry-setup-test` synthetic event.
+- Verify a real application-generated event using an isolated staging environment before claiming end-to-end API error monitoring acceptance. No staging environment was available during this setup, and no deliberate error was triggered in the live API.
+- Keep monitoring acceptance partially open until those checks are completed. Do not create a public production crash route or use customer data for testing.
