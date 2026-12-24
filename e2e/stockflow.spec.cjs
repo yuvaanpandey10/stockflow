@@ -108,6 +108,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(productsLink).toHaveAttribute("aria-current", "page");
   await expectAccessiblePage(page, "products");
   await page.getByLabel("Product name").fill(productName);
+  await page.getByLabel("Description").fill("A test product with a recorded description.");
   await page.getByLabel(/SKU/).fill(sku);
   await page.getByLabel("Unit").fill("each");
   await page.getByLabel(/Selling price/).fill("125.50");
@@ -122,6 +123,9 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await productRow.getByRole("button", { name: "View" }).click();
   await expect(
     page.getByRole("heading", { name: productName, level: 2 }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("A test product with a recorded description."),
   ).toBeVisible();
   await expect(page.getByText("Stock movement history")).toBeVisible();
   await expect(page.getByText("Opening stock when product was created")).toBeVisible();
