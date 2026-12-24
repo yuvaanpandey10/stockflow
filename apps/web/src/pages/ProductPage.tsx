@@ -38,6 +38,9 @@ function ProductPage() {
   );
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [archivingProductId, setArchivingProductId] = useState<string | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -175,6 +178,37 @@ function ProductPage() {
       );
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleArchive(product: Product) {
+    if (!activeOrganization) return;
+    if (product.onHandQuantity !== 0) {
+      setError("Reduce this product's stock to zero before archiving it.");
+      return;
+    }
+    if (
+      !window.confirm(
+        `Archive "${product.name}"? It will be removed from the active catalogue while its historical records are preserved.`,
+      )
+    ) {
+      return;
+    }
+
+    setArchivingProductId(product.id);
+    setError(null);
+    try {
+      await productApi.archive(activeOrganization.id, product.id);
+      if (editingProduct?.id === product.id) cancelEditing();
+      await refresh();
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Unable to archive this product. Please try again.",
+      );
+    } finally {
+      setArchivingProductId(null);
     }
   }
 
@@ -515,13 +549,33 @@ function ProductPage() {
                       </td>
                       {canManageCatalog && (
                         <td className="px-5 py-4">
-                          <button
-                            className="text-sm font-semibold text-indigo-700 hover:underline"
-                            onClick={() => startEditing(product)}
-                            type="button"
-                          >
-                            Edit
-                          </button>
+                          <div className="flex items-center gap-3">
+                            <button
+                              className="text-sm font-semibold text-indigo-700 hover:underline"
+                              onClick={() => startEditing(product)}
+                              type="button"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="text-sm font-semibold text-rose-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                              disabled={
+                                product.onHandQuantity !== 0 ||
+                                archivingProductId === product.id
+                              }
+                              onClick={() => void handleArchive(product)}
+                              title={
+                                product.onHandQuantity !== 0
+                                  ? "Reduce stock to zero before archiving"
+                                  : "Archive product"
+                              }
+                              type="button"
+                            >
+                              {archivingProductId === product.id
+                                ? "Archiving…"
+                                : "Archive"}
+                            </button>
+                          </div>
                         </td>
                       )}
                     </tr>
