@@ -2,9 +2,20 @@ import { and, asc, count, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { products } from "../../db/schema/products.js";
 import { sales } from "../../db/schema/sales.js";
+import { stockMovements } from "../../db/schema/stock-movements.js";
 import { users } from "../../db/schema/users.js";
 
 export type ReportRange = { startDate: string; endDate: string };
+
+const completedSaleCondition = sql<boolean>`not exists (
+  select 1
+  from ${stockMovements}
+  where ${stockMovements.organizationId} = ${sales.organizationId}
+    and ${stockMovements.sourceType} = 'sale'
+    and ${stockMovements.sourceId} = ${sales.id}
+    and ${stockMovements.type} = 'sale_reversal'
+)`;
+
 
 function dateRange({ startDate, endDate }: ReportRange) {
   const start = new Date(`${startDate}T00:00:00.000Z`);
@@ -21,6 +32,7 @@ export async function getShopReport(
   const { start, endExclusive } = dateRange(range);
   const conditions = and(
     eq(sales.organizationId, organizationId),
+    completedSaleCondition,
     gte(sales.createdAt, start),
     lt(sales.createdAt, endExclusive),
   );
