@@ -111,6 +111,7 @@ describe("product routes", () => {
       search: "",
       sortBy: "name",
       sortDirection: "asc",
+      stockStatus: undefined,
     });
     expect(response.body.products).toEqual([]);
     expect(response.body.pagination.total).toBe(0);
@@ -130,7 +131,7 @@ describe("product routes", () => {
       pagination: { page: 2, pageSize: 10, total: 0, totalPages: 0 },
     });
     const response = await request(app).get(
-      "/api/v1/products?page=2&pageSize=10&search=green%20tea&sortBy=price&sortDirection=desc",
+      "/api/v1/products?page=2&pageSize=10&search=green%20tea&sortBy=price&sortDirection=desc&stockStatus=low",
     );
     expect(response.status).toBe(200);
     expect(listProducts).toHaveBeenCalledWith("organization-1", {
@@ -139,6 +140,7 @@ describe("product routes", () => {
       search: "green tea",
       sortBy: "price",
       sortDirection: "desc",
+      stockStatus: "low",
     });
     expect(response.body.pagination.page).toBe(2);
   });
