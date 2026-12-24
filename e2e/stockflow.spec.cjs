@@ -141,11 +141,13 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
   await expectAccessiblePage(page, "inventory");
   await page.getByRole("button", { name: new RegExp(productName) }).click();
-  await page.getByLabel(/Quantity change/).fill("5");
-  await page.getByLabel("Reason").fill("E2E stock receipt");
-  await page.getByRole("button", { name: "Record adjustment" }).click();
+  await page.getByLabel("Movement type").selectOption("receipt");
+  await page.getByLabel("Quantity received").fill("5");
+  await page.getByLabel("Reason").fill("E2E supplier delivery");
+  await page.getByRole("button", { name: "Record receipt" }).click();
   await expect(page.getByText(/Current balance: 15/)).toBeVisible();
-  await expect(page.getByText("E2E stock receipt")).toBeVisible();
+  await expect(page.getByText("E2E supplier delivery")).toBeVisible();
+  await expect(page.getByText("receipt", { exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "Sales" }).click();
   await expect(

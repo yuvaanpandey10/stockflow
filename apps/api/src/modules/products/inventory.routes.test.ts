@@ -39,12 +39,14 @@ vi.mock("../organizations/organization-context.middleware.js", () => ({
 
 vi.mock("./inventory.service.js", () => ({
   adjustProductStock: vi.fn(),
+  receiveProductStock: vi.fn(),
   listProductMovements: vi.fn(),
 }));
 
 import app from "../../app.js";
 import {
   adjustProductStock,
+  receiveProductStock,
   listProductMovements,
 } from "./inventory.service.js";
 
@@ -138,6 +140,62 @@ describe("inventory routes", () => {
         reason: "Count correction",
       },
     );
+  });
+
+  it("requires an authorized shop member to record a receipt", async () => {
+    authState.authorized = false;
+    const response = await post(
+      "/api/v1/products/11111111-1111-4111-8111-111111111111/receipts",
+    ).send({ quantity: 5, reason: "Supplier delivery" });
+    expect(response.status).toBe(403);
+    expect(receiveProductStock).not.toHaveBeenCalled();
+  });
+
+  it("denies staff from recording stock receipts", async () => {
+    authState.role = "staff";
+    const response = await post(
+      "/api/v1/products/11111111-1111-4111-8111-111111111111/receipts",
+    ).send({ quantity: 5, reason: "Supplier delivery" });
+    expect(response.status).toBe(403);
+    expect(receiveProductStock).not.toHaveBeenCalled();
+  });
+
+  it("rejects zero receipts and missing reasons", async () => {
+    const response = await post(
+      "/api/v1/products/11111111-1111-4111-8111-111111111111/receipts",
+    ).send({ quantity: 0, reason: " " });
+    expect(response.status).toBe(400);
+    expect(receiveProductStock).not.toHaveBeenCalled();
+  });
+
+  it("records a validated receipt for the active shop and actor", async () => {
+    vi.mocked(receiveProductStock).mockResolvedValue({
+      product: {
+        id: "11111111-1111-4111-8111-111111111111",
+        name: "Tea",
+        onHandQuantity: 12,
+        reorderLevel: 2,
+      },
+      movement: {
+        id: "movement-2",
+        type: "receipt",
+        quantityDelta: 5,
+        quantityAfter: 12,
+        reason: "Supplier delivery",
+        createdAt: new Date(),
+      },
+    });
+    const response = await post(
+      "/api/v1/products/11111111-1111-4111-8111-111111111111/receipts",
+    ).send({ quantity: 5, reason: "Supplier delivery" });
+    expect(response.status).toBe(201);
+    expect(receiveProductStock).toHaveBeenCalledWith(
+      "organization-1",
+      "11111111-1111-4111-8111-111111111111",
+      "user-1",
+      { quantity: 5, reason: "Supplier delivery" },
+    );
+    expect(response.body.movement.type).toBe("receipt");
   });
 
   it("allows staff to view product movement history", async () => {

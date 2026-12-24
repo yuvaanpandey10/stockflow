@@ -24,6 +24,9 @@ function InventoryPage() {
   const [selectedId, setSelectedId] = useState("");
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [delta, setDelta] = useState("1");
+  const [movementMode, setMovementMode] = useState<"receipt" | "adjustment">(
+    "receipt",
+  );
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -93,29 +96,36 @@ function InventoryPage() {
     void refreshMovements();
   }, [refreshMovements]);
 
-  async function submitAdjustment(event: FormEvent<HTMLFormElement>) {
+  async function submitMovement(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeOrganization || !selected) return;
     const quantityDelta = Number(delta);
     if (
       !Number.isSafeInteger(quantityDelta) ||
       quantityDelta === 0 ||
+      (movementMode === "receipt" && quantityDelta < 0) ||
       !reason.trim()
     ) {
-      setError("Enter a non-zero whole-number adjustment and a reason.");
+      setError(
+        movementMode === "receipt"
+          ? "Enter a positive whole-number quantity and a reason."
+          : "Enter a non-zero whole-number adjustment and a reason.",
+      );
       return;
     }
     setSaving(true);
     setError(null);
     try {
-      const updated = await productApi.adjustStock(
-        activeOrganization.id,
-        selected.id,
-        {
-          quantityDelta,
-          reason: reason.trim(),
-        },
-      );
+      const updated =
+        movementMode === "receipt"
+          ? await productApi.receiveStock(activeOrganization.id, selected.id, {
+              quantity: quantityDelta,
+              reason: reason.trim(),
+            })
+          : await productApi.adjustStock(activeOrganization.id, selected.id, {
+              quantityDelta,
+              reason: reason.trim(),
+            });
       setProducts((current) =>
         current.map((item) =>
           item.id === updated.id ? { ...item, ...updated } : item,
@@ -128,7 +138,9 @@ function InventoryPage() {
       setError(
         caught instanceof Error
           ? caught.message
-          : "Unable to record adjustment.",
+          : movementMode === "receipt"
+            ? "Unable to record stock receipt."
+            : "Unable to record adjustment.",
       );
     } finally {
       setSaving(false);
@@ -147,7 +159,7 @@ function InventoryPage() {
         </h1>
         <p className="mt-2 text-sm text-slate-500">
           {canAdjustStock
-            ? "Adjust stock with a reason and keep a clear audit trail for "
+            ? "Receive stock and make reasoned adjustments for "
             : "Review stock balances and movement history for "}
           {activeOrganization?.name ?? "your shop"}.
         </p>
@@ -244,7 +256,7 @@ function InventoryPage() {
           {canAdjustStock ? (
             <>
               <h2 className="font-semibold text-slate-950">
-                Record a stock adjustment
+                Record a stock movement
               </h2>
               {selected ? (
                 <>
@@ -254,12 +266,30 @@ function InventoryPage() {
                       {selected.onHandQuantity} {selected.unit}
                     </strong>
                   </p>
-                  <form className="mt-5 space-y-4" onSubmit={submitAdjustment}>
+                  <form className="mt-5 space-y-4" onSubmit={submitMovement}>
                     <label className="block text-sm font-medium text-slate-700">
-                      Quantity change (+ adds stock, − removes stock)
+                      Movement type
+                      <select
+                        className={inputClass}
+                        onChange={(event) =>
+                          setMovementMode(
+                            event.target.value as "receipt" | "adjustment",
+                          )
+                        }
+                        value={movementMode}
+                      >
+                        <option value="receipt">Receive stock</option>
+                        <option value="adjustment">Adjust stock</option>
+                      </select>
+                    </label>
+                    <label className="block text-sm font-medium text-slate-700">
+                      {movementMode === "receipt"
+                        ? "Quantity received"
+                        : "Quantity change (+ adds stock, − removes stock)"}
                       <input
                         className={inputClass}
                         inputMode="numeric"
+                        min={movementMode === "receipt" ? 1 : undefined}
                         onChange={(event) => setDelta(event.target.value)}
                         required
                         step="1"
@@ -273,7 +303,11 @@ function InventoryPage() {
                         className={inputClass + " min-h-24 py-3"}
                         maxLength={240}
                         onChange={(event) => setReason(event.target.value)}
-                        placeholder="e.g. Physical count correction or damaged items"
+                        placeholder={
+                          movementMode === "receipt"
+                            ? "e.g. Supplier delivery or purchase order"
+                            : "e.g. Physical count correction or damaged items"
+                        }
                         required
                         value={reason}
                       />
@@ -283,13 +317,17 @@ function InventoryPage() {
                       disabled={saving}
                       type="submit"
                     >
-                      {saving ? "Recording…" : "Record adjustment"}
+                      {saving
+                        ? "Recording…"
+                        : movementMode === "receipt"
+                          ? "Record receipt"
+                          : "Record adjustment"}
                     </button>
                   </form>
                 </>
               ) : (
                 <p className="mt-4 text-sm text-slate-500">
-                  Choose a product to record a stock adjustment.
+                  Choose a product to receive stock or record an adjustment.
                 </p>
               )}
             </>
@@ -300,7 +338,7 @@ function InventoryPage() {
               </h2>
               <p className="mt-2 text-sm text-slate-500">
                 You can review stock balances and movement history. Ask an
-                owner, admin, or manager to record stock adjustments.
+                owner, admin, or manager to receive stock or record adjustments.
               </p>
             </>
           )}

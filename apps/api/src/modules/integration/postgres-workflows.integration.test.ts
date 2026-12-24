@@ -16,6 +16,7 @@ import { users } from "../../db/schema/users.js";
 import { createOrganization } from "../organizations/organization.service.js";
 import {
   adjustProductStock,
+  receiveProductStock,
   listProductMovements,
 } from "../products/inventory.service.js";
 import {
@@ -331,14 +332,19 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
   });
 
   it("keeps stock balances, movements, and sale snapshots consistent", async () => {
-    const adjustment = await adjustProductStock(
+    const receipt = await receiveProductStock(
       organizationAId,
       productAId,
       userId,
-      { quantityDelta: 5, reason: "Integration stock receipt" },
+      { quantity: 5, reason: "Integration supplier delivery" },
     );
-    expect(adjustment.product.onHandQuantity).toBe(15);
-    expect(adjustment.movement.quantityAfter).toBe(15);
+    expect(receipt.product.onHandQuantity).toBe(15);
+    expect(receipt.movement).toMatchObject({
+      type: "receipt",
+      quantityDelta: 5,
+      quantityAfter: 15,
+      reason: "Integration supplier delivery",
+    });
 
     const sale = await createSale(organizationAId, userId, {
       items: [{ productId: productAId, quantity: 4 }],
@@ -363,6 +369,13 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(
       movements.reduce((total, movement) => total + movement.quantityDelta, 0),
     ).toBe(11);
+    expect(
+      movements.find((movement) => movement.type === "receipt"),
+    ).toMatchObject({
+      type: "receipt",
+      quantityDelta: 5,
+      quantityAfter: 15,
+    });
     expect(
       movements.find((movement) => movement.type === "sale"),
     ).toMatchObject({

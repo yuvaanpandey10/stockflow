@@ -50,18 +50,18 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - [x] Implement product archive (preserve historical sales and stock-movement references).
 - [x] Enforce per-shop SKU uniqueness.
 - [x] Add server-side pagination, search, and sorting.
-- [ ] Build product list, detail, and form UI.
-- [ ] Add empty/loading/error states and accessibility checks.
+- [x] Build product list, detail, and form UI.
+- [x] Add empty/loading/error states and accessibility checks.
 
 **Exit criteria:** owner can manage products; API and UI tests cover validation and tenant isolation.
 
 ## Phase 4 — Inventory ledger
 
-- [ ] Implement opening balance, receipt, adjustment, and stock-out movements.
-- [ ] Keep balance and movement insert in one transaction.
-- [ ] Add non-negative stock safeguards.
-- [ ] Build stock overview, low-stock state, and movement history.
-- [ ] Add reconciliation test for balance versus ledger.
+- [x] Implement opening balance, receipt, adjustment, and stock-out movements.
+- [x] Keep balance and movement insert in one transaction.
+- [x] Add non-negative stock safeguards.
+- [x] Build stock overview, low-stock state, and movement history.
+- [x] Add reconciliation test for balance versus ledger.
 
 **Exit criteria:** every balance change has a corresponding movement; unauthorized and invalid changes are rejected.
 
