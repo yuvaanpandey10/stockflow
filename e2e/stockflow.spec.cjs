@@ -109,7 +109,8 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   );
   expect(focusOutline).not.toBe("none");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Products", level: 1 })).toBeVisible();
+  await expect(page.locator("main h1")).toHaveText("Products");
   await expect(productsLink).toHaveAttribute("aria-current", "page");
   await expectAccessiblePage(page, "products");
   await page.getByLabel("Product name").fill(productName);
