@@ -2,8 +2,17 @@ import { and, count, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { products } from "../../db/schema/products.js";
 import { sales } from "../../db/schema/sales.js";
+import { stockMovements } from "../../db/schema/stock-movements.js";
 import { users } from "../../db/schema/users.js";
 
+const completedSaleCondition = sql<boolean>`not exists (
+  select 1
+  from ${stockMovements}
+  where ${stockMovements.organizationId} = ${sales.organizationId}
+    and ${stockMovements.sourceType} = 'sale'
+    and ${stockMovements.sourceId} = ${sales.id}
+    and ${stockMovements.type} = 'sale_reversal'
+)`;
 function utcDayStart(date: Date) {
   return new Date(
     Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
@@ -46,6 +55,7 @@ export async function getDashboardSummary(
     .where(
       and(
         eq(sales.organizationId, organizationId),
+        completedSaleCondition,
         gte(sales.createdAt, todayStart),
         lt(sales.createdAt, tomorrowStart),
       ),
@@ -66,6 +76,7 @@ export async function getDashboardSummary(
     .where(
       and(
         eq(sales.organizationId, organizationId),
+        completedSaleCondition,
         gte(sales.createdAt, trendStart),
         lt(sales.createdAt, tomorrowStart),
       ),
@@ -84,7 +95,7 @@ export async function getDashboardSummary(
     })
     .from(sales)
     .innerJoin(users, eq(sales.createdByUserId, users.id))
-    .where(eq(sales.organizationId, organizationId))
+    .where(and(eq(sales.organizationId, organizationId), completedSaleCondition))
     .orderBy(desc(sales.createdAt), desc(sales.id))
     .limit(5);
 
