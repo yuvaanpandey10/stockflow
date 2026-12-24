@@ -132,13 +132,13 @@ The sales-list query in reports uses the same organization/date/reversal predica
 
 For each query and fixture size, record:
 
-| Field | What to capture |
-| --- | --- |
-| Dataset | Fixture version, organization, row counts, and date range |
-| Plan | Node types, chosen indexes, estimated vs actual rows, loops |
-| I/O | Shared hit/read blocks and any temp read/write blocks |
-| Time | Planning time and execution time |
-| Environment | PostgreSQL version, settings, CPU/RAM, and whether the run was warm or cold |
+Record these fields for every query and fixture size:
+
+- **Dataset:** Fixture version, organization, row counts, and date range.
+- **Plan:** Node types, chosen indexes, estimated vs actual rows, and loops.
+- **I/O:** Shared hit/read blocks and any temporary read/write blocks.
+- **Time:** Planning time and execution time.
+- **Environment:** PostgreSQL version, settings, CPU/RAM, and whether the run was warm or cold.
 
 Run each query several times after statistics are current. Report the median execution time and retain the JSON plans. Compare estimates with actual rows, buffer reads with hits, and the plan shape across tenant sizes. A sequential scan is not automatically a defect; it may be optimal for small tables or broad date ranges.
 
