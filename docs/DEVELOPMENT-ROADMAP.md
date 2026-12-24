@@ -1,6 +1,6 @@
 ﻿# StockFlow — Development Roadmap
 
-- **Status:** Core application workflows, shared contracts, and TypeScript linting are implemented; measured query optimization and external release operations remain pending
+- **Status:** Core application workflows, shared contracts, and TypeScript linting are implemented; the synthetic demo-scale query baseline is recorded, while production-scale validation and external release operations remain pending
 - **Last updated:** 2026-12-24
 
 The roadmap is ordered by dependency and risk, not by visual appeal. A phase is complete only when its acceptance criteria are met and the relevant tests pass.
@@ -100,7 +100,8 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - [x] Add structured logs and request IDs.
 - [x] Integrate privacy-minimized Sentry server error reporting; readiness endpoint and database-failure tests already exist.
 - [x] Enforce production startup requirements for a non-development session secret, `DATABASE_URL`, and an HTTPS `CLIENT_URL`.
-- [ ] Configure Sentry alert rules/access controls and validate a production-like event (requires Sentry project and notification-channel access).
+- [x] Create a Sentry issue alert and confirm receipt of a test notification email (maintainer-reported 2026-12-24; verifies the test notification path only).
+- [ ] Review Sentry project/access controls and verify an actual application-generated API event and alert routing in an isolated staging environment.
 - [x] Document backup/restore and deployment procedures.
 
 - **Deferred operational work (maintainer decision, 2026-12-24):** Do not configure database snapshots/PITR or run a restore drill as part of the current work. This is a deferral, not completion: no backup schedule or successful restore has been verified. Revisit before public production launch; the production-hardening checklist remains a launch gate.
