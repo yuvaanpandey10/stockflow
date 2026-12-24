@@ -11,7 +11,7 @@ import { users } from "../../db/schema/users.js";
 import { createOrganization } from "../organizations/organization.service.js";
 import { createProduct, listProducts } from "../products/product.service.js";
 import { listProductMovements } from "../products/inventory.service.js";
-import { createSale } from "./sales.service.js";
+import { cancelSale, createSale, getSale, listSales } from "./sales.service.js";
 
 const describeWithDatabase =
   process.env.RUN_DB_INTEGRATION === "true" ? describe : describe.skip;
@@ -22,6 +22,7 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
   let organizationBId = "";
   let productAId = "";
   let productBId = "";
+  let cancellationProductId = "";
 
   beforeAll(async () => {
     const [user] = await db
@@ -76,6 +77,18 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
       reorderLevel: 0,
     });
     productBId = productB.id;
+
+    const cancellationProduct = await createProduct(organizationAId, userId, {
+      name: "Sale Cancellation Product",
+      sku: `CANCEL-${randomUUID().slice(0, 8)}`,
+      description: null,
+      sellingPriceMinor: 2500,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 4,
+      reorderLevel: 0,
+    });
+    cancellationProductId = cancellationProduct.id;
   }, 15000);
 
   afterAll(async () => {
@@ -104,6 +117,46 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
       await closeDatabaseConnection();
     }
   }, 15000);
+
+  it("cancels a sale once and restores stock with an immutable reversal movement", async () => {
+    const sale = await createSale(organizationAId, userId, {
+      items: [{ productId: cancellationProductId, quantity: 2 }],
+    });
+    expect(sale.status).toBe("completed");
+
+    const cancelled = await cancelSale(organizationAId, userId, sale.id);
+    expect(cancelled.status).toBe("cancelled");
+    expect(cancelled.items).toHaveLength(1);
+    expect(cancelled.items[0]?.quantity).toBe(2);
+
+    await expect(
+      cancelSale(organizationAId, userId, sale.id),
+    ).rejects.toMatchObject({ statusCode: 409 });
+
+    const product = (
+      await listProducts(organizationAId, {
+        page: 1,
+        pageSize: 100,
+        search: "",
+        sortBy: "name",
+        sortDirection: "asc",
+      })
+    ).products.find((item) => item.id === cancellationProductId);
+    expect(product?.onHandQuantity).toBe(4);
+
+    const movements = await listProductMovements(
+      organizationAId,
+      cancellationProductId,
+    );
+    expect(movements.filter((movement) => movement.type === "sale")).toHaveLength(1);
+    expect(movements.filter((movement) => movement.type === "sale_reversal")).toHaveLength(1);
+
+    const listedSale = (await listSales(organizationAId)).find(
+      (item) => item.id === sale.id,
+    );
+    expect(listedSale?.status).toBe("cancelled");
+    expect((await getSale(organizationAId, sale.id)).status).toBe("cancelled");
+  });
 
   it("scopes an idempotency key to its shop and replays each shop independently", async () => {
     const key = `shared-checkout-${randomUUID()}`;
