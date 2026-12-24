@@ -1,6 +1,6 @@
 ﻿# StockFlow — Development Roadmap
 
-- **Status:** Core application workflows are implemented; shared contracts, linting, measured query optimization, and external release operations remain pending
+- **Status:** Core application workflows, shared contracts, and TypeScript linting are implemented; measured query optimization and external release operations remain pending
 - **Last updated:** 2026-12-24
 
 The roadmap is ordered by dependency and risk, not by visual appeal. A phase is complete only when its acceptance criteria are met and the relevant tests pass.
@@ -22,16 +22,16 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 - [x] Initialize the pnpm workspace and root development/build/format scripts.
 - [x] Create the `apps/web` and `apps/api` workspace packages.
-- [ ] Create `packages/contracts` as a consumable workspace package (it currently contains documentation only).
+- [x] Create `packages/contracts` as a consumable workspace package with shared Zod request schemas, inferred types, public response DTOs, and a build.
 - [x] Configure TypeScript strict mode and shared compiler options.
 - [x] Set up React, Vite, Tailwind CSS, and React Router.
 - [x] Set up the Express API with `/api/v1/health` and centralized error handling.
 - [x] Configure Drizzle and the documented local PostgreSQL development environment.
-- [ ] Add ESLint and repository lint scripts.
+- [x] Add ESLint and a repository lint script for application and shared-contract TypeScript source.
 - [x] Add Prettier, Vitest, and Playwright.
 - [x] Add `.env.example`, environment validation, and a secret-safe `.gitignore`.
 - [x] Add GitHub Actions for install, format check, tests, TypeScript checks through builds, and builds.
-- [ ] Add lint execution to the required GitHub Actions workflow.
+- [x] Add lint execution to the required GitHub Actions workflow.
 
 **Exit criteria:** clean checkout can be installed and started using documented commands; web and API health checks work; CI passes.
 

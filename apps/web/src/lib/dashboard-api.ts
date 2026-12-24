@@ -1,26 +1,8 @@
+import type { DashboardDataDto, DashboardSaleDto } from "@stockflow/contracts";
 import { ProductApiError } from "./product-api";
 
-export type DashboardSale = {
-  id: string;
-  totalMinor: number;
-  currencyCode: string;
-  createdAt: string;
-  createdByFirstName: string;
-  createdByLastName: string;
-};
-
-export type DashboardData = {
-  summary: {
-    productCount: number;
-    lowStockCount: number;
-    todaySalesMinor: number;
-    todaySaleCount: number;
-  };
-  salesTrend: Array<{ date: string; totalMinor: number; saleCount: number }>;
-  recentSales: DashboardSale[];
-  currencyCode: string | null;
-  range: { start: string; end: string };
-};
+export type DashboardSale = DashboardSaleDto;
+export type DashboardData = DashboardDataDto;
 
 export const dashboardApi = {
   async get(organizationId: string): Promise<DashboardData> {

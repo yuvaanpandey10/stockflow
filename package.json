@@ -12,9 +12,12 @@
     "dev:web": "pnpm --filter @stockflow/web dev",
     "build:web": "pnpm --filter @stockflow/web build",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "lint": "eslint apps/api/src apps/web/src packages/contracts/src"
   },
   "devDependencies": {
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "eslint": "10.17.0",
+    "typescript-eslint": "8.77.0"
   }
 }

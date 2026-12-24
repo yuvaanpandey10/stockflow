@@ -64,6 +64,9 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
+      - name: Lint TypeScript source
+        run: pnpm lint
+
       - name: Apply database migrations
         run: pnpm --filter @stockflow/api db:migrate
 
