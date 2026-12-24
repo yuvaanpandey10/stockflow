@@ -28,12 +28,8 @@ export async function getDashboardSummary(
   const tomorrowStart = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
   const trendStart = new Date(todayStart.getTime() - 6 * 24 * 60 * 60 * 1000);
 
-  const [
-    productSummaryRows,
-    todaySummaryRows,
-    trendRows,
-    recentSales,
-  ] = await Promise.all([
+  const [productSummaryRows, todaySummaryRows, trendRows, recentSales] =
+    await Promise.all([
     db
       .select({
         productCount: count(),
