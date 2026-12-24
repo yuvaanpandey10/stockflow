@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { organizations } from "../../db/schema/organizations.js";
 import { products } from "../../db/schema/products.js";
@@ -257,6 +257,96 @@ export async function createSale(
   return result.sale;
 }
 
+export async function cancelSale(
+  organizationId: string,
+  actorUserId: string,
+  saleId: string,
+) {
+  await db.transaction(async (tx) => {
+    const [sale] = await tx
+      .select({ id: sales.id })
+      .from(sales)
+      .where(and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)))
+      .for("update")
+      .limit(1);
+    if (!sale) throw new AppError("Sale not found.", 404);
+
+    const [existingReversal] = await tx
+      .select({ id: stockMovements.id })
+      .from(stockMovements)
+      .where(and(
+        eq(stockMovements.organizationId, organizationId),
+        eq(stockMovements.sourceType, "sale"),
+        eq(stockMovements.sourceId, saleId),
+        eq(stockMovements.type, "sale_reversal"),
+      ))
+      .limit(1);
+    if (existingReversal) {
+      throw new AppError("This sale has already been cancelled.", 409);
+    }
+
+    const items = await tx
+      .select({ productId: saleItems.productId, quantity: saleItems.quantity })
+      .from(saleItems)
+      .where(and(
+        eq(saleItems.organizationId, organizationId),
+        eq(saleItems.saleId, saleId),
+      ))
+      .orderBy(asc(saleItems.productId));
+    if (items.length === 0) {
+      throw new AppError("Sale has no items and cannot be cancelled.", 409);
+    }
+
+    const productIds = items.map((item) => item.productId);
+    const lockedProducts = await tx
+      .select({ id: products.id })
+      .from(products)
+      .where(and(
+        eq(products.organizationId, organizationId),
+        sql`${products.id} in (${sql.join(
+          productIds.map((id) => sql`${id}::uuid`),
+          sql`, `,
+        )})`,
+      ))
+      .orderBy(asc(products.id))
+      .for("update");
+    if (lockedProducts.length !== items.length) {
+      throw new AppError("One or more sale products are no longer available.", 409);
+    }
+
+    for (const item of items) {
+      const [updated] = await tx
+        .update(products)
+        .set({
+          onHandQuantity: sql`${products.onHandQuantity} + ${item.quantity}`,
+          updatedAt: new Date(),
+        })
+        .where(and(
+          eq(products.id, item.productId),
+          eq(products.organizationId, organizationId),
+          lte(products.onHandQuantity, 2147483647 - item.quantity),
+        ))
+        .returning({ onHandQuantity: products.onHandQuantity });
+      if (!updated) {
+        throw new AppError("Stock could not be restored safely for this sale.", 409);
+      }
+
+      await tx.insert(stockMovements).values({
+        organizationId,
+        productId: item.productId,
+        actorUserId,
+        type: "sale_reversal",
+        quantityDelta: item.quantity,
+        quantityAfter: updated.onHandQuantity,
+        reason: `Cancellation of sale ${saleId}`,
+        sourceType: "sale",
+        sourceId: saleId,
+      });
+    }
+  });
+
+  return getSale(organizationId, saleId);
+}
 export async function getSale(organizationId: string, saleId: string) {
   const [sale] = await db
     .select({
@@ -272,6 +362,17 @@ export async function getSale(organizationId: string, saleId: string) {
     .where(and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)))
     .limit(1);
   if (!sale) throw new AppError("Sale not found.", 404);
+
+  const [reversal] = await db
+    .select({ id: stockMovements.id })
+    .from(stockMovements)
+    .where(and(
+      eq(stockMovements.organizationId, organizationId),
+      eq(stockMovements.sourceType, "sale"),
+      eq(stockMovements.sourceId, saleId),
+      eq(stockMovements.type, "sale_reversal"),
+    ))
+    .limit(1);
 
   const items = await db
     .select({
@@ -293,7 +394,7 @@ export async function getSale(organizationId: string, saleId: string) {
     )
     .orderBy(asc(saleItems.productName));
 
-  return { ...sale, items };
+  return { ...sale, status: reversal ? "cancelled" : "completed", items };
 }
 
 export async function listSales(organizationId: string) {
@@ -314,6 +415,22 @@ export async function listSales(organizationId: string) {
 
   if (rows.length === 0) return [];
   const ids = rows.map((row) => row.id);
+  const cancelledRows = await db
+    .select({ saleId: stockMovements.sourceId })
+    .from(stockMovements)
+    .where(and(
+      eq(stockMovements.organizationId, organizationId),
+      eq(stockMovements.sourceType, "sale"),
+      eq(stockMovements.type, "sale_reversal"),
+      sql`${stockMovements.sourceId} in (${sql.join(
+        ids.map((id) => sql`${id}::uuid`),
+        sql`, `,
+      )})`,
+    ));
+  const cancelledIds = new Set(
+    cancelledRows.flatMap((row) => (row.saleId ? [row.saleId] : [])),
+  );
+
   const itemRows = await db
     .select({
       id: saleItems.id,
@@ -347,6 +464,7 @@ export async function listSales(organizationId: string) {
 
   return rows.map((row) => ({
     ...row,
+    status: cancelledIds.has(row.id) ? "cancelled" : "completed",
     items: itemsBySale.get(row.id) ?? [],
   }));
 }
