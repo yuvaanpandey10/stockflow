@@ -181,12 +181,12 @@ The delta must be a non-zero integer. A negative adjustment that would make stoc
 
 All endpoints require a session and `X-Organization-Id`. Staff and higher roles can record sales.
 
-| Method | Path                    | Role              | Description                                                                                   |
-| ------ | ----------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
-| GET    | `/api/v1/sales`         | Any active member | Lists up to the latest 100 sales for the shop                                                 |
-| GET    | `/api/v1/sales/:saleId`        | Any active member | Reads one sale, its item snapshots, and its completed/cancelled status                                  |
-| POST   | `/api/v1/sales`                | Any active member | Creates a sale and deducts stock transactionally; supports `Idempotency-Key` for safe retries         |
-| POST   | `/api/v1/sales/:saleId/cancel` | Owner only        | Cancels a completed sale and restores stock using compensating inventory movements                    |
+| Method | Path                           | Role              | Description                                                                         |
+| ------ | ------------------------------ | ----------------- | ----------------------------------------------------------------------------------- |
+| GET    | `/api/v1/sales`                | Any active member | Lists up to the latest 100 sales for the shop                                       |
+| GET    | `/api/v1/sales/:saleId`        | Any active member | Reads one sale, its item snapshots, and its completed/cancelled status              |
+| POST   | `/api/v1/sales`                | Any active member | Creates a sale and deducts stock transactionally; supports `Idempotency-Key`        |
+| POST   | `/api/v1/sales/:saleId/cancel` | Owner only        | Cancels a completed sale and restores stock using compensating inventory movements |
 
 Create sale body:
 
