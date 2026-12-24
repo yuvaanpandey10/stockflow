@@ -415,7 +415,8 @@ function ProductPage() {
           <div>
             <h2 className="font-semibold text-slate-950">Product list</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Showing {filteredProducts.length} of {pagination.total} products matching filters
+              Showing {filteredProducts.length} of {pagination.total} products
+              matching filters
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-[minmax(220px,1fr)_160px_150px]">
@@ -635,7 +636,10 @@ function ProductPage() {
               >
                 Previous
               </button>
-              <span aria-live="polite" className="text-sm tabular-nums text-slate-600">
+              <span
+                aria-live="polite"
+                className="text-sm tabular-nums text-slate-600"
+              >
                 Page {pagination.page} of {pagination.totalPages}
               </span>
               <button

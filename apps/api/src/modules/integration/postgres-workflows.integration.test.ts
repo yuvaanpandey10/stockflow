@@ -236,7 +236,9 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       sortDirection: "asc",
       stockStatus: "low",
     });
-    expect(lowStock.products.map((product) => product.name)).toEqual([`${prefix} Low`]);
+    expect(lowStock.products.map((product) => product.name)).toEqual([
+      `${prefix} Low`,
+    ]);
     expect(lowStock.pagination.total).toBe(1);
 
     const inStock = await listProducts(organizationAId, {
