@@ -12,4 +12,10 @@ export const adjustStockSchema = z.object({
   reason: z.string().trim().min(1).max(240),
 });
 
+export const receiveStockSchema = z.object({
+  quantity: z.number().int().min(1).max(2_147_483_647),
+  reason: z.string().trim().min(1).max(240),
+});
+
 export type AdjustStockInput = z.infer<typeof adjustStockSchema>;
+export type ReceiveStockInput = z.infer<typeof receiveStockSchema>;
