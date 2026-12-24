@@ -13,6 +13,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: SENTRY_ENVIRONMENT
+        value: staging
       - key: CLIENT_URL
         value: https://stockflow-web-a02.pages.dev
       - key: SESSION_SECRET
