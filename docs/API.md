@@ -225,16 +225,16 @@ Errors use a JSON object with `success: false` and a human-readable `message`. V
 
 Common status codes:
 
-| Status | Meaning                                                                 |
-| ------ | ----------------------------------------------------------------------- |
-| 400    | Invalid JSON input, UUID, shop header, or report range                  |
-| 401    | Session is missing, invalid, expired, or revoked                        |
-| 403    | Origin is not trusted or the user lacks active shop access/role         |
-| 404    | Requested resource does not exist in the active shop                    |
+| Status | Meaning                                                                                    |
+|----------+----------------------------------------------------------------------------------------------|
+| 400    | Invalid JSON input, UUID, shop header, or report range                                     |
+| 401    | Session is missing, invalid, expired, or revoked                                           |
+| 403    | Origin is not trusted or the user lacks active shop access/role                            |
+| 404    | Requested resource does not exist in the active shop                                       |
 | 409    | Duplicate category name, category in use, insufficient stock, or an already-cancelled sale |
-| 429    | Authentication rate limit exceeded                                      |
-| 500    | Unexpected server error; use the request ID when contacting an operator |
-| 503    | Readiness check cannot reach a required dependency                      |
+| 429    | Authentication rate limit exceeded                                                         |
+| 500    | Unexpected server error; use the request ID when contacting an operator                    |
+| 503    | Readiness check cannot reach a required dependency                                         |
 
 ## Example: list products
 
