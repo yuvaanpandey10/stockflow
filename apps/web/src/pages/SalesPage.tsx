@@ -27,6 +27,7 @@ export default function SalesPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [expandedSaleId, setExpandedSaleId] = useState<string | null>(null);
+  const [cancellingSaleId, setCancellingSaleId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!activeOrganization) return;
@@ -144,6 +145,25 @@ export default function SalesPage() {
     }
   }
 
+  async function cancel(sale: Sale) {
+    if (!activeOrganization || activeOrganization.role !== "owner" || sale.status !== "completed") return;
+    const confirmed = window.confirm(
+      `Cancel sale #${sale.id.slice(0, 8).toUpperCase()}? This restores the sold quantities to inventory. The original sale history will be preserved.`,
+    );
+    if (!confirmed) return;
+    setCancellingSaleId(sale.id);
+    setError(null);
+    setSuccess(null);
+    try {
+      await salesApi.cancel(activeOrganization.id, sale.id);
+      setSuccess("Sale cancelled and stock restored.");
+      await refresh();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to cancel this sale. Please try again.");
+    } finally {
+      setCancellingSaleId(null);
+    }
+  }
   const inputClass =
     "min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
 
@@ -347,14 +367,16 @@ export default function SalesPage() {
             role="region"
             tabIndex={0}
           >
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-5 py-3">Sale</th>
                   <th className="px-5 py-3">Date</th>
                   <th className="px-5 py-3">Items</th>
                   <th className="px-5 py-3">Recorded by</th>
+                  <th className="px-5 py-3">Status</th>
                   <th className="px-5 py-3 text-right">Total</th>
+                  <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -389,13 +411,37 @@ export default function SalesPage() {
                       <td className="px-5 py-4 text-slate-600">
                         {sale.createdByFirstName} {sale.createdByLastName}
                       </td>
+                      <td className="px-5 py-4">
+                        <span
+                          className={
+                            sale.status === "cancelled"
+                              ? "rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"
+                              : "rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"
+                          }
+                        >
+                          {sale.status === "cancelled" ? "Cancelled" : "Completed"}
+                        </span>
+                      </td>
                       <td className="px-5 py-4 text-right font-semibold tabular-nums text-slate-900">
                         {money(sale.totalMinor, sale.currencyCode)}
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        {activeOrganization?.role === "owner" &&
+                          sale.status === "completed" && (
+                            <button
+                              type="button"
+                              disabled={cancellingSaleId === sale.id}
+                              onClick={() => void cancel(sale)}
+                              className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {cancellingSaleId === sale.id ? "Cancelling…" : "Cancel sale"}
+                            </button>
+                          )}
                       </td>
                     </tr>
                     {expandedSaleId === sale.id && (
                       <tr id={`sale-details-${sale.id}`}>
-                        <td colSpan={5} className="bg-slate-50 px-5 py-4">
+                        <td colSpan={7} className="bg-slate-50 px-5 py-4">
                           <div className="space-y-2">
                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                               Sale item breakdown
