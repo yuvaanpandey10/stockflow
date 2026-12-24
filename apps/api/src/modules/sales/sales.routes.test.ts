@@ -83,26 +83,25 @@ describe("sales routes", () => {
   });
 
   it("creates a sale using the authenticated shop and validated cart", async () => {
-      vi.mocked(createSale).mockResolvedValue({
-        id: saleId,
-        currencyCode: "USD",
-        totalMinor: 12500,
-        items: [],
-      } as any);
+    vi.mocked(createSale).mockResolvedValue({
+      id: saleId,
+      currencyCode: "USD",
+      totalMinor: 12500,
+      items: [],
+    } as any);
 
-      const response = await post("/api/v1/sales").send({
-        items: [{ productId, quantity: 2 }],
-      });
+    const response = await post("/api/v1/sales").send({
+      items: [{ productId, quantity: 2 }],
+    });
 
-      expect(response.status).toBe(201);
-      expect(createSale).toHaveBeenCalledWith(
-        "organization-1",
-        "user-1",
-        { items: [{ productId, quantity: 2 }] },
-        undefined,
-      );
-    },
-  );
+    expect(response.status).toBe(201);
+    expect(createSale).toHaveBeenCalledWith(
+      "organization-1",
+      "user-1",
+      { items: [{ productId, quantity: 2 }] },
+      undefined,
+    );
+  });
 
   it("rejects an invalid idempotency key", async () => {
     const response = await post("/api/v1/sales")
