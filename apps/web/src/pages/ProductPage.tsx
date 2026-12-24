@@ -78,6 +78,7 @@ function ProductPage() {
         page,
         pageSize,
         search,
+        stockStatus: stockFilter,
         sortBy,
       });
       setProducts(result.products);
@@ -89,7 +90,7 @@ function ProductPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeOrganization, page, pageSize, search, sortBy]);
+  }, [activeOrganization, page, pageSize, search, sortBy, stockFilter]);
 
   useEffect(() => {
     setSearch("");
@@ -239,13 +240,7 @@ function ProductPage() {
     }
   }
 
-  const filteredProducts = products.filter((product) => {
-    const isLowStock = product.onHandQuantity <= product.reorderLevel;
-    return (
-      stockFilter === "all" ||
-      (stockFilter === "low" ? isLowStock : !isLowStock)
-    );
-  });
+  const filteredProducts = products;
 
   const inputClass =
     "mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
@@ -420,7 +415,7 @@ function ProductPage() {
           <div>
             <h2 className="font-semibold text-slate-950">Product list</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Showing {filteredProducts.length} of {products.length} products on this page · {pagination.total} matching search
+              Showing {filteredProducts.length} of {pagination.total} products matching filters
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-[minmax(220px,1fr)_160px_150px]">
@@ -442,11 +437,12 @@ function ProductPage() {
               <select
                 aria-label="Filter products by stock status"
                 className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
-                onChange={(event) =>
+                onChange={(event) => {
                   setStockFilter(
                     event.target.value as "all" | "low" | "in-stock",
-                  )
-                }
+                  );
+                  setPage(1);
+                }}
                 value={stockFilter}
               >
                 <option value="all">All products</option>
