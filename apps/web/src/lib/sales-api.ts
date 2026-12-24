@@ -1,26 +1,12 @@
+import type {
+  CreateSaleRequest,
+  SaleDto,
+  SaleItemDto,
+} from "@stockflow/contracts";
 import { ProductApiError } from "./product-api";
 
-export type SaleItem = {
-  id: string;
-  productId: string;
-  productName: string;
-  sku: string | null;
-  unit: string;
-  quantity: number;
-  unitPriceMinor: number;
-  lineTotalMinor: number;
-};
-
-export type Sale = {
-  id: string;
-  currencyCode: string;
-  totalMinor: number;
-  status: "completed" | "cancelled";
-  createdAt: string;
-  createdByFirstName: string;
-  createdByLastName: string;
-  items: SaleItem[];
-};
+export type SaleItem = SaleItemDto;
+export type Sale = SaleDto;
 
 async function request<T>(
   path: string,
@@ -67,14 +53,14 @@ async function request<T>(
 
 export const salesApi = {
   list(organizationId: string) {
-    return request<Sale[]>("", organizationId);
+    return request<Sale[]>(``, organizationId);
   },
 
   create(
     organizationId: string,
-    items: Array<{ productId: string; quantity: number }>,
+    items: CreateSaleRequest["items"],
   ) {
-    return request<Sale>("", organizationId, {
+    return request<Sale>(``, organizationId, {
       method: "POST",
       body: JSON.stringify({ items }),
     });
