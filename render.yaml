@@ -6,7 +6,7 @@ services:
     region: singapore
     branch: main
     rootDir: .
-    buildCommand: corepack enable && corepack prepare pnpm@12.30.1 --activate && pnpm install --frozen-lockfile && pnpm --filter @stockflow/api build
+    buildCommand: corepack prepare pnpm@12.30.1 --activate && pnpm install --frozen-lockfile && pnpm --filter @stockflow/api build
     startCommand: pnpm --filter @stockflow/api start
     healthCheckPath: /api/health/ready
     autoDeployTrigger: off
