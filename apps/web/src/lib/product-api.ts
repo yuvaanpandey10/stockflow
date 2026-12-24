@@ -1,3 +1,15 @@
+export type ProductListPagination = {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+};
+
+export type ProductListResult = {
+  products: Product[];
+  pagination: ProductListPagination;
+};
+
 export type Product = {
   id: string;
   name: string;
@@ -107,21 +119,26 @@ export const productApi = {
   async list(
     organizationId: string,
     options: {
+      page?: number;
+      pageSize?: number;
       search?: string;
       sortBy?: "name" | "sku" | "price" | "stock" | "createdAt";
       sortDirection?: "asc" | "desc";
     } = {},
-  ): Promise<Product[]> {
-    const params = new URLSearchParams({ page: "1", pageSize: "100" });
+  ): Promise<ProductListResult> {
+    const params = new URLSearchParams({
+      page: String(options.page ?? 1),
+      pageSize: String(options.pageSize ?? 20),
+    });
     if (options.search) params.set("search", options.search);
     if (options.sortBy) params.set("sortBy", options.sortBy);
     if (options.sortDirection)
       params.set("sortDirection", options.sortDirection);
-    const result = await request<{ success: boolean; products: Product[] }>(
+    const result = await request<{ success: boolean } & ProductListResult>(
       `?${params.toString()}`,
       organizationId,
     );
-    return result.products;
+    return { products: result.products, pagination: result.pagination };
   },
 
   async create(
