@@ -45,12 +45,7 @@ vi.mock("./sales.service.js", () => ({
 }));
 
 import app from "../../app.js";
-import {
-  cancelSale,
-  createSale,
-  getSale,
-  listSales,
-} from "./sales.service.js";
+import { cancelSale, createSale, getSale, listSales } from "./sales.service.js";
 
 const productId = "11111111-1111-4111-8111-111111111111";
 const saleId = "22222222-2222-4222-8222-222222222222";
