@@ -144,6 +144,16 @@ export const productApi = {
     return { products: result.products, pagination: result.pagination };
   },
 
+  async listAll(organizationId: string): Promise<Product[]> {
+    const firstPage = await productApi.list(organizationId, { page: 1, pageSize: 100 });
+    const products = [...firstPage.products];
+    for (let page = 2; page <= firstPage.pagination.totalPages; page += 1) {
+      const result = await productApi.list(organizationId, { page, pageSize: 100 });
+      products.push(...result.products);
+    }
+    return products;
+  },
+
   async create(
     organizationId: string,
     input: CreateProductInput,
