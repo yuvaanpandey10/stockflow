@@ -99,11 +99,49 @@ describe("product routes", () => {
 
   it("allows staff to view products for the active shop", async () => {
     authState.role = "staff";
-    vi.mocked(listProducts).mockResolvedValue([]);
+    vi.mocked(listProducts).mockResolvedValue({
+      products: [],
+      pagination: { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+    });
     const response = await request(app).get("/api/v1/products");
     expect(response.status).toBe(200);
-    expect(listProducts).toHaveBeenCalledWith("organization-1");
+    expect(listProducts).toHaveBeenCalledWith("organization-1", {
+      page: 1,
+      pageSize: 20,
+      search: "",
+      sortBy: "name",
+      sortDirection: "asc",
+    });
     expect(response.body.products).toEqual([]);
+    expect(response.body.pagination.total).toBe(0);
+  });
+
+  it("validates product listing filters before querying", async () => {
+    const response = await request(app).get(
+      "/api/v1/products?page=0&pageSize=1000&sortBy=unsafe",
+    );
+    expect(response.status).toBe(400);
+    expect(listProducts).not.toHaveBeenCalled();
+  });
+
+  it("passes validated search, pagination, and sorting to the service", async () => {
+    vi.mocked(listProducts).mockResolvedValue({
+      products: [],
+      pagination: { page: 2, pageSize: 10, total: 0, totalPages: 0 },
+    });
+    const response = await request(app).get(
+      "/api/v1/products?page=2&pageSize=10&search=green%20tea&sortBy=price&sortDirection=desc&stockStatus=low",
+    );
+    expect(response.status).toBe(200);
+    expect(listProducts).toHaveBeenCalledWith("organization-1", {
+      page: 2,
+      pageSize: 10,
+      search: "green tea",
+      sortBy: "price",
+      sortDirection: "desc",
+      stockStatus: "low",
+    });
+    expect(response.body.pagination.page).toBe(2);
   });
 
   it("denies staff from archiving products", async () => {

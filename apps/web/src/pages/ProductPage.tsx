@@ -1,13 +1,17 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type FormEvent,
 } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
-import { ProductApiError, productApi, type Product } from "../lib/product-api";
+import {
+  ProductApiError,
+  productApi,
+  type Product,
+  type ProductListPagination,
+} from "../lib/product-api";
 
 function formatMoney(minor: number, currencyCode: string) {
   try {
@@ -28,8 +32,19 @@ function ProductPage() {
     activeOrganization?.role === "manager";
   const formRef = useRef<HTMLElement | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [pagination, setPagination] = useState<ProductListPagination>({
+    page: 1,
+    pageSize: 20,
+    total: 0,
+    totalPages: 0,
+  });
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<
+    "name" | "sku" | "price" | "stock" | "createdAt"
+  >("name");
   const [stockFilter, setStockFilter] = useState<"all" | "low" | "in-stock">(
     "all",
   );
@@ -51,6 +66,7 @@ function ProductPage() {
   const refresh = useCallback(async () => {
     if (!activeOrganization) {
       setProducts([]);
+      setPagination({ page: 1, pageSize, total: 0, totalPages: 0 });
       setLoading(false);
       return;
     }
@@ -58,7 +74,15 @@ function ProductPage() {
     setLoading(true);
     setError(null);
     try {
-      setProducts(await productApi.list(activeOrganization.id));
+      const result = await productApi.list(activeOrganization.id, {
+        page,
+        pageSize,
+        search,
+        stockStatus: stockFilter,
+        sortBy,
+      });
+      setProducts(result.products);
+      setPagination(result.pagination);
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "Unable to load products.",
@@ -66,14 +90,27 @@ function ProductPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeOrganization]);
+  }, [activeOrganization, page, pageSize, search, sortBy, stockFilter]);
 
   useEffect(() => {
     setSearch("");
+    setSortBy("name");
+    setPage(1);
     setStockFilter("all");
     cancelEditing();
+  }, [activeOrganization?.id]);
+
+  useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    if (pagination.totalPages === 0 && page !== 1) {
+      setPage(1);
+    } else if (pagination.totalPages > 0 && page > pagination.totalPages) {
+      setPage(pagination.totalPages);
+    }
+  }, [page, pagination.totalPages]);
 
   function startEditing(product: Product) {
     setEditingProduct(product);
@@ -203,20 +240,7 @@ function ProductPage() {
     }
   }
 
-  const filteredProducts = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return products.filter((product) => {
-      const matchesSearch =
-        !term ||
-        product.name.toLowerCase().includes(term) ||
-        product.sku?.toLowerCase().includes(term);
-      const isLowStock = product.onHandQuantity <= product.reorderLevel;
-      const matchesStock =
-        stockFilter === "all" ||
-        (stockFilter === "low" ? isLowStock : !isLowStock);
-      return matchesSearch && matchesStock;
-    });
-  }, [products, search, stockFilter]);
+  const filteredProducts = products;
 
   const inputClass =
     "mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
@@ -235,7 +259,7 @@ function ProductPage() {
           </p>
         </div>
         <span className="w-fit rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600">
-          {products.length} {products.length === 1 ? "product" : "products"}
+          {pagination.total} {pagination.total === 1 ? "product" : "products"}
         </span>
       </section>
 
@@ -391,16 +415,20 @@ function ProductPage() {
           <div>
             <h2 className="font-semibold text-slate-950">Product list</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Showing {filteredProducts.length} of {products.length} products
+              Showing {filteredProducts.length} of {pagination.total} products
+              matching filters
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-[minmax(220px,1fr)_160px]">
+          <div className="grid gap-3 sm:grid-cols-[minmax(220px,1fr)_160px_150px]">
             <label className="text-xs font-medium text-slate-600">
               Search products
               <input
                 aria-label="Search products"
                 className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
                 placeholder="Name or SKU"
                 value={search}
               />
@@ -410,16 +438,35 @@ function ProductPage() {
               <select
                 aria-label="Filter products by stock status"
                 className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
-                onChange={(event) =>
+                onChange={(event) => {
                   setStockFilter(
                     event.target.value as "all" | "low" | "in-stock",
-                  )
-                }
+                  );
+                  setPage(1);
+                }}
                 value={stockFilter}
               >
                 <option value="all">All products</option>
                 <option value="low">Low stock</option>
                 <option value="in-stock">In stock</option>
+              </select>
+            </label>
+            <label className="text-xs font-medium text-slate-600">
+              Sort by
+              <select
+                aria-label="Sort products"
+                className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                onChange={(event) => {
+                  setSortBy(event.target.value as typeof sortBy);
+                  setPage(1);
+                }}
+                value={sortBy}
+              >
+                <option value="name">Name</option>
+                <option value="sku">SKU</option>
+                <option value="price">Price</option>
+                <option value="stock">Stock</option>
+                <option value="createdAt">Date added</option>
               </select>
             </label>
           </div>
@@ -559,6 +606,57 @@ function ProductPage() {
             </table>
           </div>
         ) : null}
+        {!loading && !error && pagination.totalPages > 0 && (
+          <div className="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div className="flex items-center gap-2 text-sm text-slate-600">
+              <label htmlFor="products-page-size">Rows per page</label>
+              <select
+                id="products-page-size"
+                className="min-h-9 rounded-lg border border-slate-200 bg-white px-2 text-sm"
+                onChange={(event) => {
+                  setPageSize(Number(event.target.value));
+                  setPage(1);
+                }}
+                value={pageSize}
+              >
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+            </div>
+            <nav
+              aria-label="Product list pages"
+              className="flex items-center justify-between gap-3 sm:justify-end"
+            >
+              <button
+                className="min-h-9 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={page <= 1 || loading}
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                type="button"
+              >
+                Previous
+              </button>
+              <span
+                aria-live="polite"
+                className="text-sm tabular-nums text-slate-600"
+              >
+                Page {pagination.page} of {pagination.totalPages}
+              </span>
+              <button
+                className="min-h-9 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={page >= pagination.totalPages || loading}
+                onClick={() =>
+                  setPage((current) =>
+                    Math.min(pagination.totalPages, current + 1),
+                  )
+                }
+                type="button"
+              >
+                Next
+              </button>
+            </nav>
+          </div>
+        )}
       </section>
     </div>
   );

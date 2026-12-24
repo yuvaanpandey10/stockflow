@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, lte, or } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { categories } from "../../db/schema/categories.js";
 import { products } from "../../db/schema/products.js";
@@ -7,6 +7,7 @@ import { AppError } from "../../utils/app-error.js";
 import type {
   CreateProductInput,
   UpdateProductInput,
+  ListProductsQuery,
 } from "./product.schemas.js";
 
 function isSkuConflict(error: unknown): boolean {
@@ -29,30 +30,74 @@ function isSkuConflict(error: unknown): boolean {
   return candidate.cause !== undefined && isSkuConflict(candidate.cause);
 }
 
-export async function listProducts(organizationId: string) {
-  return db
-    .select({
-      id: products.id,
-      name: products.name,
-      sku: products.sku,
-      description: products.description,
-      categoryId: products.categoryId,
-      sellingPriceMinor: products.sellingPriceMinor,
-      costPriceMinor: products.costPriceMinor,
-      unit: products.unit,
-      onHandQuantity: products.onHandQuantity,
-      reorderLevel: products.reorderLevel,
-      isActive: products.isActive,
-      createdAt: products.createdAt,
-    })
-    .from(products)
-    .where(
-      and(
-        eq(products.organizationId, organizationId),
-        eq(products.isActive, true),
-      ),
-    )
-    .orderBy(asc(products.name), asc(products.id));
+export async function listProducts(
+  organizationId: string,
+  query: ListProductsQuery,
+) {
+  const filters = [
+    eq(products.organizationId, organizationId),
+    eq(products.isActive, true),
+  ];
+  if (query.search) {
+    const term = `%${query.search.replace(/[\\\\%_]/g, "\\\\$&")}%`;
+    filters.push(or(ilike(products.name, term), ilike(products.sku, term))!);
+  }
+
+  if (query.stockStatus === "low") {
+    filters.push(lte(products.onHandQuantity, products.reorderLevel));
+  } else if (query.stockStatus === "in-stock") {
+    filters.push(gt(products.onHandQuantity, products.reorderLevel));
+  }
+
+  const where = and(...filters);
+  const sortColumns = {
+    name: products.name,
+    sku: products.sku,
+    price: products.sellingPriceMinor,
+    stock: products.onHandQuantity,
+    createdAt: products.createdAt,
+  } as const;
+  const sortColumn = sortColumns[query.sortBy];
+  const order =
+    query.sortDirection === "desc"
+      ? [desc(sortColumn), asc(products.id)]
+      : [asc(sortColumn), asc(products.id)];
+  const offset = (query.page - 1) * query.pageSize;
+
+  const [items, totalRows] = await Promise.all([
+    db
+      .select({
+        id: products.id,
+        name: products.name,
+        sku: products.sku,
+        description: products.description,
+        categoryId: products.categoryId,
+        sellingPriceMinor: products.sellingPriceMinor,
+        costPriceMinor: products.costPriceMinor,
+        unit: products.unit,
+        onHandQuantity: products.onHandQuantity,
+        reorderLevel: products.reorderLevel,
+        isActive: products.isActive,
+        createdAt: products.createdAt,
+      })
+      .from(products)
+      .where(where)
+      .orderBy(...order)
+      .limit(query.pageSize)
+      .offset(offset),
+    db.select({ total: count() }).from(products).where(where),
+  ]);
+
+  const total = totalRows[0]?.total ?? 0;
+  return {
+    products: items,
+    pagination: {
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+      totalPages: Math.ceil(total / query.pageSize),
+    },
+  };
 }
 
 export async function createProduct(

@@ -1,3 +1,15 @@
+export type ProductListPagination = {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+};
+
+export type ProductListResult = {
+  products: Product[];
+  pagination: ProductListPagination;
+};
+
 export type Product = {
   id: string;
   name: string;
@@ -104,12 +116,48 @@ export type AdjustedProduct = Pick<
 >;
 
 export const productApi = {
-  async list(organizationId: string): Promise<Product[]> {
-    const result = await request<{ success: boolean; products: Product[] }>(
-      "",
+  async list(
+    organizationId: string,
+    options: {
+      page?: number;
+      pageSize?: number;
+      search?: string;
+      stockStatus?: "all" | "low" | "in-stock";
+      sortBy?: "name" | "sku" | "price" | "stock" | "createdAt";
+      sortDirection?: "asc" | "desc";
+    } = {},
+  ): Promise<ProductListResult> {
+    const params = new URLSearchParams({
+      page: String(options.page ?? 1),
+      pageSize: String(options.pageSize ?? 20),
+    });
+    if (options.search) params.set("search", options.search);
+    if (options.stockStatus && options.stockStatus !== "all")
+      params.set("stockStatus", options.stockStatus);
+    if (options.sortBy) params.set("sortBy", options.sortBy);
+    if (options.sortDirection)
+      params.set("sortDirection", options.sortDirection);
+    const result = await request<{ success: boolean } & ProductListResult>(
+      `?${params.toString()}`,
       organizationId,
     );
-    return result.products;
+    return { products: result.products, pagination: result.pagination };
+  },
+
+  async listAll(organizationId: string): Promise<Product[]> {
+    const firstPage = await productApi.list(organizationId, {
+      page: 1,
+      pageSize: 100,
+    });
+    const products = [...firstPage.products];
+    for (let page = 2; page <= firstPage.pagination.totalPages; page += 1) {
+      const result = await productApi.list(organizationId, {
+        page,
+        pageSize: 100,
+      });
+      products.push(...result.products);
+    }
+    return products;
   },
 
   async create(

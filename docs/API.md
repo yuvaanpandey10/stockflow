@@ -125,14 +125,26 @@ The name is required, trimmed, internal whitespace is collapsed, and its maximum
 
 All endpoints in this section require a session and `X-Organization-Id`.
 
-| Method | Path                                      | Role                  | Description                                      |
-| ------ | ----------------------------------------- | --------------------- | ------------------------------------------------ |
-| GET    | `/api/v1/products`                        | Any active member     | Lists products for the selected shop             |
-| POST   | `/api/v1/products`                        | Owner, admin, manager | Creates a product, optionally with opening stock |
-| PATCH  | `/api/v1/products/:productId`             | Owner, admin, manager | Updates supplied product fields                  |
-| POST   | `/api/v1/products/:productId/archive`     | Owner, admin, manager | Archives a product only when its stock is zero   |
-| GET    | `/api/v1/products/:productId/movements`   | Any active member     | Lists a product's stock movement history         |
-| POST   | `/api/v1/products/:productId/adjustments` | Owner, admin, manager | Records a stock adjustment with a reason         |
+| Method                            | Path                                      | Role                  | Description                                                            |
+| --------------------------------- | ----------------------------------------- | --------------------- | ---------------------------------------------------------------------- |
+| GET                               | `/api/v1/products`                        | Any active member     | Lists active products with server-side search, sorting, and pagination |
+| POST                              | `/api/v1/products`                        | Owner, admin, manager | Creates a product, optionally with opening stock                       |
+| PATCH                             | `/api/v1/products/:productId`             | Owner, admin, manager | Updates supplied product fields                                        |
+| POST                              | `/api/v1/products/:productId/archive`     | Owner, admin, manager | Archives a product only when its stock is zero                         |
+| GET                               | `/api/v1/products/:productId/movements`   | Any active member     | Lists a product's stock movement history                               |
+| POST                              | `/api/v1/products/:productId/adjustments` | Owner, admin, manager | Records a stock adjustment with a reason                               |
+| Product listing query parameters: |
+
+| Parameter       | Default | Allowed values / limits                      | Description                                   |
+| --------------- | ------- | -------------------------------------------- | --------------------------------------------- |
+| `page`          | `1`     | Integer from 1 to 1,000,000                  | Page number                                   |
+| `pageSize`      | `20`    | Integer from 1 to 100                        | Products per page                             |
+| `search`        | Empty   | Up to 100 characters                         | Case-insensitive name or SKU search           |
+| `stockStatus`   | `all`   | `all`, `low`, `in-stock`                     | Filter by stock relative to the reorder level |
+| `sortBy`        | `name`  | `name`, `sku`, `price`, `stock`, `createdAt` | Sort field                                    |
+| `sortDirection` | `asc`   | `asc`, `desc`                                | Sort direction                                |
+
+The response contains `products` and `pagination` (`page`, `pageSize`, `total`, and `totalPages`). Search and stock filters are applied before the total count and page slice are calculated.
 
 Create product body:
 

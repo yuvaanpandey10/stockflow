@@ -34,7 +34,7 @@ export default function SalesPage() {
     setError(null);
     try {
       const [productRows, saleRows] = await Promise.all([
-        productApi.list(activeOrganization.id),
+        productApi.listAll(activeOrganization.id),
         salesApi.list(activeOrganization.id),
       ]);
       setProducts(productRows);
