@@ -76,6 +76,11 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByRole("button", { name: "Create shop" }).click();
   await expect(page.getByRole("link", { name: "Products" })).toBeVisible();
   await expectAccessiblePage(page, "business overview");
+  const salesTrendTable = page.getByRole("table", {
+    name: "Daily sales totals for the last seven days",
+  });
+  await expect(salesTrendTable).toHaveCount(1);
+  await expect(salesTrendTable.locator("tbody tr")).toHaveCount(7);
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await expectNoHorizontalOverflow(page, width);
