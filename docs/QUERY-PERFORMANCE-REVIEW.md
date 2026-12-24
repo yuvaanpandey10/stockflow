@@ -173,7 +173,7 @@ The synthetic baseline below records query plans and timings from an isolated de
 ### Fixture
 
 | Tenant                   | Products | Active products |  Sales | Stock movements |
-| -------------------------- | ---------- | ---------------: | ------: | ---------------: |
+| ------------------------ | -------- | --------------: | -----: | --------------: |
 | Large synthetic tenant   | 25,000   |          23,530 | 50,000 |          27,500 |
 | Small synthetic tenant A | 1,000    |             942 |  1,000 |           1,050 |
 | Small synthetic tenant B | 1,000    |             942 |  1,000 |           1,050 |
