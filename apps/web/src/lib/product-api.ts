@@ -1,3 +1,10 @@
+import type {
+  CreateProductRequest,
+  ProductDto,
+  StockMovementDto,
+  UpdateProductRequest,
+} from "@stockflow/contracts";
+
 export type ProductListPagination = {
   page: number;
   pageSize: number;
@@ -10,32 +17,9 @@ export type ProductListResult = {
   pagination: ProductListPagination;
 };
 
-export type Product = {
-  id: string;
-  name: string;
-  sku: string | null;
-  description: string | null;
-  sellingPriceMinor: number;
-  costPriceMinor: number | null;
-  unit: string;
-  onHandQuantity: number;
-  reorderLevel: number;
-  isActive: boolean;
-  createdAt: string;
-};
-
-export type CreateProductInput = {
-  name: string;
-  sku?: string;
-  description?: string;
-  sellingPriceMinor: number;
-  costPriceMinor?: number | null;
-  unit?: string;
-  openingQuantity?: number;
-  reorderLevel?: number;
-};
-
-export type UpdateProductInput = Omit<CreateProductInput, "openingQuantity">;
+export type Product = ProductDto;
+export type CreateProductInput = CreateProductRequest;
+export type UpdateProductInput = UpdateProductRequest;
 
 export class ProductApiError extends Error {
   constructor(
@@ -98,16 +82,7 @@ async function request<T>(
   return payload as T;
 }
 
-export type StockMovement = {
-  id: string;
-  type: "opening_balance" | "receipt" | "sale" | "adjustment" | "sale_reversal";
-  quantityDelta: number;
-  quantityAfter: number;
-  reason: string | null;
-  createdAt: string;
-  actorFirstName: string;
-  actorLastName: string;
-};
+export type StockMovement = StockMovementDto;
 
 export type AdjustStockInput = { quantityDelta: number; reason: string };
 export type ReceiveStockInput = { quantity: number; reason: string };
