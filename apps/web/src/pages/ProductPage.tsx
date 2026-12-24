@@ -11,6 +11,7 @@ import {
   productApi,
   type Product,
   type ProductListPagination,
+  type StockMovement,
 } from "../lib/product-api";
 
 function formatMoney(minor: number, currencyCode: string) {
@@ -41,6 +42,10 @@ function ProductPage() {
     totalPages: 0,
   });
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
+  const [movements, setMovements] = useState<StockMovement[]>([]);
+  const [movementsLoading, setMovementsLoading] = useState(false);
+  const [movementsError, setMovementsError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<
     "name" | "sku" | "price" | "stock" | "createdAt"
@@ -56,6 +61,7 @@ function ProductPage() {
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [sku, setSku] = useState("");
   const [sellingPrice, setSellingPrice] = useState("");
   const [costPrice, setCostPrice] = useState("");
@@ -97,6 +103,8 @@ function ProductPage() {
     setSortBy("name");
     setPage(1);
     setStockFilter("all");
+    setViewingProduct(null);
+    setMovements([]);
     cancelEditing();
   }, [activeOrganization?.id]);
 
@@ -115,6 +123,7 @@ function ProductPage() {
   function startEditing(product: Product) {
     setEditingProduct(product);
     setName(product.name);
+    setDescription(product.description ?? "");
     setSku(product.sku ?? "");
     setSellingPrice((product.sellingPriceMinor / 100).toFixed(2));
     setCostPrice(
@@ -135,6 +144,7 @@ function ProductPage() {
   function cancelEditing() {
     setEditingProduct(null);
     setName("");
+    setDescription("");
     setSku("");
     setSellingPrice("");
     setCostPrice("");
@@ -174,6 +184,7 @@ function ProductPage() {
     try {
       const input = {
         name: name.trim(),
+        description: description.trim(),
         sku: sku.trim(),
         sellingPriceMinor: Math.round(price * 100),
         costPriceMinor: cost === null ? null : Math.round(cost * 100),
@@ -206,6 +217,22 @@ function ProductPage() {
       );
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function viewProduct(product: Product) {
+    if (!activeOrganization) return;
+    setViewingProduct(product);
+    setMovements([]);
+    setMovementsError(null);
+    setMovementsLoading(true);
+    try {
+      const history = await productApi.movements(activeOrganization.id, product.id);
+      setMovements(history);
+    } catch (caught) {
+      setMovementsError(caught instanceof Error ? caught.message : "Unable to load stock movement history.");
+    } finally {
+      setMovementsLoading(false);
     }
   }
 
@@ -300,6 +327,16 @@ function ProductPage() {
                 placeholder="e.g. Himalayan Green Tea"
                 required
                 value={name}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-4">
+              Description <span className="font-normal text-slate-600">(optional)</span>
+              <textarea
+                className={inputClass + " min-h-20 py-3"}
+                maxLength={2000}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="Describe the product, its size, or other useful details"
+                value={description}
               />
             </label>
             <label className="text-sm font-medium text-slate-700">
@@ -407,6 +444,50 @@ function ProductPage() {
             You can view this shop’s products. Product creation is reserved for
             owners, admins, and managers.
           </p>
+        </section>
+      )}
+
+      {viewingProduct && (
+        <section aria-labelledby="product-detail-heading" className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm sm:p-6" role="region">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">PRODUCT DETAILS</p>
+              <h2 className="mt-1 text-xl font-semibold text-slate-950" id="product-detail-heading">{viewingProduct.name}</h2>
+              <p className="mt-1 text-sm text-slate-600">{viewingProduct.description || "No description provided."}</p>
+            </div>
+            <button className="min-h-10 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" onClick={() => { setViewingProduct(null); setMovements([]); setMovementsError(null); }} type="button">Close details</button>
+          </div>
+          <dl className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div><dt className="text-xs font-medium text-slate-500">SKU</dt><dd className="mt-1 text-sm font-semibold text-slate-900">{viewingProduct.sku || "Not set"}</dd></div>
+            <div><dt className="text-xs font-medium text-slate-500">Selling price</dt><dd className="mt-1 text-sm font-semibold text-slate-900">{formatMoney(viewingProduct.sellingPriceMinor, activeOrganization?.currencyCode ?? "USD")}</dd></div>
+            <div><dt className="text-xs font-medium text-slate-500">Cost price</dt><dd className="mt-1 text-sm font-semibold text-slate-900">{viewingProduct.costPriceMinor === null ? "Not set" : formatMoney(viewingProduct.costPriceMinor, activeOrganization?.currencyCode ?? "USD")}</dd></div>
+            <div><dt className="text-xs font-medium text-slate-500">Current stock</dt><dd className="mt-1 text-sm font-semibold text-slate-900">{viewingProduct.onHandQuantity} {viewingProduct.unit}</dd></div>
+            <div><dt className="text-xs font-medium text-slate-500">Low-stock threshold</dt><dd className="mt-1 text-sm font-semibold text-slate-900">{viewingProduct.reorderLevel} {viewingProduct.unit}</dd></div>
+            <div><dt className="text-xs font-medium text-slate-500">Stock status</dt><dd className="mt-1 text-sm font-semibold text-slate-900">{viewingProduct.onHandQuantity <= viewingProduct.reorderLevel ? "Low stock" : "In stock"}</dd></div>
+            <div><dt className="text-xs font-medium text-slate-500">Created</dt><dd className="mt-1 text-sm font-semibold text-slate-900">{new Date(viewingProduct.createdAt).toLocaleDateString()}</dd></div>
+          </dl>
+          <div className="mt-6 border-t border-slate-100 pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold text-slate-950">Stock movement history</h3>
+              <span className="text-xs text-slate-500">Most recent 100 movements</span>
+            </div>
+            {movementsLoading ? <p aria-live="polite" className="py-5 text-sm text-slate-500">Loading stock history…</p> : movementsError ? (
+              <p className="py-5 text-sm text-rose-700" role="alert">{movementsError}{" "}<button className="font-semibold underline" onClick={() => void viewProduct(viewingProduct)} type="button">Try again</button></p>
+            ) : movements.length === 0 ? <p className="py-5 text-sm text-slate-500">No stock movements have been recorded for this product.</p> : (
+              <div aria-label={`Stock movement history for ${viewingProduct.name}`} className="mt-3 overflow-x-auto" role="region" tabIndex={0}>
+                <table className="w-full min-w-[620px] text-left text-sm">
+                  <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-2">Date</th><th className="px-3 py-2">Movement</th><th className="px-3 py-2 text-right">Change</th><th className="px-3 py-2 text-right">Balance</th><th className="px-3 py-2">Recorded by</th></tr></thead>
+                  <tbody className="divide-y divide-slate-100">{movements.map((movement) => <tr key={movement.id}>
+                    <td className="px-3 py-3 text-slate-600">{new Date(movement.createdAt).toLocaleString()}</td>
+                    <td className="px-3 py-3"><span className="font-medium capitalize text-slate-800">{movement.type.replaceAll("_", " ")}</span>{movement.reason && <p className="mt-0.5 text-xs text-slate-500">{movement.reason}</p>}</td>
+                    <td className="px-3 py-3 text-right font-semibold tabular-nums text-slate-700">{movement.quantityDelta > 0 ? "+" : ""}{movement.quantityDelta}</td>
+                    <td className="px-3 py-3 text-right tabular-nums text-slate-700">{movement.quantityAfter}</td>
+                    <td className="px-3 py-3 text-slate-600">{movement.actorFirstName} {movement.actorLastName}</td>
+                  </tr>)}</tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </section>
       )}
 
@@ -571,6 +652,13 @@ function ProductPage() {
                       {canManageCatalog && (
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
+                            <button
+                              className="text-sm font-semibold text-slate-700 hover:underline"
+                              onClick={() => void viewProduct(product)}
+                              type="button"
+                            >
+                              View
+                            </button>
                             <button
                               className="text-sm font-semibold text-indigo-700 hover:underline"
                               onClick={() => startEditing(product)}
