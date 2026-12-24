@@ -1,8 +1,8 @@
 # StockFlow — Architecture
 
-- **Status:** Proposed
+- **Status:** Implemented architecture baseline; forward-looking recommendations are identified as such
 - **Architecture style:** Modular monolith + TypeScript monorepo
-- **Last updated:** 2026-12-21
+- **Last updated:** 2026-12-24
 
 ## 1. Architecture overview
 
@@ -31,19 +31,19 @@ flowchart TB
 | ---------------------- | ----------------------- | -------------------------------------------------------------------------- |
 | Language               | TypeScript strict mode  | Shared type safety and better refactoring confidence                       |
 | Workspace              | pnpm workspaces         | Efficient monorepo package management                                      |
-| Frontend               | React + Vite            | Familiar component model and fast development/build cycle                  |
+| Frontend               | React 19 + Vite         | Component-based SPA with a fast development/build cycle                    |
 | Styling                | Tailwind CSS            | Consistent utility-based design system                                     |
-| Routing                | React Router            | Explicit route and layout composition                                      |
-| Server state           | TanStack Query          | Cache, retries, invalidation, and request lifecycle management             |
-| Forms                  | React Hook Form + Zod   | Typed form state with reusable validation schemas                          |
-| API                    | Express                 | Small, explicit HTTP layer and broad ecosystem                             |
-| Validation/contracts   | Zod in a shared package | Runtime validation and inferred TypeScript types at trust boundaries       |
+| Routing                | React Router 8          | Explicit route and layout composition                                      |
+| Server state           | Feature-level API state | Keep server data handling close to the feature; introduce a cache library only when justified |
+| Forms                  | React forms + Zod       | Client-side feedback backed by shared runtime API validation               |
+| API                    | Express 5               | Small, explicit HTTP layer and broad ecosystem                             |
+| Validation/contracts   | Zod 4 in a shared package | Runtime validation and inferred TypeScript types at trust boundaries     |
 | Database               | PostgreSQL              | Relational integrity, transactions, row-level locking, and mature indexing |
 | ORM/query layer        | Drizzle ORM             | Typed SQL-oriented schema and migrations                                   |
 | Unit/integration tests | Vitest                  | TypeScript-friendly test runner                                            |
 | Browser tests          | Playwright              | Test real user workflows in a browser                                      |
 
-Exact package versions will be selected in Phase 1 and committed in the lockfile. Avoid floating dependency ranges in production packages.
+Implemented package versions and dependency ranges are recorded in the workspace manifests and `pnpm-lock.yaml`. This document describes the current baseline; any proposed future component or infrastructure should be labeled as a recommendation rather than presented as an installed dependency.
 
 ## 3. Monorepo boundaries
 
