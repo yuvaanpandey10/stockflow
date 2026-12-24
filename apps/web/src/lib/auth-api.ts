@@ -1,21 +1,12 @@
-﻿export type AuthUser = {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-};
+import type {
+  AuthUserDto,
+  LoginRequest,
+  RegisterRequest,
+} from "@stockflow/contracts";
 
-export type RegisterInput = {
-  email: string;
-  password: string;
-  firstName: string;
-  lastName: string;
-};
-
-export type LoginInput = {
-  email: string;
-  password: string;
-};
+export type AuthUser = AuthUserDto;
+export type RegisterInput = RegisterRequest;
+export type LoginInput = LoginRequest;
 
 type ApiErrorPayload = {
   message?: unknown;
