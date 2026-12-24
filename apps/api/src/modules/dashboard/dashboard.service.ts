@@ -28,79 +28,86 @@ export async function getDashboardSummary(
   const tomorrowStart = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
   const trendStart = new Date(todayStart.getTime() - 6 * 24 * 60 * 60 * 1000);
 
-  const [productSummary] = await db
-    .select({
-      productCount: count(),
-      lowStockCount: sql<number>`
-        count(*) filter (
-          where ${products.onHandQuantity} <= ${products.reorderLevel}
-        )::int
-      `,
-    })
-    .from(products)
-    .where(
-      and(
-        eq(products.organizationId, organizationId),
-        eq(products.isActive, true),
+  const [
+    productSummaryRows,
+    todaySummaryRows,
+    trendRows,
+    recentSales,
+  ] = await Promise.all([
+    db
+      .select({
+        productCount: count(),
+        lowStockCount: sql<number>`
+          count(*) filter (
+            where ${products.onHandQuantity} <= ${products.reorderLevel}
+          )::int
+        `,
+      })
+      .from(products)
+      .where(
+        and(
+          eq(products.organizationId, organizationId),
+          eq(products.isActive, true),
+        ),
       ),
-    );
-
-  const [todaySummary] = await db
-    .select({
-      todaySalesMinor: sql<number>`
-        coalesce(sum(${sales.totalMinor}), 0)::bigint
-      `,
-      todaySaleCount: count(),
-    })
-    .from(sales)
-    .where(
-      and(
-        eq(sales.organizationId, organizationId),
-        completedSaleCondition,
-        gte(sales.createdAt, todayStart),
-        lt(sales.createdAt, tomorrowStart),
+    db
+      .select({
+        todaySalesMinor: sql<number>`
+          coalesce(sum(${sales.totalMinor}), 0)::bigint
+        `,
+        todaySaleCount: count(),
+      })
+      .from(sales)
+      .where(
+        and(
+          eq(sales.organizationId, organizationId),
+          completedSaleCondition,
+          gte(sales.createdAt, todayStart),
+          lt(sales.createdAt, tomorrowStart),
+        ),
       ),
-    );
+    db
+      .select({
+        date: sql<string>`
+          to_char(
+            date_trunc('day', ${sales.createdAt} at time zone 'UTC'),
+            'YYYY-MM-DD'
+          )
+        `,
+        totalMinor: sql<number>`sum(${sales.totalMinor})::bigint`,
+        saleCount: count(),
+      })
+      .from(sales)
+      .where(
+        and(
+          eq(sales.organizationId, organizationId),
+          completedSaleCondition,
+          gte(sales.createdAt, trendStart),
+          lt(sales.createdAt, tomorrowStart),
+        ),
+      )
+      .groupBy(sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`)
+      .orderBy(sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`),
+    db
+      .select({
+        id: sales.id,
+        totalMinor: sales.totalMinor,
+        currencyCode: sales.currencyCode,
+        createdAt: sales.createdAt,
+        createdByFirstName: users.firstName,
+        createdByLastName: users.lastName,
+      })
+      .from(sales)
+      .innerJoin(users, eq(sales.createdByUserId, users.id))
+      .where(
+        and(eq(sales.organizationId, organizationId), completedSaleCondition),
+      )
+      .orderBy(desc(sales.createdAt), desc(sales.id))
+      .limit(5),
+  ]);
 
-  const trendRows = await db
-    .select({
-      date: sql<string>`
-        to_char(
-          date_trunc('day', ${sales.createdAt} at time zone 'UTC'),
-          'YYYY-MM-DD'
-        )
-      `,
-      totalMinor: sql<number>`sum(${sales.totalMinor})::bigint`,
-      saleCount: count(),
-    })
-    .from(sales)
-    .where(
-      and(
-        eq(sales.organizationId, organizationId),
-        completedSaleCondition,
-        gte(sales.createdAt, trendStart),
-        lt(sales.createdAt, tomorrowStart),
-      ),
-    )
-    .groupBy(sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`)
-    .orderBy(sql`date_trunc('day', ${sales.createdAt} at time zone 'UTC')`);
-
-  const recentSales = await db
-    .select({
-      id: sales.id,
-      totalMinor: sales.totalMinor,
-      currencyCode: sales.currencyCode,
-      createdAt: sales.createdAt,
-      createdByFirstName: users.firstName,
-      createdByLastName: users.lastName,
-    })
-    .from(sales)
-    .innerJoin(users, eq(sales.createdByUserId, users.id))
-    .where(
-      and(eq(sales.organizationId, organizationId), completedSaleCondition),
-    )
-    .orderBy(desc(sales.createdAt), desc(sales.id))
-    .limit(5);
+  const [productSummary] = productSummaryRows;
+  const [todaySummary] = todaySummaryRows;
 
   const trendByDate = new Map(trendRows.map((row) => [row.date, row]));
   const salesTrend = Array.from({ length: 7 }, (_, index) => {
