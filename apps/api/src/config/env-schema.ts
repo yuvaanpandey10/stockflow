@@ -18,6 +18,9 @@ export const envSchema = z
         message: "SENTRY_DSN must use HTTPS.",
       })
       .optional(),
+    SENTRY_ENVIRONMENT: z
+      .enum(["development", "test", "staging", "production"])
+      .optional(),
     SESSION_SECRET: z.string().min(32).default(LOCAL_SESSION_SECRET),
   })
   .superRefine((value, context) => {
