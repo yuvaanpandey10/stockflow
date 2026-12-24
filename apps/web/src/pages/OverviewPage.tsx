@@ -411,8 +411,9 @@ function OverviewPage() {
             </div>
           )}
           {data && (
-            <table className="sr-only">
-              <caption>Daily sales totals for the last seven days</caption>
+            <div className="sr-only">
+              <table className="w-px table-fixed">
+                <caption>Daily sales totals for the last seven days</caption>
               <thead>
                 <tr>
                   <th scope="col">Date (UTC)</th>
@@ -429,7 +430,8 @@ function OverviewPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+              </table>
+            </div>
           )}
         </article>
 
