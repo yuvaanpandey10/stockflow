@@ -125,12 +125,24 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     expect(firstA.currencyCode).toBe("NPR");
     expect(firstB.currencyCode).toBe("USD");
 
-    const productA = (await listProducts(organizationAId, { page: 1, pageSize: 100, search: "", sortBy: "name", sortDirection: "asc" })).products.find(
-      (product) => product.id === productAId,
-    );
-    const productB = (await listProducts(organizationBId, { page: 1, pageSize: 100, search: "", sortBy: "name", sortDirection: "asc" })).products.find(
-      (product) => product.id === productBId,
-    );
+    const productA = (
+      await listProducts(organizationAId, {
+        page: 1,
+        pageSize: 100,
+        search: "",
+        sortBy: "name",
+        sortDirection: "asc",
+      })
+    ).products.find((product) => product.id === productAId);
+    const productB = (
+      await listProducts(organizationBId, {
+        page: 1,
+        pageSize: 100,
+        search: "",
+        sortBy: "name",
+        sortDirection: "asc",
+      })
+    ).products.find((product) => product.id === productBId);
     expect(productA?.onHandQuantity).toBe(3);
     expect(productB?.onHandQuantity).toBe(3);
 
