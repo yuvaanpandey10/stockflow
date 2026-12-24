@@ -19,6 +19,20 @@ StockFlow is a TypeScript full-stack portfolio project built as a modular monoli
 
 All tenant-owned reads and writes are scoped to the authenticated user's active shop. A client-supplied shop ID is only a selector; membership is verified by the API.
 
+## Reviewer walkthrough
+
+The public preview does not currently provide shared demo credentials or a pre-seeded reviewer account. A reviewer can create a personal test account and shop using fictional data:
+
+1. Open the [StockFlow preview](https://stockflow-web-a02.pages.dev/) and register an account.
+2. Create a shop workspace. Use fictional shop details and select the currency and timezone.
+3. Create a category, then add a product with a SKU, selling price, and opening stock.
+4. Open the inventory workflow and record a stock receipt or adjustment with a reason.
+5. Create a sale containing the product and verify that the available stock decreases.
+6. Review the dashboard, sales history, and reports to see the recorded activity.
+7. If desired, sign in as the shop owner and cancel a test sale to observe the compensating stock movement and preserved sale history.
+
+Use only fictional test data. Do not enter real customer information or reuse personal passwords. The preview may be subject to free-tier service sleep and availability limits; the first API request can be delayed while the service wakes.
+
 ## Technology
 
 - **Language:** TypeScript.
