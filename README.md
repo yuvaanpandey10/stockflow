@@ -4,7 +4,7 @@
 
 StockFlow is a TypeScript full-stack portfolio project built as a modular monolith. It helps shop owners manage products, track stock movements, record sales, and review shop-level performance.
 
-> **Project status:** StockFlow is deployed as a public preview at [stockflow-web-a02.pages.dev](https://stockflow-web-a02.pages.dev/), with its API hosted on Render and PostgreSQL on Neon. Core workflows are implemented and covered by automated tests. It is **not yet production-ready**: external monitoring, verified backups/restore, manual accessibility testing, and several planned product capabilities remain outstanding.
+> **Project status:** StockFlow is deployed as a public preview at [stockflow-web-a02.pages.dev](https://stockflow-web-a02.pages.dev/), with its API hosted on Render and PostgreSQL on Neon. Core workflows are implemented and covered by automated tests. It is **not yet production-ready**: end-to-end error-monitoring verification, verified backups/restore, manual screen-reader testing, and several planned product capabilities remain outstanding.
 
 ## Features
 
@@ -134,7 +134,7 @@ GitHub Actions runs the formatting check, API test suite, API TypeScript build, 
 ## Current limitations
 
 - The application is a public preview, not a production service. Render's free service may sleep after inactivity; the first API request can be delayed while it wakes.
-- Browser-level Playwright coverage exercises owner registration, shop onboarding, product creation, stock receipt, and sale checkout in Chromium, Firefox, and WebKit. Automated axe scans, keyboard-focus assertions, and responsive viewport checks run in CI. Manual screen-reader/device testing and production monitoring configuration remain outstanding.
+- Browser-level Playwright coverage exercises owner registration, shop onboarding, product creation, stock receipt, and sale checkout in Chromium, Firefox, and WebKit. Automated axe scans, keyboard-focus assertions, and responsive viewport checks run in CI. Maintainer-reported keyboard and mobile/tablet testing is complete; manual screen-reader testing remains outstanding. Sentry is configured, but end-to-end application-event and alert-routing verification remains outstanding.
 - The API does not yet expose member invitations/management, password reset, or email verification. Product category management and safe zero-stock product archiving are implemented. See [the API scope and omissions](docs/API.md).
 - No open-source license has been selected; all rights are reserved.
 
