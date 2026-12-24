@@ -4,7 +4,10 @@ import { products } from "../../db/schema/products.js";
 import { stockMovements } from "../../db/schema/stock-movements.js";
 import { users } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app-error.js";
-import type { AdjustStockInput, ReceiveStockInput } from "./inventory.schemas.js";
+import type {
+  AdjustStockInput,
+  ReceiveStockInput,
+} from "./inventory.schemas.js";
 
 async function recordStockMovement(
   organizationId: string,
