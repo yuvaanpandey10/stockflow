@@ -1,15 +1,15 @@
 # StockFlow — Product Requirements Document
 
-- **Status:** Draft v0.1
+- **Status:** First-release core scope approved (2026-12-24)
 - **Product:** StockFlow
 - **Document owner:** Project maintainer
-- **Last updated:** 2026-12-21
+- **Last updated:** 2026-12-24
 
 ## 1. Product summary
 
 StockFlow is a browser-based inventory and sales management application for small retail businesses. It helps an owner maintain a product catalogue, track stock changes, record sales, and give staff appropriately limited access.
 
-The first release is a focused single-business workflow with multi-tenant foundations: a user can create a shop workspace and invite/manage members. Each shop's records must be inaccessible to users who are not members of that shop.
+The approved first release is a focused single-business workflow with multi-tenant foundations. Its core scope is: user login and shop creation; product management; stock management; sales and checkout; and dashboard and reports. Each shop's records must be inaccessible to users who are not members of that shop.
 
 ## 2. Problem statement
 
@@ -36,16 +36,21 @@ Small shops may rely on spreadsheets, paper notes, or disconnected tools to trac
 
 ## 4. Goals and non-goals
 
-### Goals for the first usable release
+### Approved first-release scope (maintainer-approved 2026-12-24)
 
-1. A user can register, sign in, and create a shop workspace.
-2. An owner can manage categories and products.
-3. An authorized member can record stock receipts, deductions, and corrections with a reason.
-4. An authorized member can record a sale containing multiple products.
-5. A successful sale decreases stock atomically and creates an audit trail.
-6. A shop can review sales, stock, low-stock products, and key activity.
-7. The API enforces shop membership and role permissions on every protected operation.
-8. The app is responsive, accessible, tested, documented, and deployable.
+The first release is limited to these five core feature areas:
+
+1. **Login and shop creation:** users can register, sign in, and create a shop workspace.
+2. **Product management:** owners can manage categories and products.
+3. **Stock management:** authorized users can record stock receipts, deductions, and corrections with a reason.
+4. **Sales and checkout:** authorized users can record multi-product sales; successful sales decrease stock atomically and create an audit trail.
+5. **Dashboard and reports:** a shop can review sales, stock, low-stock products, and key activity.
+
+The existing server-side shop-membership and role-authorization requirements remain security constraints for these workflows. This approval confirms the five feature areas above; it does not approve production deployment or change operational launch gates.
+
+Account email verification, password reset, member invitations/management, and a dedicated reviewer/demo-login flow are not part of this approved core feature list. Revisit them as separate scope decisions rather than treating them as release blockers by assumption.
+
+The app must remain responsive, accessible, tested, documented, and deployable.
 
 ### Explicit non-goals for the first release
 
