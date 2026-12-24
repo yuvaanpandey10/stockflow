@@ -8,7 +8,9 @@ import { products } from "../../db/schema/products.js";
 import { saleItems, sales } from "../../db/schema/sales.js";
 import { stockMovements } from "../../db/schema/stock-movements.js";
 import { users } from "../../db/schema/users.js";
+import { getDashboardSummary } from "../dashboard/dashboard.service.js";
 import { createOrganization } from "../organizations/organization.service.js";
+import { getShopReport } from "../reports/reports.service.js";
 import { createProduct, listProducts } from "../products/product.service.js";
 import { listProductMovements } from "../products/inventory.service.js";
 import { cancelSale, createSale, getSale, listSales } from "./sales.service.js";
@@ -160,6 +162,21 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     );
     expect(listedSale?.status).toBe("cancelled");
     expect((await getSale(organizationAId, sale.id)).status).toBe("cancelled");
+
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const dashboard = await getDashboardSummary(organizationAId, now);
+    expect(dashboard.summary.todaySaleCount).toBe(0);
+    expect(dashboard.summary.todaySalesMinor).toBe(0);
+    expect(dashboard.recentSales).toHaveLength(0);
+
+    const report = await getShopReport(organizationAId, {
+      startDate: today,
+      endDate: today,
+    });
+    expect(report.summary.saleCount).toBe(0);
+    expect(report.summary.salesMinor).toBe(0);
+    expect(report.sales).toHaveLength(0);
   });
 
   it("scopes an idempotency key to its shop and replays each shop independently", async () => {
