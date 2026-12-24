@@ -1,11 +1,11 @@
-﻿# StockFlow â€” Development Roadmap
+﻿# StockFlow — Development Roadmap
 
 - **Status:** Core application and automated production-hardening work implemented; external production operations remain pending
-- **Last updated:** 2026-12-23
+- **Last updated:** 2026-12-24
 
 The roadmap is ordered by dependency and risk, not by visual appeal. A phase is complete only when its acceptance criteria are met and the relevant tests pass.
 
-## Phase 0 â€” Product and engineering plan
+## Phase 0 — Product and engineering plan
 
 **Deliverables:** PRD, architecture, database design, roadmap, initial ADRs, repository conventions.
 
@@ -17,7 +17,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 **Exit criteria:** product boundaries and critical business invariants are documented; no feature implementation begins with unresolved core data-integrity decisions.
 
-## Phase 1 â€” Monorepo and developer experience
+## Phase 1 — Monorepo and developer experience
 
 - [ ] Initialize pnpm workspace and root scripts.
 - [ ] Create `apps/web`, `apps/api`, and `packages/contracts` packages.
@@ -31,7 +31,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 **Exit criteria:** clean checkout can be installed and started using documented commands; web and API health checks work; CI passes.
 
-## Phase 2 â€” Identity, shops, and authorization
+## Phase 2 — Identity, shops, and authorization
 
 - [ ] Implement user registration and login.
 - [ ] Add secure server-side sessions and sign-out.
@@ -43,19 +43,19 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 **Exit criteria:** two isolated demo shops can be used in integration tests; a user cannot access another shop's records by changing request parameters.
 
-## Phase 3 â€” Product catalogue
+## Phase 3 — Product catalogue
 
 - [x] Implement shop-scoped category API and product category assignment.
 - [x] Implement product create/read/update.
 - [x] Implement product archive (preserve historical sales and stock-movement references).
 - [x] Enforce per-shop SKU uniqueness.
-- [ ] Add server-side pagination, search, and sorting.
+- [x] Add server-side pagination, search, and sorting.
 - [ ] Build product list, detail, and form UI.
 - [ ] Add empty/loading/error states and accessibility checks.
 
 **Exit criteria:** owner can manage products; API and UI tests cover validation and tenant isolation.
 
-## Phase 4 â€” Inventory ledger
+## Phase 4 — Inventory ledger
 
 - [ ] Implement opening balance, receipt, adjustment, and stock-out movements.
 - [ ] Keep balance and movement insert in one transaction.
@@ -65,19 +65,19 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 **Exit criteria:** every balance change has a corresponding movement; unauthorized and invalid changes are rejected.
 
-## Phase 5 â€” Orders and sales
+## Phase 5 — Orders and sales
 
 - [ ] Implement order and order-item schemas.
 - [ ] Implement atomic sale creation with row locks.
 - [ ] Add idempotency support.
 - [ ] Snapshot product name, SKU, price, and currency on order items.
-- [ ] Implement cancellation with compensating movements.
+- [x] Implement owner-only cancellation with compensating stock-reversal movements; preserve the original sale and exclude cancelled sales from revenue reports.
 - [ ] Build cart/checkout-like sale form and order detail/history UI.
 - [ ] Add concurrency and rollback integration tests.
 
 **Exit criteria:** simultaneous sale attempts cannot oversell; retries do not duplicate an order; failed operations leave no partial writes.
 
-## Phase 6 â€” Dashboard and reports
+## Phase 6 — Dashboard and reports
 
 - [ ] Implement shop-scoped dashboard queries.
 - [ ] Add sales summaries and low-stock summaries.
@@ -87,7 +87,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 **Exit criteria:** figures reconcile with orders and inventory; dashboard is useful at demo dataset size.
 
-## Phase 7 â€” Production hardening
+## Phase 7 — Production hardening
 
 - [x] Complete unit, integration, API, and E2E coverage for critical flows.
 - [x] Add browser E2E smoke coverage for owner onboarding, product creation, stock receipt, and sale checkout.
@@ -103,7 +103,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 **Exit criteria:** all required CI checks pass; no known critical/high-severity security issue remains unresolved; deployment and restore procedures are tested.
 
-## Phase 8 â€” Public portfolio release
+## Phase 8 — Public portfolio release
 
 - [ ] Configure production hosting, secrets, PostgreSQL, HTTPS/DNS, and deploy web/API/database.
 - [ ] Seed realistic but fictional demo data.
