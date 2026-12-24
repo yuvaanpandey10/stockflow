@@ -267,7 +267,10 @@ export async function cancelSale(
       .select({ id: sales.id })
       .from(sales)
       .where(
-        and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)),
+        and(
+          eq(sales.organizationId, organizationId),
+          eq(sales.id, saleId),
+        ),
       )
       .for("update")
       .limit(1);
@@ -379,9 +382,7 @@ export async function getSale(organizationId: string, saleId: string) {
     })
     .from(sales)
     .innerJoin(users, eq(sales.createdByUserId, users.id))
-    .where(
-      and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)),
-    )
+    .where(and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)))
     .limit(1);
   if (!sale) throw new AppError("Sale not found.", 404);
 
@@ -418,11 +419,7 @@ export async function getSale(organizationId: string, saleId: string) {
     )
     .orderBy(asc(saleItems.productName));
 
-  return {
-    ...sale,
-    status: reversal ? "cancelled" : "completed",
-    items,
-  };
+  return { ...sale, status: reversal ? "cancelled" : "completed", items };
 }
 
 export async function listSales(organizationId: string) {
