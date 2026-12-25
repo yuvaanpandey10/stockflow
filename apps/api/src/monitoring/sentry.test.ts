@@ -27,7 +27,7 @@ describe("reportServerError", () => {
       URL,
       { headers: Record<string, string>; body: string },
     ];
-    expect(url.toString()).toBe("https://o1.ingest.sentry.io/42/envelope/");
+    expect(url.toString()).toBe("https://o1.ingest.sentry.io/api/42/envelope/");
     expect(options.headers["X-Sentry-Auth"]).toContain("sentry_key=deadbeef");
     expect(options.body).toContain('"value":"Unhandled API error"');
     expect(options.body).not.toContain(secretMessage);

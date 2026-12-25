@@ -114,7 +114,8 @@ export async function reportServerError(error: unknown): Promise<void> {
 
   const endpoint = new URL(dsn.origin);
   const prefix = dsn.pathname.split("/").filter(Boolean).slice(0, -1);
-  endpoint.pathname = "/" + [...prefix, projectId, "envelope"].join("/") + "/";
+  endpoint.pathname =
+    "/" + [...prefix, "api", projectId, "envelope"].join("/") + "/";
 
   const envelope = [
     JSON.stringify({ event_id: eventId, sent_at: new Date().toISOString() }),
