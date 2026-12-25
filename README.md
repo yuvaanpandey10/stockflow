@@ -74,7 +74,13 @@ From the repository root, copy the example file and update the database URL if y
 Copy-Item .env.example .env
 ```
 
-The API and Drizzle migration configuration both load this root-level `.env` file.
+The API runtime loads this root-level `.env` file. The Drizzle migration CLI uses a separate `apps/api/.env` file, so create that too before running database commands:
+
+```powershell
+Copy-Item .env.example apps/api/.env
+```
+
+Keep `DATABASE_URL` in both files pointed at the same local `stockflow` database. The API runtime does not load `apps/api/.env`; the migration CLI does not load the root `.env`.
 
 - `NODE_ENV`: runtime environment; defaults to `development`.
 - `PORT`: API port; defaults to `4000`.
