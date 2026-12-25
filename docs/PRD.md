@@ -82,8 +82,6 @@ These can be considered after the core stock and sales workflows are reliable.
 
 **Planned, not implemented:** member management, shop settings, and a general activity log are not currently exposed by the API or UI. The role values in those rows describe intended product permissions, not available controls.
 
-**Planned, not implemented:** the member-management, shop-settings, and general activity-log capabilities listed above are not currently exposed by the API or UI. The role values describe intended product permissions, not available controls.
-
 The first-release Staff permissions are fixed and cannot be customized per shop: Staff can sell and view stock history, but cannot create or update products, manage categories, or adjust inventory. Only owners, admins, and managers can perform those restricted actions. Configurable Staff permission overrides are out of scope for the first release.
 
 Authorization must be checked server-side. Hiding a button in the web app is not an authorization control.
