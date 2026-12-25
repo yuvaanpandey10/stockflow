@@ -3,9 +3,7 @@
 - **Status:** First-release core scope approved (2026-12-24)
 - **Product:** StockFlow
 - **Document owner:** Project maintainer
-- **Last updated:** 2026-12-25
-
-> **Implementation status:** This document records product goals as well as implemented behavior. Requirements explicitly marked *planned* are not available in the current API/UI. The current implementation boundary is summarized in [the HTTP API reference](API.md) and [the development roadmap](DEVELOPMENT-ROADMAP.md).
+- **Last updated:** 2026-12-24
 
 ## 1. Product summary
 
@@ -24,7 +22,7 @@ Small shops may rely on spreadsheets, paper notes, or disconnected tools to trac
 - Owns the workspace and is accountable for its data.
 - Creates the product catalogue and opening stock.
 - Records or reviews sales and stock adjustments.
-- The intended owner role includes managing staff access and reviewing business activity; member management and a general activity log are not exposed by the current API.
+- Manages staff access and reviews business activity.
 
 ### Secondary: Shop staff
 
@@ -33,7 +31,7 @@ Small shops may rely on spreadsheets, paper notes, or disconnected tools to trac
 
 ### Portfolio reviewer / evaluator
 
-- The intended portfolio experience includes a seeded demo workspace and a clear path to explore the product. **Current state:** no seeded reviewer workspace or shared demo credentials are provided; use the self-service walkthrough in the README.
+- Needs a seeded demo workspace and a clear path to explore the product.
 - Needs evidence of implementation quality in source code, tests, documentation, and CI.
 
 ## 4. Goals and non-goals
@@ -80,8 +78,6 @@ These can be considered after the core stock and sales workflows are reliable.
 | Update shop settings                  |  Yes  |  No   |   No    |  No   |
 | View activity log                     |  Yes  |  No   |   No    |  No   |
 
-**Planned, not implemented:** member management, shop settings, and a general activity log are not currently exposed by the API or UI. The role values in those rows describe intended product permissions, not available controls.
-
 The first-release Staff permissions are fixed and cannot be customized per shop: Staff can sell and view stock history, but cannot create or update products, manage categories, or adjust inventory. Only owners, admins, and managers can perform those restricted actions. Configurable Staff permission overrides are out of scope for the first release.
 
 Authorization must be checked server-side. Hiding a button in the web app is not an authorization control.
@@ -91,7 +87,7 @@ Authorization must be checked server-side. Hiding a button in the web app is not
 ### Journey A — First-time owner setup
 
 1. User registers with name, email, and password.
-2. **Current implementation:** email verification is not available; registration and sign-in do not require an email-verification flow. Add a provider and verification routes only after that capability is approved and implemented.
+2. User verifies their email if email delivery is configured for the deployment. Local development may use a documented development-only flow.
 3. User signs in and creates a shop with a name and currency.
 4. The application creates the owner membership in the same transaction as the shop.
 5. User lands on an empty-state dashboard with a clear next action to add a product.
@@ -110,7 +106,7 @@ Authorization must be checked server-side. Hiding a button in the web app is not
 3. The UI shows line totals and order total using integer minor-unit arithmetic.
 4. Member submits the sale once.
 5. API validates shop membership, permissions, product ownership, and available quantities.
-6. API creates the sale and sale-item snapshots, decreases product stock, and creates stock-movement records in one database transaction. A general activity/audit log is not currently implemented.
+6. API creates the order and line items, decreases product stock, creates inventory movements, and records activity in one database transaction.
 7. The UI shows a receipt/order detail page and refreshed stock.
 
 ### Journey D — Adjust stock
@@ -158,19 +154,17 @@ Authorization must be checked server-side. Hiding a button in the web app is not
 - **ORD-02:** Every line item references a product in the same shop as the order.
 - **ORD-03:** Quantity must be a positive integer in the first release.
 - **ORD-04:** The order total is calculated by the server from persisted product prices; the client cannot choose authoritative prices or totals.
-- **ORD-05:** Sale creation, sale-item insertion, stock decrement, and inventory-movement insertion succeed or fail as one transaction. A separate activity-event table is not implemented.
+- **ORD-05:** Order creation, line-item insertion, stock decrement, inventory movement insertion, and activity event insertion succeed or fail as one transaction.
 - **ORD-06:** Concurrent sales cannot oversell the same product. Product rows are locked in a consistent order during the transaction, and stock availability is rechecked inside the transaction.
-- **ORD-07:** A completed sale cannot be silently edited. Cancellation is owner-only; it restores stock with compensating inventory movements and preserves the original sale and item history.
+- **ORD-07:** A completed order cannot be silently edited. Cancellation, when allowed by policy, creates compensating inventory movements and preserves the original order history.
 - **ORD-08:** The API supports an idempotency key for sale creation so client retries do not create duplicate sales.
 
 ### Dashboard and activity
 
-The dashboard and reports are implemented. A separate general-purpose activity log is a future capability, not part of the current API.
-
-- **DASH-01:** Dashboard shows active-product and low-stock counts, today's sales total/count, a seven-day sales trend, and the five most recent non-cancelled sales.
+- **DASH-01:** Dashboard shows total active products, low-stock count, sales total for a selected period, and recent orders.
 - **DASH-02:** Dashboard data is scoped to the active shop.
-- **Planned ACT-01:** Important actions should create activity records with actor, action, entity type/id, timestamp, and safe metadata. **Not implemented:** there is no general activity-log table or API route.
-- **Planned ACT-02:** If an activity log is added, it must not contain passwords, session tokens, secrets, or unnecessary personal information.
+- **ACT-01:** Important actions create activity records with actor, action, entity type/id, timestamp, and safe metadata.
+- **ACT-02:** Activity records do not contain passwords, session tokens, secrets, or unnecessary personal information.
 
 ## 8. Data and business rules
 
@@ -229,7 +223,7 @@ The dashboard and reports are implemented. A separate general-purpose activity l
 
 For the portfolio release, success means:
 
-- **Target release criterion (not yet met):** a reviewer can sign in to a demo workspace and complete the primary product → stock → sale journey. The current public preview has no seeded reviewer workspace or shared demo credentials; see the README self-service walkthrough.
+- A reviewer can sign in to a demo workspace and complete the primary product → stock → sale journey.
 - The core business invariants have automated tests, including concurrency and tenant-isolation cases.
 - The app can be started from documented instructions using a clean checkout.
 - CI runs lint, type-check, tests, and build successfully.
@@ -238,6 +232,7 @@ For the portfolio release, success means:
 
 ## 12. Open questions to resolve during implementation
 
-1. Whether email verification and password reset should be added after the approved first-release scope.
-2. Production hosting configuration and a verified database backup/restore strategy; preview hosting exists, but production launch remains gated.
-3. Whether to provide a seeded demo workspace, demo login, or short-lived reviewer invitation.
+1. Email verification and password reset provider for the deployed demo.
+2. Sale cancellation is owner-only for the first release; cancellation restores stock with compensating movements and preserves the original sale.
+3. Hosting provider and production database backup strategy.
+4. Whether to support a demo login or short-lived reviewer invitation.
