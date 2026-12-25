@@ -22,7 +22,10 @@ export const envSchema = z
       .enum(["development", "test", "staging", "production"])
       .optional(),
     SESSION_SECRET: z.string().min(32).default(LOCAL_SESSION_SECRET),
-    DEMO_MODE: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+    DEMO_MODE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
   })
   .superRefine((value, context) => {
     if (value.NODE_ENV !== "production") return;
