@@ -101,7 +101,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - [x] Integrate privacy-minimized Sentry server error reporting; readiness endpoint and database-failure tests already exist.
 - [x] Enforce production startup requirements for a non-development session secret, `DATABASE_URL`, and an HTTPS `CLIENT_URL`.
 - [x] Create a Sentry issue alert and confirm receipt of a test notification email (maintainer-reported 2026-12-24; verifies the test notification path only).
-- [ ] Review Sentry project/access controls and verify an actual application-generated API event and alert routing in an isolated staging environment.
+- [x] Review Sentry project access (maintainer is the sole listed Owner) and verify an application-generated API error event plus alert notification in isolated staging (2026-12-25; issue #100).
 - [x] Document backup/restore and deployment procedures.
 
 - **Deferred operational work (maintainer decision, 2026-12-24):** Do not configure database snapshots/PITR or run a restore drill as part of the current work. This is a deferral, not completion: no backup schedule or successful restore has been verified. Revisit before public production launch; the production-hardening checklist remains a launch gate.
