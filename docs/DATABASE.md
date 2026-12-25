@@ -111,7 +111,7 @@ Tenant-owned relationships use organization-scoped composite foreign keys where 
 3. Product balances are maintained for fast reads and updated transactionally with immutable-from-the-application movement records.
 4. The movement ledger is append-only in application workflows. Corrections are compensating movements, not edits to history.
 5. Money is stored as integer minor units, never floating point. Product prices use PostgreSQL `bigint`; the Drizzle `number` mode is safe only while values stay within JavaScript's safe-integer range.
-6. Currency is configured on the organization and copied onto completed orders as a historical snapshot.
+6. Currency is configured on the organization and copied onto each sale as a historical snapshot.
 7. Stock quantities are whole numbers in the MVP.
 8. Timestamps are timezone-aware and stored in UTC.
 9. Schema changes are generated as SQL migrations, reviewed, committed, and applied through the migration runner. Do not use `db:push` for shared or production databases.
