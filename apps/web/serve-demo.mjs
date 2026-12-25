@@ -24,7 +24,7 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  let pathname: string;
+  let pathname;
   try {
     pathname = decodeURIComponent(
       new URL(request.url ?? "/", "http://localhost").pathname,
