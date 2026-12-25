@@ -37,9 +37,7 @@ async function main(): Promise<void> {
   const email = required("DEMO_ACCOUNT_EMAIL").toLowerCase();
   const password = required("DEMO_ACCOUNT_PASSWORD");
   if (password.length < 16 || password.length > 128) {
-    throw new Error(
-      "DEMO_ACCOUNT_PASSWORD must contain 16 to 128 characters.",
-    );
+    throw new Error("DEMO_ACCOUNT_PASSWORD must contain 16 to 128 characters.");
   }
 
   const passwordHash = await argon2.hash(password, {
