@@ -46,3 +46,37 @@ pnpm --filter @stockflow/api db:migrate
 ```
 
 Do not use `db:push` against shared or production databases.
+
+## Isolated portfolio reviewer demo
+
+The portfolio reviewer environment must use its own Neon project and its own Render API service. Never point the demo service at the existing preview or production database. The demo account is a manager in one fictional shop, so its permissions are limited to that isolated demo tenant; it is not an owner account and cannot access other environments.
+
+The demo API runs committed migrations and then the additive seed command at startup:
+
+```bash
+pnpm --filter @stockflow/api db:migrate
+pnpm --filter @stockflow/api seed:demo
+pnpm --filter @stockflow/api start
+```
+
+Configure these variables only in the dedicated demo API service's secret environment:
+
+- `DATABASE_URL`: direct connection to the dedicated `stockflow_demo` database.
+- `DEMO_SEED_DATABASE_NAME=stockflow_demo`.
+- `DEMO_SEED_DATABASE_HOST`: the exact hostname for the dedicated demo Neon project.
+- `DEMO_SEED_CONFIRMATION=SEED_ONLY_IN_ISOLATED_STOCKFLOW_DEMO`.
+- `DEMO_ACCOUNT_EMAIL` and `DEMO_ACCOUNT_PASSWORD` (at least 16 characters).
+- `DEMO_ORGANIZATION_NAME` and `DEMO_ORGANIZATION_SLUG`.
+- `NODE_ENV=production`, `DEMO_MODE=true`, `CLIENT_URL`, and a unique `SESSION_SECRET` of at least 32 characters.
+
+The seed checks the database name, exact database hostname, explicit confirmation value, and production runtime before writing. It uses Argon2id for the account password. It creates fictional categories, products, opening stock movements, and sample sales. Re-running it is safe: stable keys and unique constraints prevent duplicate seed records, and existing records are not reset or overwritten. The script contains no delete, truncate, or reset operation. **Do not delete or reset demo records unless the maintainer explicitly authorizes it.**
+
+The account is assigned the existing `manager` role. This supports product, stock, and sale workflows while keeping owner-only sale cancellation unavailable. `DEMO_MODE=true` disables public account registration, and the existing authentication limiter allows at most 10 credential attempts per 15-minute window. The database is isolated and contains fictional data only.
+
+The account's password is set only when the account is first inserted; changing the environment variable later does not rotate an existing password. To rotate it, update `DEMO_ACCOUNT_PASSWORD` in the demo API's secret environment, then run `pnpm --filter @stockflow/api rotate:demo-password` from an authenticated operator shell in that service. The guarded command verifies the exact demo database target, hashes the new password with Argon2id, and revokes existing sessions. Do not run it against another environment. Keep the password only in the Render secret store and share it with reviewers through a private channel.
+
+There is no automated data reset. Keep the seed dataset and all reviewer-created demo records. If the data is damaged, preserve the current state and ask the maintainer before any restore or reset. No reset, truncate, or delete command is provided.
+
+The dedicated frontend is built with `VITE_API_ORIGIN` set to the exact HTTPS origin of the demo API and `VITE_DEMO_MODE=true` to hide the registration path. Its API requests include credentials; the API's `CLIENT_URL` must be the exact frontend origin. The frontend service serves the built SPA with a history fallback and security response headers. The existing Cloudflare Pages preview configuration is not changed by this setup.
+
+This environment is for fictional portfolio review only. It is not production, must not contain real customer data, and must not be used as a backup or staging copy of production data.

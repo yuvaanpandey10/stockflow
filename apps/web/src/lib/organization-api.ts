@@ -1,4 +1,5 @@
-﻿export type Organization = {
+﻿import { apiUrl } from "./api-url";
+export type Organization = {
   id: string;
   name: string;
   slug: string;
@@ -42,7 +43,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
 
   try {
-    response = await fetch(`/api/v1/organizations${path}`, {
+    response = await fetch(apiUrl(`/api/v1/organizations${path}`), {
       ...init,
       headers,
       credentials: "include",

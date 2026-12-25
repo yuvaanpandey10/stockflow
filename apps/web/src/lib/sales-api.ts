@@ -1,3 +1,4 @@
+import { apiUrl } from "./api-url";
 import type {
   CreateSaleRequest,
   SaleDto,
@@ -19,7 +20,7 @@ async function request<T>(
 
   let response: Response;
   try {
-    response = await fetch(`/api/v1/sales${path}`, {
+    response = await fetch(apiUrl(`/api/v1/sales${path}`), {
       ...init,
       headers,
       credentials: "include",

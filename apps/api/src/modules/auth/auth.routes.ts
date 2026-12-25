@@ -36,6 +36,13 @@ function setSessionCookie(
 // Rate limiting is applied only to credential-submission endpoints.
 
 router.post("/register", authLimiter, async (req, res, next) => {
+  if (env.DEMO_MODE) {
+    res.status(403).json({
+      success: false,
+      message: "Public registration is disabled in this demo environment.",
+    });
+    return;
+  }
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({
