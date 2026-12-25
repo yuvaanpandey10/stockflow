@@ -4,20 +4,18 @@ Express 5 + TypeScript API backed by PostgreSQL and Drizzle ORM.
 
 ## Local development
 
-Create `apps/api/.env` from the example below. Keep real secrets out of Git.
-
-```dotenv
-NODE_ENV=development
-PORT=4000
-CLIENT_URL=http://localhost:5173
-DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
-SESSION_SECRET=replace-with-a-random-secret-of-at-least-32-characters
-```
-
-From the repository root:
+The API runtime reads environment variables from the repository-root `.env` file. From the repository root, create it from the shared example:
 
 ```powershell
-pnpm install
+Copy-Item .env.example .env
+```
+
+Set `DATABASE_URL` to your local PostgreSQL database and replace the example `SESSION_SECRET` with a random local value of at least 32 characters. Keep real secrets out of Git.
+
+Run the API from the repository root:
+
+```powershell
+pnpm install --frozen-lockfile
 pnpm --filter @stockflow/api dev
 ```
 
@@ -33,6 +31,12 @@ Browser mutations must send an `Origin` header matching `CLIENT_URL`. The API us
 Passwords are hashed with Argon2id. Session tokens are 256-bit random values; only an HMAC-SHA-256 verifier is stored in PostgreSQL. Never log session cookies, passwords, or signing secrets.
 
 ## Database migrations
+
+The Drizzle CLI reads `DATABASE_URL` from `apps/api/.env` (not the repository-root `.env`). Create that file from the shared example and keep its database URL pointed at the same local database used by the API:
+
+```powershell
+Copy-Item .env.example apps/api/.env
+```
 
 Generate and review migrations before applying them:
 
