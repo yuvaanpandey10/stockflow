@@ -19,9 +19,6 @@ The Sentry verification environment is a separate Render service, not the public
 - **Service:** `stockflow-sentry-staging-y2u0`
 - **API origin:** [https://stockflow-sentry-staging-y2u0.onrender.com](https://stockflow-sentry-staging-y2u0.onrender.com)
 - **Health check:** `/api/health/ready`
-- **Automatic deployment:** enabled for `main` after GitHub checks pass (`checksPass`); Render pull-request preview services are disabled.
-
-GitHub CI passing is the deployment trigger, not proof that the deployed application is healthy. After a deployment, verify the readiness endpoint and critical user flows below.
 - **Purpose:** isolated staging verification of application-generated Sentry events and alert delivery.
 - **Deployment:** automatic deploys are disabled; deploy manually when intentionally updating this staging environment.
 
@@ -37,6 +34,9 @@ The current API service is documented as `stockflow-api` on Render:
 - Build command: `pnpm install --frozen-lockfile && pnpm --filter @stockflow/api build`
 - Start command: `pnpm --filter @stockflow/api start`
 - Health check: `/api/health/ready`
+- Automatic deployment: enabled for `main` after GitHub checks pass (`checksPass`); Render pull-request preview services are disabled.
+
+Passing CI is the deployment trigger, not proof that the deployed application is healthy. After a deployment, verify the readiness endpoint and critical user flows below.
 
 Required environment variables:
 
