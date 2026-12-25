@@ -34,6 +34,9 @@ The current API service is documented as `stockflow-api` on Render:
 - Build command: `pnpm install --frozen-lockfile && pnpm --filter @stockflow/api build`
 - Start command: `pnpm --filter @stockflow/api start`
 - Health check: `/api/health/ready`
+- Automatic deployment: enabled for `main` after GitHub checks pass (`checksPass`); Render pull-request preview services are disabled.
+
+Passing CI is the deployment trigger, not proof that the deployed application is healthy. After a deployment, verify the readiness endpoint and critical user flows below.
 
 Required environment variables:
 
