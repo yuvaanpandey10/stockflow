@@ -27,7 +27,9 @@ function setSessionCookie(
   res.cookie(env.SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     secure: env.NODE_ENV === "production",
-    sameSite: "lax",
+    // The deployed web and API use separate origins; cross-origin fetches
+    // need SameSite=None in production. Secure remains required by browsers.
+    sameSite: env.NODE_ENV === "production" ? "none" : "lax",
     path: "/",
     expires: expiresAt,
   });
@@ -91,7 +93,7 @@ router.post("/logout", async (req, res, next) => {
     res.clearCookie(env.SESSION_COOKIE_NAME, {
       httpOnly: true,
       secure: env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
       path: "/",
     });
     res.status(200).json({
