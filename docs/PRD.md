@@ -76,9 +76,11 @@ These can be considered after the core stock and sales workflows are reliable.
 | Record a sale                                       |  Yes  |  Yes  |   Yes   |  Yes  |
 | Record a stock adjustment                           |  Yes  |  Yes  |   Yes   |  No   |
 | View inventory movement history                     |  Yes  |  Yes  |   Yes   |  Yes  |
-| Manage members and roles (planned; not implemented) |  Yes  |  No   |   No    |  No   |
-| Update shop settings (planned; not implemented)     |  Yes  |  No   |   No    |  No   |
-| View activity log (planned; not implemented)        |  Yes  |  No   |   No    |  No   |
+| Manage members and roles              |  Yes  |  No   |   No    |  No   |
+| Update shop settings                  |  Yes  |  No   |   No    |  No   |
+| View activity log                     |  Yes  |  No   |   No    |  No   |
+
+**Planned, not implemented:** the member-management, shop-settings, and general activity-log capabilities listed above are not currently exposed by the API or UI. The role values describe intended product permissions, not available controls.
 
 The first-release Staff permissions are fixed and cannot be customized per shop: Staff can sell and view stock history, but cannot create or update products, manage categories, or adjust inventory. Only owners, admins, and managers can perform those restricted actions. Configurable Staff permission overrides are out of scope for the first release.
 
