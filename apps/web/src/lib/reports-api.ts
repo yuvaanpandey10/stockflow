@@ -1,3 +1,4 @@
+import { apiUrl } from "./api-url";
 import { ProductApiError } from "./product-api";
 
 export type ShopReport = {
@@ -17,7 +18,7 @@ export type ShopReport = {
 async function request(organizationId: string, path: string) {
   let response: Response;
   try {
-    response = await fetch(path, {
+    response = await fetch(apiUrl(path), {
       headers: { "X-Organization-Id": organizationId },
       credentials: "include",
     });
