@@ -172,21 +172,24 @@ Record the date, tested environment, alert names and thresholds, notification de
 
 This integration intentionally avoids sending request/user context and exception messages because those may contain credentials or customer data. The Sentry DSN is an ingest identifier, not a substitute for access controls. A successful code integration does not mean alert routing or production monitoring has been validated.
 
-## 8. StockFlow Sentry setup record (2026-12-24)
+## 8. StockFlow Sentry setup and staging verification record (2026-12-25)
 
-The following setup steps were completed and reported/verified during the initial Sentry configuration:
+The following setup and staging verification steps were completed:
 
 - Created the Sentry organization and the `stockflow-api` Node.js/Express project with Error Monitoring enabled.
-- Added `SENTRY_DSN` to the Render API service environment and observed a successful deployment.
-- Sent a synthetic Sentry envelope directly from an operator workstation. The corrected request returned HTTP 200 and a test event ID.
-- Created a Sentry issue alert in the project.
-- The operator confirmed receipt of a Sentry test email.
+- Configured the Render staging API service with the Sentry DSN and `SENTRY_ENVIRONMENT=staging`. The DSN is intentionally not recorded here.
+- Corrected the envelope endpoint path in the API integration; the fix was merged after required CI checks passed and deployed to the isolated staging service.
+- Triggered a controlled malformed-JSON request against the staging API. The API returned the expected HTTP 500, and Sentry accepted the event envelope with HTTP 200.
+- Confirmed the resulting `SyntaxError` / `Unhandled API error` event appeared in the `stockflow-api` project with environment `staging` and the `stockflow-api` component.
+- Reviewed the event's visible Tags and Context sections. The reviewed details included component, environment, exception interface, error level, approximate geography, and trace/span metadata. No credentials, tokens, cookies, email address, or raw IP address were observed in the sections reviewed. This is a manual review of the visible event details, not a substitute for a full payload audit.
+- The operator confirmed receipt of a new Sentry alert notification for the staging test.
+- Reviewed Sentry organization membership: the operator reported that their account was the only listed member and held the Owner role.
 
-The DSN is intentionally not recorded here. The synthetic workstation event proves that the DSN endpoint accepted an event; it does not prove that an actual API 5xx emitted by the deployed application was received. Likewise, receipt of a test email verifies the test notification path, not necessarily that every issue-alert condition and production filter is correct.
+Issue #100 records completion of the staging event-capture, visible-context review, alert-notification, and membership checks. No DSN or secret values are recorded here.
 
-### Remaining verification
+### Remaining production monitoring work
 
-- Confirm the synthetic event is visible in the `stockflow-api` project and inspect its environment and payload.
-- Review the saved issue alert's trigger, project/environment filters, and recipient routing. Confirm it targets the intended production issues and does not page on the `sentry-setup-test` synthetic event.
-- Verify a real application-generated event using an isolated staging environment before claiming end-to-end API error monitoring acceptance. No staging environment was available during this setup, and no deliberate error was triggered in the live API.
-- Keep monitoring acceptance partially open until those checks are completed. Do not create a public production crash route or use customer data for testing.
+- Review the saved alert rule's exact trigger, project/environment filters, and recipient configuration to confirm it targets production issues as intended. Receipt of the staging notification confirms a notification was delivered, but does not by itself prove the production alert policy is correctly filtered.
+- Verify the sustained-error-spike alert behavior and tune thresholds against observed traffic before production launch.
+- Confirm production event retention, server-side data scrubbing, and least-privilege access requirements.
+- Keep production monitoring acceptance open until those production-specific checks are completed. Do not create a public production crash route or use customer data for testing.
