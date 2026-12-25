@@ -165,7 +165,7 @@ Authorization must be checked server-side. Hiding a button in the web app is not
 
 The dashboard and reports are implemented. A separate general-purpose activity log is a future capability, not part of the current API.
 
-- **DASH-01:** Dashboard shows total active products, low-stock count, sales total for a selected period, and recent orders.
+- **DASH-01:** Dashboard shows active-product and low-stock counts, today's sales total/count, a seven-day sales trend, and the five most recent non-cancelled sales.
 - **DASH-02:** Dashboard data is scoped to the active shop.
 - **Planned ACT-01:** Important actions should create activity records with actor, action, entity type/id, timestamp, and safe metadata. **Not implemented:** there is no general activity-log table or API route.
 - **Planned ACT-02:** If an activity log is added, it must not contain passwords, session tokens, secrets, or unnecessary personal information.
