@@ -1,3 +1,4 @@
+import { apiUrl } from "./api-url";
 import type {
   AuthUserDto,
   LoginRequest,
@@ -39,7 +40,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
 
   try {
-    response = await fetch(`/api/v1${path}`, {
+    response = await fetch(apiUrl(`/api/v1${path}`), {
       ...init,
       headers,
       credentials: "include",
