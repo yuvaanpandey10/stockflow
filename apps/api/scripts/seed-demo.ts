@@ -41,9 +41,18 @@ function validateTarget(): void {
 }
 
 const categories = [
-  { name: "Coffee & Tea", description: "Fictional drinks for the StockFlow demo." },
-  { name: "Office Essentials", description: "Fictional stationery and desk supplies." },
-  { name: "Kitchenware", description: "Fictional reusable kitchen products." },
+  {
+    name: "Coffee & Tea",
+    description: "Fictional drinks for the StockFlow demo.",
+  },
+  {
+    name: "Office Essentials",
+    description: "Fictional stationery and desk supplies.",
+  },
+  {
+    name: "Kitchenware",
+    description: "Fictional reusable kitchen products.",
+  },
 ] as const;
 
 const productDefinitions = [
@@ -115,8 +124,10 @@ async function main(): Promise<void> {
   const organizationSlug =
     process.env.DEMO_ORGANIZATION_SLUG?.trim() || "northstar-supply-demo";
 
-  if (password.length < 16) {
-    throw new Error("DEMO_ACCOUNT_PASSWORD must contain at least 16 characters.");
+  if (password.length < 16 || password.length > 128) {
+    throw new Error(
+      "DEMO_ACCOUNT_PASSWORD must contain 16 to 128 characters.",
+    );
   }
   if (email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error("DEMO_ACCOUNT_EMAIL must be a valid email address.");
@@ -148,7 +159,9 @@ async function main(): Promise<void> {
         RETURNING id
       `;
       const [user] = await tx`
-        SELECT id, is_active FROM users WHERE email_normalized = ${email} LIMIT 1
+        SELECT id, is_active FROM users
+        WHERE email_normalized = ${email}
+        LIMIT 1
       `;
       if (!user || !user.is_active) {
         throw new Error("The configured demo account exists but is not active.");
@@ -160,7 +173,9 @@ async function main(): Promise<void> {
         ON CONFLICT (slug) DO NOTHING
       `;
       const [organization] = await tx`
-        SELECT id, status FROM organizations WHERE slug = ${organizationSlug} LIMIT 1
+        SELECT id, status FROM organizations
+        WHERE slug = ${organizationSlug}
+        LIMIT 1
       `;
       if (!organization || organization.status !== "active") {
         throw new Error("The configured demo organization is not active.");
@@ -173,11 +188,18 @@ async function main(): Promise<void> {
       `;
       const [membership] = await tx`
         SELECT role, status FROM memberships
-        WHERE organization_id = ${organization.id} AND user_id = ${user.id}
+        WHERE organization_id = ${organization.id}
+          AND user_id = ${user.id}
         LIMIT 1
       `;
-      if (!membership || membership.status !== "active" || membership.role !== "manager") {
-        throw new Error("The demo account must have an active manager membership.");
+      if (
+        !membership ||
+        membership.status !== "active" ||
+        membership.role !== "manager"
+      ) {
+        throw new Error(
+          "The demo account must have an active manager membership.",
+        );
       }
 
       const categoryIds = new Map<string, string>();
@@ -189,18 +211,32 @@ async function main(): Promise<void> {
         `;
         const [row] = await tx`
           SELECT id FROM categories
-          WHERE organization_id = ${organization.id} AND name = ${category.name}
+          WHERE organization_id = ${organization.id}
+            AND name = ${category.name}
           LIMIT 1
         `;
-        if (!row) throw new Error(`Could not create demo category: ${category.name}`);
+        if (!row) {
+          throw new Error(`Could not create demo category: ${category.name}`);
+        }
         categoryIds.set(category.name, row.id);
       }
 
-      const productIds = new Map<string, { id: string; name: string; unit: string; price: number; sku: string }>();
+      const productIds = new Map<
+        string,
+        {
+          id: string;
+          name: string;
+          unit: string;
+          price: number;
+          sku: string;
+        }
+      >();
       let newProducts = 0;
       for (const product of productDefinitions) {
         const categoryId = categoryIds.get(product.category);
-        if (!categoryId) throw new Error(`Missing demo category: ${product.category}`);
+        if (!categoryId) {
+          throw new Error(`Missing demo category: ${product.category}`);
+        }
 
         const inserted = await tx`
           INSERT INTO products (
@@ -223,7 +259,9 @@ async function main(): Promise<void> {
           WHERE organization_id = ${organization.id} AND sku = ${product.sku}
           LIMIT 1
         `;
-        if (!row) throw new Error(`Could not create demo product: ${product.sku}`);
+        if (!row) {
+          throw new Error(`Could not create demo product: ${product.sku}`);
+        }
 
         productIds.set(product.sku, {
           id: row.id,
@@ -261,7 +299,11 @@ async function main(): Promise<void> {
           0,
         );
         const requestHash = createHash("sha256")
-          .update(JSON.stringify(resolvedItems.map(({ id, quantity }) => ({ id, quantity }))))
+          .update(
+            JSON.stringify(
+              resolvedItems.map(({ id, quantity }) => ({ id, quantity })),
+            ),
+          )
           .digest("hex");
 
         const [sale] = await tx`
