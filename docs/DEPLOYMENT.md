@@ -12,6 +12,20 @@ The Cloudflare Pages Function at `apps/web/functions/api/[[path]].ts` proxies sa
 
 These are the currently documented preview endpoints, not a guarantee of production availability or a production-readiness claim. Verify the live health endpoint and sign-in flow before relying on the preview.
 
+## Production hosting decision
+
+The provider combination below is confirmed for the **portfolio preview only**. It is not an approved production deployment plan:
+
+- Cloudflare Pages serves the current `pages.dev` preview hostname.
+- Render runs the API on its Free plan, in Singapore, as one instance. It deploys `main` only after GitHub checks pass; Render pull-request previews are disabled.
+- Neon hosts the PostgreSQL project on its Free plan in AWS Singapore. The current default branch is named `production`, but that branch name does not mean the application has passed production readiness or that it is approved for live customer data.
+
+No custom production domain, production hosting tier, production capacity target, or production operator/ownership plan has been approved in this repository. The Cloudflare Pages dashboard settings and custom-domain/DNS records were not independently audited for this review. Before production use, the maintainer must select the domain and DNS owner, verify HTTPS/TLS for that hostname, and set `CLIENT_URL` and the Pages `API_ORIGIN` to the exact approved origins. Do not invent or reuse DNS records from the preview.
+
+The current Neon project allows public network connections and has no IP allowlist configured. This is the observed preview posture, not a recommended production database boundary. Restrict database access to the API and approved operator paths before production, using a network approach supported by the selected hosting plans.
+
+The Render service's environment-variable **names** were checked without retrieving their values. The API service has `CLIENT_URL`, `DATABASE_URL`, `NODE_ENV`, `SENTRY_DSN`, and `SESSION_SECRET`. The staging service also has `SENTRY_ENVIRONMENT`. Keep all values in provider secret stores and never copy them into this document.
+
 ## Separate Sentry verification environment
 
 The Sentry verification environment is a separate Render service, not the public-preview API:
@@ -22,7 +36,7 @@ The Sentry verification environment is a separate Render service, not the public
 - **Purpose:** isolated staging verification of application-generated Sentry events and alert delivery.
 - **Deployment:** automatic deploys are disabled; deploy manually when intentionally updating this staging environment.
 
-Keep this service connected only to its isolated staging database and use synthetic test data. It is not the public preview or a production service. Application-generated Sentry event capture and alert notification were verified here on 2026-12-25 (see [Operations](OPERATIONS.md)); production monitoring configuration and production-event validation remain outstanding.
+Use this service only with an isolated staging database and synthetic test data. The staging service's environment-variable names were checked, but its database connection target was not independently verified during this hosting review; confirm isolation in the Render Dashboard before using it for further tests. It is not the public preview or a production service. Application-generated Sentry event capture and alert notification were verified here on 2026-12-25 (see [Operations](OPERATIONS.md)); production monitoring configuration and production-event validation remain outstanding.
 
 ## Existing Render API service
 
@@ -46,6 +60,14 @@ Required environment variables:
 - `SESSION_SECRET`: a unique random secret of at least 32 characters.
 
 Do not create a replacement database or point the service at a different Neon project as part of routine deployment documentation work. Never commit database credentials or session secrets.
+
+## Neon PostgreSQL preview database
+
+The current Neon project is on the Free plan, in AWS Singapore, with PostgreSQL 18 and a default branch named `production`. Its configured history window is **6 hours** (`21,600` seconds). Neon documents this Free-plan history as instant-restore/PITR capability, capped at 1 GB of change history; it is not the same as a separately retained daily backup, and no restore drill has been completed. See [Neon's history-window documentation](https://neon.com/docs/postgres/backup-restore/history-window) and [plan limits](https://neon.com/docs/introduction/plans).
+
+The six-hour history window improves short-term recovery options but does not satisfy the project's deferred backup/restore launch gate. A longer retention period, independent backup strategy, operator ownership, and successful isolated restore test still need an explicit decision. Do not change the Neon plan, history window, database, or connection settings as part of this documentation task.
+
+The observed project setting currently allows public connections and has no IP allowlist. Treat that as a preview configuration. Before production, select and verify a restricted database ingress path that the chosen API host can actually use.
 
 ## Existing Cloudflare Pages frontend
 
@@ -82,5 +104,5 @@ Use a non-production preview and fictional test data for verification. Do not pa
 - Configure secrets in the hosting providers' secret stores, not in GitHub source control or build artifacts.
 - Use separate credentials and databases for preview/staging and production.
 - Apply committed migrations with `pnpm --filter @stockflow/api db:migrate`; do not use `db:push` against shared or production databases.
-- Take and verify a pre-deployment backup before a production migration. The current backup/PITR configuration and restore drill are explicitly deferred and remain a production-launch gate.
+- Take and verify an independent pre-deployment backup before a production migration. Neon currently retains six hours of change history for instant restore on the Free plan, but this is not a tested backup/restore procedure; the independent backup strategy and restore drill remain deferred production-launch gates (see [Issue #102](https://github.com/yuvaanpandey10/stockflow/issues/102)).
 - Do not describe StockFlow as production-ready until the production-hardening checklist and operational acceptance tests have been completed.
