@@ -11,6 +11,10 @@ StockFlow is a browser-based inventory and sales management application for smal
 
 The approved first release is a focused single-business workflow with multi-tenant foundations. Its core scope is: user login and shop creation; product management; stock management; sales and checkout; and dashboard and reports. Each shop's records must be inaccessible to users who are not members of that shop.
 
+### Current implementation status (2026-12-25)
+
+This PRD describes the approved product requirements; it does not mean every requirement is already available in the application. The current API implements registration, login/logout, shop creation, category and product management, stock receipts and adjustments, sale checkout/cancellation, dashboard data, and reports. It does **not** currently implement email verification, password reset, member invitations or member management, shop-settings updates, or a general activity log. Inventory movement history is available, but it is not a general activity log. Use the [HTTP API reference](API.md) for the exact implemented routes and permissions. Production launch gates are tracked separately in [Production hardening](PRODUCTION-HARDENING.md).
+
 ## 2. Problem statement
 
 Small shops may rely on spreadsheets, paper notes, or disconnected tools to track what they sell and what remains in stock. This makes it difficult to answer basic operational questions: What is available? What changed? Who changed it? What did we sell today? StockFlow provides one auditable place for those workflows.
@@ -80,6 +84,8 @@ These can be considered after the core stock and sales workflows are reliable.
 
 The first-release Staff permissions are fixed and cannot be customized per shop: Staff can sell and view stock history, but cannot create or update products, manage categories, or adjust inventory. Only owners, admins, and managers can perform those restricted actions. Configurable Staff permission overrides are out of scope for the first release.
 
+The rows for member management, shop-settings updates, and the general activity log describe intended policy for future capabilities; those features are not currently exposed by the API. Current implemented role checks are listed in the [HTTP API reference](API.md).
+
 Authorization must be checked server-side. Hiding a button in the web app is not an authorization control.
 
 ## 6. Core user journeys
@@ -87,7 +93,7 @@ Authorization must be checked server-side. Hiding a button in the web app is not
 ### Journey A — First-time owner setup
 
 1. User registers with name, email, and password.
-2. User verifies their email if email delivery is configured for the deployment. Local development may use a documented development-only flow.
+2. Email verification is a future requirement; the current API does not provide an email-verification flow.
 3. User signs in and creates a shop with a name and currency.
 4. The application creates the owner membership in the same transaction as the shop.
 5. User lands on an empty-state dashboard with a clear next action to add a product.
@@ -106,7 +112,7 @@ Authorization must be checked server-side. Hiding a button in the web app is not
 3. The UI shows line totals and order total using integer minor-unit arithmetic.
 4. Member submits the sale once.
 5. API validates shop membership, permissions, product ownership, and available quantities.
-6. API creates the order and line items, decreases product stock, creates inventory movements, and records activity in one database transaction.
+6. API creates the sale and line items, decreases product stock, and records inventory movements in one database transaction. A general activity-log event is a target requirement but is not currently written by the API.
 7. The UI shows a receipt/order detail page and refreshed stock.
 
 ### Journey D — Adjust stock
