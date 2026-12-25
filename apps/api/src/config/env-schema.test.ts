@@ -56,3 +56,23 @@ describe("production environment validation", () => {
     expect(result.success).toBe(true);
   });
 });
+
+
+describe("demo mode configuration", () => {
+  it("keeps demo mode disabled by default", () => {
+    const result = envSchema.safeParse({ NODE_ENV: "development" });
+
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.DEMO_MODE).toBe(false);
+  });
+
+  it("enables demo mode only for the explicit true value", () => {
+    const result = envSchema.safeParse({
+      ...productionEnvironment,
+      DEMO_MODE: "true",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.DEMO_MODE).toBe(true);
+  });
+});
