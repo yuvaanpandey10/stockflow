@@ -1,5 +1,5 @@
-import { apiUrl } from "./api-url";
-﻿export type Organization = {
+﻿import { apiUrl } from "./api-url";
+export type Organization = {
   id: string;
   name: string;
   slug: string;
