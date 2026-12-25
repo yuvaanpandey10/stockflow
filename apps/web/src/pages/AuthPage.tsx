@@ -1,9 +1,11 @@
-﻿import { useState, type FormEvent } from "react";
+﻿import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthProvider";
 import { ApiError } from "../lib/auth-api";
 
 type AuthMode = "login" | "register";
+
+const demoMode = import.meta.env.VITE_DEMO_MODE === "true";
 
 const inputClass =
   "mt-2 block min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
@@ -26,7 +28,7 @@ function BrandMark() {
 }
 
 function AuthPage({ mode }: { mode: AuthMode }) {
-  const isRegister = mode === "register";
+  const isRegister = mode === "register" && !demoMode;
   const { login, register } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,6 +43,12 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
   const destination = (location.state as { from?: string } | null)?.from ?? "/";
+
+  useEffect(() => {
+    if (demoMode && mode === "register") {
+      navigate("/login", { replace: true });
+    }
+  }, [mode, navigate]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -135,6 +143,12 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 : "Enter your details to access your workspace."}
             </p>
           </div>
+
+          {demoMode && (
+            <p className="mt-6 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm leading-6 text-indigo-900">
+              Portfolio demo access. Sign in with the reviewer account provided by the maintainer. Public registration is disabled.
+            </p>
+          )}
 
           <form className="mt-9 space-y-5" onSubmit={handleSubmit}>
             {error && (
@@ -258,7 +272,8 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             </button>
           </form>
 
-          <p className="mt-8 text-center text-sm text-slate-500">
+          {!demoMode && (
+            <p className="mt-8 text-center text-sm text-slate-500">
             {isRegister ? "Already have an account?" : "New to StockFlow?"}{" "}
             <Link
               className="font-semibold text-indigo-700 hover:text-indigo-800"
@@ -266,7 +281,8 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             >
               {isRegister ? "Sign in" : "Create an account"}
             </Link>
-          </p>
+            </p>
+          )}
 
           <p className="mt-12 text-center text-xs leading-5 text-slate-600">
             By continuing, you agree to use StockFlow responsibly and keep your
