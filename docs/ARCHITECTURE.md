@@ -14,7 +14,7 @@ flowchart TB
     Contracts[Shared Zod contracts and API types]
     API[Express API]
     Auth[Authentication and authorization]
-    Modules[Business modules\norganizations · products · inventory · orders · reports]
+    Modules[Business modules\ncategories · organizations · products · sales · dashboard · reports]
     DB[(PostgreSQL)]
 
     Browser --> Contracts
@@ -34,7 +34,7 @@ flowchart TB
 | Frontend               | React 19 + Vite           | Component-based SPA with a fast development/build cycle                                       |
 | Styling                | Tailwind CSS              | Consistent utility-based design system                                                        |
 | Routing                | React Router 8            | Explicit route and layout composition                                                         |
-| Server state           | Feature-level API state   | Keep server data handling close to the feature; introduce a cache library only when justified |
+| Server state           | Feature-level API client/state | Keep requests and response handling close to each feature; no dedicated query-cache package is currently declared |
 | Forms                  | React forms + Zod         | Client-side feedback backed by shared runtime API validation                                  |
 | API                    | Express 5                 | Small, explicit HTTP layer and broad ecosystem                                                |
 | Validation/contracts   | Zod 4 in a shared package | Runtime validation and inferred TypeScript types at trust boundaries                          |
@@ -60,7 +60,7 @@ packages/
 - Render UI and handle user interactions.
 - Validate forms for helpful feedback (server validation remains authoritative).
 - Call API endpoints through one typed API client.
-- Use TanStack Query for server state; do not duplicate server state in global client stores without a demonstrated need.
+- Fetch API data through the feature-level API client and local feature state. A dedicated query-cache library is not currently part of the web package dependencies.
 - Never contain secrets or make authorization decisions.
 
 ### API responsibilities
@@ -96,53 +96,46 @@ HTTP route
 
 Do not introduce layers that merely forward arguments without adding a boundary or testability benefit. For simple read operations, a service may call a repository directly. Multi-step business writes belong in services and use one transaction.
 
-## 5. Suggested module layout
+## 5. Current source layout
+
+The API source currently separates HTTP controllers, shared middleware, route registration, database code, and feature modules. The implemented feature-module directories are:
 
 ```text
 apps/api/src/
-  app.ts
-  server.ts
-  config/
-  db/
-    schema/
-    migrations/
-    seeds/
-  middleware/
+  app.ts                 Express middleware and route mounting
+  server.ts              Server entry point
+  config/                Runtime environment validation
+  controllers/           HTTP controllers
+  db/                    PostgreSQL client, schema, and migrations
+  middleware/            Request context, origin checks, and error handling
   modules/
     auth/
-      auth.routes.ts
-      auth.controller.ts
-      auth.service.ts
-      auth.repository.ts
-    organizations/
-    memberships/
-    products/
-    inventory/
-    orders/
+    categories/
     dashboard/
-    activity/
-  shared/
-    errors/
-    http/
-    logging/
+    integration/
+    organizations/
+    products/             Product and inventory workflows
+    reports/
+    sales/
+  monitoring/            Sentry integration
+  routes/                Health routes
+  utils/                 Shared API utilities
 ```
 
-Frontend modules should be feature-oriented (`features/products`, `features/orders`, etc.) with shared UI primitives under `components/ui` and app-wide shell components under `components/layout`.
+The web application is organized under `apps/web`; shared request/response contracts are in `packages/contracts`. Treat any additional module or directory not listed above as future organization work until it exists in the repository.
 
-## 6. Authentication and session model
+## 6. Implemented authentication and session behavior
 
-Proposed baseline:
+The current API implements email/password registration and login with server-side sessions:
 
-- Email + password authentication.
-- Password hashes using Argon2id with parameters selected against current OWASP guidance and production hardware.
-- Opaque, cryptographically random session identifiers in HttpOnly cookies.
-- Store an HMAC-SHA-256 hash of the session token (using a server-side pepper) in PostgreSQL rather than the raw token.
-- Rotate session identifiers on sign-in and privilege changes; revoke on sign-out and account security events.
-- Set `Secure` in production, a deliberate `SameSite` policy, and an appropriate cookie path/domain.
-- Protect cookie-authenticated state-changing requests against CSRF.
-- Configure CORS to explicit trusted origins; do not use wildcard origins with credentials.
+- Passwords are hashed with Argon2id before storage.
+- Session tokens are generated from cryptographically random bytes; only an HMAC-SHA-256 hash using `SESSION_SECRET` is stored in PostgreSQL.
+- Session records expire after seven days and track revocation and last-seen time.
+- Login creates a new session and revokes the presented existing session when one is supplied; logout revokes the current session.
+- The browser receives an HttpOnly cookie. Production uses the `__Host-` cookie name and secure host-only cookie settings; local development uses the `stockflow_session` cookie.
+- Mutating API requests under `/api/v1` must include an Origin matching the configured `CLIENT_URL`; CORS is restricted to that configured origin.
 
-Avoid storing bearer tokens in localStorage. Email verification and password reset need expiring, single-use tokens stored as hashes and must not reveal whether an email address is registered.
+Email verification, password reset, and member invitations/management are not implemented in the current API. Do not describe them as available features. The exact runtime requirements and cookie settings are enforced in the API configuration and should be reviewed again before a production release.
 
 ## 7. Multi-tenancy and authorization
 
