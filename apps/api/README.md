@@ -47,7 +47,6 @@ pnpm --filter @stockflow/api db:migrate
 
 Do not use `db:push` against shared or production databases.
 
-
 ## Isolated portfolio reviewer demo
 
 The portfolio reviewer environment must use its own Neon project and its own Render API service. Never point the demo service at the existing preview or production database. The demo account is a manager in one fictional shop, so its permissions are limited to that isolated demo tenant; it is not an owner account and cannot access other environments.
