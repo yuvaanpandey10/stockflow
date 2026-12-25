@@ -21,7 +21,9 @@ function resolveApiOrigin(): string {
     parsed.search ||
     parsed.hash
   ) {
-    throw new Error("VITE_API_ORIGIN must be an HTTPS origin without credentials or a path.");
+    throw new Error(
+      "VITE_API_ORIGIN must be an HTTPS origin without credentials or a path.",
+    );
   }
 
   return parsed.origin;
