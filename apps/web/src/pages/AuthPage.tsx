@@ -146,7 +146,8 @@ function AuthPage({ mode }: { mode: AuthMode }) {
 
           {demoMode && (
             <p className="mt-6 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm leading-6 text-indigo-900">
-              Portfolio demo access. Sign in with the reviewer account provided by the maintainer. Public registration is disabled.
+              Portfolio demo access. Sign in with the reviewer account provided
+              by the maintainer. Public registration is disabled.
             </p>
           )}
 
