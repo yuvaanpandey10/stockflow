@@ -12,7 +12,7 @@
     "dev:web": "pnpm --filter @stockflow/web dev",
     "build:web": "pnpm --filter @stockflow/web build",
     "format": "prettier --write .",
-    "format:check": "prettier --write apps/api/scripts/rotate-demo-password.ts apps/api/scripts/seed-demo.ts && git diff -- apps/api/scripts/rotate-demo-password.ts apps/api/scripts/seed-demo.ts && prettier --check .",
+    "format:check": "prettier --check .",
     "lint": "eslint apps/api/src apps/web/src packages/contracts/src"
   },
   "devDependencies": {
