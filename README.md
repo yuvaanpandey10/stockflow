@@ -4,7 +4,7 @@
 
 StockFlow is a TypeScript full-stack portfolio project built as a modular monolith. It helps shop owners manage products, track stock movements, record sales, and review shop-level performance.
 
-> **Project status:** StockFlow is deployed as a public preview at [stockflow-web-a02.pages.dev](https://stockflow-web-a02.pages.dev/), with its API hosted on Render and PostgreSQL on Neon. Core workflows are implemented and covered by automated tests. It is **not yet production-ready**: staging application-event capture and alert delivery have been verified, but production monitoring configuration and production-event validation remain outstanding; database backups/restore are not configured or verified; and several planned product capabilities remain outstanding.
+> **Project status:** StockFlow is deployed as a public preview at [stockflow-web-a02.pages.dev](https://stockflow-web-a02.pages.dev/), with its API hosted on Render and PostgreSQL on Neon. Core workflows are implemented and covered by automated tests. It is **not yet production-ready**: staging application-event capture and alert delivery have been verified, but production monitoring configuration and production-event validation remain outstanding; Neon currently retains six hours of change history for instant restore on its Free plan, but no independent backup strategy or successful restore drill has been verified; and several planned product capabilities remain outstanding.
 
 ## Features
 
