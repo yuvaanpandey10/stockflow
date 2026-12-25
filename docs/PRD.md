@@ -68,17 +68,19 @@ These can be considered after the core stock and sales workflows are reliable.
 
 ## 5. Roles and permissions
 
-| Capability                                          | Owner | Admin | Manager | Staff |
-| --------------------------------------------------- | :---: | :---: | :-----: | :---: |
-| View shop dashboard                                 |  Yes  |  Yes  |   Yes   |  Yes  |
-| View products and stock                             |  Yes  |  Yes  |   Yes   |  Yes  |
-| Create/update products and categories               |  Yes  |  Yes  |   Yes   |  No   |
-| Record a sale                                       |  Yes  |  Yes  |   Yes   |  Yes  |
-| Record a stock adjustment                           |  Yes  |  Yes  |   Yes   |  No   |
-| View inventory movement history                     |  Yes  |  Yes  |   Yes   |  Yes  |
+| Capability                            | Owner | Admin | Manager | Staff |
+| ------------------------------------- | :---: | :---: | :-----: | :---: |
+| View shop dashboard                   |  Yes  |  Yes  |   Yes   |  Yes  |
+| View products and stock               |  Yes  |  Yes  |   Yes   |  Yes  |
+| Create/update products and categories |  Yes  |  Yes  |   Yes   |  No   |
+| Record a sale                         |  Yes  |  Yes  |   Yes   |  Yes  |
+| Record a stock adjustment             |  Yes  |  Yes  |   Yes   |  No   |
+| View inventory movement history       |  Yes  |  Yes  |   Yes   |  Yes  |
 | Manage members and roles              |  Yes  |  No   |   No    |  No   |
 | Update shop settings                  |  Yes  |  No   |   No    |  No   |
 | View activity log                     |  Yes  |  No   |   No    |  No   |
+
+**Planned, not implemented:** member management, shop settings, and a general activity log are not currently exposed by the API or UI. The role values in those rows describe intended product permissions, not available controls.
 
 **Planned, not implemented:** the member-management, shop-settings, and general activity-log capabilities listed above are not currently exposed by the API or UI. The role values describe intended product permissions, not available controls.
 
