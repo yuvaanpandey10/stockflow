@@ -1,3 +1,4 @@
+import { apiUrl } from "./api-url";
 import type { DashboardDataDto, DashboardSaleDto } from "@stockflow/contracts";
 import { ProductApiError } from "./product-api";
 
@@ -8,7 +9,7 @@ export const dashboardApi = {
   async get(organizationId: string): Promise<DashboardData> {
     let response: Response;
     try {
-      response = await fetch("/api/v1/dashboard", {
+      response = await fetch(apiUrl("/api/v1/dashboard"), {
         headers: { "X-Organization-Id": organizationId },
         credentials: "include",
       });
