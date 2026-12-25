@@ -274,13 +274,13 @@ function AuthPage({ mode }: { mode: AuthMode }) {
 
           {!demoMode && (
             <p className="mt-8 text-center text-sm text-slate-500">
-            {isRegister ? "Already have an account?" : "New to StockFlow?"}{" "}
-            <Link
-              className="font-semibold text-indigo-700 hover:text-indigo-800"
-              to={isRegister ? "/login" : "/register"}
-            >
-              {isRegister ? "Sign in" : "Create an account"}
-            </Link>
+              {isRegister ? "Already have an account?" : "New to StockFlow?"}{" "}
+              <Link
+                className="font-semibold text-indigo-700 hover:text-indigo-800"
+                to={isRegister ? "/login" : "/register"}
+              >
+                {isRegister ? "Sign in" : "Create an account"}
+              </Link>
             </p>
           )}
 
