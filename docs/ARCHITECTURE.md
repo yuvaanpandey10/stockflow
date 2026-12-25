@@ -160,8 +160,10 @@ Order creation must:
 5. Reject any insufficient-stock line.
 6. Insert the order and price snapshots.
 7. Update balances and insert one linked movement per line.
-8. Insert the activity record and complete the idempotency record.
+8. Complete the idempotency record.
 9. Commit once all operations succeed.
+
+A general activity/audit log is a planned capability and is not currently written by the API. `stock_movements` is the implemented inventory ledger; it is not a general activity log.
 
 Use integer quantities in the MVP and integer minor units for money. Store the organization's currency code and price snapshot on the order so later product price changes do not rewrite sales history.
 
@@ -176,7 +178,7 @@ Order cancellation should create compensating movements and preserve the origina
 - Sort fields must be allow-listed; never interpolate arbitrary client-provided SQL identifiers.
 - Use ISO 8601 UTC timestamps in API responses.
 - Use an idempotency key for sale creation.
-- Expose an OpenAPI document for the public API surface.
+- An OpenAPI document is not currently generated; `docs/API.md` is the maintained endpoint reference.
 
 ## 10. Error handling and observability
 
