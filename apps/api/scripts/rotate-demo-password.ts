@@ -14,7 +14,9 @@ function required(name: string): string {
 async function main(): Promise<void> {
   if (!env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
   if (env.NODE_ENV !== "production") {
-    throw new Error("Demo credential rotation must run in the hosted demo environment.");
+    throw new Error(
+      "Demo credential rotation must run in the hosted demo environment.",
+    );
   }
   if (process.env.DEMO_SEED_CONFIRMATION !== confirmation) {
     throw new Error("Demo database confirmation is missing.");
@@ -27,13 +29,17 @@ async function main(): Promise<void> {
     process.env.DEMO_SEED_DATABASE_NAME !== databaseName ||
     databaseUrl.hostname.toLowerCase() !== configuredHost
   ) {
-    throw new Error("Refusing to rotate credentials outside the isolated demo database.");
+    throw new Error(
+      "Refusing to rotate credentials outside the isolated demo database.",
+    );
   }
 
   const email = required("DEMO_ACCOUNT_EMAIL").toLowerCase();
   const password = required("DEMO_ACCOUNT_PASSWORD");
   if (password.length < 16 || password.length > 128) {
-    throw new Error("DEMO_ACCOUNT_PASSWORD must contain 16 to 128 characters.");
+    throw new Error(
+      "DEMO_ACCOUNT_PASSWORD must contain 16 to 128 characters.",
+    );
   }
 
   const passwordHash = await argon2.hash(password, {
