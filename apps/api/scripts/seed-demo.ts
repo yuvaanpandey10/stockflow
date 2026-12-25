@@ -125,9 +125,7 @@ async function main(): Promise<void> {
     process.env.DEMO_ORGANIZATION_SLUG?.trim() || "northstar-supply-demo";
 
   if (password.length < 16 || password.length > 128) {
-    throw new Error(
-      "DEMO_ACCOUNT_PASSWORD must contain 16 to 128 characters.",
-    );
+    throw new Error("DEMO_ACCOUNT_PASSWORD must contain 16 to 128 characters.");
   }
   if (email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error("DEMO_ACCOUNT_EMAIL must be a valid email address.");
@@ -164,7 +162,9 @@ async function main(): Promise<void> {
         LIMIT 1
       `;
       if (!user || !user.is_active) {
-        throw new Error("The configured demo account exists but is not active.");
+        throw new Error(
+          "The configured demo account exists but is not active.",
+        );
       }
 
       await tx`
