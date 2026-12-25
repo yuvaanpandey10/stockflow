@@ -77,6 +77,6 @@ The account's password is set only when the account is first inserted; changing 
 
 There is no automated data reset. Keep the seed dataset and all reviewer-created demo records. If the data is damaged, preserve the current state and ask the maintainer before any restore or reset. No reset, truncate, or delete command is provided.
 
-The dedicated frontend is built with `VITE_API_ORIGIN` set to the exact HTTPS origin of the demo API. Its API requests include credentials; the API's `CLIENT_URL` must be the exact frontend origin. The frontend service serves the built SPA with a history fallback and security response headers. The existing Cloudflare Pages preview configuration is not changed by this setup.
+The dedicated frontend is built with `VITE_API_ORIGIN` set to the exact HTTPS origin of the demo API and `VITE_DEMO_MODE=true` to hide the registration path. Its API requests include credentials; the API's `CLIENT_URL` must be the exact frontend origin. The frontend service serves the built SPA with a history fallback and security response headers. The existing Cloudflare Pages preview configuration is not changed by this setup.
 
 This environment is for fictional portfolio review only. It is not production, must not contain real customer data, and must not be used as a backup or staging copy of production data.
