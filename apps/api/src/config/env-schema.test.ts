@@ -57,7 +57,6 @@ describe("production environment validation", () => {
   });
 });
 
-
 describe("demo mode configuration", () => {
   it("keeps demo mode disabled by default", () => {
     const result = envSchema.safeParse({ NODE_ENV: "development" });
