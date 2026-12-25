@@ -52,7 +52,8 @@ const server = createServer(async (request, response) => {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-    "Content-Type": mimeTypes.get(extname(filePath)) ?? "application/octet-stream",
+    "Content-Type":
+      mimeTypes.get(extname(filePath)) ?? "application/octet-stream",
     "Cache-Control": filePath.includes(`${sep}assets${sep}`)
       ? "public, max-age=31536000, immutable"
       : "no-cache",
