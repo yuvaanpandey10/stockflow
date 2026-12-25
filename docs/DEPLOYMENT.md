@@ -12,6 +12,18 @@ The Cloudflare Pages Function at `apps/web/functions/api/[[path]].ts` proxies sa
 
 These are the currently documented preview endpoints, not a guarantee of production availability or a production-readiness claim. Verify the live health endpoint and sign-in flow before relying on the preview.
 
+## Separate Sentry verification environment
+
+The Sentry verification environment is a separate Render service, not the public-preview API:
+
+- **Service:** `stockflow-sentry-staging-y2u0`
+- **API origin:** [https://stockflow-sentry-staging-y2u0.onrender.com](https://stockflow-sentry-staging-y2u0.onrender.com)
+- **Health check:** `/api/health/ready`
+- **Purpose:** isolated staging verification of application-generated Sentry events and alert delivery.
+- **Deployment:** automatic deploys are disabled; deploy manually when intentionally updating this staging environment.
+
+Keep this service connected only to its isolated staging database and use synthetic test data. It is not the public preview or a production service. Application-generated Sentry event capture and alert notification were verified here on 2026-12-25 (see [Operations](OPERATIONS.md)); production monitoring configuration and production-event validation remain outstanding.
+
 ## Existing Render API service
 
 The current API service is documented as `stockflow-api` on Render:
