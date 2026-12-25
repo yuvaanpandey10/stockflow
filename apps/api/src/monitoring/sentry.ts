@@ -114,7 +114,7 @@ export async function reportServerError(error: unknown): Promise<void> {
 
   const endpoint = new URL(dsn.origin);
   const prefix = dsn.pathname.split("/").filter(Boolean).slice(0, -1);
-  endpoint.pathname = \`/\${[...prefix, projectId, "envelope"].join("/")}/\`;
+  endpoint.pathname = "/" + [...prefix, projectId, "envelope"].join("/") + "/";
 
   const envelope = [
     JSON.stringify({ event_id: eventId, sent_at: new Date().toISOString() }),
@@ -129,7 +129,9 @@ export async function reportServerError(error: unknown): Promise<void> {
       redirect: "error",
       headers: {
         "Content-Type": "application/x-sentry-envelope",
-        "X-Sentry-Auth": \`Sentry sentry_version=7, sentry_client=stockflow-api/1.0, sentry_key=\${publicKey}\`,
+        "X-Sentry-Auth":
+          "Sentry sentry_version=7, sentry_client=stockflow-api/1.0, sentry_key=" +
+          publicKey,
       },
       body: envelope,
       signal: AbortSignal.timeout(2_000),
