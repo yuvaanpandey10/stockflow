@@ -76,7 +76,7 @@ test("public landing page is accessible and responsive", async ({ page }) => {
   await expectAccessiblePage(page, "public landing page");
   await expectMobileWidths(page);
   await page.getByRole("link", { name: "Sign in", exact: true }).first().click();
-  await expect(page).toHaveURL(/\\/login$/);
+  await expect(page).toHaveURL(/\/login$/);
   await expect(
     page.getByRole("heading", { name: "Sign in to StockFlow" }),
   ).toBeVisible();
