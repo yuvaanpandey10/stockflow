@@ -26,7 +26,7 @@ app.post(
 );
 
 describe("shop role authorization", () => {
-  it("allows owners to perform owner-level actions", async () => {(
+  it("allows owners to perform owner-level actions", async () => {
     const response = await request(app)
       .post("/protected")
       .set("x-test-role", "owner");
