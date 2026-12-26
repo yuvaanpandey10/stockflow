@@ -17,9 +17,7 @@ async function expectMobileWidths(page) {
 
 async function expectNoHorizontalOverflow(page, viewportWidth) {
   const dimensions = await page.evaluate(() => {
-    const overflowingElements = Array.from(
-      document.querySelectorAll("body *"),
-    )
+    const overflowingElements = Array.from(document.querySelectorAll("body *"))
       .filter(
         (element) =>
           element.getBoundingClientRect().right > window.innerWidth + 1,
