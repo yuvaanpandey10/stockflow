@@ -45,7 +45,7 @@ This release is for portfolio demonstration only, not production use. Do not ent
 
 ## Features
 
-- **Authentication:** registration, login, logout, and revocable server-side sessions using HttpOnly cookies.
+- **Authentication:** registration, login, logout, secure email-based password reset, and revocable server-side sessions using HttpOnly cookies.
 - **Shop workspaces:** create a shop, select an active shop, and verify membership on protected API requests.
 - **Product catalogue:** create and list products with shop-scoped SKU uniqueness and opening stock.
 - **Inventory:** record stock adjustments with a reason and maintain a movement history.
