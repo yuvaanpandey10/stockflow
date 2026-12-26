@@ -174,7 +174,9 @@ test("login and not-found pages fit common viewport widths", async ({
     page.getByRole("heading", { name: "Choose a new password" }),
   ).toBeVisible();
   await expect(
-    page.getByText(\n      "This reset link is missing or invalid. Request a new one.",\n    ),
+    page.getByText(
+      "This reset link is missing or invalid. Request a new one.",
+    ),
   ).toBeVisible();
   await expectAccessiblePage(page, "reset password");
   await expectMobileWidths(page);
