@@ -122,7 +122,12 @@ function InventoryPage() {
   const refreshHistory = useCallback(async () => {
     if (!activeOrganization) {
       setHistory([]);
-      setHistoryPagination({ page: 1, pageSize: 25, total: 0, totalPages: 0 });
+      setHistoryPagination({
+        page: 1,
+        pageSize: 25,
+        total: 0,
+        totalPages: 0,
+      });
       setHistoryLoading(false);
       return;
     }
