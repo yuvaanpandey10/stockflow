@@ -39,9 +39,9 @@ function InventoryPage() {
     >
   >([]);
   const [historySearch, setHistorySearch] = useState("");
-  const [historyType, setHistoryType] = useState<
-    StockMovement["type"] | "all"
-  >("all");
+  const [historyType, setHistoryType] = useState<StockMovement["type"] | "all">(
+    "all",
+  );
   const [historyPage, setHistoryPage] = useState(1);
   const [historyPagination, setHistoryPagination] = useState({
     page: 1,
@@ -122,12 +122,7 @@ function InventoryPage() {
   const refreshHistory = useCallback(async () => {
     if (!activeOrganization) {
       setHistory([]);
-      setHistoryPagination({
-        page: 1,
-        pageSize: 25,
-        total: 0,
-        totalPages: 0,
-      });
+      setHistoryPagination({ page: 1, pageSize: 25, total: 0, totalPages: 0 });
       setHistoryLoading(false);
       return;
     }
