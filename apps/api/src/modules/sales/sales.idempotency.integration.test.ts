@@ -138,9 +138,9 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     );
 
     expect(dashboard.currencyCode).toBe("NPR");
-    expect(dashboard.timezone).toBe("Asia/Kathmandu");
+    expect(dashboard.timezone).toBe("Asia/Kathmandu");\n    expect(dashboard.range.start).toBe("2026-12-19T18:15:00.000Z");\n    expect(dashboard.range.end).toBe("2026-12-26T18:15:00.000Z");
     expect(dashboard.summary.stockValueMinor).toBe(1000);
-    expect(dashboard.summary.productsWithoutCost).toBe(0);
+    expect(dashboard.summary.productsWithoutCost).toBe(2);
     expect(dashboard.summary.lowStockCount).toBeGreaterThanOrEqual(1);
     expect(dashboard.lowStockProducts).toEqual(
       expect.arrayContaining([
