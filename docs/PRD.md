@@ -82,7 +82,7 @@ These can be considered after the core stock and sales workflows are reliable.
 | Update shop settings                  |  Yes  |  No   |   No    |  No   |
 | View activity log                     |  Yes  |  No   |   No    |  No   |
 
-The first-release Staff permissions are fixed and cannot be customized per shop: Staff can sell and view stock history, but cannot create or update products, manage categories, or adjust inventory. Only owners, admins, and managers can perform those restricted actions. Configurable Staff permission overrides are out of scope for the first release.
+The first-release Staff permissions are fixed and cannot be customized per shop: Staff can sell and view stock history, but cannot create or update products, manage categories, or adjust inventory. Only owners can perform those restricted actions. Configurable Staff permission overrides are out of scope for the first release.
 
 The rows for member management, shop-settings updates, and the general activity log describe intended policy for future capabilities; those features are not currently exposed by the API. Current implemented role checks are listed in the [HTTP API reference](API.md).
 
