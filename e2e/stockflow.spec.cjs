@@ -24,7 +24,9 @@ async function expectNoHorizontalOverflow(page, viewportWidth) {
   ).toBeLessThanOrEqual(dimensions.viewportWidth);
 }
 
-test("login and not-found pages fit common viewport widths", async ({ page }) => {
+test(
+  "login and not-found pages fit common viewport widths",
+  async ({ page }) => {
   await page.goto("/login");
   await expect(
     page.getByRole("heading", { name: "Sign in to StockFlow" }),
@@ -203,7 +205,10 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expectAccessiblePage(page, "sales after checkout");
 
   await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Inventory" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Inventory" })
+    .click();
   await page.getByRole("button", { name: new RegExp(productName) }).click();
   await expect(page.getByText(/Current balance: 14/)).toBeVisible();
 });
