@@ -45,6 +45,25 @@ async function expectNoHorizontalOverflow(page, viewportWidth) {
   ).toBeLessThanOrEqual(dimensions.viewportWidth);
 }
 
+test("public landing page is accessible and responsive", async ({ page }) => {
+  await page.goto("/welcome");
+  await expect(
+    page.getByRole("heading", { name: "A clearer way to run your business." }),
+  ).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Everything you need to stay in control." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Keep your catalogue clear" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Stay ahead of stock" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Make checkout simpler" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Understand the bigger picture" })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+  await expectAccessiblePage(page, "public landing page");
+  await expectMobileWidths(page);
+  await page.getByRole("link", { name: "Sign in", exact: true }).first().click();
+  await expect(page).toHaveURL(/\\/login$/);
+  await expect(page.getByRole("heading", { name: "Sign in to StockFlow" })).toBeVisible();
+});
+
 test("login and not-found pages fit common viewport widths", async ({
   page,
 }) => {
