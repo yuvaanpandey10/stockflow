@@ -1,5 +1,5 @@
 import argon2 from "argon2";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import { db } from "../../db/client.js";
@@ -103,9 +103,7 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "true")(
       try {
         await db.insert(passwordResetTokens).values({
           userId: user.id,
-          tokenHash: await import("node:crypto").then(({ createHash }) =>
-            createHash("sha256").update(expiredToken).digest("hex"),
-          ),
+          tokenHash: createHash("sha256").update(expiredToken).digest("hex"),
           expiresAt: new Date(Date.now() - 60 * 1000),
         });
 
