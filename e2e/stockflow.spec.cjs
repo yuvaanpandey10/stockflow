@@ -95,24 +95,32 @@ test("legal and contact pages are linked, accessible, and responsive", async ({
 }) => {
   await page.goto("/welcome");
   const footer = page.getByRole("navigation", { name: "Footer navigation" });
-  await expect(footer.getByRole("link", { name: "Privacy Policy" })).toBeVisible();
+  await expect(
+    footer.getByRole("link", { name: "Privacy Policy" }),
+  ).toBeVisible();
   await expect(footer.getByRole("link", { name: "Terms" })).toBeVisible();
   await expect(footer.getByRole("link", { name: "Contact" })).toBeVisible();
 
   await footer.getByRole("link", { name: "Privacy Policy" }).click();
   await expect(page).toHaveURL(/\/privacy$/);
-  await expect(page.getByRole("heading", { name: "Privacy Policy" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Privacy Policy" }),
+  ).toBeVisible();
   await expectAccessiblePage(page, "privacy policy");
   await expectMobileWidths(page);
 
   await page.goto("/terms");
-  await expect(page.getByRole("heading", { name: "Terms of Use" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Terms of Use" }),
+  ).toBeVisible();
   await expectAccessiblePage(page, "terms");
   await expectMobileWidths(page);
 
   await page.goto("/contact");
   await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open GitHub issues" })).toHaveAttribute(
+  await expect(
+    page.getByRole("link", { name: "Open GitHub issues" }),
+  ).toHaveAttribute(
     "href",
     "https://github.com/yuvaanpandey10/stockflow/issues",
   );
