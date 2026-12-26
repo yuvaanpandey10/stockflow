@@ -31,7 +31,11 @@ export async function sendPasswordResetEmail(
         "",
         "If you did not request this, you can ignore this email.",
       ].join("\n"),
-      html: `<p>We received a request to reset your StockFlow password.</p><p><a href="${resetUrl.toString()}">Reset your password</a></p><p>This one-time link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`,
+      html: [
+        "<p>We received a request to reset your StockFlow password.</p>",
+        `<p><a href="${resetUrl.toString()}">Reset your password</a></p>`,
+        "<p>This one-time link expires in 30 minutes. If you did not request this, you can ignore this email.</p>",
+      ].join(""),
     }),
     signal: AbortSignal.timeout(10_000),
   });
