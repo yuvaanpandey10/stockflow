@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   BrowserRouter,
   Link,
+  Navigate,
   NavLink,
   Route,
   Routes,
@@ -25,12 +26,18 @@ import LandingPage from "./pages/LandingPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsPage from "./pages/TermsPage";
 import ContactPage from "./pages/ContactPage";
+import FeaturesPage from "./pages/FeaturesPage";
+import AboutPage from "./pages/AboutPage";
+import ReportsPage from "./pages/ReportsPage";
+import SettingsPage from "./pages/SettingsPage";
 
 const navigationItems = [
-  { label: "Overview", to: "/", icon: "◫" },
+  { label: "Dashboard", to: "/dashboard", icon: "◫" },
   { label: "Products", to: "/products", icon: "▦" },
   { label: "Inventory", to: "/inventory", icon: "▤" },
   { label: "Sales", to: "/sales", icon: "↗" },
+  { label: "Reports", to: "/reports", icon: "▥" },
+  { label: "Settings", to: "/settings", icon: "⚙" },
 ];
 
 function DashboardLayout() {
@@ -43,7 +50,11 @@ function DashboardLayout() {
         ? "Inventory"
         : location.pathname === "/sales"
           ? "Sales"
-          : "Overview";
+          : location.pathname === "/reports"
+            ? "Reports"
+            : location.pathname === "/settings"
+              ? "Settings"
+              : "Dashboard";
   const {
     organizations,
     activeOrganization,
@@ -89,7 +100,7 @@ function DashboardLayout() {
                 : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
             ].join(" ")
           }
-          end={item.to === "/"}
+          end={item.to === "/dashboard"}
           onClick={() => setMobileMenuOpen(false)}
           to={item.to}
         >
@@ -126,7 +137,7 @@ function DashboardLayout() {
             aria-label="StockFlow home"
             className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600"
             onClick={() => setMobileMenuOpen(false)}
-            to="/"
+            to="/dashboard"
           >
             <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm shadow-indigo-600/20">
               S
@@ -181,7 +192,7 @@ function DashboardLayout() {
               <Link
                 aria-label="StockFlow home"
                 className="flex items-center gap-2.5 rounded-lg lg:hidden"
-                to="/"
+                to="/dashboard"
               >
                 <span className="flex size-8 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white">
                   S
@@ -260,9 +271,9 @@ function DashboardLayout() {
           >
             <Link
               className="font-medium text-slate-500 transition hover:text-indigo-700"
-              to="/"
+              to="/dashboard"
             >
-              Home
+              Dashboard
             </Link>
             <span aria-hidden="true" className="text-slate-300">
               /
@@ -294,6 +305,10 @@ function DashboardLayout() {
             <InventoryPage />
           ) : location.pathname === "/sales" ? (
             <SalesPage />
+          ) : location.pathname === "/reports" ? (
+            <ReportsPage />
+          ) : location.pathname === "/settings" ? (
+            <SettingsPage />
           ) : (
             <OverviewPage />
           )}
@@ -330,10 +345,13 @@ function AppRoutes() {
         Skip to main content
       </a>
       <Routes>
-        <Route element={<LandingPage />} path="/welcome" />
+        <Route element={<LandingPage />} path="/" />
+        <Route element={<FeaturesPage />} path="/features" />
+        <Route element={<AboutPage />} path="/about" />
         <Route element={<PrivacyPolicyPage />} path="/privacy" />
         <Route element={<TermsPage />} path="/terms" />
         <Route element={<ContactPage />} path="/contact" />
+        <Route element={<Navigate replace to="/" />} path="/welcome" />
         <Route
           element={
             <GuestRoute>
@@ -348,8 +366,9 @@ function AppRoutes() {
               <AuthPage mode="register" />
             </GuestRoute>
           }
-          path="/register"
+          path="/signup"
         />
+        <Route element={<Navigate replace to="/signup" />} path="/register" />
         <Route
           element={
             <ProtectedRoute>
@@ -358,7 +377,7 @@ function AppRoutes() {
               </OrganizationGate>
             </ProtectedRoute>
           }
-          path="/"
+          path="/dashboard"
         />
         <Route
           element={
@@ -389,6 +408,26 @@ function AppRoutes() {
             </ProtectedRoute>
           }
           path="/sales"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/reports"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/settings"
         />
         <Route
           element={

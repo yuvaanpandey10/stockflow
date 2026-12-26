@@ -47,7 +47,7 @@ function ShopOnboardingPage() {
       });
       await refreshOrganizations();
 
-      navigate("/", { replace: true });
+      navigate("/dashboard", { replace: true });
     } catch (caught) {
       if (caught instanceof OrganizationApiError) {
         setError(caught.message);

@@ -61,10 +61,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Temporary Prettier formatter output
-        run: |
-          pnpm exec prettier --write apps/web/src/index.css
-          git diff -- apps/web/src/index.css
+      - name: Format CSS
+        run: pnpm exec prettier --write apps/web/src/index.css
 
       - name: Check formatting
         run: pnpm format:check

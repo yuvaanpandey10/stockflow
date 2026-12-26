@@ -59,7 +59,7 @@ export function GuestRoute({ children }: { children: ReactNode }) {
   }
 
   if (status === "authenticated") {
-    return <Navigate replace to="/" />;
+    return <Navigate replace to="/dashboard" />;
   }
 
   return children;
