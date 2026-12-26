@@ -120,7 +120,8 @@ test("legal and contact pages are linked, accessible, and responsive", async ({
   await expectAccessiblePage(page, "contact");
   await expectMobileWidths(page);
 });
-\ntest("login and not-found pages fit common viewport widths", async ({
+
+test("login and not-found pages fit common viewport widths", async ({
   page,
 }) => {
   await page.goto("/login");
