@@ -861,7 +861,7 @@ textarea {
   background: var(--sf-canvas);
   color: var(--sf-text);
 }
-:root[data-theme="dark"] :is(.bg-white, .bg-white\\/95, .bg-slate-50, .bg-gray-50) {
+:root[data-theme="dark"] :is(.bg-white, .bg-white\/95, .bg-slate-50, .bg-gray-50) {
   background-color: var(--sf-surface) !important;
 }
 :root[data-theme="dark"] :is(.bg-slate-100, .bg-gray-100, .hover\:bg-slate-100:hover, .hover\:bg-slate-50:hover) {
@@ -900,7 +900,7 @@ textarea {
 :root[data-theme="dark"] :is(.text-amber-700, .text-yellow-700) {
   color: var(--sf-warning) !important;
 }
-:root[data-theme="dark"] :is(.border-slate-100, .border-slate-200, .border-slate-200\/80, .border-gray-100, .border-gray-200, .border-indigo-100, .border-rose-200) {
+:root[data-theme="dark"] :is(.border-slate-100, .border-slate-200, .border-slate-300, .border-slate-200\/80, .border-gray-100, .border-gray-200, .border-indigo-100, .border-rose-200) {
   border-color: var(--sf-border) !important;
 }
 :root[data-theme="dark"] :is(.divide-slate-100 > :not([hidden]) ~ :not([hidden]), .divide-slate-200 > :not([hidden]) ~ :not([hidden])) {
