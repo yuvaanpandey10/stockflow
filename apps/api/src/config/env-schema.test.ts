@@ -39,7 +39,7 @@ describe("production environment validation", () => {
     }
   });
 
-  it("requires password reset email delivery configuration in production", () => {
+  it(\n    "requires password reset email delivery configuration in production",\n    () => {
     const {
       RESEND_API_KEY,
       AUTH_EMAIL_FROM,
