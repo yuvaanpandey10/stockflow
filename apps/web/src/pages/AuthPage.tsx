@@ -41,7 +41,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
-  const destination = (location.state as { from?: string } | null)?.from ?? "/";
+  const destination = (location.state as { from?: string } | null)?.from ?? "/dashboard";
 
   useEffect(() => {
     if (demoMode && mode === "register") {
@@ -337,7 +337,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                     : "New to StockFlow?"}{" "}
                   <Link
                     className="font-semibold text-indigo-700 transition hover:text-indigo-800"
-                    to={isRegister ? "/login" : "/register"}
+                    to={isRegister ? "/login" : "/signup"}
                   >
                     {isRegister ? "Sign in" : "Create an account"}
                   </Link>
