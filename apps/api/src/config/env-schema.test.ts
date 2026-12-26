@@ -6,6 +6,8 @@ const productionEnvironment = {
   CLIENT_URL: "https://stockflow.example.com",
   DATABASE_URL: "postgresql://user:pass@localhost/stockflow",
   SESSION_SECRET: "unique-production-secret-with-more-than-32-characters",
+  RESEND_API_KEY: "re_test_key",
+  AUTH_EMAIL_FROM: "StockFlow <accounts@example.com>",
 };
 
 describe("production environment validation", () => {
@@ -34,6 +36,17 @@ describe("production environment validation", () => {
     if (!result.success) {
       const errors = result.error.flatten().fieldErrors;
       expect(errors.DATABASE_URL).toBeDefined();
+    }
+  });
+
+  it("requires password reset email delivery configuration in production", () => {
+    const { RESEND_API_KEY, AUTH_EMAIL_FROM, ...configuration } = productionEnvironment;
+    const result = envSchema.safeParse(configuration);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const errors = result.error.flatten().fieldErrors;
+      expect(errors.RESEND_API_KEY).toBeDefined();
+      expect(errors.AUTH_EMAIL_FROM).toBeDefined();
     }
   });
 
