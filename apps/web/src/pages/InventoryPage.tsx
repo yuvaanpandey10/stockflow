@@ -14,8 +14,7 @@ import {
 
 function InventoryPage() {
   const { activeOrganization } = useActiveOrganization();
-  const canAdjustStock =
-    activeOrganization?.role === "owner";
+  const canAdjustStock = activeOrganization?.role === "owner";
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState<"all" | "low">("all");
