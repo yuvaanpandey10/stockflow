@@ -5,7 +5,7 @@ export type Organization = {
   slug: string;
   currencyCode: string;
   timezone: string;
-  role: "owner" | "admin" | "manager" | "staff";
+  role: "owner" | "staff";
   createdAt: string;
 };
 
