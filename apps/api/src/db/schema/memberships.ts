@@ -11,10 +11,7 @@ import {
 import { organizations } from "./organizations.js";
 import { users } from "./users.js";
 
-export const membershipRoleEnum = pgEnum("membership_role", [
-  "owner",
-  "staff",
-]);
+export const membershipRoleEnum = pgEnum("membership_role", ["owner", "staff"]);
 
 export const membershipStatusEnum = pgEnum("membership_status", [
   "active",
