@@ -126,16 +126,16 @@ The web application is organized under `apps/web`; shared request/response contr
 
 ## 6. Implemented authentication and session behavior
 
-The current API implements email/password registration and login with server-side sessions:
+The current API implements email/password registration, login, logout, and email-based password reset with server-side sessions:
 
 - Passwords are hashed with Argon2id before storage.
 - Session tokens are generated from cryptographically random bytes; only an HMAC-SHA-256 hash using `SESSION_SECRET` is stored in PostgreSQL.
 - Session records expire after seven days and track revocation and last-seen time.
 - Login creates a new session and revokes the presented existing session when one is supplied; logout revokes the current session.
 - The browser receives an HttpOnly cookie. Production uses the `__Host-` cookie name and secure host-only cookie settings; local development uses the `stockflow_session` cookie.
-- Mutating API requests under `/api/v1` must include an Origin matching the configured `CLIENT_URL`; CORS is restricted to that configured origin.
+- Mutating API requests under `/api/v1` must include an Origin matching the configured `CLIENT_URL`; CORS is restricted to that configured origin.\n- Password reset uses random single-use tokens stored as SHA-256 hashes, 30-minute expiry, Resend email delivery, request throttles, and transactional session revocation.
 
-Email verification, password reset, and member invitations/management are not implemented in the current API. Do not describe them as available features. The exact runtime requirements and cookie settings are enforced in the API configuration and should be reviewed again before a production release.
+Email verification and member invitations/management are not implemented in the current API. Do not describe them as available features. The exact runtime requirements and cookie settings are enforced in the API configuration and should be reviewed again before a production release.
 
 ## 7. Multi-tenancy and authorization
 
