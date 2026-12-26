@@ -1,6 +1,6 @@
 import argon2 from "argon2";
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, gt, isNull, ne } from "drizzle-orm";
+import { and, eq, gt, gte, isNull, ne } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { passwordResetTokens } from "../../db/schema/password-reset-tokens.js";
 import { sessions } from "../../db/schema/sessions.js";
@@ -9,6 +9,7 @@ import { AppError } from "../../utils/app-error.js";
 import { sendPasswordResetEmail } from "./password-reset-email.js";
 
 const RESET_TOKEN_DURATION_MS = 30 * 60 * 1000;
+const RESET_REQUEST_COOLDOWN_MS = 60 * 1000;
 const passwordHashOptions = {
   type: argon2.argon2id as 2,
   memoryCost: 19_456,
@@ -25,22 +26,42 @@ function hashResetToken(token: string): string {
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
-  const [user] = await db
-    .select({
-      id: users.id,
-      email: users.emailNormalized,
-    })
-    .from(users)
-    .where(and(eq(users.emailNormalized, normalizeEmail(email)), eq(users.isActive, true)))
-    .limit(1);
-
-  if (!user) return;
-
-  const token = randomBytes(32).toString("hex");
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + RESET_TOKEN_DURATION_MS);
+  const token = randomBytes(32).toString("hex");
+  const issued = await db.transaction(async (tx) => {
+    const [user] = await tx
+      .select({
+        id: users.id,
+        email: users.emailNormalized,
+      })
+      .from(users)
+      .where(
+        and(
+          eq(users.emailNormalized, normalizeEmail(email)),
+          eq(users.isActive, true),
+        ),
+      )
+      .limit(1)
+      .for("update");
 
-  await db.transaction(async (tx) => {
+    if (!user) return null;
+
+    const [recentRequest] = await tx
+      .select({ id: passwordResetTokens.id })
+      .from(passwordResetTokens)
+      .where(
+        and(
+          eq(passwordResetTokens.userId, user.id),
+          gte(
+            passwordResetTokens.createdAt,
+            new Date(now.getTime() - RESET_REQUEST_COOLDOWN_MS),
+          ),
+        ),
+      )
+      .limit(1);
+
+    if (recentRequest) return null;
+
     await tx
       .update(passwordResetTokens)
       .set({ usedAt: now })
@@ -54,15 +75,18 @@ export async function requestPasswordReset(email: string): Promise<void> {
     await tx.insert(passwordResetTokens).values({
       userId: user.id,
       tokenHash: hashResetToken(token),
-      expiresAt,
+      expiresAt: new Date(now.getTime() + RESET_TOKEN_DURATION_MS),
     });
+
+    return user;
   });
 
+  if (!issued) return;
+
   try {
-    await sendPasswordResetEmail(user.email, token);
+    await sendPasswordResetEmail(issued.email, token);
   } catch {
     // Do not reveal account existence or provider details to the requester.
-    // The token remains short-lived and unusable without the delivered email.
     console.error("Password reset email delivery failed.");
   }
 }
@@ -111,10 +135,15 @@ export async function resetUserPassword(
       throw new AppError("This password reset link is invalid or expired.", 400);
     }
 
-    await tx
+    const [updatedUser] = await tx
       .update(users)
       .set({ passwordHash, updatedAt: now })
-      .where(and(eq(users.id, claimedToken.userId), eq(users.isActive, true)));
+      .where(and(eq(users.id, claimedToken.userId), eq(users.isActive, true)))
+      .returning({ id: users.id });
+
+    if (!updatedUser) {
+      throw new AppError("This password reset link is invalid or expired.", 400);
+    }
 
     await tx
       .update(sessions)
