@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BrowserRouter,
   Link,
@@ -22,6 +22,13 @@ import ProductPage from "./pages/ProductPage";
 import InventoryPage from "./pages/InventoryPage";
 import SalesPage from "./pages/SalesPage";
 
+const navigationItems = [
+  { label: "Overview", to: "/", icon: "◫" },
+  { label: "Products", to: "/products", icon: "▦" },
+  { label: "Inventory", to: "/inventory", icon: "▤" },
+  { label: "Sales", to: "/sales", icon: "↗" },
+];
+
 function DashboardLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
@@ -42,6 +49,11 @@ function DashboardLayout() {
   } = useActiveOrganization();
   const [signingOut, setSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   async function handleLogout() {
     setSigningOut(true);
@@ -60,95 +72,79 @@ function DashboardLayout() {
     }
   }
 
+  const navigation = (
+    <nav aria-label="Main navigation" className="mt-3 space-y-1">
+      {navigationItems.map((item) => (
+        <NavLink
+          key={item.to}
+          className={({ isActive }) =>
+            [
+              "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
+              isActive
+                ? "bg-indigo-50 text-indigo-700"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
+            ].join(" ")
+          }
+          end={item.to === "/"}
+          onClick={() => setMobileMenuOpen(false)}
+          to={item.to}
+        >
+          <span aria-hidden="true" className="w-5 text-center text-base">
+            {item.icon}
+          </span>
+          {item.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-950">
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex h-20 items-center px-7">
+      {mobileMenuOpen && (
+        <button
+          aria-label="Close navigation menu"
+          className="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px] lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+          type="button"
+        />
+      )}
+
+      <aside
+        aria-label="Sidebar"
+        className={[
+          "fixed inset-y-0 left-0 z-50 w-72 flex-col border-r border-slate-200 bg-white shadow-xl transition-transform duration-200 lg:z-30 lg:flex lg:w-64 lg:translate-x-0 lg:shadow-none",
+          mobileMenuOpen ? "flex translate-x-0" : "hidden -translate-x-full",
+        ].join(" ")}
+      >
+        <div className="flex h-20 shrink-0 items-center justify-between border-b border-slate-100 px-6">
           <Link
             aria-label="StockFlow home"
             className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600"
+            onClick={() => setMobileMenuOpen(false)}
             to="/"
           >
-            <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm shadow-indigo-600/20">
               S
             </span>
             <span className="text-lg font-semibold tracking-tight">
               StockFlow
             </span>
           </Link>
+          <button
+            aria-label="Close navigation menu"
+            className="flex size-9 items-center justify-center rounded-lg text-xl text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600 lg:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+            type="button"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
         </div>
 
         <div className="px-5 pt-7">
-          <p className="px-3 text-xs font-semibold tracking-[0.16em] text-slate-600 uppercase">
+          <p className="px-3 text-[11px] font-semibold tracking-[0.16em] text-slate-500 uppercase">
             Workspace
           </p>
-          <nav aria-label="Main navigation" className="mt-3 space-y-1">
-            <NavLink
-              className={({ isActive }) =>
-                [
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
-                  isActive
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
-                ].join(" ")
-              }
-              end
-              to="/"
-            >
-              <span aria-hidden="true" className="text-base">
-                ◫
-              </span>
-              Overview
-            </NavLink>
-            <NavLink
-              className={({ isActive }) =>
-                [
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
-                  isActive
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
-                ].join(" ")
-              }
-              to="/products"
-            >
-              <span aria-hidden="true" className="text-base">
-                ▦
-              </span>
-              Products
-            </NavLink>
-            <NavLink
-              className={({ isActive }) =>
-                [
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
-                  isActive
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
-                ].join(" ")
-              }
-              to="/inventory"
-            >
-              <span aria-hidden="true" className="text-base">
-                ▤
-              </span>
-              Inventory
-            </NavLink>
-            <NavLink
-              className={({ isActive }) =>
-                [
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
-                  isActive
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
-                ].join(" ")
-              }
-              to="/sales"
-            >
-              <span aria-hidden="true" className="text-base">
-                ↗
-              </span>
-              Sales
-            </NavLink>
-          </nav>
+          {navigation}
         </div>
 
         <div className="mt-auto border-t border-slate-100 p-5">
@@ -164,29 +160,48 @@ function DashboardLayout() {
       </aside>
 
       <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:flex-nowrap sm:gap-4 sm:px-8 sm:py-0">
-            <div className="flex items-center gap-3 lg:hidden">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
-                S
-              </span>
-              <span className="font-semibold tracking-tight">StockFlow</span>
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+          <div className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                aria-controls="dashboard-sidebar"
+                aria-expanded={mobileMenuOpen}
+                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-lg text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 lg:hidden"
+                onClick={() => setMobileMenuOpen((open) => !open)}
+                type="button"
+              >
+                <span aria-hidden="true">{mobileMenuOpen ? "×" : "☰"}</span>
+              </button>
+              <Link
+                aria-label="StockFlow home"
+                className="flex items-center gap-2.5 rounded-lg lg:hidden"
+                to="/"
+              >
+                <span className="flex size-8 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white">
+                  S
+                </span>
+                <span className="font-semibold tracking-tight text-slate-950">
+                  StockFlow
+                </span>
+              </Link>
+              <div className="hidden min-w-0 lg:block">
+                <p className="text-xs font-medium tracking-wide text-slate-500">
+                  YOUR WORKSPACE
+                </p>
+                <p className="mt-0.5 truncate text-sm font-semibold text-slate-800">
+                  {pageTitle}
+                </p>
+              </div>
             </div>
-            <div className="hidden min-w-0 lg:block">
-              <p className="text-xs font-medium text-slate-600">
-                YOUR WORKSPACE
-              </p>
-              <p className="mt-1 text-sm font-semibold text-slate-800">
-                {pageTitle}
-              </p>
-            </div>
-            <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:flex-nowrap sm:gap-3">
+
+            <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
               {organizations.length > 0 && (
                 <label className="flex min-w-0 items-center gap-2 text-xs font-medium text-slate-500">
                   <span className="hidden sm:inline">Shop</span>
                   <select
                     aria-label="Active shop"
-                    className="min-h-9 min-w-0 max-w-32 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/20 sm:max-w-40"
+                    className="min-h-10 min-w-0 max-w-32 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 outline-none transition focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/20 sm:max-w-44"
                     onChange={(event) => selectOrganization(event.target.value)}
                     value={activeOrganization?.id ?? ""}
                   >
@@ -199,7 +214,7 @@ function DashboardLayout() {
                 </label>
               )}
               {organizationsLoading && (
-                <span className="hidden text-xs text-slate-600 md:inline">
+                <span className="hidden text-xs text-slate-500 md:inline">
                   Loading shops…
                 </span>
               )}
@@ -222,7 +237,7 @@ function DashboardLayout() {
                 {`${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase()}
               </span>
               <button
-                className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60"
+                className="min-h-9 shrink-0 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60"
                 disabled={signingOut}
                 onClick={() => void handleLogout()}
                 type="button"
@@ -233,33 +248,25 @@ function DashboardLayout() {
           </div>
         </header>
 
-        <nav
-          aria-label="Mobile navigation"
-          className="grid grid-cols-4 border-b border-slate-200 bg-white px-2 py-2 lg:hidden"
-        >
-          {[
-            { label: "Overview", to: "/" },
-            { label: "Products", to: "/products" },
-            { label: "Inventory", to: "/inventory" },
-            { label: "Sales", to: "/sales" },
-          ].map((item) => (
-            <NavLink
-              key={item.to}
-              end={item.to === "/"}
-              to={item.to}
-              className={({ isActive }) =>
-                [
-                  "flex min-h-11 items-center justify-center rounded-lg px-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
-                  isActive
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
-                ].join(" ")
-              }
+        <div className="border-b border-slate-200/80 bg-white">
+          <nav
+            aria-label="Breadcrumb"
+            className="mx-auto flex min-h-11 max-w-7xl items-center gap-2 px-5 text-xs sm:px-8"
+          >
+            <Link
+              className="font-medium text-slate-500 transition hover:text-indigo-700"
+              to="/"
             >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
+              Home
+            </Link>
+            <span aria-hidden="true" className="text-slate-300">
+              /
+            </span>
+            <span aria-current="page" className="font-semibold text-slate-800">
+              {pageTitle}
+            </span>
+          </nav>
+        </div>
 
         {logoutError && (
           <div
@@ -271,7 +278,7 @@ function DashboardLayout() {
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 sm:py-9">
           {location.pathname === "/products" ? (
             <ProductPage />
           ) : location.pathname === "/inventory" ? (
@@ -283,7 +290,7 @@ function DashboardLayout() {
           )}
         </main>
 
-        <footer className="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-600 sm:px-8">
+        <footer className="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-500 sm:px-8">
           StockFlow · Inventory, in control
         </footer>
       </div>
