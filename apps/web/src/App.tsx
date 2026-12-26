@@ -21,6 +21,7 @@ import ShopOnboardingPage from "./pages/ShopOnboardingPage";
 import ProductPage from "./pages/ProductPage";
 import InventoryPage from "./pages/InventoryPage";
 import SalesPage from "./pages/SalesPage";
+import LandingPage from "./pages/LandingPage";
 
 const navigationItems = [
   { label: "Overview", to: "/", icon: "◫" },
@@ -302,6 +303,7 @@ function DashboardLayout() {
 function AppRoutes() {
   return (
     <Routes>
+      <Route element={<LandingPage />} path="/welcome" />
       <Route
         element={
           <GuestRoute>
