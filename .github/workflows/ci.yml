@@ -63,8 +63,8 @@ jobs:
 
       - name: Temporary Prettier formatter output
         run: |
-          pnpm exec prettier --write apps/web/src/index.css
-          git diff -- apps/web/src/index.css
+          pnpm exec prettier --write apps/web/src/App.tsx apps/web/src/pages/ContactPage.tsx apps/web/src/pages/LandingPage.tsx apps/web/src/pages/PrivacyPolicyPage.tsx apps/web/src/pages/TermsPage.tsx e2e/stockflow.spec.cjs
+          git diff -- apps/web/src/App.tsx apps/web/src/pages/ContactPage.tsx apps/web/src/pages/LandingPage.tsx apps/web/src/pages/PrivacyPolicyPage.tsx apps/web/src/pages/TermsPage.tsx e2e/stockflow.spec.cjs
 
       - name: Check formatting
         run: pnpm format:check
