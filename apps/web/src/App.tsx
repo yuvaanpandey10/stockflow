@@ -338,9 +338,66 @@ function DashboardLayout() {
   );
 }
 
+type ThemePreference = "light" | "dark" | "system";
+
+const THEME_STORAGE_KEY = "stockflow-theme";
+
+function ThemeControl() {
+  const [theme, setTheme] = useState<ThemePreference>(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      return saved === "light" || saved === "dark" ? saved : "system";
+    } catch {
+      return "system";
+    }
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const applyTheme = () => {
+      root.setAttribute(
+        "data-theme",
+        theme === "system" ? (media.matches ? "dark" : "light") : theme,
+      );
+    };
+
+    applyTheme();
+    if (theme === "system") {
+      media.addEventListener("change", applyTheme);
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Theme still applies for this session when storage is unavailable.
+    }
+
+    return () => media.removeEventListener("change", applyTheme);
+  }, [theme]);
+
+  return (
+    <label className="sf-theme-control">
+      <span aria-hidden="true">◐</span>
+      <span className="sr-only">Color theme</span>
+      <select
+        aria-label="Color theme"
+        onChange={(event) => setTheme(event.target.value as ThemePreference)}
+        value={theme}
+      >
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+  );
+}
+
 function AppRoutes() {
   return (
     <>
+      <aside aria-label="Display preferences">
+        <ThemeControl />
+      </aside>
       <a className="sf-skip-link" href="#main-content">
         Skip to main content
       </a>
