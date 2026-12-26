@@ -369,7 +369,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByLabel("Reason").fill("E2E stock out");
   await page.getByRole("button", { name: "Record stock out" }).click();
   await expect(page.getByText(/Current balance: 12/)).toBeVisible();
-  const allHistory = page.getByRole("heading", { name: "All stock movement history" }).locator("..");
+  const allHistory = page.locator("section").filter({ has: page.getByRole("heading", { name: "All stock movement history" }) });
   const stockOutRow = allHistory.getByRole("row").filter({ hasText: productName }).filter({ hasText: "stock out" });
   await expect(stockOutRow).toContainText("-2");
   await expect(stockOutRow).toContainText("E2E stock out");
