@@ -125,6 +125,8 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   expect(accessibilityScan.violations).toEqual([]);
 
   await productsLink.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
   await expect(productsLink).toBeFocused();
   const focusOutline = await productsLink.evaluate(
     (element) => window.getComputedStyle(element).outlineStyle,
