@@ -91,7 +91,7 @@ function ProductPage() {
         pageSize,
         search,
         stockStatus: stockFilter,
-        categoryId: categoryFilter || undefined,
+        ...(categoryFilter ? { categoryId: categoryFilter } : {}),
         sortBy,
       });
       setProducts(result.products);
@@ -103,7 +103,15 @@ function ProductPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeOrganization, page, pageSize, search, sortBy, stockFilter, categoryFilter]);
+  }, [
+    activeOrganization,
+    page,
+    pageSize,
+    search,
+    sortBy,
+    stockFilter,
+    categoryFilter,
+  ]);
 
   useEffect(() => {
     setSearch("");
@@ -254,23 +262,58 @@ function ProductPage() {
   async function saveCategory(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeOrganization) return;
-    setCategoryBusy(true); setCategoryError(null);
+    setCategoryBusy(true);
+    setCategoryError(null);
     try {
-      const input = { name: categoryName.trim(), description: categoryDescription.trim() || null };
-      if (editingCategory) await categoryApi.update(activeOrganization.id, editingCategory.id, input);
+      const input = {
+        name: categoryName.trim(),
+        description: categoryDescription.trim() || null,
+      };
+      if (editingCategory)
+        await categoryApi.update(
+          activeOrganization.id,
+          editingCategory.id,
+          input,
+        );
       else await categoryApi.create(activeOrganization.id, input);
-      setCategoryName(""); setCategoryDescription(""); setEditingCategory(null);
+      setCategoryName("");
+      setCategoryDescription("");
+      setEditingCategory(null);
       await refreshCategories();
-    } catch (caught) { setCategoryError(caught instanceof Error ? caught.message : "Unable to save category."); }
-    finally { setCategoryBusy(false); }
+    } catch (caught) {
+      setCategoryError(
+        caught instanceof Error ? caught.message : "Unable to save category.",
+      );
+    } finally {
+      setCategoryBusy(false);
+    }
   }
 
   async function removeCategory(category: Category) {
-    if (!activeOrganization || !window.confirm(`Delete category "${category.name}"?`)) return;
-    setCategoryBusy(true); setCategoryError(null);
-    try { await categoryApi.remove(activeOrganization.id, category.id); if (categoryFilter === category.id) { setCategoryFilter(""); setPage(1); } if (categoryId === category.id) setCategoryId(""); await refreshCategories(); }
-    catch (caught) { setCategoryError(caught instanceof Error ? caught.message : "Unable to delete category. Categories assigned to products must be reassigned first."); }
-    finally { setCategoryBusy(false); }
+    if (
+      !activeOrganization ||
+      !window.confirm(`Delete category "${category.name}"?`)
+    )
+      return;
+    setCategoryBusy(true);
+    setCategoryError(null);
+    try {
+      await categoryApi.remove(activeOrganization.id, category.id);
+      if (categoryFilter === category.id) {
+        setCategoryFilter("");
+        setPage(1);
+      }
+      if (categoryId === category.id) setCategoryId("");
+      await refreshCategories();
+    } catch (caught) {
+      setCategoryError(
+        caught instanceof Error
+          ? caught.message
+          : "Unable to delete category. Categories assigned to products must be reassigned first.",
+      );
+    } finally {
+      setCategoryBusy(false);
+    }
   }
 
   async function viewProduct(product: Product) {
@@ -412,9 +455,17 @@ function ProductPage() {
             </label>
             <label className="text-sm font-medium text-slate-700">
               Category
-              <select className={inputClass} onChange={(event) => setCategoryId(event.target.value)} value={categoryId}>
+              <select
+                className={inputClass}
+                onChange={(event) => setCategoryId(event.target.value)}
+                value={categoryId}
+              >
                 <option value="">Uncategorized</option>
-                {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="text-sm font-medium text-slate-700">
@@ -517,14 +568,119 @@ function ProductPage() {
 
       {canManageCatalog && (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-950">Categories</h2><p className="mt-1 text-sm text-slate-500">Organize products into categories. Categories assigned to products cannot be deleted until reassigned.</p></div><span className="text-xs text-slate-500">{categories.length} categories</span></div>
-          {categoryError && <p className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">{categoryError}</p>}
-          <form className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]" onSubmit={saveCategory}>
-            <label className="text-sm font-medium text-slate-700">Category name<input className={inputClass} maxLength={120} minLength={1} onChange={(event) => setCategoryName(event.target.value)} required value={categoryName} /></label>
-            <label className="text-sm font-medium text-slate-700">Description (optional)<input className={inputClass} maxLength={500} onChange={(event) => setCategoryDescription(event.target.value)} value={categoryDescription} /></label>
-            <div className="flex items-end gap-2"><button className="min-h-11 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white disabled:opacity-50" disabled={categoryBusy} type="submit">{categoryBusy ? "Saving…" : editingCategory ? "Save category" : "Add category"}</button>{editingCategory && <button className="min-h-11 rounded-lg border px-3 text-sm" onClick={() => {setEditingCategory(null);setCategoryName("");setCategoryDescription("");}} type="button">Cancel</button>}</div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-semibold text-slate-950">Categories</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Organize products into categories. Categories assigned to
+                products cannot be deleted until reassigned.
+              </p>
+            </div>
+            <span className="text-xs text-slate-500">
+              {categories.length} categories
+            </span>
+          </div>
+          {categoryError && (
+            <p
+              className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
+              role="alert"
+            >
+              {categoryError}
+            </p>
+          )}
+          <form
+            className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
+            onSubmit={saveCategory}
+          >
+            <label className="text-sm font-medium text-slate-700">
+              Category name
+              <input
+                className={inputClass}
+                maxLength={120}
+                minLength={1}
+                onChange={(event) => setCategoryName(event.target.value)}
+                required
+                value={categoryName}
+              />
+            </label>
+            <label className="text-sm font-medium text-slate-700">
+              Description (optional)
+              <input
+                className={inputClass}
+                maxLength={500}
+                onChange={(event) => setCategoryDescription(event.target.value)}
+                value={categoryDescription}
+              />
+            </label>
+            <div className="flex items-end gap-2">
+              <button
+                className="min-h-11 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white disabled:opacity-50"
+                disabled={categoryBusy}
+                type="submit"
+              >
+                {categoryBusy
+                  ? "Saving…"
+                  : editingCategory
+                    ? "Save category"
+                    : "Add category"}
+              </button>
+              {editingCategory && (
+                <button
+                  className="min-h-11 rounded-lg border px-3 text-sm"
+                  onClick={() => {
+                    setEditingCategory(null);
+                    setCategoryName("");
+                    setCategoryDescription("");
+                  }}
+                  type="button"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
           </form>
-          {categories.length > 0 && <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">{categories.map((category) => <li className="flex flex-wrap items-center justify-between gap-3 py-3" key={category.id}><div><p className="text-sm font-semibold text-slate-800">{category.name}</p>{category.description && <p className="text-xs text-slate-500">{category.description}</p>}</div><div className="flex gap-3"><button className="text-sm font-semibold text-indigo-700 hover:underline" onClick={() => {setEditingCategory(category);setCategoryName(category.name);setCategoryDescription(category.description ?? "");}} type="button">Edit</button><button className="text-sm font-semibold text-rose-700 hover:underline disabled:opacity-50" disabled={categoryBusy} onClick={() => void removeCategory(category)} type="button">Delete</button></div></li>)}</ul>}
+          {categories.length > 0 && (
+            <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+              {categories.map((category) => (
+                <li
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                  key={category.id}
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-slate-800">
+                      {category.name}
+                    </p>
+                    {category.description && (
+                      <p className="text-xs text-slate-500">
+                        {category.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex gap-3">
+                    <button
+                      className="text-sm font-semibold text-indigo-700 hover:underline"
+                      onClick={() => {
+                        setEditingCategory(category);
+                        setCategoryName(category.name);
+                        setCategoryDescription(category.description ?? "");
+                      }}
+                      type="button"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      className="text-sm font-semibold text-rose-700 hover:underline disabled:opacity-50"
+                      disabled={categoryBusy}
+                      onClick={() => void removeCategory(category)}
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
 
@@ -747,9 +903,21 @@ function ProductPage() {
             </label>
             <label className="text-xs font-medium text-slate-600">
               Category
-              <select aria-label="Filter products by category" className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm" onChange={(event) => { setCategoryFilter(event.target.value); setPage(1); }} value={categoryFilter}>
+              <select
+                aria-label="Filter products by category"
+                className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                onChange={(event) => {
+                  setCategoryFilter(event.target.value);
+                  setPage(1);
+                }}
+                value={categoryFilter}
+              >
                 <option value="">All categories</option>
-                {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="text-xs font-medium text-slate-600">
@@ -849,7 +1017,11 @@ function ProductPage() {
                       <td className="px-5 py-4 text-slate-600">
                         {product.sku ?? "—"}
                       </td>
-                      <td className="px-5 py-4 text-slate-600">{categories.find((category) => category.id === product.categoryId)?.name ?? "—"}</td>
+                      <td className="px-5 py-4 text-slate-600">
+                        {categories.find(
+                          (category) => category.id === product.categoryId,
+                        )?.name ?? "—"}
+                      </td>
                       <td className="px-5 py-4 text-right font-medium tabular-nums text-slate-800">
                         {formatMoney(
                           product.sellingPriceMinor,
