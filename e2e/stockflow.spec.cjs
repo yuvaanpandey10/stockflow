@@ -7,7 +7,10 @@ async function expectAccessiblePage(page, name) {
 }
 
 async function expectMobileWidths(page) {
-  await expectMobileWidths(page);
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expectNoHorizontalOverflow(page, width);
+  }
 }
 
 async function expectNoHorizontalOverflow(page, viewportWidth) {
