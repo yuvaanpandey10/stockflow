@@ -354,17 +354,25 @@ function ThemeControl() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === "system") {
-      root.removeAttribute("data-theme");
-    } else {
-      root.setAttribute("data-theme", theme);
-    }
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const applyTheme = () => {
+      root.setAttribute(
+        "data-theme",
+        theme === "system" ? (media.matches ? "dark" : "light") : theme,
+      );
+    };
 
+    applyTheme();
+    if (theme === "system") {
+      media.addEventListener("change", applyTheme);
+    }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // Theme still applies for this session when storage is unavailable.
     }
+
+    return () => media.removeEventListener("change", applyTheme);
   }, [theme]);
 
   return (
