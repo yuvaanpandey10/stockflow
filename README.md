@@ -154,6 +154,8 @@ GitHub Actions runs the formatting check, API test suite, API TypeScript build, 
 - [Production hardening checklist](docs/PRODUCTION-HARDENING.md)
 - [Operations runbook: backups, restore, deployment, and rollback](docs/OPERATIONS.md)
 - [Demo data maintenance and safe reseed](docs/DEMO-DATA-MAINTENANCE.md)
-- Demo data maintenance and safe reseed procedure (this section)
 - [Architecture decision records](docs/adr/)
 
+## License
+
+No license has been selected yet. All rights are reserved unless and until a license is added.
