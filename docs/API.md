@@ -134,7 +134,9 @@ All endpoints in this section require a session and `X-Organization-Id`.
 | PATCH                             | `/api/v1/products/:productId`             | Owner          | Updates supplied product fields                                        |
 | POST                              | `/api/v1/products/:productId/archive`     | Owner          | Archives a product only when its stock is zero                         |
 | GET                               | `/api/v1/products/:productId/movements`   | Owner or staff | Lists a product's stock movement history                               |
+| GET                               | `/api/v1/products/movements`              | Owner or staff | Lists searchable, filtered, paginated shop-wide stock history          |
 | POST                              | `/api/v1/products/:productId/receipts`    | Owner          | Receives stock with a positive quantity and reason                     |
+| POST                              | `/api/v1/products/:productId/stock-outs`  | Owner          | Issues stock with a positive quantity and reason                       |
 | POST                              | `/api/v1/products/:productId/adjustments` | Owner          | Records a signed stock adjustment with a reason                        |
 | Product listing query parameters: |
 
@@ -179,6 +181,19 @@ Stock receipt body:
 ```
 
 Receipts require a positive whole-number quantity and a non-empty reason. The product balance and `receipt` movement are written in one database transaction. A receipt that would exceed the supported stock quantity is rejected with `409`.
+
+Stock-out body:
+
+```json
+{
+  "quantity": 2,
+  "reason": "Damaged goods"
+}
+```
+
+Stock-outs require a positive whole-number quantity and a non-empty reason. The API records a negative `stock_out` movement and rejects insufficient stock with `409`; the balance update and movement insert are atomic.
+
+Shop-wide movement history accepts `page` (default `1`), `pageSize` (default `25`, maximum `100`), `search` (product name or SKU, up to 100 characters), and optional `type` (`opening_balance`, `receipt`, `stock_out`, `sale`, `adjustment`, or `sale_reversal`). It returns movement rows with product, actor, reason, signed quantity change, resulting balance, and pagination metadata.
 
 Stock adjustment body:
 
