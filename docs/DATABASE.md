@@ -23,7 +23,8 @@ erDiagram
     ORGANIZATIONS ||--o{ STOCK_MOVEMENTS : records
     PRODUCTS ||--o{ STOCK_MOVEMENTS : changes
     MEMBERSHIPS ||--o{ STOCK_MOVEMENTS : acts
-    USERS ||--o{ SESSIONS : holds\n    USERS ||--o{ PASSWORD_RESET_TOKENS : requests
+    USERS ||--o{ SESSIONS : holds
+    USERS ||--o{ PASSWORD_RESET_TOKENS : requests
     ORGANIZATIONS ||--o{ SALES : records
     MEMBERSHIPS ||--o{ SALES : creates
     SALES ||--|{ SALE_ITEMS : contains
@@ -80,6 +81,13 @@ erDiagram
         varchar token_hash UK
         timestamptz expires_at
         timestamptz revoked_at
+    }
+    PASSWORD_RESET_TOKENS {
+        uuid id PK
+        uuid user_id FK
+        varchar token_hash UK
+        timestamptz expires_at
+        timestamptz used_at
     }
     SALES {
         uuid id PK
@@ -222,6 +230,10 @@ Each line belongs to a sale and references a product in the same organization. I
 ### `sessions`
 
 A session belongs to a user and stores a unique HMAC-SHA-256 token verifier, expiry, creation time, nullable last-seen time, and nullable revocation time. The browser receives an opaque token; only its keyed verifier is stored in PostgreSQL. Sign-out and session rotation set `revoked_at`.
+
+### `password_reset_tokens`
+
+A password reset token belongs to a user and stores only a unique SHA-256 token hash, a 30-minute expiry, creation time, and nullable `used_at`. Tokens are single-use; requesting a new link invalidates previous outstanding links. Deleting a user cascades to their reset tokens. Successful password changes consume the token and revoke all active sessions in one transaction.
 
 ## 6. Transaction boundaries
 
