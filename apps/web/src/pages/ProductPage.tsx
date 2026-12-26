@@ -826,7 +826,6 @@ function ProductPage() {
                   <th className="px-5 py-3">Product</th>
                   <th className="px-5 py-3">SKU</th>
                   <th className="px-5 py-3">Category</th>
-                  <th className="px-5 py-3">Category</th>
                   <th className="px-5 py-3 text-right">Selling price</th>
                   <th className="px-5 py-3 text-right">In stock</th>
                   <th className="px-5 py-3 text-right">Reorder at</th>
@@ -850,7 +849,6 @@ function ProductPage() {
                       <td className="px-5 py-4 text-slate-600">
                         {product.sku ?? "—"}
                       </td>
-                      <td className="px-5 py-4 text-slate-600">{categories.find((category) => category.id === product.categoryId)?.name ?? "—"}</td>
                       <td className="px-5 py-4 text-slate-600">{categories.find((category) => category.id === product.categoryId)?.name ?? "—"}</td>
                       <td className="px-5 py-4 text-right font-medium tabular-nums text-slate-800">
                         {formatMoney(
