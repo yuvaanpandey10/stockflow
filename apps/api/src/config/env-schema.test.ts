@@ -39,23 +39,20 @@ describe("production environment validation", () => {
     }
   });
 
-  it(
-    "requires password reset email delivery configuration in production",
-    () => {
-      const result = envSchema.safeParse({
-        ...productionEnvironment,
-        RESEND_API_KEY: undefined,
-        AUTH_EMAIL_FROM: undefined,
-      });
+  it("requires password reset email delivery configuration in production", () => {
+    const result = envSchema.safeParse({
+      ...productionEnvironment,
+      RESEND_API_KEY: undefined,
+      AUTH_EMAIL_FROM: undefined,
+    });
 
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        const errors = result.error.flatten().fieldErrors;
-        expect(errors.RESEND_API_KEY).toBeDefined();
-        expect(errors.AUTH_EMAIL_FROM).toBeDefined();
-      }
-    },
-  );
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const errors = result.error.flatten().fieldErrors;
+      expect(errors.RESEND_API_KEY).toBeDefined();
+      expect(errors.AUTH_EMAIL_FROM).toBeDefined();
+    }
+  });
 
   it("requires an HTTPS client origin in production", () => {
     const result = envSchema.safeParse({
