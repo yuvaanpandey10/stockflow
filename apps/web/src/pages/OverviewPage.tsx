@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { dashboardApi, type DashboardData } from "../lib/dashboard-api";
-import { dashboardApi, type DashboardData } from "../lib/dashboard-api";
 
 function money(minor: number, currency: string) {
   try {
