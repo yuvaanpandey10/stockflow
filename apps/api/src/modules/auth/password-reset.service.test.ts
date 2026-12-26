@@ -53,23 +53,25 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "true")(
           })
           .returning({ id: sessions.id });
 
+        if (!session) throw new Error("Test session was not created.");
+
         try {
           resetEmailState.token = null;
           await requestPasswordReset(email);
           const resetToken = resetEmailState.token;
-
+          if (!resetToken) throw new Error("Reset email was not sent.");
           expect(resetToken).toMatch(/^[a-f0-9]{64}$/);
 
-          await resetUserPassword(resetToken!, newPassword);
+          await resetUserPassword(resetToken, newPassword);
 
           const [updatedUser] = await db
             .select({ passwordHash: users.passwordHash })
             .from(users)
             .where(eq(users.id, user.id))
             .limit(1);
-          expect(updatedUser).toBeDefined();
+          if (!updatedUser) throw new Error("Password was not updated.");
           expect(
-            await argon2.verify(updatedUser!.passwordHash, newPassword),
+            await argon2.verify(updatedUser.passwordHash, newPassword),
           ).toBe(true);
 
           const [updatedSession] = await db
