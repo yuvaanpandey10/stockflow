@@ -404,10 +404,7 @@ function LandingPage() {
             <a className="transition hover:text-indigo-700" href="#features">
               Features
             </a>
-            <Link
-              className="transition hover:text-indigo-700"
-              to="/login"
-            >
+            <Link className="transition hover:text-indigo-700" to="/login" >
               Sign in
             </Link>
             {!demoMode && (
