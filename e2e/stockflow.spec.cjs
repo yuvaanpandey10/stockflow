@@ -340,7 +340,9 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByRole("button", { name: "Record receipt" }).click();
   await expect(page.getByText(/Current balance: 15/)).toBeVisible();
   await expect(productHistory.getByText("E2E supplier delivery")).toBeVisible();
-  await expect(productHistory.getByText("receipt", { exact: true })).toBeVisible();
+  await expect(
+    productHistory.getByText("receipt", { exact: true }),
+  ).toBeVisible();
   await expectAccessiblePage(page, "inventory after stock receipt");
 
   await page.getByRole("button", { name: "Open menu" }).click();
