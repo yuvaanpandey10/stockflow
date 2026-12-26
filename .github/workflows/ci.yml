@@ -64,14 +64,6 @@ jobs:
       - name: Format CSS
         run: pnpm exec prettier --write apps/web/src/index.css
 
-      - name: Temporary dashboard formatting diagnostic
-        run: |
-          pnpm exec prettier --write apps/web/src/pages/OverviewPage.tsx docs/API.md
-          echo "----- FORMATTED OVERVIEW PAGE -----"
-          cat apps/web/src/pages/OverviewPage.tsx
-          echo "----- FORMATTED API DOCS -----"
-          cat docs/API.md
-
       - name: Check formatting
         run: pnpm format:check
 
