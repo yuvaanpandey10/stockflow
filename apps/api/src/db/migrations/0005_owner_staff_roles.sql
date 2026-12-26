@@ -1,4 +1,5 @@
 ALTER TABLE "memberships" DROP CONSTRAINT "memberships_invited_role_chk";
+--> statement-breakpoint
 ALTER TYPE "membership_role" RENAME TO "membership_role_legacy";
 --> statement-breakpoint
 CREATE TYPE "membership_role" AS ENUM ('owner', 'staff');
