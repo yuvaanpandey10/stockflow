@@ -183,7 +183,7 @@ async function main(): Promise<void> {
 
       await tx`
         INSERT INTO memberships (organization_id, user_id, role, status)
-        VALUES (${organization.id}, ${user.id}, 'manager', 'active')
+        VALUES (${organization.id}, ${user.id}, 'owner', 'active')
         ON CONFLICT (organization_id, user_id) DO NOTHING
       `;
       const [membership] = await tx`
@@ -195,10 +195,10 @@ async function main(): Promise<void> {
       if (
         !membership ||
         membership.status !== "active" ||
-        membership.role !== "manager"
+        membership.role !== "owner"
       ) {
         throw new Error(
-          "The demo account must have an active manager membership.",
+          "The demo account must have an active owner membership.",
         );
       }
 
