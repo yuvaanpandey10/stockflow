@@ -42,12 +42,11 @@ describe("production environment validation", () => {
   it(
     "requires password reset email delivery configuration in production",
     () => {
-      const {
-        RESEND_API_KEY,
-        AUTH_EMAIL_FROM,
-        ...configuration
-      } = productionEnvironment;
-      const result = envSchema.safeParse(configuration);
+      const result = envSchema.safeParse({
+        ...productionEnvironment,
+        RESEND_API_KEY: undefined,
+        AUTH_EMAIL_FROM: undefined,
+      });
 
       expect(result.success).toBe(false);
       if (!result.success) {
