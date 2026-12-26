@@ -3,6 +3,8 @@ import { rateLimit } from "express-rate-limit";
 import { env } from "../../config/env.js";
 import { requireAuthentication } from "./auth.middleware.js";
 import { loginSchema, registerSchema } from "./auth.schemas.js";
+import { requestPasswordResetSchema, resetPasswordSchema } from "./password-reset.schemas.js";
+import { requestPasswordReset, resetUserPassword } from "./password-reset.service.js";
 import { loginUser, registerUser, revokeSession } from "./auth.service.js";
 import { readSessionToken } from "./session-token.js";
 
@@ -35,7 +37,23 @@ function setSessionCookie(
   });
 }
 
-// Rate limiting is applied only to credential-submission endpoints.
+const passwordResetRequestLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 3,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { success: false, message: "Too many password reset requests. Try again later." },
+});
+
+const passwordResetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { success: false, message: "Too many password reset attempts. Try again later." },
+});
+
+// Rate limiting is applied to credential and password-reset endpoints.
 
 router.post("/register", authLimiter, async (req, res, next) => {
   if (env.DEMO_MODE) {
@@ -77,6 +95,37 @@ router.post("/login", authLimiter, async (req, res, next) => {
     const result = await loginUser(parsed.data, previousToken);
     setSessionCookie(res, result.token, result.expiresAt);
     res.status(200).json({ success: true, user: result.user });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/password-reset/request", passwordResetRequestLimiter, async (req, res, next) => {
+  const parsed = requestPasswordResetSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ success: false, message: "Enter a valid email address.", errors: parsed.error.flatten().fieldErrors });
+    return;
+  }
+  try {
+    if (!env.DEMO_MODE) await requestPasswordReset(parsed.data.email);
+    res.status(200).json({
+      success: true,
+      message: "If an account exists for that email, a password reset link will be sent shortly.",
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/password-reset/confirm", passwordResetLimiter, async (req, res, next) => {
+  const parsed = resetPasswordSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ success: false, message: "Check the reset link and choose a password with at least 12 characters.", errors: parsed.error.flatten().fieldErrors });
+    return;
+  }
+  try {
+    await resetUserPassword(parsed.data.token, parsed.data.password);
+    res.status(200).json({ success: true, message: "Your password has been reset. Sign in with your new password." });
   } catch (error) {
     next(error);
   }
