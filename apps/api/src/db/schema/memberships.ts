@@ -13,8 +13,6 @@ import { users } from "./users.js";
 
 export const membershipRoleEnum = pgEnum("membership_role", [
   "owner",
-  "admin",
-  "manager",
   "staff",
 ]);
 
