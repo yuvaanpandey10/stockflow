@@ -240,7 +240,6 @@ export default function SalesPage() {
               aria-live="polite"
               aria-busy="true"
               className="my-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-8 text-center"
-              role="status"
             >
               <p className="text-sm font-semibold text-slate-700">
                 Loading products
@@ -405,7 +404,6 @@ export default function SalesPage() {
             aria-live="polite"
             aria-busy="true"
             className="px-5 py-10 text-center"
-            role="status"
           >
             <p className="text-sm font-semibold text-slate-700">
               Loading sales history
