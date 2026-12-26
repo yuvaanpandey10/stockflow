@@ -62,7 +62,7 @@ describe("requireOrganizationMembership", () => {
     expect(whereMock).not.toHaveBeenCalled();
   });
 
-  it("rejects a shop without an active membership", async () => {
+  it("prevents an authenticated user from selecting another shop without membership", async () => {
     whereMock.mockReturnValue({
       limit: async () => [],
     });
