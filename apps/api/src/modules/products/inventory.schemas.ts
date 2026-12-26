@@ -27,11 +27,20 @@ export const listStockMovementsQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
   search: z.string().trim().max(100).default(""),
   type: z
-    .enum(["opening_balance", "receipt", "stock_out", "sale", "adjustment", "sale_reversal"])
+    .enum([
+      "opening_balance",
+      "receipt",
+      "stock_out",
+      "sale",
+      "adjustment",
+      "sale_reversal",
+    ])
     .optional(),
 });
 
 export type AdjustStockInput = z.infer<typeof adjustStockSchema>;
 export type ReceiveStockInput = z.infer<typeof receiveStockSchema>;
 export type StockOutInput = z.infer<typeof stockOutSchema>;
-export type ListStockMovementsQuery = z.infer<typeof listStockMovementsQuerySchema>;
+export type ListStockMovementsQuery = z.infer<
+  typeof listStockMovementsQuerySchema
+>;
