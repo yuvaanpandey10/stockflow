@@ -89,12 +89,14 @@ export type AdjustStockInput = { quantityDelta: number; reason: string };
 export type ReceiveStockInput = { quantity: number; reason: string };
 export type StockOutInput = { quantity: number; reason: string };
 export type StockMovementListResult = {
-  movements: Array<StockMovement & {
-    productId: string;
-    productName: string;
-    sku: string | null;
-    unit: string;
-  }>;
+  movements: Array<
+    StockMovement & {
+      productId: string;
+      productName: string;
+      sku: string | null;
+      unit: string;
+    }
+  >;
   pagination: ProductListPagination;
 };
 export type AdjustedProduct = Pick<
@@ -206,7 +208,9 @@ export const productApi = {
       pageSize: String(options.pageSize ?? 25),
     });
     if (options.search) params.set("search", options.search);
-    if (options.type && options.type !== "all") params.set("type", options.type);
+    if (options.type && options.type !== "all") {
+      params.set("type", options.type);
+    }
     return request<StockMovementListResult & { success: boolean }>(
       `/movements?${params.toString()}`,
       organizationId,
