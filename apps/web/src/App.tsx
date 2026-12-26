@@ -267,20 +267,32 @@ function DashboardLayout() {
         <div className="border-b border-slate-200/80 bg-white">
           <nav
             aria-label="Breadcrumb"
-            className="mx-auto flex min-h-11 max-w-7xl items-center gap-2 px-5 text-xs sm:px-8"
+            className="mx-auto flex min-h-11 max-w-7xl items-center px-5 sm:px-8"
           >
-            <Link
-              className="font-medium text-slate-500 transition hover:text-indigo-700"
-              to="/dashboard"
-            >
-              Dashboard
-            </Link>
-            <span aria-hidden="true" className="text-slate-300">
-              /
-            </span>
-            <span aria-current="page" className="font-semibold text-slate-800">
-              {pageTitle}
-            </span>
+            <ol className="flex min-w-0 items-center gap-2 text-xs">
+              {location.pathname !== "/dashboard" && (
+                <>
+                  <li className="shrink-0">
+                    <Link
+                      className="inline-flex min-h-8 items-center gap-1.5 rounded-md font-medium text-slate-500 transition hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                      to="/dashboard"
+                    >
+                      <span aria-hidden="true">⌂</span>
+                      <span>Dashboard</span>
+                    </Link>
+                  </li>
+                  <li aria-hidden="true" className="shrink-0 text-slate-300">
+                    /
+                  </li>
+                </>
+              )}
+              <li
+                aria-current="page"
+                className="min-w-0 truncate rounded-md py-1 font-semibold text-slate-800"
+              >
+                {pageTitle}
+              </li>
+            </ol>
           </nav>
         </div>
 
