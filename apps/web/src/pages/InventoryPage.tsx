@@ -21,19 +21,29 @@ function InventoryPage() {
   const [selectedId, setSelectedId] = useState("");
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [delta, setDelta] = useState("1");
-  const [movementMode, setMovementMode] = useState<"receipt" | "adjustment">(
+  const [movementMode, setMovementMode] = useState<"receipt" | "stock_out" | "adjustment">(
     "receipt",
   );
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [history, setHistory] = useState<Array<StockMovement & { productId: string; productName: string; sku: string | null; unit: string }>>([]);
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyType, setHistoryType] = useState<StockMovement["type"] | "all">("all");
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyPagination, setHistoryPagination] = useState({ page: 1, pageSize: 25, total: 0, totalPages: 0 });
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState<string | null>(null);
 
   useEffect(() => {
     setSelectedId("");
     setProducts([]);
     setSearch("");
     setStockFilter("all");
+    setHistorySearch("");
+    setHistoryType("all");
+    setHistoryPage(1);
   }, [activeOrganization?.id]);
 
   const refreshProducts = useCallback(async () => {
@@ -93,6 +103,35 @@ function InventoryPage() {
     void refreshMovements();
   }, [refreshMovements]);
 
+  const refreshHistory = useCallback(async () => {
+    if (!activeOrganization) {
+      setHistory([]);
+      setHistoryPagination({ page: 1, pageSize: 25, total: 0, totalPages: 0 });
+      setHistoryLoading(false);
+      return;
+    }
+    setHistoryLoading(true);
+    setHistoryError(null);
+    try {
+      const result = await productApi.listMovements(activeOrganization.id, {
+        page: historyPage,
+        pageSize: 25,
+        search: historySearch,
+        type: historyType,
+      });
+      setHistory(result.movements);
+      setHistoryPagination(result.pagination);
+    } catch (caught) {
+      setHistoryError(caught instanceof Error ? caught.message : "Unable to load stock movement history.");
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, [activeOrganization, historyPage, historySearch, historyType]);
+
+  useEffect(() => {
+    void refreshHistory();
+  }, [refreshHistory]);
+
   async function submitMovement(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeOrganization || !selected) return;
@@ -100,13 +139,13 @@ function InventoryPage() {
     if (
       !Number.isSafeInteger(quantityDelta) ||
       quantityDelta === 0 ||
-      (movementMode === "receipt" && quantityDelta < 0) ||
+      (movementMode !== "adjustment" && quantityDelta < 1) ||
       !reason.trim()
     ) {
       setError(
-        movementMode === "receipt"
-          ? "Enter a positive whole-number quantity and a reason."
-          : "Enter a non-zero whole-number adjustment and a reason.",
+        movementMode === "adjustment"
+          ? "Enter a non-zero whole-number adjustment and a reason."
+          : "Enter a positive whole-number quantity and a reason.",
       );
       return;
     }
@@ -119,10 +158,15 @@ function InventoryPage() {
               quantity: quantityDelta,
               reason: reason.trim(),
             })
-          : await productApi.adjustStock(activeOrganization.id, selected.id, {
-              quantityDelta,
-              reason: reason.trim(),
-            });
+          : movementMode === "stock_out"
+            ? await productApi.stockOut(activeOrganization.id, selected.id, {
+                quantity: quantityDelta,
+                reason: reason.trim(),
+              })
+            : await productApi.adjustStock(activeOrganization.id, selected.id, {
+                quantityDelta,
+                reason: reason.trim(),
+              });
       setProducts((current) =>
         current.map((item) =>
           item.id === updated.id ? { ...item, ...updated } : item,
@@ -130,7 +174,7 @@ function InventoryPage() {
       );
       setDelta("1");
       setReason("");
-      await refreshMovements();
+      await Promise.all([refreshMovements(), refreshHistory()]);
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -297,14 +341,17 @@ function InventoryPage() {
                         }
                         value={movementMode}
                       >
-                        <option value="receipt">Receive stock</option>
-                        <option value="adjustment">Adjust stock</option>
+                        <option value="receipt">Stock in · Receive</option>
+                        <option value="stock_out">Stock out · Issue</option>
+                        <option value="adjustment">Adjustment · Correct balance</option>
                       </select>
                     </label>
                     <label className="block text-sm font-medium text-slate-700">
                       {movementMode === "receipt"
                         ? "Quantity received"
-                        : "Quantity change (+ adds stock, − removes stock)"}
+                        : movementMode === "stock_out"
+                          ? "Quantity issued"
+                          : "Quantity change (+ adds stock, − removes stock)"}
                       <input
                         className={inputClass}
                         inputMode="numeric"
@@ -325,6 +372,8 @@ function InventoryPage() {
                         placeholder={
                           movementMode === "receipt"
                             ? "e.g. Supplier delivery or purchase order"
+                            : movementMode === "stock_out"
+                            ? "e.g. Damaged goods, internal use, or sample"
                             : "e.g. Physical count correction or damaged items"
                         }
                         required
@@ -340,7 +389,9 @@ function InventoryPage() {
                         ? "Recording…"
                         : movementMode === "receipt"
                           ? "Record receipt"
-                          : "Record adjustment"}
+                          : movementMode === "stock_out"
+                            ? "Record stock out"
+                            : "Record adjustment"}
                     </button>
                   </form>
                 </>
