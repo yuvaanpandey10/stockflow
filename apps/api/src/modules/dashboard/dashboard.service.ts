@@ -35,7 +35,9 @@ export async function getDashboardSummary(
       todayStart: sql<Date>`date_trunc(
         'day',
         ${now.toISOString()}::timestamptz at time zone ${organizations.timezone}
-      ) at time zone ${organizations.timezone}`.mapWith((value) => new Date(String(value))),
+      ) at time zone ${organizations.timezone}`.mapWith(
+        (value) => new Date(String(value)),
+      ),
       tomorrowStart: sql<Date>`(
         date_trunc(
           'day',
