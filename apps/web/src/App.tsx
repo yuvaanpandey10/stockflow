@@ -338,9 +338,56 @@ function DashboardLayout() {
   );
 }
 
+type ThemePreference = "light" | "dark" | "system";
+
+const THEME_STORAGE_KEY = "stockflow-theme";
+
+function ThemeControl() {
+  const [theme, setTheme] = useState<ThemePreference>(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      return saved === "light" || saved === "dark" ? saved : "system";
+    } catch {
+      return "system";
+    }
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "system") {
+      root.removeAttribute("data-theme");
+    } else {
+      root.setAttribute("data-theme", theme);
+    }
+
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Theme still applies for this session when storage is unavailable.
+    }
+  }, [theme]);
+
+  return (
+    <label className="sf-theme-control">
+      <span aria-hidden="true">◐</span>
+      <span className="sr-only">Color theme</span>
+      <select
+        aria-label="Color theme"
+        onChange={(event) => setTheme(event.target.value as ThemePreference)}
+        value={theme}
+      >
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+  );
+}
+
 function AppRoutes() {
   return (
     <>
+      <ThemeControl />
       <a className="sf-skip-link" href="#main-content">
         Skip to main content
       </a>
