@@ -368,10 +368,7 @@ button {
     background-color: #fff;
     color: #0f172a;
     box-shadow: 0 1px 2px rgb(15 23 42 / 0.025);
-    transition:
-      border-color 140ms ease,
-      box-shadow 140ms ease,
-      background-color 140ms ease;
+    transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
   }
 
   .sf-workspace textarea {
@@ -392,12 +389,8 @@ button {
   }
 
   .sf-workspace button:not(:disabled) {
-    transition:
-      background-color 140ms ease,
-      border-color 140ms ease,
-      color 140ms ease,
-      box-shadow 140ms ease,
-      transform 140ms ease;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease,
+      box-shadow 140ms ease, transform 140ms ease;
   }
 
   .sf-workspace button:focus-visible,
