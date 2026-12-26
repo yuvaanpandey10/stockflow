@@ -22,6 +22,9 @@ import ProductPage from "./pages/ProductPage";
 import InventoryPage from "./pages/InventoryPage";
 import SalesPage from "./pages/SalesPage";
 import LandingPage from "./pages/LandingPage";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
+import TermsPage from "./pages/TermsPage";
+import ContactPage from "./pages/ContactPage";
 
 const navigationItems = [
   { label: "Overview", to: "/", icon: "◫" },
@@ -296,8 +299,24 @@ function DashboardLayout() {
           )}
         </main>
 
-        <footer className="border-t border-slate-200 bg-white px-5 py-5 text-center text-xs text-slate-500 sm:px-8">
-          StockFlow · Inventory, in control
+        <footer className="border-t border-slate-200 bg-white px-5 py-5 text-xs text-slate-500 sm:px-8">
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <span>StockFlow · Inventory, in control</span>
+            <nav
+              aria-label="Footer navigation"
+              className="flex flex-wrap gap-x-5 gap-y-2"
+            >
+              <Link className="transition hover:text-indigo-700" to="/privacy">
+                Privacy Policy
+              </Link>
+              <Link className="transition hover:text-indigo-700" to="/terms">
+                Terms
+              </Link>
+              <Link className="transition hover:text-indigo-700" to="/contact">
+                Contact
+              </Link>
+            </nav>
+          </div>
         </footer>
       </div>
     </div>
@@ -312,6 +331,9 @@ function AppRoutes() {
       </a>
       <Routes>
         <Route element={<LandingPage />} path="/welcome" />
+        <Route element={<PrivacyPolicyPage />} path="/privacy" />
+        <Route element={<TermsPage />} path="/terms" />
+        <Route element={<ContactPage />} path="/contact" />
         <Route
           element={
             <GuestRoute>

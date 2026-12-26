@@ -357,6 +357,15 @@ function LandingPage() {
             <a className="transition hover:text-indigo-700" href="#features">
               Features
             </a>
+            <Link className="transition hover:text-indigo-700" to="/privacy">
+              Privacy Policy
+            </Link>
+            <Link className="transition hover:text-indigo-700" to="/terms">
+              Terms
+            </Link>
+            <Link className="transition hover:text-indigo-700" to="/contact">
+              Contact
+            </Link>
             <Link className="transition hover:text-indigo-700" to="/login">
               Sign in
             </Link>
