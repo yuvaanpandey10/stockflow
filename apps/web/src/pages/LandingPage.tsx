@@ -64,17 +64,13 @@ function LandingPage() {
   return (
     <div className="min-h-screen overflow-hidden bg-white text-slate-950">
       <header className="relative z-10 border-b border-slate-200/80 bg-white">
-        <div
-          className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8"
-        >
+        <div className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
           <Link
             aria-label="StockFlow landing page"
             className="flex shrink-0 items-center gap-2 rounded-lg"
             to="/welcome"
           >
-            <span
-              className="flex size-8 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm shadow-indigo-600/20 sm:size-9"
-            >
+            <span className="flex size-8 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm shadow-indigo-600/20 sm:size-9">
               S
             </span>
             <span className="text-base font-semibold tracking-tight sm:text-lg">
@@ -125,24 +121,14 @@ function LandingPage() {
           className="relative isolate overflow-hidden bg-slate-950 text-white"
         >
           <div aria-hidden="true" className="absolute inset-0 -z-10">
-            <div
-              className="absolute -top-48 right-[-8rem] size-[34rem] rounded-full bg-indigo-500/20 blur-3xl"
-            />
-            <div
-              className="absolute -bottom-64 left-[-8rem] size-[34rem] rounded-full bg-blue-500/15 blur-3xl"
-            />
-            <div
-              className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.08)_1px,transparent_0)] bg-[size:28px_28px] opacity-40"
-            />
+            <div className="absolute -top-48 right-[-8rem] size-[34rem] rounded-full bg-indigo-500/20 blur-3xl" />
+            <div className="absolute -bottom-64 left-[-8rem] size-[34rem] rounded-full bg-blue-500/15 blur-3xl" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.08)_1px,transparent_0)] bg-[size:28px_28px] opacity-40" />
           </div>
 
-          <div
-            className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.85fr)] lg:gap-16 lg:py-32"
-          >
+          <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.85fr)] lg:gap-16 lg:py-32">
             <div className="max-w-2xl">
-              <p
-                className="inline-flex items-center gap-2 rounded-full border border-indigo-300/25 bg-indigo-300/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-indigo-200"
-              >
+              <p className="inline-flex items-center gap-2 rounded-full border border-indigo-300/25 bg-indigo-300/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-indigo-200">
                 <span
                   aria-hidden="true"
                   className="size-1.5 rounded-full bg-indigo-300"
@@ -158,9 +144,7 @@ function LandingPage() {
                   run your business.
                 </span>
               </h1>
-              <p
-                className="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg"
-              >
+              <p className="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
                 Keep products, stock, and sales connected in one practical
                 workspace. Know what you have, follow what changes, and make
                 your next decision with confidence.
@@ -199,25 +183,17 @@ function LandingPage() {
                 aria-hidden="true"
                 className="absolute -inset-5 rounded-[2rem] bg-indigo-400/10 blur-2xl"
               />
-              <div
-                className="relative rounded-2xl border border-white/15 bg-white p-3 shadow-2xl shadow-black/30 sm:p-4"
-              >
-                <div
-                  className="flex items-center justify-between border-b border-slate-100 px-2 pb-4"
-                >
+              <div className="relative rounded-2xl border border-white/15 bg-white p-3 shadow-2xl shadow-black/30 sm:p-4">
+                <div className="flex items-center justify-between border-b border-slate-100 px-2 pb-4">
                   <div className="flex items-center gap-2">
-                    <span
-                      className="flex size-7 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white"
-                    >
+                    <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white">
                       S
                     </span>
                     <span className="text-sm font-semibold text-slate-900">
                       Your workspace
                     </span>
                   </div>
-                  <span
-                    className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700"
-                  >
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">
                     Connected view
                   </span>
                 </div>
@@ -233,31 +209,24 @@ function LandingPage() {
                       >
                         {item.icon}
                       </span>
-                      <p
-                        className="mt-4 text-[9px] font-bold tracking-[0.12em] text-slate-400"
-                      >
+                      <p className="mt-4 text-[9px] font-bold tracking-[0.12em] text-slate-400">
                         {item.label}
                       </p>
                       <p className="mt-1 text-sm font-semibold text-slate-900">
                         {item.title}
                       </p>
-                      <p
-                        className="mt-1 text-[10px] leading-4 text-slate-500 sm:text-xs"
-                      >
+                      <p className="mt-1 text-[10px] leading-4 text-slate-500 sm:text-xs">
                         {item.note}
                       </p>
                     </div>
                   ))}
                 </div>
                 <div className="rounded-xl bg-slate-950 px-4 py-3 text-white">
-                  <p
-                    className="text-[10px] font-semibold tracking-[0.12em] text-indigo-200"
-                  >
+                  <p className="text-[10px] font-semibold tracking-[0.12em] text-indigo-200">
                     ONE CONNECTED WORKSPACE
                   </p>
                   <p className="mt-1 text-xs text-slate-300">
-                    From product details to stock movements and completed
-                    sales.
+                    From product details to stock movements and completed sales.
                   </p>
                 </div>
               </div>
@@ -299,15 +268,11 @@ function LandingPage() {
                   >
                     {feature.icon}
                   </span>
-                  <span
-                    className="text-xs font-semibold tracking-widest text-slate-300"
-                  >
+                  <span className="text-xs font-semibold tracking-widest text-slate-300">
                     {feature.number}
                   </span>
                 </div>
-                <h3
-                  className="mt-7 text-lg font-semibold tracking-tight text-slate-950"
-                >
+                <h3 className="mt-7 text-lg font-semibold tracking-tight text-slate-950">
                   {feature.title}
                 </h3>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
@@ -323,13 +288,9 @@ function LandingPage() {
           className="bg-slate-50"
           id="how-it-helps"
         >
-          <div
-            className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[0.8fr_1.2fr] md:items-center"
-          >
+          <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[0.8fr_1.2fr] md:items-center">
             <div>
-              <p
-                className="text-xs font-bold tracking-[0.18em] text-indigo-700"
-              >
+              <p className="text-xs font-bold tracking-[0.18em] text-indigo-700">
                 LESS GUESSWORK
               </p>
               <h2
@@ -349,16 +310,12 @@ function LandingPage() {
         </section>
 
         <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-          <div
-            className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-indigo-600 px-6 py-10 text-white sm:px-10 md:flex-row md:items-center md:px-12"
-          >
+          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-indigo-600 px-6 py-10 text-white sm:px-10 md:flex-row md:items-center md:px-12">
             <div className="max-w-xl">
               <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
                 Bring your business into focus.
               </h2>
-              <p
-                className="mt-3 text-sm leading-6 text-indigo-100 sm:text-base"
-              >
+              <p className="mt-3 text-sm leading-6 text-indigo-100 sm:text-base">
                 Sign in to your workspace and keep your products, stock, and
                 sales moving together.
               </p>
@@ -377,17 +334,13 @@ function LandingPage() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div
-          className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 sm:px-8 md:flex-row md:items-center md:justify-between"
-        >
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 sm:px-8 md:flex-row md:items-center md:justify-between">
           <Link
             aria-label="StockFlow landing page"
             className="flex items-center gap-2.5"
             to="/welcome"
           >
-            <span
-              className="flex size-8 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white"
-            >
+            <span className="flex size-8 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white">
               S
             </span>
             <span className="font-semibold tracking-tight text-slate-900">
