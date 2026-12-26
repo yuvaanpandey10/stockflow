@@ -85,7 +85,7 @@ function OrganizationGate({ children, mode }: OrganizationGateProps) {
   }
 
   if (mode === "onboarding" && hasOrganization) {
-    return <Navigate replace to="/" />;
+    return <Navigate replace to="/dashboard" />;
   }
 
   return children;
