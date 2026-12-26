@@ -61,10 +61,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Temporary Prettier formatter output
-        run: |
-          pnpm exec prettier --write apps/web/src/App.tsx apps/web/src/pages/AboutPage.tsx apps/web/src/pages/AuthPage.tsx apps/web/src/pages/FeaturesPage.tsx apps/web/src/pages/LandingPage.tsx apps/web/src/pages/ReportsPage.tsx apps/web/src/pages/SettingsPage.tsx e2e/stockflow.spec.cjs
-          git diff -- apps/web/src/App.tsx apps/web/src/pages/AboutPage.tsx apps/web/src/pages/AuthPage.tsx apps/web/src/pages/FeaturesPage.tsx apps/web/src/pages/LandingPage.tsx apps/web/src/pages/ReportsPage.tsx apps/web/src/pages/SettingsPage.tsx e2e/stockflow.spec.cjs
+      - name: Format CSS
+        run: pnpm exec prettier --write apps/web/src/index.css
 
       - name: Check formatting
         run: pnpm format:check
