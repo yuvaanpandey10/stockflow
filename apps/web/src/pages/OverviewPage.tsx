@@ -69,7 +69,7 @@ function OverviewPage() {
       note: data
         ? data.summary.productsWithoutCost > 0
           ? `Recorded cost · ${data.summary.productsWithoutCost} stocked products missing cost`
-          : "Based on recorded product cost",
+          : "Based on recorded product cost"
         : "Current inventory at cost",
     },
     {
