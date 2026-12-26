@@ -129,11 +129,11 @@ All endpoints in this section require a session and `X-Organization-Id`.
 
 | Method                            | Path                                      | Role                  | Description                                                            |
 | --------------------------------- | ----------------------------------------- | --------------------- | ---------------------------------------------------------------------- |
-| GET                               | `/api/v1/products`                        | Any active member     | Lists active products with server-side search, sorting, and pagination |
+| GET                               | `/api/v1/products`                        | Owner or staff     | Lists active products with server-side search, sorting, and pagination |
 | POST                              | `/api/v1/products`                        | Owner | Creates a product, optionally with opening stock                       |
 | PATCH                             | `/api/v1/products/:productId`             | Owner | Updates supplied product fields                                        |
 | POST                              | `/api/v1/products/:productId/archive`     | Owner | Archives a product only when its stock is zero                         |
-| GET                               | `/api/v1/products/:productId/movements`   | Any active member     | Lists a product's stock movement history                               |
+| GET                               | `/api/v1/products/:productId/movements`   | Owner or staff     | Lists a product's stock movement history                               |
 | POST                              | `/api/v1/products/:productId/receipts`    | Owner | Receives stock with a positive quantity and reason                     |
 | POST                              | `/api/v1/products/:productId/adjustments` | Owner | Records a signed stock adjustment with a reason                        |
 | Product listing query parameters: |
@@ -197,9 +197,9 @@ All endpoints require a session and `X-Organization-Id`. Both owner and staff ca
 
 | Method | Path                           | Role              | Description                                                                        |
 | ------ | ------------------------------ | ----------------- | ---------------------------------------------------------------------------------- |
-| GET    | `/api/v1/sales`                | Any active member | Lists up to the latest 100 sales for the shop                                      |
-| GET    | `/api/v1/sales/:saleId`        | Any active member | Reads one sale, its item snapshots, and its completed/cancelled status             |
-| POST   | `/api/v1/sales`                | Any active member | Creates a sale and deducts stock transactionally; supports `Idempotency-Key`       |
+| GET    | `/api/v1/sales`                | Owner or staff | Lists up to the latest 100 sales for the shop                                      |
+| GET    | `/api/v1/sales/:saleId`        | Owner or staff | Reads one sale, its item snapshots, and its completed/cancelled status             |
+| POST   | `/api/v1/sales`                | Owner or staff | Creates a sale and deducts stock transactionally; supports `Idempotency-Key`       |
 | POST   | `/api/v1/sales/:saleId/cancel` | Owner only        | Cancels a completed sale and restores stock using compensating inventory movements |
 
 Create sale body:
