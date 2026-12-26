@@ -4,7 +4,7 @@
 
 StockFlow is a TypeScript full-stack portfolio project built as a modular monolith. It helps shop owners manage products, track stock movements, record sales, and review shop-level performance.
 
-> **Project status:** StockFlow is deployed as a public preview at [stockflow-web-a02.pages.dev](https://stockflow-web-a02.pages.dev/), with its API hosted on Render and PostgreSQL on Neon. Core workflows are implemented and covered by automated tests. It is **not yet production-ready**: staging application-event capture and alert delivery have been verified, but production monitoring configuration and production-event validation remain outstanding; Neon currently retains six hours of change history for instant restore on its Free plan, but no independent backup strategy or successful restore drill has been verified; and several planned product capabilities remain outstanding.
+> **Project status:** StockFlow is available as a portfolio demo at [stockflow-demo-web.onrender.com](https://stockflow-demo-web.onrender.com/), with its API hosted on Render and PostgreSQL on Neon. Core workflows are implemented and covered by automated tests. It is **not yet production-ready**: staging application-event capture and alert delivery have been verified, but production monitoring configuration and production-event validation remain outstanding; Neon currently retains six hours of change history for instant restore on its Free plan, but no independent backup strategy or successful restore drill has been verified; and several planned product capabilities remain outstanding.
 
 ## Features
 
@@ -21,17 +21,16 @@ All tenant-owned reads and writes are scoped to the authenticated user's active 
 
 ## Reviewer walkthrough
 
-The public preview does not currently provide shared demo credentials or a pre-seeded reviewer account. A reviewer can create a personal test account and shop using fictional data:
+The portfolio demo uses a restricted, pre-seeded reviewer account. Public registration is disabled in demo mode. Obtain the reviewer login details from the maintainer through a private channel; credentials are intentionally not stored in this repository.
 
-1. Open the [StockFlow preview](https://stockflow-web-a02.pages.dev/) and register an account.
-2. Create a shop workspace. Use fictional shop details and select the currency and timezone.
-3. Create a category, then add a product with a SKU, selling price, and opening stock.
-4. Open the inventory workflow and record a stock receipt or adjustment with a reason.
-5. Create a sale containing the product and verify that the available stock decreases.
-6. Review the dashboard, sales history, and reports to see the recorded activity.
-7. If desired, sign in as the shop owner and cancel a test sale to observe the compensating stock movement and preserved sale history.
+1. Open the [StockFlow demo](https://stockflow-demo-web.onrender.com/) and sign in with the separately supplied reviewer credentials.
+2. Open **Products** and review the fictional product catalogue, SKUs, prices, and available stock.
+3. Open **Inventory** and review the stock balances and movement history.
+4. Complete a small test sale using a demo product, then verify the sale appears in **Recent Sales** with a completed status.
+5. Return to **Inventory** and confirm that the available quantity reflects the sale.
+6. Review the **Overview** dashboard and reports to see the resulting sales and stock metrics.
 
-Use only fictional test data. Do not enter real customer information or reuse personal passwords. The preview may be subject to free-tier service sleep and availability limits; the first API request can be delayed while the service wakes.
+Use only fictional demo data. Do not enter real customer information, share reviewer credentials publicly, or reuse personal passwords. The demo runs on free-tier services and may sleep after inactivity; allow time for the first request to wake the service. See the [portfolio walkthrough](docs/PORTFOLIO-WALKTHROUGH.md) for the evidence checklist and screenshot guidance.
 
 ## Technology
 
