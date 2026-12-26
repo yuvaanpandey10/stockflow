@@ -12,6 +12,8 @@ import {
   type StockMovement,
 } from "../lib/product-api";
 
+type MovementMode = "receipt" | "stock_out" | "adjustment";
+
 function InventoryPage() {
   const { activeOrganization } = useActiveOrganization();
   const canAdjustStock = activeOrganization?.role === "owner";
@@ -21,9 +23,7 @@ function InventoryPage() {
   const [selectedId, setSelectedId] = useState("");
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [delta, setDelta] = useState("1");
-  const [movementMode, setMovementMode] = useState<
-    "receipt" | "stock_out" | "adjustment"
-  >("receipt");
+  const [movementMode, setMovementMode] = useState<MovementMode>("receipt");
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -358,14 +358,14 @@ function InventoryPage() {
                         className={inputClass}
                         onChange={(event) =>
                           setMovementMode(
-                            event.target.value as "receipt" | "stock_out" | "adjustment",
+                            event.target.value as MovementMode,
                           )
                         }
                         value={movementMode}
                       >
                         <option value="receipt">Stock in · Receive</option>
                         <option value="stock_out">Stock out · Issue</option>
-                        <option value="adjustment">Adjustment · Correct balance</option>
+                        <option value="adjustment">Adjust stock</option>
                       </select>
                     </label>
                     <label className="block text-sm font-medium text-slate-700">
@@ -419,7 +419,7 @@ function InventoryPage() {
                 </>
               ) : (
                 <p className="mt-4 text-sm text-slate-500">
-                  Choose a product to receive stock, issue stock, or record an adjustment.
+                  Choose a product to record a stock movement.
                 </p>
               )}
             </>
