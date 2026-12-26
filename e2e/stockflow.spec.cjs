@@ -110,15 +110,23 @@ test("legal and contact pages are linked, accessible, and responsive", async ({
   await expectMobileWidths(page);
 
   await page.goto("/features");
-  await expect(page.getByRole("heading", { name: "StockFlow features" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "StockFlow features" }),
+  ).toBeVisible();
   await expectAccessiblePage(page, "features");
   await page.goto("/about");
-  await expect(page.getByRole("heading", { name: "About StockFlow" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "About StockFlow" }),
+  ).toBeVisible();
   await expectAccessiblePage(page, "about");
   await page.reload();
-  await expect(page.getByRole("heading", { name: "About StockFlow" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "About StockFlow" }),
+  ).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("heading", { name: "StockFlow features" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "StockFlow features" }),
+  ).toBeVisible();
 
   await page.goto("/terms");
   await expect(
@@ -151,7 +159,9 @@ test("login and not-found pages fit common viewport widths", async ({
   await expectMobileWidths(page);
 
   await page.goto("/signup");
-  await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Create your account" }),
+  ).toBeVisible();
   await page.goto("/missing-page");
   await expect(
     page.getByRole("heading", { name: "This page is off the map." }),
