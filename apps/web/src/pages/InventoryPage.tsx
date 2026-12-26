@@ -166,7 +166,10 @@ function InventoryPage() {
       </header>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
+        <div
+          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          role="alert"
+        >
           {error}
         </div>
       )}
@@ -201,19 +204,36 @@ function InventoryPage() {
             </label>
           </div>
           {loading ? (
-            <div aria-live="polite" aria-busy="true" className="my-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-8 text-center" role="status">
-              <p className="text-sm font-semibold text-slate-700">Loading inventory</p>
-              <p className="mt-1 text-xs text-slate-500">Fetching current product balances…</p>
+            <div
+              aria-live="polite"
+              aria-busy="true"
+              className="my-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-8 text-center"
+              role="status"
+            >
+              <p className="text-sm font-semibold text-slate-700">
+                Loading inventory
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Fetching current product balances…
+              </p>
             </div>
           ) : products.length === 0 ? (
             <div className="my-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-              <p className="text-sm font-semibold text-slate-800">No products in this shop yet</p>
-              <p className="mt-1 text-sm text-slate-500">Add a product to start tracking its stock.</p>
+              <p className="text-sm font-semibold text-slate-800">
+                No products in this shop yet
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                Add a product to start tracking its stock.
+              </p>
             </div>
           ) : filteredProducts.length === 0 ? (
             <div className="my-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-              <p className="text-sm font-semibold text-slate-800">No inventory matches these filters</p>
-              <p className="mt-1 text-sm text-slate-500">Try another search or choose all stock.</p>
+              <p className="text-sm font-semibold text-slate-800">
+                No inventory matches these filters
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                Try another search or choose all stock.
+              </p>
             </div>
           ) : (
             <div className="mt-4 space-y-2">
@@ -362,8 +382,12 @@ function InventoryPage() {
           </p>
         ) : movements.length === 0 ? (
           <div className="px-5 py-10 text-center">
-            <p className="text-sm font-semibold text-slate-800">No stock history yet</p>
-            <p className="mt-1 text-sm text-slate-500">Receipts and adjustments for {selected.name} will appear here.</p>
+            <p className="text-sm font-semibold text-slate-800">
+              No stock history yet
+            </p>
+            <p className="mt-1 text-sm text-slate-500">
+              Receipts and adjustments for {selected.name} will appear here.
+            </p>
           </div>
         ) : (
           <div
