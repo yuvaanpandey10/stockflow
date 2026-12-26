@@ -40,14 +40,18 @@ vi.mock("../organizations/organization-context.middleware.js", () => ({
 vi.mock("./inventory.service.js", () => ({
   adjustProductStock: vi.fn(),
   receiveProductStock: vi.fn(),
+  issueProductStock: vi.fn(),
   listProductMovements: vi.fn(),
+  listStockMovements: vi.fn(),
 }));
 
 import app from "../../app.js";
 import {
   adjustProductStock,
   receiveProductStock,
+  issueProductStock,
   listProductMovements,
+  listStockMovements,
 } from "./inventory.service.js";
 
 const post = (path: string) =>
@@ -210,6 +214,73 @@ describe("inventory routes", () => {
       "11111111-1111-4111-8111-111111111111",
     );
     expect(response.body.movements).toEqual([]);
+  });
+
+  it("denies staff from recording stock out", async () => {
+    authState.role = "staff";
+    const response = await post(
+      "/api/v1/products/11111111-1111-4111-8111-111111111111/stock-outs",
+    ).send({ quantity: 3, reason: "Damaged goods" });
+    expect(response.status).toBe(403);
+    expect(issueProductStock).not.toHaveBeenCalled();
+  });
+
+  it("validates positive stock-out quantities and reasons", async () => {
+    const response = await post(
+      "/api/v1/products/11111111-1111-4111-8111-111111111111/stock-outs",
+    ).send({ quantity: 0, reason: " " });
+    expect(response.status).toBe(400);
+    expect(issueProductStock).not.toHaveBeenCalled();
+  });
+
+  it("records stock out for the active shop and signed-in user", async () => {
+    vi.mocked(issueProductStock).mockResolvedValue({
+      product: {
+        id: "11111111-1111-4111-8111-111111111111",
+        name: "Tea",
+        onHandQuantity: 7,
+        reorderLevel: 2,
+      },
+      movement: {
+        id: "movement-out",
+        type: "stock_out",
+        quantityDelta: -3,
+        quantityAfter: 7,
+        reason: "Damaged goods",
+        createdAt: new Date(),
+      },
+    });
+    const response = await post(
+      "/api/v1/products/11111111-1111-4111-8111-111111111111/stock-outs",
+    ).send({ quantity: 3, reason: "Damaged goods" });
+    expect(response.status).toBe(201);
+    expect(issueProductStock).toHaveBeenCalledWith(
+      "organization-1",
+      "11111111-1111-4111-8111-111111111111",
+      "user-1",
+      { quantity: 3, reason: "Damaged goods" },
+    );
+    expect(response.body.movement.quantityDelta).toBe(-3);
+  });
+
+  it("lists paginated shop-wide movement history for staff", async () => {
+    authState.role = "staff";
+    vi.mocked(listStockMovements).mockResolvedValue({
+      movements: [],
+      pagination: { page: 2, pageSize: 10, total: 0, totalPages: 0 },
+    });
+    const response = await request(app).get(
+      "/api/v1/products/movements?page=2&pageSize=10&search=tea&type=stock_out",
+    );
+    expect(response.status).toBe(200);
+    expect(listStockMovements).toHaveBeenCalledWith("organization-1", {
+      page: 2,
+      pageSize: 10,
+      search: "tea",
+      type: "stock_out",
+    });
+    expect(response.body.movements).toEqual([]);
+    expect(response.body.pagination.page).toBe(2);
   });
 
   it("preserves stock conflict errors from the service", async () => {

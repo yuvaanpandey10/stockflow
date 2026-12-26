@@ -201,19 +201,19 @@ Unique `(organization_id, id)`; partial unique `(organization_id, sku)` where SK
 
 ### `stock_movements`
 
-| Column          | Type         | Rules                                                     |
-| --------------- | ------------ | --------------------------------------------------------- |
-| id              | uuid         | Primary key                                               |
-| organization_id | uuid         | Not null                                                  |
-| product_id      | uuid         | Same-organization FK, not null                            |
-| actor_user_id   | uuid         | FK users, not null                                        |
-| type            | enum         | opening_balance, receipt, sale, adjustment, sale_reversal |
-| quantity_delta  | integer      | Signed, non-zero                                          |
-| quantity_after  | integer      | Not null, >= 0                                            |
-| reason          | varchar(240) | Nullable except manual adjustments                        |
-| source_type     | varchar(32)  | Nullable                                                  |
-| source_id       | uuid         | Nullable                                                  |
-| created_at      | timestamptz  | Not null                                                  |
+| Column          | Type         | Rules                                                                |
+| --------------- | ------------ | -------------------------------------------------------------------- |
+| id              | uuid         | Primary key                                                          |
+| organization_id | uuid         | Not null                                                             |
+| product_id      | uuid         | Same-organization FK, not null                                       |
+| actor_user_id   | uuid         | FK users, not null                                                   |
+| type            | enum         | opening_balance, receipt, stock_out, sale, adjustment, sale_reversal |
+| quantity_delta  | integer      | Signed, non-zero                                                     |
+| quantity_after  | integer      | Not null, >= 0                                                       |
+| reason          | varchar(240) | Nullable except manual movements                                     |
+| source_type     | varchar(32)  | Nullable                                                             |
+| source_id       | uuid         | Nullable                                                             |
+| created_at      | timestamptz  | Not null                                                             |
 
 Indexes support organization/product history, organization-wide history, and source lookup. Composite FK `(organization_id, product_id)` prevents cross-tenant product references. A movement's actor must have a membership in the same organization, enforced by a composite foreign key to memberships. Normal application operations never update or delete movement rows.
 
@@ -245,9 +245,9 @@ Insert organization and initial owner membership in one transaction.
 
 Create the product with a zero balance, then apply an opening-balance movement and update the product balance in the same transaction. This makes the ledger explain the balance from inception.
 
-### Receive or adjust stock
+### Receive, issue, or adjust stock
 
-Lock the product row, calculate the resulting balance, reject a negative result, update the balance, and insert a movement containing both delta and resulting quantity in one transaction. Manual adjustments require a reason.
+Update the product balance and insert a movement containing both delta and resulting quantity in one transaction. Stock receipts must be positive; stock-outs accept a positive quantity and record its negative delta; adjustments accept a signed non-zero delta. All operations reject negative resulting balances and require a reason.
 
 ### Create sale
 

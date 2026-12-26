@@ -12,6 +12,8 @@ import {
   type StockMovement,
 } from "../lib/product-api";
 
+type MovementMode = "receipt" | "stock_out" | "adjustment";
+
 function InventoryPage() {
   const { activeOrganization } = useActiveOrganization();
   const canAdjustStock = activeOrganization?.role === "owner";
@@ -21,19 +23,43 @@ function InventoryPage() {
   const [selectedId, setSelectedId] = useState("");
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [delta, setDelta] = useState("1");
-  const [movementMode, setMovementMode] = useState<"receipt" | "adjustment">(
-    "receipt",
-  );
+  const [movementMode, setMovementMode] = useState<MovementMode>("receipt");
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [history, setHistory] = useState<
+    Array<
+      StockMovement & {
+        productId: string;
+        productName: string;
+        sku: string | null;
+        unit: string;
+      }
+    >
+  >([]);
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyType, setHistoryType] = useState<StockMovement["type"] | "all">(
+    "all",
+  );
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyPagination, setHistoryPagination] = useState({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    totalPages: 0,
+  });
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState<string | null>(null);
 
   useEffect(() => {
     setSelectedId("");
     setProducts([]);
     setSearch("");
     setStockFilter("all");
+    setHistorySearch("");
+    setHistoryType("all");
+    setHistoryPage(1);
   }, [activeOrganization?.id]);
 
   const refreshProducts = useCallback(async () => {
@@ -93,6 +119,39 @@ function InventoryPage() {
     void refreshMovements();
   }, [refreshMovements]);
 
+  const refreshHistory = useCallback(async () => {
+    if (!activeOrganization) {
+      setHistory([]);
+      setHistoryPagination({ page: 1, pageSize: 25, total: 0, totalPages: 0 });
+      setHistoryLoading(false);
+      return;
+    }
+    setHistoryLoading(true);
+    setHistoryError(null);
+    try {
+      const result = await productApi.listMovements(activeOrganization.id, {
+        page: historyPage,
+        pageSize: 25,
+        search: historySearch,
+        type: historyType,
+      });
+      setHistory(result.movements);
+      setHistoryPagination(result.pagination);
+    } catch (caught) {
+      setHistoryError(
+        caught instanceof Error
+          ? caught.message
+          : "Unable to load stock movement history.",
+      );
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, [activeOrganization, historyPage, historySearch, historyType]);
+
+  useEffect(() => {
+    void refreshHistory();
+  }, [refreshHistory]);
+
   async function submitMovement(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeOrganization || !selected) return;
@@ -100,13 +159,13 @@ function InventoryPage() {
     if (
       !Number.isSafeInteger(quantityDelta) ||
       quantityDelta === 0 ||
-      (movementMode === "receipt" && quantityDelta < 0) ||
+      (movementMode !== "adjustment" && quantityDelta < 1) ||
       !reason.trim()
     ) {
       setError(
-        movementMode === "receipt"
-          ? "Enter a positive whole-number quantity and a reason."
-          : "Enter a non-zero whole-number adjustment and a reason.",
+        movementMode === "adjustment"
+          ? "Enter a non-zero whole-number adjustment and a reason."
+          : "Enter a positive whole-number quantity and a reason.",
       );
       return;
     }
@@ -119,10 +178,15 @@ function InventoryPage() {
               quantity: quantityDelta,
               reason: reason.trim(),
             })
-          : await productApi.adjustStock(activeOrganization.id, selected.id, {
-              quantityDelta,
-              reason: reason.trim(),
-            });
+          : movementMode === "stock_out"
+            ? await productApi.stockOut(activeOrganization.id, selected.id, {
+                quantity: quantityDelta,
+                reason: reason.trim(),
+              })
+            : await productApi.adjustStock(activeOrganization.id, selected.id, {
+                quantityDelta,
+                reason: reason.trim(),
+              });
       setProducts((current) =>
         current.map((item) =>
           item.id === updated.id ? { ...item, ...updated } : item,
@@ -130,14 +194,16 @@ function InventoryPage() {
       );
       setDelta("1");
       setReason("");
-      await refreshMovements();
+      await Promise.all([refreshMovements(), refreshHistory()]);
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
           : movementMode === "receipt"
             ? "Unable to record stock receipt."
-            : "Unable to record adjustment.",
+            : movementMode === "stock_out"
+              ? "Unable to record stock out."
+              : "Unable to record adjustment.",
       );
     } finally {
       setSaving(false);
@@ -156,7 +222,7 @@ function InventoryPage() {
         </h1>
         <p className="mt-2 text-sm text-slate-500">
           {canAdjustStock
-            ? "Receive stock and make reasoned adjustments for "
+            ? "Receive stock, issue stock, and make reasoned adjustments for "
             : "Review stock balances and movement history for "}
           {activeOrganization?.name ?? "your shop"}.
         </p>
@@ -291,24 +357,25 @@ function InventoryPage() {
                       <select
                         className={inputClass}
                         onChange={(event) =>
-                          setMovementMode(
-                            event.target.value as "receipt" | "adjustment",
-                          )
+                          setMovementMode(event.target.value as MovementMode)
                         }
                         value={movementMode}
                       >
-                        <option value="receipt">Receive stock</option>
+                        <option value="receipt">Stock in · Receive</option>
+                        <option value="stock_out">Stock out · Issue</option>
                         <option value="adjustment">Adjust stock</option>
                       </select>
                     </label>
                     <label className="block text-sm font-medium text-slate-700">
                       {movementMode === "receipt"
                         ? "Quantity received"
-                        : "Quantity change (+ adds stock, − removes stock)"}
+                        : movementMode === "stock_out"
+                          ? "Quantity issued"
+                          : "Quantity change (+ adds stock, − removes stock)"}
                       <input
                         className={inputClass}
                         inputMode="numeric"
-                        min={movementMode === "receipt" ? 1 : undefined}
+                        min={movementMode === "adjustment" ? undefined : 1}
                         onChange={(event) => setDelta(event.target.value)}
                         required
                         step="1"
@@ -325,7 +392,9 @@ function InventoryPage() {
                         placeholder={
                           movementMode === "receipt"
                             ? "e.g. Supplier delivery or purchase order"
-                            : "e.g. Physical count correction or damaged items"
+                            : movementMode === "stock_out"
+                              ? "e.g. Damaged goods, internal use, or sample"
+                              : "e.g. Physical count correction or damaged items"
                         }
                         required
                         value={reason}
@@ -340,13 +409,15 @@ function InventoryPage() {
                         ? "Recording…"
                         : movementMode === "receipt"
                           ? "Record receipt"
-                          : "Record adjustment"}
+                          : movementMode === "stock_out"
+                            ? "Record stock out"
+                            : "Record adjustment"}
                     </button>
                   </form>
                 </>
               ) : (
                 <p className="mt-4 text-sm text-slate-500">
-                  Choose a product to receive stock or record an adjustment.
+                  Choose a product to record a stock movement.
                 </p>
               )}
             </>
@@ -357,7 +428,7 @@ function InventoryPage() {
               </h2>
               <p className="mt-2 text-sm text-slate-500">
                 You can review stock balances and movement history. Ask an owner
-                to receive stock or record adjustments.
+                to receive stock, issue stock, or record adjustments.
               </p>
             </>
           )}
@@ -442,6 +513,167 @@ function InventoryPage() {
             </table>
           </div>
         )}
+      </section>
+
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="font-semibold text-slate-950">
+              All stock movement history
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Shop-wide, newest first · {historyPagination.total} recorded
+              movements
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-xs font-medium text-slate-600">
+              Search product
+              <input
+                aria-label="Search stock history"
+                className={inputClass}
+                onChange={(event) => {
+                  setHistorySearch(event.target.value);
+                  setHistoryPage(1);
+                }}
+                placeholder="Product name or SKU"
+                value={historySearch}
+              />
+            </label>
+            <label className="text-xs font-medium text-slate-600">
+              Movement type
+              <select
+                aria-label="Filter stock history by movement type"
+                className={inputClass}
+                onChange={(event) => {
+                  setHistoryType(
+                    event.target.value as StockMovement["type"] | "all",
+                  );
+                  setHistoryPage(1);
+                }}
+                value={historyType}
+              >
+                <option value="all">All movements</option>
+                <option value="opening_balance">Opening balance</option>
+                <option value="receipt">Stock in</option>
+                <option value="stock_out">Stock out</option>
+                <option value="adjustment">Adjustment</option>
+                <option value="sale">Sale</option>
+                <option value="sale_reversal">Sale reversal</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        {historyError ? (
+          <p className="p-5 text-sm text-rose-700" role="alert">
+            {historyError}
+          </p>
+        ) : historyLoading ? (
+          <p
+            className="p-8 text-center text-sm text-slate-500"
+            aria-live="polite"
+          >
+            Loading movement history…
+          </p>
+        ) : history.length === 0 ? (
+          <p className="p-8 text-center text-sm text-slate-500">
+            No movements match these filters.
+          </p>
+        ) : (
+          <div
+            aria-label="All stock movement history"
+            className="overflow-x-auto"
+            role="region"
+            tabIndex={0}
+          >
+            <table className="w-full min-w-[850px] text-left text-sm">
+              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-5 py-3">Date</th>
+                  <th className="px-5 py-3">Product</th>
+                  <th className="px-5 py-3">Movement</th>
+                  <th className="px-5 py-3 text-right">Change</th>
+                  <th className="px-5 py-3 text-right">Balance</th>
+                  <th className="px-5 py-3">Reason</th>
+                  <th className="px-5 py-3">Recorded by</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {history.map((movement) => (
+                  <tr key={movement.id}>
+                    <td className="whitespace-nowrap px-5 py-4 text-slate-600">
+                      {new Date(movement.createdAt).toLocaleString()}
+                    </td>
+                    <td className="px-5 py-4">
+                      <p className="font-semibold text-slate-900">
+                        {movement.productName}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {movement.sku ?? "No SKU"}
+                      </p>
+                    </td>
+                    <td className="px-5 py-4 font-medium capitalize text-slate-800">
+                      {movement.type.replaceAll("_", " ")}
+                    </td>
+                    <td
+                      className={
+                        "px-5 py-4 text-right font-semibold tabular-nums " +
+                        (movement.quantityDelta > 0
+                          ? "text-emerald-700"
+                          : "text-rose-700")
+                      }
+                    >
+                      {movement.quantityDelta > 0 ? "+" : ""}
+                      {movement.quantityDelta} {movement.unit}
+                    </td>
+                    <td className="px-5 py-4 text-right tabular-nums text-slate-700">
+                      {movement.quantityAfter} {movement.unit}
+                    </td>
+                    <td className="max-w-56 px-5 py-4 text-slate-600">
+                      {movement.reason ?? "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 text-slate-600">
+                      {movement.actorFirstName} {movement.actorLastName}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {!historyLoading &&
+          !historyError &&
+          historyPagination.totalPages > 0 && (
+            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
+              <span className="text-sm text-slate-600">
+                Page {historyPagination.page} of {historyPagination.totalPages}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  className="min-h-9 rounded-lg border border-slate-200 px-3 text-sm disabled:opacity-50"
+                  disabled={historyPage <= 1}
+                  onClick={() =>
+                    setHistoryPage((current) => Math.max(1, current - 1))
+                  }
+                  type="button"
+                >
+                  Previous
+                </button>
+                <button
+                  className="min-h-9 rounded-lg border border-slate-200 px-3 text-sm disabled:opacity-50"
+                  disabled={historyPage >= historyPagination.totalPages}
+                  onClick={() =>
+                    setHistoryPage((current) =>
+                      Math.min(historyPagination.totalPages, current + 1),
+                    )
+                  }
+                  type="button"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
       </section>
     </div>
   );

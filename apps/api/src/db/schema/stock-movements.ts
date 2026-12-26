@@ -17,6 +17,7 @@ import { products } from "./products.js";
 export const stockMovementTypeEnum = pgEnum("stock_movement_type", [
   "opening_balance",
   "receipt",
+  "stock_out",
   "sale",
   "adjustment",
   "sale_reversal",
