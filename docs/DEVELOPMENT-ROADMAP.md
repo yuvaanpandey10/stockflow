@@ -1,7 +1,7 @@
 ﻿# StockFlow — Development Roadmap
 
-- **Status:** Core application workflows, shared contracts, and TypeScript linting are implemented; the synthetic demo-scale query baseline is recorded, while production-scale validation and external release operations remain pending
-- **Last updated:** 2026-12-24
+- **Status:** StockFlow v1.0.0 portfolio release is published; production-scale validation and production release operations remain pending
+- **Last updated:** 2026-12-26
 
 The roadmap is ordered by dependency and risk, not by visual appeal. A phase is complete only when its acceptance criteria are met and the relevant tests pass.
 
@@ -25,7 +25,7 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 - [x] Create `packages/contracts` as a consumable workspace package with shared Zod request schemas, inferred types, public response DTOs, and a build.
 - [x] Configure TypeScript strict mode and shared compiler options.
 - [x] Set up React, Vite, Tailwind CSS, and React Router.
-- [x] Set up the Express API with `/api/v1/health` and centralized error handling.
+- [x] Set up the Express API with `/api/health` and centralized error handling.
 - [x] Configure Drizzle and the documented local PostgreSQL development environment.
 - [x] Add ESLint and a repository lint script for application and shared-contract TypeScript source.
 - [x] Add Prettier, Vitest, and Playwright.
@@ -113,15 +113,17 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 
 ## Phase 8 — Public portfolio release
 
-- [ ] Configure production hosting, secrets, PostgreSQL, HTTPS/DNS, and deploy web/API/database.
-- [ ] Seed realistic but fictional demo data.
-- [ ] Create a reviewer demo path without exposing production credentials.
-- [ ] Add screenshots and a short walkthrough video.
-- [ ] Complete README setup, architecture, ER diagram, API docs, and known limitations.
-- [ ] Ask at least one target user to test the workflow where feasible; record actual feedback.
-- [ ] Tag the first release and publish release notes.
+- [x] Document and deploy the original portfolio preview (Cloudflare Pages frontend, Render API, Neon database) and the separate isolated Render demo.
+- [x] Seed the isolated portfolio demo with fictional data and document the reviewer walkthrough.
+- [x] Create a restricted reviewer demo path without publishing credentials.
+- [ ] Add reviewed screenshots to `docs/assets/portfolio/`; a walkthrough video is optional and is not a release blocker.
+- [x] Complete README setup, architecture, ER diagram, API reference, deployment guidance, and known limitations.
+- [ ] Ask at least one target user to test the workflow where feasible; no target-user feedback is currently recorded.
+- [x] Publish the first release, [StockFlow v1.0.0](https://github.com/yuvaanpandey10/stockflow/releases/tag/v1.0.0) (2026-12-26).
 
-**Exit criteria:** a reviewer can explore the live demo, understand the system, inspect the source, and reproduce local setup.
+Production hosting, production secrets, backup/restore, production monitoring, and production acceptance remain separate launch gates; the portfolio release does not mark them complete.
+
+**Exit criteria:** a reviewer can explore the live portfolio application, understand the system, inspect the source, and reproduce local setup.
 
 ## GitHub issue backlog for the first milestones
 

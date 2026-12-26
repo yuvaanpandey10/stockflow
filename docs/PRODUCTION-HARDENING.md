@@ -26,7 +26,7 @@ This document tracks operational controls required before StockFlow is exposed a
 - [x] Verify Sentry project access controls, an application-generated staging event, privacy-minimized event context, and alert notification (2026-12-25; issue #100). Production alerting/retention configuration and production-event validation remain outstanding.
 - [x] Document backup frequency, retention recommendations, restore steps, and deployment/rollback procedures in [the operations runbook](OPERATIONS.md).
 - [ ] **DEFERRED (maintainer decision, 2026-12-24):** Provider-managed backups/PITR and a database restore drill are intentionally not being configured in the current work. No production snapshot or restore test was performed. This remains a mandatory production-launch gate; revisit when an appropriate backup plan and restore-test environment are available.
-- [ ] Complete manual keyboard, screen-reader, responsive, and physical-device checks using the [manual accessibility release checklist](ACCESSIBILITY-MANUAL-TEST-PLAN.md). Record actual results before release.
+- [x] Maintainer-reported manual keyboard-only, screen-reader, and mobile/tablet responsive checks completed (2026-12-24). The browser/OS/assistive-technology versions and per-workflow results are still missing from the [manual accessibility release checklist](ACCESSIBILITY-MANUAL-TEST-PLAN.md); record that evidence before production acceptance.
 
 ## Deployment gate
 
