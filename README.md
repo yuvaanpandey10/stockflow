@@ -122,7 +122,7 @@ Keep `DATABASE_URL` in both files pointed at the same local `stockflow` database
 - `PORT`: API port; defaults to `4000`.
 - `CLIENT_URL`: exact trusted web origin; defaults to `http://localhost:5173`.
 - `DATABASE_URL`: PostgreSQL connection URL; the example points to a local `stockflow` database.
-- `SESSION_SECRET`: secret used to HMAC session-token verifiers; provide at least 32 characters and replace the example value locally.
+- `SESSION_SECRET`: secret used to HMAC session-token verifiers; provide at least 32 characters and replace the example value locally.\n- `RESEND_API_KEY` and `AUTH_EMAIL_FROM`: configure a verified Resend sender to test password reset locally; both are required for non-demo production.
 
 Never commit `.env` or use the example session secret outside local development. Production must provide a strong secret and HTTPS.
 
