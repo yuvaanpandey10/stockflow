@@ -328,6 +328,9 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expectAccessiblePage(page, "inventory");
   await expectMobileWidths(page);
   await page.getByRole("button", { name: new RegExp(productName) }).click();
+  const productHistory = page.getByRole("region", {
+    name: `Stock movement history for ${productName}`,
+  });
   await page
     .locator("form")
     .getByLabel("Movement type")
@@ -336,8 +339,8 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByLabel("Reason").fill("E2E supplier delivery");
   await page.getByRole("button", { name: "Record receipt" }).click();
   await expect(page.getByText(/Current balance: 15/)).toBeVisible();
-  await expect(page.getByText("E2E supplier delivery")).toBeVisible();
-  await expect(page.getByText("receipt", { exact: true })).toBeVisible();
+  await expect(productHistory.getByText("E2E supplier delivery")).toBeVisible();
+  await expect(productHistory.getByText("receipt", { exact: true })).toBeVisible();
   await expectAccessiblePage(page, "inventory after stock receipt");
 
   await page.getByRole("button", { name: "Open menu" }).click();
