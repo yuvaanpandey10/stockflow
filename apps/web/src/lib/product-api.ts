@@ -87,6 +87,16 @@ export type StockMovement = StockMovementDto;
 
 export type AdjustStockInput = { quantityDelta: number; reason: string };
 export type ReceiveStockInput = { quantity: number; reason: string };
+export type StockOutInput = { quantity: number; reason: string };
+export type StockMovementListResult = {
+  movements: Array<StockMovement & {
+    productId: string;
+    productName: string;
+    sku: string | null;
+    unit: string;
+  }>;
+  pagination: ProductListPagination;
+};
 export type AdjustedProduct = Pick<
   Product,
   "id" | "name" | "onHandQuantity" | "reorderLevel"
@@ -182,6 +192,27 @@ export const productApi = {
     return result.movements;
   },
 
+  async listMovements(
+    organizationId: string,
+    options: {
+      page?: number;
+      pageSize?: number;
+      search?: string;
+      type?: StockMovement["type"] | "all";
+    } = {},
+  ): Promise<StockMovementListResult> {
+    const params = new URLSearchParams({
+      page: String(options.page ?? 1),
+      pageSize: String(options.pageSize ?? 25),
+    });
+    if (options.search) params.set("search", options.search);
+    if (options.type && options.type !== "all") params.set("type", options.type);
+    return request<StockMovementListResult & { success: boolean }>(
+      `/movements?${params.toString()}`,
+      organizationId,
+    );
+  },
+
   async receiveStock(
     organizationId: string,
     productId: string,
@@ -206,6 +237,21 @@ export const productApi = {
       success: boolean;
       product: AdjustedProduct;
     }>(`/${productId}/adjustments`, organizationId, {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    return result.product;
+  },
+
+  async stockOut(
+    organizationId: string,
+    productId: string,
+    input: StockOutInput,
+  ): Promise<AdjustedProduct> {
+    const result = await request<{
+      success: boolean;
+      product: AdjustedProduct;
+    }>(`/${productId}/stock-outs`, organizationId, {
       method: "POST",
       body: JSON.stringify(input),
     });
