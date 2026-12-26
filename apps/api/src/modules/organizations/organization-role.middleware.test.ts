@@ -17,21 +17,13 @@ app.use((req, _res, next) => {
   next();
 });
 
-app.get(
-  "/member",
-  requireOrganizationRole("owner", "staff"),
-  (_req, res) => {
-    res.status(204).end();
-  },
-);
+app.get("/member", requireOrganizationRole("owner", "staff"), (_req, res) => {
+  res.status(204).end();
+});
 
-app.post(
-  "/protected",
-  requireOrganizationRole("owner"),
-  (_req, res) => {
-    res.status(204).end();
-  },
-);
+app.post("/protected", requireOrganizationRole("owner"), (_req, res) => {
+  res.status(204).end();
+});
 
 describe("shop role authorization", () => {
   it("allows owners to perform owner-level actions", async () => {
