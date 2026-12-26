@@ -555,3 +555,268 @@ textarea {
     border-color: #475569;
   }
 }
+
+
+/*
+ * StockFlow UI foundation v2
+ * Theme contract:
+ * - Default: light.
+ * - Automatic: follows prefers-color-scheme when no data-theme is set.
+ * - Explicit override: set data-theme="light" or data-theme="dark" on <html>.
+ * Components consume semantic --sf-* tokens so themes stay consistent.
+ */
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+
+  /* Brand and semantic palette. */
+  --sf-brand: #4f46e5;
+  --sf-brand-hover: #4338ca;
+  --sf-brand-soft: #eef2ff;
+  --sf-brand-strong: #3730a3;
+  --sf-text: #111827;
+  --sf-text-muted: #667085;
+  --sf-text-subtle: #98a2b3;
+  --sf-border: #e4e7ec;
+  --sf-border-strong: #cbd5e1;
+  --sf-canvas: #f8fafc;
+  --sf-surface: #ffffff;
+  --sf-surface-raised: #ffffff;
+  --sf-surface-muted: #f2f4f7;
+  --sf-success: #067647;
+  --sf-success-soft: #ecfdf3;
+  --sf-warning: #b54708;
+  --sf-warning-soft: #fffaeb;
+  --sf-danger: #b42318;
+  --sf-danger-soft: #fef3f2;
+  --sf-info: #175cd3;
+  --sf-info-soft: #eff8ff;
+  --sf-overlay: rgb(16 24 40 / 0.56);
+
+  /* 4px spacing scale and layout rhythm. */
+  --sf-space-1: 0.25rem;
+  --sf-space-2: 0.5rem;
+  --sf-space-3: 0.75rem;
+  --sf-space-4: 1rem;
+  --sf-space-5: 1.25rem;
+  --sf-space-6: 1.5rem;
+  --sf-space-8: 2rem;
+  --sf-space-10: 2.5rem;
+  --sf-space-12: 3rem;
+  --sf-space-16: 4rem;
+
+  /* Type scale. */
+  --sf-font-xs: 0.75rem;
+  --sf-font-sm: 0.875rem;
+  --sf-font-md: 1rem;
+  --sf-font-lg: 1.125rem;
+  --sf-font-xl: 1.25rem;
+  --sf-font-2xl: 1.5rem;
+  --sf-font-3xl: 1.875rem;
+  --sf-leading-tight: 1.2;
+  --sf-leading-normal: 1.5;
+
+  /* Shape, elevation and motion. */
+  --sf-radius-sm: 0.5rem;
+  --sf-radius-control: 0.75rem;
+  --sf-radius-card: 1rem;
+  --sf-radius-dialog: 1.25rem;
+  --sf-shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05);
+  --sf-shadow-md: 0 8px 24px rgb(16 24 40 / 0.08);
+  --sf-shadow-lg: 0 24px 64px rgb(16 24 40 / 0.2);
+  --sf-duration-fast: 120ms;
+  --sf-duration-normal: 180ms;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sf-brand: #818cf8;
+  --sf-brand-hover: #a5b4fc;
+  --sf-brand-soft: #252653;
+  --sf-brand-strong: #c7d2fe;
+  --sf-text: #f2f4f7;
+  --sf-text-muted: #c0c7d2;
+  --sf-text-subtle: #8b95a5;
+  --sf-border: #344054;
+  --sf-border-strong: #475467;
+  --sf-canvas: #101828;
+  --sf-surface: #182230;
+  --sf-surface-raised: #202c3b;
+  --sf-surface-muted: #263445;
+  --sf-success: #6ce9a6;
+  --sf-success-soft: #123b2b;
+  --sf-warning: #fec84b;
+  --sf-warning-soft: #422d0b;
+  --sf-danger: #fda29b;
+  --sf-danger-soft: #451a1a;
+  --sf-info: #84caff;
+  --sf-info-soft: #152d4d;
+  --sf-overlay: rgb(0 0 0 / 0.72);
+  --sf-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.24);
+  --sf-shadow-md: 0 8px 24px rgb(0 0 0 / 0.28);
+  --sf-shadow-lg: 0 24px 64px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --sf-brand: #818cf8;
+    --sf-brand-hover: #a5b4fc;
+    --sf-brand-soft: #252653;
+    --sf-brand-strong: #c7d2fe;
+    --sf-text: #f2f4f7;
+    --sf-text-muted: #c0c7d2;
+    --sf-text-subtle: #8b95a5;
+    --sf-border: #344054;
+    --sf-border-strong: #475467;
+    --sf-canvas: #101828;
+    --sf-surface: #182230;
+    --sf-surface-raised: #202c3b;
+    --sf-surface-muted: #263445;
+    --sf-success: #6ce9a6;
+    --sf-success-soft: #123b2b;
+    --sf-warning: #fec84b;
+    --sf-warning-soft: #422d0b;
+    --sf-danger: #fda29b;
+    --sf-danger-soft: #451a1a;
+    --sf-info: #84caff;
+    --sf-info-soft: #152d4d;
+    --sf-overlay: rgb(0 0 0 / 0.72);
+    --sf-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.24);
+    --sf-shadow-md: 0 8px 24px rgb(0 0 0 / 0.28);
+    --sf-shadow-lg: 0 24px 64px rgb(0 0 0 / 0.5);
+  }
+}
+
+/* Consistent text hierarchy for page and component authors. */
+.sf-page-title {
+  color: var(--sf-text);
+  font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: var(--sf-leading-tight);
+}
+.sf-section-title {
+  color: var(--sf-text);
+  font-size: var(--sf-font-lg);
+  font-weight: 650;
+  line-height: var(--sf-leading-tight);
+}
+.sf-muted { color: var(--sf-text-muted); }
+.sf-caption { color: var(--sf-text-muted); font-size: var(--sf-font-xs); line-height: var(--sf-leading-normal); }
+
+/* Buttons: primary, secondary, quiet and destructive variants. */
+.sf-btn {
+  min-height: 2.75rem;
+  border-radius: var(--sf-radius-control);
+  font-family: inherit;
+  transition:
+    color var(--sf-duration-fast) ease,
+    background-color var(--sf-duration-fast) ease,
+    border-color var(--sf-duration-fast) ease,
+    box-shadow var(--sf-duration-fast) ease;
+}
+.sf-btn-sm { min-height: 2.25rem; padding: 0.4rem 0.75rem; font-size: var(--sf-font-xs); }
+.sf-btn-lg { min-height: 3rem; padding: 0.75rem 1.25rem; font-size: var(--sf-font-md); }
+.sf-btn-primary { background: var(--sf-brand); color: #fff; }
+.sf-btn-primary:hover:not(:disabled) { background: var(--sf-brand-hover); }
+.sf-btn-secondary {
+  border-color: var(--sf-border);
+  background: var(--sf-surface);
+  color: var(--sf-text);
+}
+.sf-btn-secondary:hover:not(:disabled) { background: var(--sf-surface-muted); border-color: var(--sf-border-strong); }
+.sf-btn-ghost { color: var(--sf-text-muted); }
+.sf-btn-ghost:hover:not(:disabled) { background: var(--sf-surface-muted); color: var(--sf-text); }
+.sf-btn-danger { background: var(--sf-danger); color: #fff; }
+.sf-btn:focus-visible,
+.sf-input:focus-visible,
+.sf-select:focus-visible,
+.sf-textarea:focus-visible {
+  outline: 2px solid var(--sf-brand);
+  outline-offset: 2px;
+}
+
+/* Form controls and validation states. */
+.sf-input,
+.sf-select,
+.sf-textarea {
+  min-height: 2.75rem;
+  border-color: var(--sf-border-strong);
+  border-radius: var(--sf-radius-control);
+  background: var(--sf-surface);
+  color: var(--sf-text);
+}
+.sf-input::placeholder,
+.sf-textarea::placeholder { color: var(--sf-text-subtle); }
+.sf-input:disabled,
+.sf-select:disabled,
+.sf-textarea:disabled { border-color: var(--sf-border); background: var(--sf-surface-muted); color: var(--sf-text-subtle); }
+.sf-input[aria-invalid="true"],
+.sf-select[aria-invalid="true"],
+.sf-textarea[aria-invalid="true"] { border-color: var(--sf-danger); }
+.sf-field-label { color: var(--sf-text); }
+.sf-field-hint { margin-top: 0.375rem; color: var(--sf-text-muted); font-size: var(--sf-font-xs); }
+.sf-field-error { margin-top: 0.375rem; color: var(--sf-danger); font-size: var(--sf-font-xs); }
+
+/* Cards and data tables. */
+.sf-card { border-color: var(--sf-border); border-radius: var(--sf-radius-card); background: var(--sf-surface); box-shadow: var(--sf-shadow-sm); }
+.sf-card-header { padding: var(--sf-space-5) var(--sf-space-5) 0; }
+.sf-card-body { padding: var(--sf-space-5); }
+.sf-table-wrap { border-color: var(--sf-border); border-radius: var(--sf-radius-card); background: var(--sf-surface); }
+.sf-table { color: var(--sf-text); }
+.sf-table thead { background: var(--sf-surface-muted); color: var(--sf-text-muted); }
+.sf-table th { color: var(--sf-text-muted); }
+.sf-table td { border-color: var(--sf-border); color: var(--sf-text); }
+.sf-table tbody tr:hover { background: var(--sf-surface-muted); }
+
+/* Dialog surface and backdrop. Add role="dialog" and aria-modal="true" in markup. */
+.sf-modal-backdrop { background: var(--sf-overlay); }
+.sf-modal {
+  border-color: var(--sf-border);
+  border-radius: var(--sf-radius-dialog);
+  background: var(--sf-surface-raised);
+  color: var(--sf-text);
+  box-shadow: var(--sf-shadow-lg);
+}
+.sf-modal-header,
+.sf-modal-footer { border-color: var(--sf-border); }
+
+/* Reusable semantic status surfaces. */
+.sf-status-success { border: 1px solid color-mix(in srgb, var(--sf-success) 28%, transparent); background: var(--sf-success-soft); color: var(--sf-success); }
+.sf-status-warning { border: 1px solid color-mix(in srgb, var(--sf-warning) 28%, transparent); background: var(--sf-warning-soft); color: var(--sf-warning); }
+.sf-status-danger { border: 1px solid color-mix(in srgb, var(--sf-danger) 28%, transparent); background: var(--sf-danger-soft); color: var(--sf-danger); }
+.sf-status-info { border: 1px solid color-mix(in srgb, var(--sf-info) 28%, transparent); background: var(--sf-info-soft); color: var(--sf-info); }
+
+/* Theme-aware primitives; app-specific utility classes remain untouched. */
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .sf-card,
+:root[data-theme="dark"] .sf-table-wrap,
+:root[data-theme="dark"] .sf-modal {
+  color: var(--sf-text);
+}
+:root[data-theme="dark"] .sf-input,
+:root[data-theme="dark"] .sf-select,
+:root[data-theme="dark"] .sf-textarea {
+  border-color: var(--sf-border-strong);
+  background: var(--sf-surface);
+  color: var(--sf-text);
+}
+:root[data-theme="dark"] .sf-table td { border-color: var(--sf-border); color: var(--sf-text); }
+:root[data-theme="dark"] .sf-modal-header,
+:root[data-theme="dark"] .sf-modal-footer { border-color: var(--sf-border); }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .sf-card,
+  :root:not([data-theme]) .sf-table-wrap,
+  :root:not([data-theme]) .sf-modal { color: var(--sf-text); background: var(--sf-surface); border-color: var(--sf-border); }
+  :root:not([data-theme]) .sf-input,
+  :root:not([data-theme]) .sf-select,
+  :root:not([data-theme]) .sf-textarea { border-color: var(--sf-border-strong); background: var(--sf-surface); color: var(--sf-text); }
+  :root:not([data-theme]) .sf-table td { border-color: var(--sf-border); color: var(--sf-text); }
+}
