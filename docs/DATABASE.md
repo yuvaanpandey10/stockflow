@@ -210,7 +210,7 @@ Unique `(organization_id, id)`; partial unique `(organization_id, sku)` where SK
 | type            | enum         | opening_balance, receipt, stock_out, sale, adjustment, sale_reversal |
 | quantity_delta  | integer      | Signed, non-zero                                                     |
 | quantity_after  | integer      | Not null, >= 0                                                       |
-| reason          | varchar(240) | Nullable except manual movements                                    |
+| reason          | varchar(240) | Nullable except manual movements                                     |
 | source_type     | varchar(32)  | Nullable                                                             |
 | source_id       | uuid         | Nullable                                                             |
 | created_at      | timestamptz  | Not null                                                             |
