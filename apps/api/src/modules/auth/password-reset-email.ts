@@ -7,8 +7,7 @@ export async function sendPasswordResetEmail(
   if (!env.RESEND_API_KEY || !env.AUTH_EMAIL_FROM) {
     // Production configuration validation requires both values. This warning
     // keeps local development bootable without exposing reset tokens in logs.
-    console.warn("Password reset email is not configured; no email was sent.");
-    return;
+    throw new Error("Password reset email delivery is not configured.");
   }
 
   const resetUrl = new URL("/reset-password", env.CLIENT_URL);
@@ -44,5 +43,6 @@ export async function sendPasswordResetEmail(
     console.error("Password reset email delivery failed.", {
       providerStatus: response.status,
     });
+    throw new Error("Password reset email delivery failed.");
   }
 }
