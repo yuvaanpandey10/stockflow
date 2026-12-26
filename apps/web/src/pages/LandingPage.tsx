@@ -268,7 +268,7 @@ function LandingPage() {
                   >
                     {feature.icon}
                   </span>
-                  <span className="text-xs font-semibold tracking-widest text-slate-300">
+                  <span className="text-xs font-semibold tracking-widest text-slate-500">
                     {feature.number}
                   </span>
                 </div>
