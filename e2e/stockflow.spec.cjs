@@ -7,6 +7,11 @@ async function expectAccessiblePage(page, name) {
 }
 
 async function expectMobileWidths(page) {
+  await expect(
+    page.getByRole("link", { name: "Skip to main content" }),
+  ).toHaveAttribute("href", "#main-content");
+  await expect(page.locator("#main-content")).toHaveCount(1);
+
   const originalViewport = page.viewportSize();
   for (const width of [320, 360, 390, 430, 768, 820, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 844 });
