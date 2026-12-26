@@ -64,13 +64,6 @@ jobs:
       - name: Format CSS
         run: pnpm exec prettier --write apps/web/src/index.css
 
-      - name: Temporary catalog formatting output
-        run: |
-          pnpm exec prettier --write apps/api/src/modules/categories/category.routes.test.ts apps/web/src/lib/category-api.ts apps/web/src/pages/ProductPage.tsx
-          cat apps/api/src/modules/categories/category.routes.test.ts
-          cat apps/web/src/lib/category-api.ts
-          cat apps/web/src/pages/ProductPage.tsx
-
       - name: Check formatting
         run: pnpm format:check
 
