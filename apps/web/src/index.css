@@ -444,3 +444,106 @@ button {
     border-radius: 0.875rem;
   }
 }
+
+
+/* Responsive and assistive-technology refinements shared by every route. */
+html {
+  scroll-padding-top: 5rem;
+}
+
+body {
+  overflow-x: clip;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+.sf-workspace,
+.sf-workspace > *,
+.sf-workspace section,
+.sf-workspace article {
+  min-width: 0;
+}
+
+.sf-workspace [class*="overflow-x-auto"] {
+  overscroll-behavior-x: contain;
+  scrollbar-gutter: stable;
+}
+
+.sf-workspace :is(button, a) {
+  touch-action: manipulation;
+}
+
+.sf-skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-160%);
+  border-radius: 0.625rem;
+  background: #0f172a;
+  padding: 0.75rem 1rem;
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgb(15 23 42 / 0.2);
+}
+
+.sf-skip-link:focus {
+  transform: translateY(0);
+}
+
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .sf-workspace button {
+    min-height: 2.75rem;
+  }
+
+  .sf-workspace table {
+    min-width: 36rem;
+  }
+
+  .sf-workspace [class*="overflow-x-auto"] {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 380px) {
+  .sf-workspace {
+    overflow-wrap: anywhere;
+  }
+
+  .sf-workspace table {
+    min-width: 34rem;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :focus-visible {
+    outline-width: 3px;
+    outline-offset: 3px;
+  }
+
+  .sf-input,
+  .sf-select,
+  .sf-textarea {
+    border-color: #475569;
+  }
+}
