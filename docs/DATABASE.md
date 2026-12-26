@@ -161,7 +161,7 @@ The API normalizes email before persistence (trim and lowercase). Passwords are 
 | id                      | uuid        | Primary key                  |
 | organization_id         | uuid        | FK organizations, not null   |
 | user_id                 | uuid        | FK users, not null           |
-| role                    | enum        | owner, admin, manager, staff |
+| role                    | enum        | owner, staff |
 | status                  | enum        | active, invited, suspended   |
 | created_at / updated_at | timestamptz | Not null                     |
 
