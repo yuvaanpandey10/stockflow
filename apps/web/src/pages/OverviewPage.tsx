@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { dashboardApi, type DashboardData } from "../lib/dashboard-api";
+import { dashboardApi, type DashboardData } from "../lib/dashboard-api";
 
 function money(minor: number, currency: string) {
   try {
@@ -19,6 +20,26 @@ function OverviewPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (!activeOrganization) return;
+    setLoading(true);
+    setError(null);
+    try {
+      setData(await dashboardApi.get(activeOrganization.id));
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : "Unable to load dashboard.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [activeOrganization]);
+
+  useEffect(() => {
+    setData(null);
+    void refresh();
+  }, [refresh]);
   const currency = activeOrganization?.currencyCode ?? "USD";
   const salesTrend = data?.salesTrend ?? [];
   const summaryItems = [
