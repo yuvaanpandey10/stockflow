@@ -27,7 +27,9 @@ async function request<T>(
       credentials: "include",
     });
   } catch {
-    throw new Error("Unable to reach StockFlow. Check your connection and try again.");
+    throw new Error(
+      "Unable to reach StockFlow. Check your connection and try again.",
+    );
   }
 
   const payload = (await response.json().catch(() => null)) as {
@@ -45,18 +47,20 @@ async function request<T>(
 
 export const categoryApi = {
   async list(organizationId: string): Promise<Category[]> {
-    const result = await request<{ categories: Category[] }>(organizationId, "");
+    const result = await request<{ categories: Category[] }>(
+      organizationId,
+      "",
+    );
     return result.categories;
   },
   async create(
     organizationId: string,
     input: { name: string; description: string | null },
   ): Promise<Category> {
-    const result = await request<{ category: Category }>(
-      organizationId,
-      "",
-      { method: "POST", body: JSON.stringify(input) },
-    );
+    const result = await request<{ category: Category }>(organizationId, "", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
     return result.category;
   },
   async update(
