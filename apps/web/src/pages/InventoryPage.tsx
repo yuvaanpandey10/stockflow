@@ -356,8 +356,7 @@ function InventoryPage() {
                 Read-only inventory access
               </h2>
               <p className="mt-2 text-sm text-slate-500">
-                You can review stock balances and movement history. Ask an
-                an owner to receive stock or record adjustments.
+                You can review stock balances and movement history. Ask an owner to receive stock or record adjustments.
               </p>
             </>
           )}
