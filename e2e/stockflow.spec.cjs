@@ -28,7 +28,7 @@ async function expectNoHorizontalOverflow(page, viewportWidth) {
 test(
   "login and not-found pages fit common viewport widths",
   async ({ page }) => {
-  await page.goto("/login");
+    await page.goto("/login");
     await expect(
       page.getByRole("heading", { name: "Sign in to StockFlow" }),
     ).toBeVisible();
