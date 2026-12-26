@@ -107,7 +107,7 @@ All category endpoints require a session and `X-Organization-Id`. Both roles can
 
 | Method | Path                             | Role                  | Description                                           |
 | ------ | -------------------------------- | --------------------- | ----------------------------------------------------- |
-| GET    | `/api/v1/categories`             | Any active member     | Lists categories belonging to the selected shop       |
+| GET    | `/api/v1/categories`             | Owner or staff     | Lists categories belonging to the selected shop       |
 | POST   | `/api/v1/categories`             | Owner | Creates a category                                    |
 | PATCH  | `/api/v1/categories/:categoryId` | Owner | Updates a category name or description                |
 | DELETE | `/api/v1/categories/:categoryId` | Owner | Deletes a category only when no products reference it |
