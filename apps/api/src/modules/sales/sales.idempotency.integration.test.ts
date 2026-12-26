@@ -120,6 +120,62 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     }
   }, 15000);
 
+  it("returns shop-local sales dates, stock valuation, low-stock alerts and movement activity", async () => {
+    const dashboardProduct = await createProduct(organizationAId, userId, {
+      name: "Dashboard Valuation Fixture",
+      sku: `DASH-${randomUUID().slice(0, 8)}`,
+      description: null,
+      sellingPriceMinor: 1200,
+      costPriceMinor: 500,
+      unit: "each",
+      openingQuantity: 2,
+      reorderLevel: 2,
+    });
+
+    const dashboard = await getDashboardSummary(
+      organizationAId,
+      new Date("2026-12-26T00:30:00.000Z"),
+    );
+
+    expect(dashboard.currencyCode).toBe("NPR");
+    expect(dashboard.timezone).toBe("Asia/Kathmandu");
+    expect(dashboard.summary.stockValueMinor).toBe(1000);
+    expect(dashboard.summary.productsWithoutCost).toBe(0);
+    expect(dashboard.summary.lowStockCount).toBeGreaterThanOrEqual(1);
+    expect(dashboard.lowStockProducts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: dashboardProduct.id,
+          onHandQuantity: 2,
+          reorderLevel: 2,
+        }),
+      ]),
+    );
+    expect(dashboard.recentActivity).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: "opening_balance",
+          productName: "Dashboard Valuation Fixture",
+          quantityDelta: 2,
+          actorFirstName: "Idempotency",
+        }),
+      ]),
+    );
+
+    const otherShopDashboard = await getDashboardSummary(
+      organizationBId,
+      new Date("2026-12-26T00:30:00.000Z"),
+    );
+    expect(otherShopDashboard.currencyCode).toBe("USD");
+    expect(otherShopDashboard.summary.stockValueMinor).toBe(0);
+    expect(otherShopDashboard.lowStockProducts).toHaveLength(0);
+    expect(
+      otherShopDashboard.recentActivity.every(
+        (activity) => activity.productName !== "Dashboard Valuation Fixture",
+      ),
+    ).toBe(true);
+  });
+
   it("cancels a sale once and restores stock with an immutable reversal movement", async () => {
     const sale = await createSale(organizationAId, userId, {
       items: [{ productId: cancellationProductId, quantity: 2 }],
