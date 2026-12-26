@@ -27,64 +27,64 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "true")(
   () => {
     it("uses a single-use token and revokes all existing sessions", async () => {
       const email = `password-reset-${randomUUID()}@example.test`;
-        const oldPassword = "StockFlow-old-password-123!";
-        const newPassword = "StockFlow-new-password-456!";
-        const [user] = await db
-          .insert(users)
-          .values({
-            emailNormalized: email,
-            passwordHash: await argon2.hash(oldPassword),
-            firstName: "Password",
-            lastName: "Reset",
-          })
-          .returning({ id: users.id });
+      const oldPassword = "StockFlow-old-password-123!";
+      const newPassword = "StockFlow-new-password-456!";
+      const [user] = await db
+        .insert(users)
+        .values({
+          emailNormalized: email,
+          passwordHash: await argon2.hash(oldPassword),
+          firstName: "Password",
+          lastName: "Reset",
+        })
+        .returning({ id: users.id });
 
-        if (!user) throw new Error("Test user was not created.");
+      if (!user) throw new Error("Test user was not created.");
 
-        const sessionToken = createSessionToken();
-        const [session] = await db
-          .insert(sessions)
-          .values({
-            userId: user.id,
-            tokenHash: hashSessionToken(sessionToken),
-            expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-          })
-          .returning({ id: sessions.id });
+      const sessionToken = createSessionToken();
+      const [session] = await db
+        .insert(sessions)
+        .values({
+          userId: user.id,
+          tokenHash: hashSessionToken(sessionToken),
+          expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        })
+        .returning({ id: sessions.id });
 
-        if (!session) throw new Error("Test session was not created.");
+      if (!session) throw new Error("Test session was not created.");
 
-        try {
-          resetEmailState.token = null;
-          await requestPasswordReset(email);
-          const resetToken = resetEmailState.token;
-          if (!resetToken) throw new Error("Reset email was not sent.");
-          expect(resetToken).toMatch(/^[a-f0-9]{64}$/);
+      try {
+        resetEmailState.token = null;
+        await requestPasswordReset(email);
+        const resetToken = resetEmailState.token;
+        if (!resetToken) throw new Error("Reset email was not sent.");
+        expect(resetToken).toMatch(/^[a-f0-9]{64}$/);
 
-          await resetUserPassword(resetToken, newPassword);
+        await resetUserPassword(resetToken, newPassword);
 
-          const [updatedUser] = await db
-            .select({ passwordHash: users.passwordHash })
-            .from(users)
-            .where(eq(users.id, user.id))
-            .limit(1);
-          if (!updatedUser) throw new Error("Password was not updated.");
-          expect(
-            await argon2.verify(updatedUser.passwordHash, newPassword),
-          ).toBe(true);
+        const [updatedUser] = await db
+          .select({ passwordHash: users.passwordHash })
+          .from(users)
+          .where(eq(users.id, user.id))
+          .limit(1);
+        if (!updatedUser) throw new Error("Password was not updated.");
+        expect(
+          await argon2.verify(updatedUser.passwordHash, newPassword),
+        ).toBe(true);
 
-          const [updatedSession] = await db
-            .select({ revokedAt: sessions.revokedAt })
-            .from(sessions)
-            .where(eq(sessions.id, session.id))
-            .limit(1);
-          expect(updatedSession?.revokedAt).toBeInstanceOf(Date);
+        const [updatedSession] = await db
+          .select({ revokedAt: sessions.revokedAt })
+          .from(sessions)
+          .where(eq(sessions.id, session.id))
+          .limit(1);
+        expect(updatedSession?.revokedAt).toBeInstanceOf(Date);
 
-          await expect(
-            resetUserPassword(resetToken, "Another-new-password-789!"),
-          ).rejects.toThrow("invalid or expired");
-        } finally {
-          await db.delete(users).where(eq(users.id, user.id));
-        }
+        await expect(
+          resetUserPassword(resetToken, "Another-new-password-789!"),
+        ).rejects.toThrow("invalid or expired");
+      } finally {
+        await db.delete(users).where(eq(users.id, user.id));
+      }
     });
 
     it("does not accept an expired reset token", async () => {
