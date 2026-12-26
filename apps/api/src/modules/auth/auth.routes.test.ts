@@ -52,15 +52,18 @@ describe("authentication routes", () => {
     expect(response.body.success).toBe(false);
   });
 
-  it(\n    "rejects malformed reset tokens before persistence is accessed",\n    async () => {
-    const response = await request(app)
-      .post("/api/v1/auth/password-reset/confirm")
-      .set("Origin", "http://localhost:5173")
-      .send({ token: "invalid", password: "a-secure-password-123" });
+  it(
+    "rejects malformed reset tokens before persistence is accessed",
+    async () => {
+      const response = await request(app)
+        .post("/api/v1/auth/password-reset/confirm")
+        .set("Origin", "http://localhost:5173")
+        .send({ token: "invalid", password: "a-secure-password-123" });
 
-    expect(response.status).toBe(400);
-    expect(response.body.success).toBe(false);
-  });
+      expect(response.status).toBe(400);
+      expect(response.body.success).toBe(false);
+    },
+  );
 
   it("clears the session cookie on sign-out even when already signed out", async () => {
     const response = await request(app)
