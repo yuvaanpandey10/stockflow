@@ -201,19 +201,19 @@ Unique `(organization_id, id)`; partial unique `(organization_id, sku)` where SK
 
 ### `stock_movements`
 
-| Column          | Type         | Rules                                                     |
-| --------------- | ------------ | --------------------------------------------------------- |
-| id              | uuid         | Primary key                                               |
-| organization_id | uuid         | Not null                                                  |
-| product_id      | uuid         | Same-organization FK, not null                            |
-| actor_user_id   | uuid         | FK users, not null                                        |
+| Column          | Type         | Rules                                                                |
+| --------------- | ------------ | -------------------------------------------------------------------- |
+| id              | uuid         | Primary key                                                          |
+| organization_id | uuid         | Not null                                                             |
+| product_id      | uuid         | Same-organization FK, not null                                       |
+| actor_user_id   | uuid         | FK users, not null                                                   |
 | type            | enum         | opening_balance, receipt, stock_out, sale, adjustment, sale_reversal |
-| quantity_delta  | integer      | Signed, non-zero                                          |
-| quantity_after  | integer      | Not null, >= 0                                            |
-| reason          | varchar(240) | Nullable except manual adjustments                        |
-| source_type     | varchar(32)  | Nullable                                                  |
-| source_id       | uuid         | Nullable                                                  |
-| created_at      | timestamptz  | Not null                                                  |
+| quantity_delta  | integer      | Signed, non-zero                                                     |
+| quantity_after  | integer      | Not null, >= 0                                                       |
+| reason          | varchar(240) | Nullable except manual adjustments                                   |
+| source_type     | varchar(32)  | Nullable                                                             |
+| source_id       | uuid         | Nullable                                                             |
+| created_at      | timestamptz  | Not null                                                             |
 
 Indexes support organization/product history, organization-wide history, and source lookup. Composite FK `(organization_id, product_id)` prevents cross-tenant product references. A movement's actor must have a membership in the same organization, enforced by a composite foreign key to memberships. Normal application operations never update or delete movement rows.
 
