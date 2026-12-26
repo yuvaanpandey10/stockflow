@@ -37,7 +37,6 @@ These Render dashboard links require maintainer access:
 
 The Sentry staging service is for isolated monitoring verification, not a user-facing application or production service. The original Cloudflare Pages and Neon operator settings are described in [Deployment](docs/DEPLOYMENT.md).
 
-
 ## First release
 
 **StockFlow v1.0.0** is the first portfolio/demo release. See the [v1.0.0 release notes](https://github.com/yuvaanpandey10/stockflow/releases/tag/v1.0.0) for the feature, bug-fix, and change history.
