@@ -290,7 +290,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expectMobileWidths(page);
   await page.getByLabel("Product name").fill(productName);
   await page
-    .getByLabel("Description")
+    .getByPlaceholder("Describe the product, its size, or other useful details")
     .fill("A test product with a recorded description.");
   await page.getByLabel(/SKU/).fill(sku);
   await page.getByLabel("Unit").fill("each");

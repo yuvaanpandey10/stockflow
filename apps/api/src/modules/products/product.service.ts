@@ -43,6 +43,10 @@ export async function listProducts(
     filters.push(or(ilike(products.name, term), ilike(products.sku, term))!);
   }
 
+  if (query.categoryId) {
+    filters.push(eq(products.categoryId, query.categoryId));
+  }
+
   if (query.stockStatus === "low") {
     filters.push(lte(products.onHandQuantity, products.reorderLevel));
   } else if (query.stockStatus === "in-stock") {
