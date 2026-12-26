@@ -98,7 +98,9 @@ export async function requestPasswordReset(email: string): Promise<void> {
             ),
           );
       } catch {
-        console.error(\n        "Unable to invalidate an undelivered password reset token.",\n      );
+        console.error(
+          "Unable to invalidate an undelivered password reset token.",
+        );
       }
     });
   }
@@ -132,7 +134,10 @@ export async function resetUserPassword(
     .limit(1);
 
   if (!resetToken) {
-    throw new AppError("This password reset link is invalid or expired.", 400);
+    throw new AppError(
+      "This password reset link is invalid or expired.",
+      400,
+    );
   }
 
   const passwordHash = await argon2.hash(password, passwordHashOptions);
@@ -150,7 +155,10 @@ export async function resetUserPassword(
       .for("update");
 
     if (!lockedUser) {
-      throw new AppError(\n        "This password reset link is invalid or expired.",\n        400,\n      );
+      throw new AppError(
+        "This password reset link is invalid or expired.",
+        400,
+      );
     }
 
     const [claimedToken] = await tx
@@ -166,7 +174,10 @@ export async function resetUserPassword(
       .returning({ userId: passwordResetTokens.userId });
 
     if (!claimedToken) {
-      throw new AppError("This password reset link is invalid or expired.", 400);
+      throw new AppError(
+        "This password reset link is invalid or expired.",
+        400,
+      );
     }
 
     const [updatedUser] = await tx
@@ -178,7 +189,10 @@ export async function resetUserPassword(
       .returning({ id: users.id });
 
     if (!updatedUser) {
-      throw new AppError("This password reset link is invalid or expired.", 400);
+      throw new AppError(
+        "This password reset link is invalid or expired.",
+        400,
+      );
     }
 
     await tx
