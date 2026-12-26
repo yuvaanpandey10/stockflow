@@ -28,9 +28,7 @@ function formatMoney(minor: number, currencyCode: string) {
 function ProductPage() {
   const { activeOrganization } = useActiveOrganization();
   const canManageCatalog =
-    activeOrganization?.role === "owner" ||
-    activeOrganization?.role === "admin" ||
-    activeOrganization?.role === "manager";
+    activeOrganization?.role === "owner";
   const formRef = useRef<HTMLElement | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [page, setPage] = useState(1);
@@ -450,7 +448,7 @@ function ProductPage() {
           <h2 className="font-semibold text-slate-950">Catalogue access</h2>
           <p className="mt-2 text-sm text-slate-500">
             You can view this shop’s products. Product creation is reserved for
-            owners, admins, and managers.
+            owners.
           </p>
         </section>
       )}
