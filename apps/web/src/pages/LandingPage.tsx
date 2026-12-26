@@ -68,7 +68,7 @@ function LandingPage() {
           <Link
             aria-label="StockFlow landing page"
             className="flex shrink-0 items-center gap-2 rounded-lg"
-            to="/welcome"
+            to="/"
           >
             <span className="flex size-8 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm shadow-indigo-600/20 sm:size-9">
               S
@@ -82,18 +82,8 @@ function LandingPage() {
             aria-label="Main navigation"
             className="hidden items-center gap-8 md:flex"
           >
-            <a
-              className="text-sm font-medium text-slate-600 transition hover:text-indigo-700"
-              href="#features"
-            >
-              Features
-            </a>
-            <a
-              className="text-sm font-medium text-slate-600 transition hover:text-indigo-700"
-              href="#how-it-helps"
-            >
-              Why StockFlow
-            </a>
+            <Link className="text-sm font-medium text-slate-600 transition hover:text-indigo-700" to="/features">Features</Link>
+            <Link className="text-sm font-medium text-slate-600 transition hover:text-indigo-700" to="/about">About</Link>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -106,7 +96,7 @@ function LandingPage() {
             {!demoMode && (
               <Link
                 className="inline-flex min-h-10 items-center justify-center rounded-lg bg-indigo-600 px-2.5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:px-4 sm:text-sm"
-                to="/register"
+                to="/signup"
               >
                 Get started
               </Link>
@@ -153,7 +143,7 @@ function LandingPage() {
                 {!demoMode && (
                   <Link
                     className="inline-flex min-h-12 items-center justify-center rounded-xl bg-indigo-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-950/30 transition hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                    to="/register"
+                    to="/signup"
                   >
                     Create your account{" "}
                     <span aria-hidden="true" className="ml-2">
@@ -338,7 +328,7 @@ function LandingPage() {
           <Link
             aria-label="StockFlow landing page"
             className="flex items-center gap-2.5"
-            to="/welcome"
+            to="/"
           >
             <span className="flex size-8 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white">
               S
@@ -354,9 +344,8 @@ function LandingPage() {
             aria-label="Footer navigation"
             className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-500"
           >
-            <a className="transition hover:text-indigo-700" href="#features">
-              Features
-            </a>
+            <Link className="transition hover:text-indigo-700" to="/features">Features</Link>
+            <Link className="transition hover:text-indigo-700" to="/about">About</Link>
             <Link className="transition hover:text-indigo-700" to="/privacy">
               Privacy Policy
             </Link>
@@ -370,7 +359,7 @@ function LandingPage() {
               Sign in
             </Link>
             {!demoMode && (
-              <Link className="transition hover:text-indigo-700" to="/register">
+              <Link className="transition hover:text-indigo-700" to="/signup">
                 Create account
               </Link>
             )}
