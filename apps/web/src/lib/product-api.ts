@@ -100,6 +100,7 @@ export const productApi = {
       pageSize?: number;
       search?: string;
       stockStatus?: "all" | "low" | "in-stock";
+      categoryId?: string;
       sortBy?: "name" | "sku" | "price" | "stock" | "createdAt";
       sortDirection?: "asc" | "desc";
     } = {},
