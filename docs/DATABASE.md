@@ -207,7 +207,7 @@ Unique `(organization_id, id)`; partial unique `(organization_id, sku)` where SK
 | organization_id | uuid         | Not null                                                  |
 | product_id      | uuid         | Same-organization FK, not null                            |
 | actor_user_id   | uuid         | FK users, not null                                        |
-| type            | enum         | opening_balance, receipt, sale, adjustment, sale_reversal |
+| type            | enum         | opening_balance, receipt, stock_out, sale, adjustment, sale_reversal |
 | quantity_delta  | integer      | Signed, non-zero                                          |
 | quantity_after  | integer      | Not null, >= 0                                            |
 | reason          | varchar(240) | Nullable except manual adjustments                        |
