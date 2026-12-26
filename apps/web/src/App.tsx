@@ -280,7 +280,7 @@ function DashboardLayout() {
           </div>
         )}
 
-        <main className="mx-auto min-w-0 w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 sm:py-9">
+        <main className="sf-workspace mx-auto min-w-0 w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 sm:py-9">
           {location.pathname === "/products" ? (
             <ProductPage />
           ) : location.pathname === "/inventory" ? (
