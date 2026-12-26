@@ -134,10 +134,7 @@ export async function resetUserPassword(
     .limit(1);
 
   if (!resetToken) {
-    throw new AppError(
-      "This password reset link is invalid or expired.",
-      400,
-    );
+    throw new AppError("This password reset link is invalid or expired.", 400);
   }
 
   const passwordHash = await argon2.hash(password, passwordHashOptions);
@@ -148,17 +145,12 @@ export async function resetUserPassword(
     const [lockedUser] = await tx
       .select({ id: users.id })
       .from(users)
-      .where(
-        and(eq(users.id, resetToken.userId), eq(users.isActive, true)),
-      )
+      .where(and(eq(users.id, resetToken.userId), eq(users.isActive, true)))
       .limit(1)
       .for("update");
 
     if (!lockedUser) {
-      throw new AppError(
-        "This password reset link is invalid or expired.",
-        400,
-      );
+      throw new AppError("This password reset link is invalid or expired.", 400);
     }
 
     const consumedAt = new Date();
@@ -184,9 +176,7 @@ export async function resetUserPassword(
     const [updatedUser] = await tx
       .update(users)
       .set({ passwordHash, updatedAt: consumedAt })
-      .where(
-        and(eq(users.id, claimedToken.userId), eq(users.isActive, true)),
-      )
+      .where(and(eq(users.id, claimedToken.userId), eq(users.isActive, true)))
       .returning({ id: users.id });
 
     if (!updatedUser) {
