@@ -182,7 +182,7 @@ function DashboardLayout() {
                 <span className="flex size-8 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white">
                   S
                 </span>
-                <span className="font-semibold tracking-tight text-slate-950">
+                <span className="font-semibold tracking-tight text-slate-950 max-[380px]:hidden">
                   StockFlow
                 </span>
               </Link>
@@ -232,7 +232,7 @@ function DashboardLayout() {
               </span>
               <span
                 aria-label={`${user?.firstName ?? "Account"} profile`}
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-700"
+                className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-700 sm:flex"
                 role="img"
               >
                 {`${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase()}
