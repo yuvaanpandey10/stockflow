@@ -352,16 +352,93 @@ function AppRoutes() {
         <Route element={<TermsPage />} path="/terms" />
         <Route element={<ContactPage />} path="/contact" />
         <Route element={<Navigate replace to="/" />} path="/welcome" />
-        <Route element={<GuestRoute><AuthPage mode="login" /></GuestRoute>} path="/login" />
-        <Route element={<GuestRoute><AuthPage mode="register" /></GuestRoute>} path="/signup" />
+        <Route
+          element={
+            <GuestRoute>
+              <AuthPage mode="login" />
+            </GuestRoute>
+          }
+          path="/login"
+        />
+        <Route
+          element={
+            <GuestRoute>
+              <AuthPage mode="register" />
+            </GuestRoute>
+          }
+          path="/signup"
+        />
         <Route element={<Navigate replace to="/signup" />} path="/register" />
-        <Route element={<ProtectedRoute><OrganizationGate mode="dashboard"><DashboardLayout /></OrganizationGate></ProtectedRoute>} path="/dashboard" />
-        <Route element={<ProtectedRoute><OrganizationGate mode="dashboard"><DashboardLayout /></OrganizationGate></ProtectedRoute>} path="/products" />
-        <Route element={<ProtectedRoute><OrganizationGate mode="dashboard"><DashboardLayout /></OrganizationGate></ProtectedRoute>} path="/inventory" />
-        <Route element={<ProtectedRoute><OrganizationGate mode="dashboard"><DashboardLayout /></OrganizationGate></ProtectedRoute>} path="/sales" />
-        <Route element={<ProtectedRoute><OrganizationGate mode="dashboard"><DashboardLayout /></OrganizationGate></ProtectedRoute>} path="/reports" />
-        <Route element={<ProtectedRoute><OrganizationGate mode="dashboard"><DashboardLayout /></OrganizationGate></ProtectedRoute>} path="/settings" />
-        <Route element={<ProtectedRoute><OrganizationGate mode="onboarding"><ShopOnboardingPage /></OrganizationGate></ProtectedRoute>} path="/onboarding" />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/dashboard"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/products"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/inventory"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/sales"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/reports"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/settings"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="onboarding">
+                <ShopOnboardingPage />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/onboarding"
+        />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
