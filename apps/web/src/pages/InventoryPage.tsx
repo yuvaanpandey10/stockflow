@@ -21,18 +21,34 @@ function InventoryPage() {
   const [selectedId, setSelectedId] = useState("");
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [delta, setDelta] = useState("1");
-  const [movementMode, setMovementMode] = useState<"receipt" | "stock_out" | "adjustment">(
-    "receipt",
-  );
+  const [movementMode, setMovementMode] = useState<
+    "receipt" | "stock_out" | "adjustment"
+  >("receipt");
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [history, setHistory] = useState<Array<StockMovement & { productId: string; productName: string; sku: string | null; unit: string }>>([]);
+  const [history, setHistory] = useState<
+    Array<
+      StockMovement & {
+        productId: string;
+        productName: string;
+        sku: string | null;
+        unit: string;
+      }
+    >
+  >([]);
   const [historySearch, setHistorySearch] = useState("");
-  const [historyType, setHistoryType] = useState<StockMovement["type"] | "all">("all");
+  const [historyType, setHistoryType] = useState<
+    StockMovement["type"] | "all"
+  >("all");
   const [historyPage, setHistoryPage] = useState(1);
-  const [historyPagination, setHistoryPagination] = useState({ page: 1, pageSize: 25, total: 0, totalPages: 0 });
+  const [historyPagination, setHistoryPagination] = useState({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    totalPages: 0,
+  });
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
 
@@ -122,7 +138,11 @@ function InventoryPage() {
       setHistory(result.movements);
       setHistoryPagination(result.pagination);
     } catch (caught) {
-      setHistoryError(caught instanceof Error ? caught.message : "Unable to load stock movement history.");
+      setHistoryError(
+        caught instanceof Error
+          ? caught.message
+          : "Unable to load stock movement history.",
+      );
     } finally {
       setHistoryLoading(false);
     }
@@ -500,9 +520,12 @@ function InventoryPage() {
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="font-semibold text-slate-950">All stock movement history</h2>
+            <h2 className="font-semibold text-slate-950">
+              All stock movement history
+            </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Shop-wide, newest first · {historyPagination.total} recorded movements
+              Shop-wide, newest first · {historyPagination.total} recorded
+              movements
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -525,7 +548,9 @@ function InventoryPage() {
                 aria-label="Filter stock history by movement type"
                 className={inputClass}
                 onChange={(event) => {
-                  setHistoryType(event.target.value as StockMovement["type"] | "all");
+                  setHistoryType(
+                    event.target.value as StockMovement["type"] | "all",
+                  );
                   setHistoryPage(1);
                 }}
                 value={historyType}
@@ -542,11 +567,20 @@ function InventoryPage() {
           </div>
         </div>
         {historyError ? (
-          <p className="p-5 text-sm text-rose-700" role="alert">{historyError}</p>
+          <p className="p-5 text-sm text-rose-700" role="alert">
+            {historyError}
+          </p>
         ) : historyLoading ? (
-          <p className="p-8 text-center text-sm text-slate-500" aria-live="polite">Loading movement history…</p>
+          <p
+            className="p-8 text-center text-sm text-slate-500"
+            aria-live="polite"
+          >
+            Loading movement history…
+          </p>
         ) : history.length === 0 ? (
-          <p className="p-8 text-center text-sm text-slate-500">No movements match these filters.</p>
+          <p className="p-8 text-center text-sm text-slate-500">
+            No movements match these filters.
+          </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-left text-sm">
@@ -564,33 +598,79 @@ function InventoryPage() {
               <tbody className="divide-y divide-slate-100">
                 {history.map((movement) => (
                   <tr key={movement.id}>
-                    <td className="whitespace-nowrap px-5 py-4 text-slate-600">{new Date(movement.createdAt).toLocaleString()}</td>
+                    <td className="whitespace-nowrap px-5 py-4 text-slate-600">
+                      {new Date(movement.createdAt).toLocaleString()}
+                    </td>
                     <td className="px-5 py-4">
-                      <p className="font-semibold text-slate-900">{movement.productName}</p>
-                      <p className="text-xs text-slate-500">{movement.sku ?? "No SKU"}</p>
+                      <p className="font-semibold text-slate-900">
+                        {movement.productName}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {movement.sku ?? "No SKU"}
+                      </p>
                     </td>
-                    <td className="px-5 py-4 font-medium capitalize text-slate-800">{movement.type.replaceAll("_", " ")}</td>
-                    <td className={"px-5 py-4 text-right font-semibold tabular-nums " + (movement.quantityDelta > 0 ? "text-emerald-700" : "text-rose-700")}>
-                      {movement.quantityDelta > 0 ? "+" : ""}{movement.quantityDelta} {movement.unit}
+                    <td className="px-5 py-4 font-medium capitalize text-slate-800">
+                      {movement.type.replaceAll("_", " ")}
                     </td>
-                    <td className="px-5 py-4 text-right tabular-nums text-slate-700">{movement.quantityAfter} {movement.unit}</td>
-                    <td className="max-w-56 px-5 py-4 text-slate-600">{movement.reason ?? "—"}</td>
-                    <td className="whitespace-nowrap px-5 py-4 text-slate-600">{movement.actorFirstName} {movement.actorLastName}</td>
+                    <td
+                      className={
+                        "px-5 py-4 text-right font-semibold tabular-nums " +
+                        (movement.quantityDelta > 0
+                          ? "text-emerald-700"
+                          : "text-rose-700")
+                      }
+                    >
+                      {movement.quantityDelta > 0 ? "+" : ""}
+                      {movement.quantityDelta} {movement.unit}
+                    </td>
+                    <td className="px-5 py-4 text-right tabular-nums text-slate-700">
+                      {movement.quantityAfter} {movement.unit}
+                    </td>
+                    <td className="max-w-56 px-5 py-4 text-slate-600">
+                      {movement.reason ?? "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 text-slate-600">
+                      {movement.actorFirstName} {movement.actorLastName}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-        {!historyLoading && !historyError && historyPagination.totalPages > 0 && (
-          <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
-            <span className="text-sm text-slate-600">Page {historyPagination.page} of {historyPagination.totalPages}</span>
-            <div className="flex gap-2">
-              <button className="min-h-9 rounded-lg border border-slate-200 px-3 text-sm disabled:opacity-50" disabled={historyPage <= 1} onClick={() => setHistoryPage((current) => Math.max(1, current - 1))} type="button">Previous</button>
-              <button className="min-h-9 rounded-lg border border-slate-200 px-3 text-sm disabled:opacity-50" disabled={historyPage >= historyPagination.totalPages} onClick={() => setHistoryPage((current) => Math.min(historyPagination.totalPages, current + 1))} type="button">Next</button>
+        {!historyLoading &&
+          !historyError &&
+          historyPagination.totalPages > 0 && (
+            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
+              <span className="text-sm text-slate-600">
+                Page {historyPagination.page} of {historyPagination.totalPages}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  className="min-h-9 rounded-lg border border-slate-200 px-3 text-sm disabled:opacity-50"
+                  disabled={historyPage <= 1}
+                  onClick={() =>
+                    setHistoryPage((current) => Math.max(1, current - 1))
+                  }
+                  type="button"
+                >
+                  Previous
+                </button>
+                <button
+                  className="min-h-9 rounded-lg border border-slate-200 px-3 text-sm disabled:opacity-50"
+                  disabled={historyPage >= historyPagination.totalPages}
+                  onClick={() =>
+                    setHistoryPage((current) =>
+                      Math.min(historyPagination.totalPages, current + 1),
+                    )
+                  }
+                  type="button"
+                >
+                  Next
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
       </section>
     </div>
   );
