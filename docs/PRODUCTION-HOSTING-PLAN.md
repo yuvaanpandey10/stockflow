@@ -19,16 +19,16 @@ The existing Cloudflare Pages integration is used for repository preview builds.
 
 ## 2. Production decisions still open
 
-| Area | Current decision | Required before production |
-| --- | --- | --- |
-| Hosting budget and capacity | Paid hosting deferred; no upgrades authorized | Choose a sustainable plan based on expected users, traffic, uptime, and support requirements |
-| Web/API providers | Current Render services are demo-only | Confirm production service ownership, region, scaling, health checks, and deployment controls |
-| Database | Current Neon Free project is demo-only | Select a production database plan, region, capacity, availability, and restricted network access |
-| Domain and DNS | No custom domain is owned or planned now | Choose a domain owner and registrar/DNS operator; configure HTTPS only after approval |
-| Operator | Project owner intends to operate web, API, and database | Confirm access recovery, incident response, and a backup operator/contact |
-| Backups and recovery | Deferred; see Issue #102 | Approve retention and recovery objectives, configure independent backups/PITR, and complete an isolated restore drill |
-| Monitoring | Staging Sentry event and notification verified | Verify production alert filters, recipients, retention, data scrubbing, and an authorized production smoke test |
-| Security | Application-level origin, cookie, and secret checks exist | Verify provider-side secrets, restricted database ingress, least-privilege access, and security scanning settings |
+| Area                        | Current decision                                          | Required before production                                                                                            |
+| --------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Hosting budget and capacity | Paid hosting deferred; no upgrades authorized             | Choose a sustainable plan based on expected users, traffic, uptime, and support requirements                          |
+| Web/API providers           | Current Render services are demo-only                     | Confirm production service ownership, region, scaling, health checks, and deployment controls                         |
+| Database                    | Current Neon Free project is demo-only                    | Select a production database plan, region, capacity, availability, and restricted network access                      |
+| Domain and DNS              | No custom domain is owned or planned now                  | Choose a domain owner and registrar/DNS operator; configure HTTPS only after approval                                 |
+| Operator                    | Project owner intends to operate web, API, and database   | Confirm access recovery, incident response, and a backup operator/contact                                             |
+| Backups and recovery        | Deferred; see Issue #102                                  | Approve retention and recovery objectives, configure independent backups/PITR, and complete an isolated restore drill |
+| Monitoring                  | Staging Sentry event and notification verified            | Verify production alert filters, recipients, retention, data scrubbing, and an authorized production smoke test       |
+| Security                    | Application-level origin, cookie, and secret checks exist | Verify provider-side secrets, restricted database ingress, least-privilege access, and security scanning settings     |
 
 Do not infer production readiness from the demo service names, a branch named `production`, a passing CI run, or a healthy demo endpoint.
 
