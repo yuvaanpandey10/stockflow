@@ -124,7 +124,9 @@ export async function resetUserPassword(
     const [lockedUser] = await tx
       .select({ id: users.id })
       .from(users)
-      .where(and(eq(users.id, resetToken.userId), eq(users.isActive, true)))
+      .where(
+        and(eq(users.id, resetToken.userId), eq(users.isActive, true)),
+      )
       .limit(1)
       .for("update");
 
@@ -151,7 +153,9 @@ export async function resetUserPassword(
     const [updatedUser] = await tx
       .update(users)
       .set({ passwordHash, updatedAt: now })
-      .where(and(eq(users.id, claimedToken.userId), eq(users.isActive, true)))
+      .where(
+        and(eq(users.id, claimedToken.userId), eq(users.isActive, true)),
+      )
       .returning({ id: users.id });
 
     if (!updatedUser) {
