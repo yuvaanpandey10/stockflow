@@ -17,5 +17,21 @@ export const receiveStockSchema = z.object({
   reason: z.string().trim().min(1).max(240),
 });
 
+export const stockOutSchema = z.object({
+  quantity: z.number().int().min(1).max(2_147_483_647),
+  reason: z.string().trim().min(1).max(240),
+});
+
+export const listStockMovementsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(1_000_000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+  search: z.string().trim().max(100).default(""),
+  type: z
+    .enum(["opening_balance", "receipt", "stock_out", "sale", "adjustment", "sale_reversal"])
+    .optional(),
+});
+
 export type AdjustStockInput = z.infer<typeof adjustStockSchema>;
 export type ReceiveStockInput = z.infer<typeof receiveStockSchema>;
+export type StockOutInput = z.infer<typeof stockOutSchema>;
+export type ListStockMovementsQuery = z.infer<typeof listStockMovementsQuerySchema>;
