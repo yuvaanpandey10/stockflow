@@ -11,6 +11,7 @@ async function expectMobileWidths(page) {
     await page.setViewportSize({ width, height: 844 });
     await expectNoHorizontalOverflow(page, width);
   }
+  await page.setViewportSize({ width: 390, height: 844 });
 }
 
 async function expectNoHorizontalOverflow(page, viewportWidth) {
@@ -137,7 +138,11 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page.getByRole("heading", { name: "Products", level: 1 }),
   ).toBeVisible();
   await expect(page.locator("main h1")).toHaveText("Products");
-  await expect(productsLink).toHaveAttribute("aria-current", "page");
+  await expect(
+    page
+      .getByRole("navigation", { name: "Breadcrumb" })
+      .getByText("Products"),
+  ).toHaveAttribute("aria-current", "page");
   await expectAccessiblePage(page, "products");
   await expectMobileWidths(page);
   await page.getByLabel("Product name").fill(productName);
