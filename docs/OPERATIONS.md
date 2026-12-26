@@ -90,7 +90,7 @@ Configure secrets in the hosting platform's secret manager, not in source contro
 
 - `DATABASE_URL`: production PostgreSQL connection URL.
 - `SESSION_SECRET`: unique, high-entropy value of at least 32 characters; never reuse the local example.
-- `CLIENT_URL`: exact HTTPS origin of the deployed web application.
+- `CLIENT_URL`: exact HTTPS origin of the deployed web application.\n- `RESEND_API_KEY`: Resend API credential used by the API to send password-reset email.\n- `AUTH_EMAIL_FROM`: sender identity on a domain verified with Resend.
 - `NODE_ENV=production` and the provider-assigned `PORT` where applicable.
 
 Use separate credentials and databases for preview/staging and production. Restrict database network access to the API and approved operator paths. Enforce HTTPS at the edge, secure cookies, trusted origins, and production CORS settings. Do not expose database credentials to the browser.
