@@ -280,7 +280,11 @@ function DashboardLayout() {
           </div>
         )}
 
-        <main className="sf-workspace mx-auto min-w-0 w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 sm:py-9">
+        <main
+          className="sf-workspace mx-auto min-w-0 w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 sm:py-9"
+          id="main-content"
+          tabIndex={-1}
+        >
           {location.pathname === "/products" ? (
             <ProductPage />
           ) : location.pathname === "/inventory" ? (
@@ -302,79 +306,83 @@ function DashboardLayout() {
 
 function AppRoutes() {
   return (
-    <Routes>
-      <Route element={<LandingPage />} path="/welcome" />
-      <Route
-        element={
-          <GuestRoute>
-            <AuthPage mode="login" />
-          </GuestRoute>
-        }
-        path="/login"
-      />
-      <Route
-        element={
-          <GuestRoute>
-            <AuthPage mode="register" />
-          </GuestRoute>
-        }
-        path="/register"
-      />
-      <Route
-        element={
-          <ProtectedRoute>
-            <OrganizationGate mode="dashboard">
-              <DashboardLayout />
-            </OrganizationGate>
-          </ProtectedRoute>
-        }
-        path="/"
-      />
-      <Route
-        element={
-          <ProtectedRoute>
-            <OrganizationGate mode="dashboard">
-              <DashboardLayout />
-            </OrganizationGate>
-          </ProtectedRoute>
-        }
-        path="/products"
-      />
-      <Route
-        element={
-          <ProtectedRoute>
-            <OrganizationGate mode="dashboard">
-              <DashboardLayout />
-            </OrganizationGate>
-          </ProtectedRoute>
-        }
-        path="/inventory"
-      />
-      <Route
-        element={
-          <ProtectedRoute>
-            <OrganizationGate mode="dashboard">
-              <DashboardLayout />
-            </OrganizationGate>
-          </ProtectedRoute>
-        }
-        path="/sales"
-      />
-      <Route
-        element={
-          <ProtectedRoute>
-            <OrganizationGate mode="onboarding">
-              <ShopOnboardingPage />
-            </OrganizationGate>
-          </ProtectedRoute>
-        }
-        path="/onboarding"
-      />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <>
+      <a className="sf-skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      <Routes>
+        <Route element={<LandingPage />} path="/welcome" />
+        <Route
+          element={
+            <GuestRoute>
+              <AuthPage mode="login" />
+            </GuestRoute>
+          }
+          path="/login"
+        />
+        <Route
+          element={
+            <GuestRoute>
+              <AuthPage mode="register" />
+            </GuestRoute>
+          }
+          path="/register"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/products"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/inventory"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/sales"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="onboarding">
+                <ShopOnboardingPage />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/onboarding"
+        />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </>
   );
 }
-
 function App() {
   return (
     <BrowserRouter>
