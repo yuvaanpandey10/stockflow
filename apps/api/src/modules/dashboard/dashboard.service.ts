@@ -34,22 +34,22 @@ export async function getDashboardSummary(
     .select({
       todayStart: sql<Date>`date_trunc(
         'day',
-        ${now}::timestamptz at time zone ${organizations.timezone}
+        ${now.toISOString()}::timestamptz at time zone ${organizations.timezone}
       ) at time zone ${organizations.timezone}`,
       tomorrowStart: sql<Date>`(
         date_trunc(
           'day',
-          ${now}::timestamptz at time zone ${organizations.timezone}
+          ${now.toISOString()}::timestamptz at time zone ${organizations.timezone}
         ) + interval '1 day'
       ) at time zone ${organizations.timezone}`,
       trendStart: sql<Date>`(
         date_trunc(
           'day',
-          ${now}::timestamptz at time zone ${organizations.timezone}
+          ${now.toISOString()}::timestamptz at time zone ${organizations.timezone}
         ) - interval '6 days'
       ) at time zone ${organizations.timezone}`,
       todayDate: sql<string>`to_char(
-        ${now}::timestamptz at time zone ${organizations.timezone},
+        ${now.toISOString()}::timestamptz at time zone ${organizations.timezone},
         'YYYY-MM-DD'
       )`,
     })
