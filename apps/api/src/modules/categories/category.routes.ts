@@ -29,7 +29,7 @@ router.get("/", async (req, res, next) => {
 
 router.post(
   "/",
-  requireOrganizationRole("owner", "admin", "manager"),
+  requireOrganizationRole("owner"),
   async (req, res, next) => {
     const parsed = createCategorySchema.safeParse(req.body);
     if (!parsed.success) {
@@ -55,7 +55,7 @@ router.post(
 
 router.patch(
   "/:categoryId",
-  requireOrganizationRole("owner", "admin", "manager"),
+  requireOrganizationRole("owner"),
   async (req, res, next) => {
     const parsedId = categoryIdSchema.safeParse(req.params.categoryId);
     if (!parsedId.success) {
@@ -91,7 +91,7 @@ router.patch(
 
 router.delete(
   "/:categoryId",
-  requireOrganizationRole("owner", "admin", "manager"),
+  requireOrganizationRole("owner"),
   async (req, res, next) => {
     const parsedId = categoryIdSchema.safeParse(req.params.categoryId);
     if (!parsedId.success) {
