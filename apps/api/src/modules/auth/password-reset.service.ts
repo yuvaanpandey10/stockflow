@@ -119,6 +119,19 @@ export async function resetUserPassword(
   const passwordHash = await argon2.hash(password, passwordHashOptions);
 
   await db.transaction(async (tx) => {
+    // Lock the user first so reset issuance and confirmation acquire rows in
+    // the same order and cannot deadlock while invalidating outstanding links.
+    const [lockedUser] = await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.id, resetToken.userId), eq(users.isActive, true)))
+      .limit(1)
+      .for("update");
+
+    if (!lockedUser) {
+      throw new AppError("This password reset link is invalid or expired.", 400);
+    }
+
     const [claimedToken] = await tx
       .update(passwordResetTokens)
       .set({ usedAt: now })
