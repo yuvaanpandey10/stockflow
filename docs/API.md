@@ -105,12 +105,12 @@ Create body:
 
 All category endpoints require a session and `X-Organization-Id`. Both roles can read; only owners can create, update, or delete. The only membership roles are `owner` and `staff`.
 
-| Method | Path                             | Role                  | Description                                           |
-| ------ | -------------------------------- | --------------------- | ----------------------------------------------------- |
-| GET    | `/api/v1/categories`             | Owner or staff     | Lists categories belonging to the selected shop       |
-| POST   | `/api/v1/categories`             | Owner | Creates a category                                    |
-| PATCH  | `/api/v1/categories/:categoryId` | Owner | Updates a category name or description                |
-| DELETE | `/api/v1/categories/:categoryId` | Owner | Deletes a category only when no products reference it |
+| Method | Path                             | Role           | Description                                           |
+| ------ | -------------------------------- | -------------- | ----------------------------------------------------- |
+| GET    | `/api/v1/categories`             | Owner or staff | Lists categories belonging to the selected shop       |
+| POST   | `/api/v1/categories`             | Owner          | Creates a category                                    |
+| PATCH  | `/api/v1/categories/:categoryId` | Owner          | Updates a category name or description                |
+| DELETE | `/api/v1/categories/:categoryId` | Owner          | Deletes a category only when no products reference it |
 
 Create category body:
 
@@ -127,15 +127,15 @@ The name is required, trimmed, internal whitespace is collapsed, and its maximum
 
 All endpoints in this section require a session and `X-Organization-Id`.
 
-| Method                            | Path                                      | Role                  | Description                                                            |
-| --------------------------------- | ----------------------------------------- | --------------------- | ---------------------------------------------------------------------- |
-| GET                               | `/api/v1/products`                        | Owner or staff     | Lists active products with server-side search, sorting, and pagination |
-| POST                              | `/api/v1/products`                        | Owner | Creates a product, optionally with opening stock                       |
-| PATCH                             | `/api/v1/products/:productId`             | Owner | Updates supplied product fields                                        |
-| POST                              | `/api/v1/products/:productId/archive`     | Owner | Archives a product only when its stock is zero                         |
-| GET                               | `/api/v1/products/:productId/movements`   | Owner or staff     | Lists a product's stock movement history                               |
-| POST                              | `/api/v1/products/:productId/receipts`    | Owner | Receives stock with a positive quantity and reason                     |
-| POST                              | `/api/v1/products/:productId/adjustments` | Owner | Records a signed stock adjustment with a reason                        |
+| Method                            | Path                                      | Role           | Description                                                            |
+| --------------------------------- | ----------------------------------------- | -------------- | ---------------------------------------------------------------------- |
+| GET                               | `/api/v1/products`                        | Owner or staff | Lists active products with server-side search, sorting, and pagination |
+| POST                              | `/api/v1/products`                        | Owner          | Creates a product, optionally with opening stock                       |
+| PATCH                             | `/api/v1/products/:productId`             | Owner          | Updates supplied product fields                                        |
+| POST                              | `/api/v1/products/:productId/archive`     | Owner          | Archives a product only when its stock is zero                         |
+| GET                               | `/api/v1/products/:productId/movements`   | Owner or staff | Lists a product's stock movement history                               |
+| POST                              | `/api/v1/products/:productId/receipts`    | Owner          | Receives stock with a positive quantity and reason                     |
+| POST                              | `/api/v1/products/:productId/adjustments` | Owner          | Records a signed stock adjustment with a reason                        |
 | Product listing query parameters: |
 
 | Parameter       | Default | Allowed values / limits                      | Description                                   |
@@ -195,12 +195,12 @@ The adjustment delta must be a non-zero integer. A negative adjustment that woul
 
 All endpoints require a session and `X-Organization-Id`. Both owner and staff can record sales.
 
-| Method | Path                           | Role              | Description                                                                        |
-| ------ | ------------------------------ | ----------------- | ---------------------------------------------------------------------------------- |
+| Method | Path                           | Role           | Description                                                                        |
+| ------ | ------------------------------ | -------------- | ---------------------------------------------------------------------------------- |
 | GET    | `/api/v1/sales`                | Owner or staff | Lists up to the latest 100 sales for the shop                                      |
 | GET    | `/api/v1/sales/:saleId`        | Owner or staff | Reads one sale, its item snapshots, and its completed/cancelled status             |
 | POST   | `/api/v1/sales`                | Owner or staff | Creates a sale and deducts stock transactionally; supports `Idempotency-Key`       |
-| POST   | `/api/v1/sales/:saleId/cancel` | Owner only        | Cancels a completed sale and restores stock using compensating inventory movements |
+| POST   | `/api/v1/sales/:saleId/cancel` | Owner only     | Cancels a completed sale and restores stock using compensating inventory movements |
 
 Create sale body:
 
