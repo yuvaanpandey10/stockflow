@@ -71,7 +71,11 @@ function ShopOnboardingPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 sm:px-6">
+    <main
+      className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 sm:px-6"
+      id="main-content"
+      tabIndex={-1}
+    >
       <div className="w-full max-w-xl">
         <div className="mb-8 flex items-center justify-center gap-3">
           <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
