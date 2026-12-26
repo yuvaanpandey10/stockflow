@@ -82,8 +82,18 @@ function LandingPage() {
             aria-label="Main navigation"
             className="hidden items-center gap-8 md:flex"
           >
-            <Link className="text-sm font-medium text-slate-600 transition hover:text-indigo-700" to="/features">Features</Link>
-            <Link className="text-sm font-medium text-slate-600 transition hover:text-indigo-700" to="/about">About</Link>
+            <Link
+              className="text-sm font-medium text-slate-600 transition hover:text-indigo-700"
+              to="/features"
+            >
+              Features
+            </Link>
+            <Link
+              className="text-sm font-medium text-slate-600 transition hover:text-indigo-700"
+              to="/about"
+            >
+              About
+            </Link>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -344,8 +354,12 @@ function LandingPage() {
             aria-label="Footer navigation"
             className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-500"
           >
-            <Link className="transition hover:text-indigo-700" to="/features">Features</Link>
-            <Link className="transition hover:text-indigo-700" to="/about">About</Link>
+            <Link className="transition hover:text-indigo-700" to="/features">
+              Features
+            </Link>
+            <Link className="transition hover:text-indigo-700" to="/about">
+              About
+            </Link>
             <Link className="transition hover:text-indigo-700" to="/privacy">
               Privacy Policy
             </Link>
