@@ -51,7 +51,7 @@ async function expectNoHorizontalOverflow(page, viewportWidth) {
 }
 
 test("public landing page is accessible and responsive", async ({ page }) => {
-  await page.goto("/welcome");
+  await page.goto("/");
   await expect(
     page.getByRole("heading", { name: "A clearer way to run your business." }),
   ).toBeVisible();
@@ -93,7 +93,7 @@ test("public landing page is accessible and responsive", async ({ page }) => {
 test("legal and contact pages are linked, accessible, and responsive", async ({
   page,
 }) => {
-  await page.goto("/welcome");
+  await page.goto("/");
   const footer = page.getByRole("navigation", { name: "Footer navigation" });
   await expect(
     footer.getByRole("link", { name: "Privacy Policy" }),
@@ -108,6 +108,17 @@ test("legal and contact pages are linked, accessible, and responsive", async ({
   ).toBeVisible();
   await expectAccessiblePage(page, "privacy policy");
   await expectMobileWidths(page);
+
+  await page.goto("/features");
+  await expect(page.getByRole("heading", { name: "StockFlow features" })).toBeVisible();
+  await expectAccessiblePage(page, "features");
+  await page.goto("/about");
+  await expect(page.getByRole("heading", { name: "About StockFlow" })).toBeVisible();
+  await expectAccessiblePage(page, "about");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "About StockFlow" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "StockFlow features" })).toBeVisible();
 
   await page.goto("/terms");
   await expect(
@@ -139,6 +150,8 @@ test("login and not-found pages fit common viewport widths", async ({
   await expectAccessiblePage(page, "login");
   await expectMobileWidths(page);
 
+  await page.goto("/signup");
+  await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
   await page.goto("/missing-page");
   await expect(
     page.getByRole("heading", { name: "This page is off the map." }),
@@ -158,7 +171,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   const productName = `E2E Product ${suffix}`;
   const sku = `E2E-${suffix.slice(-8).toUpperCase()}`;
 
-  await page.goto("/register");
+  await page.goto("/signup");
   await expect(
     page.getByRole("heading", { name: "Create your account" }),
   ).toBeVisible();
