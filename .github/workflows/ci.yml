@@ -64,6 +64,11 @@ jobs:
       - name: Format CSS
         run: pnpm exec prettier --write apps/web/src/index.css
 
+      - name: Diagnose formatting
+        run: |
+          pnpm exec prettier --write apps/api/src/db/schema/memberships.ts apps/api/src/modules/categories/category.routes.ts apps/api/src/modules/organizations/organization-role.middleware.test.ts apps/api/src/modules/products/product.routes.ts docs/API.md docs/DATABASE.md
+          git diff -- apps/api/src/db/schema/memberships.ts apps/api/src/modules/categories/category.routes.ts apps/api/src/modules/organizations/organization-role.middleware.test.ts apps/api/src/modules/products/product.routes.ts docs/API.md docs/DATABASE.md
+
       - name: Check formatting
         run: pnpm format:check
 
