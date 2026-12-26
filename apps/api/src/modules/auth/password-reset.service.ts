@@ -98,7 +98,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
             ),
           );
       } catch {
-        console.error("Unable to invalidate an undelivered password reset token.");
+        console.error(\n        "Unable to invalidate an undelivered password reset token.",\n      );
       }
     });
   }
@@ -150,7 +150,7 @@ export async function resetUserPassword(
       .for("update");
 
     if (!lockedUser) {
-      throw new AppError("This password reset link is invalid or expired.", 400);
+      throw new AppError(\n        "This password reset link is invalid or expired.",\n        400,\n      );
     }
 
     const [claimedToken] = await tx
