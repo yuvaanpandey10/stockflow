@@ -101,9 +101,6 @@ function DashboardLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-950">
-      <a className="sf-skip-link" href="#main-content">
-        Skip to main content
-      </a>
       {mobileMenuOpen && (
         <button
           aria-label="Close navigation menu"
@@ -309,7 +306,11 @@ function DashboardLayout() {
 
 function AppRoutes() {
   return (
-    <Routes>
+    <>
+      <a className="sf-skip-link" href="#main-content">
+        Skip to main content
+      </a>
+      <Routes>
       <Route element={<LandingPage />} path="/welcome" />
       <Route
         element={
@@ -378,7 +379,8 @@ function AppRoutes() {
         path="/onboarding"
       />
       <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+      </Routes>
+    </>
   );
 }
 
