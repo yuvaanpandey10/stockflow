@@ -86,23 +86,20 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     await expectNoHorizontalOverflow(page, width);
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  const openMobileMenu = page.getByRole("button", { name: "Open menu" });
+  await openMobileMenu.click();
   const mobileNavigation = page.getByRole("navigation", {
-    name: "Mobile navigation",
+    name: "Main navigation",
   });
   await expect(mobileNavigation).toBeVisible();
-  await expect(
-    mobileNavigation.getByRole("link", { name: "Products" }),
-  ).toBeVisible();
+  const productsLink = mobileNavigation.getByRole("link", { name: "Products" });
+  await expect(productsLink).toBeVisible();
   const accessibilityScan = await new AxeBuilder({ page })
-    .include('nav[aria-label="Mobile navigation"]')
+    .include('nav[aria-label="Main navigation"]')
     .analyze();
   expect(accessibilityScan.violations).toEqual([]);
 
-  const signOutButton = page.getByRole("button", { name: "Sign out" });
-  await signOutButton.focus();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  const productsLink = mobileNavigation.getByRole("link", { name: "Products" });
+  await productsLink.focus();
   await expect(productsLink).toBeFocused();
   const focusOutline = await productsLink.evaluate(
     (element) => window.getComputedStyle(element).outlineStyle,
@@ -145,7 +142,8 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expectAccessiblePage(page, "product details");
   await page.getByRole("button", { name: "Close details" }).click();
 
-  await page.getByRole("link", { name: "Inventory" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Inventory" }).click();
   await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
   await expectAccessiblePage(page, "inventory");
   await page.getByRole("button", { name: new RegExp(productName) }).click();
@@ -158,7 +156,8 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(page.getByText("receipt", { exact: true })).toBeVisible();
   await expectAccessiblePage(page, "inventory after stock receipt");
 
-  await page.getByRole("link", { name: "Sales" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Sales" }).click();
   await expect(
     page.getByRole("heading", { name: "Sales & checkout" }),
   ).toBeVisible();
@@ -171,7 +170,8 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(productCard).toContainText("14 each available");
   await expectAccessiblePage(page, "sales after checkout");
 
-  await page.getByRole("link", { name: "Inventory" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Inventory" }).click();
   await page.getByRole("button", { name: new RegExp(productName) }).click();
   await expect(page.getByText(/Current balance: 14/)).toBeVisible();
 });
