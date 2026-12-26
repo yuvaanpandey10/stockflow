@@ -1,19 +1,34 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 
-const authState = vi.hoisted(() => ({ authenticated: true, authorized: true, role: "owner" }));
+const authState = vi.hoisted(() => ({
+  authenticated: true,
+  authorized: true,
+  role: "owner",
+}));
 
 vi.mock("../auth/auth.middleware.js", () => ({
   requireAuthentication: (req: any, res: any, next: any) => {
-    if (!authState.authenticated) return res.status(401).json({ success: false, message: "Authentication required." });
-    req.authUser = { id: "user-1", email: "owner@example.com", firstName: "Shop", lastName: "Owner" };
+    if (!authState.authenticated)
+      return res
+        .status(401)
+        .json({ success: false, message: "Authentication required." });
+    req.authUser = {
+      id: "user-1",
+      email: "owner@example.com",
+      firstName: "Shop",
+      lastName: "Owner",
+    };
     next();
   },
 }));
 
 vi.mock("../organizations/organization-context.middleware.js", () => ({
   requireOrganizationMembership: (req: any, res: any, next: any) => {
-    if (!authState.authorized) return res.status(403).json({ success: false, message: "Shop access denied." });
+    if (!authState.authorized)
+      return res
+        .status(403)
+        .json({ success: false, message: "Shop access denied." });
     req.activeOrganization = { id: "organization-1", role: authState.role };
     next();
   },
@@ -27,11 +42,19 @@ vi.mock("./category.service.js", () => ({
 }));
 
 import app from "../../app.js";
-import { createCategory, deleteCategory, listCategories, updateCategory } from "./category.service.js";
+import {
+  createCategory,
+  deleteCategory,
+  listCategories,
+  updateCategory,
+} from "./category.service.js";
 
-const post = (path: string) => request(app).post(path).set("Origin", "http://localhost:5173");
-const patch = (path: string) => request(app).patch(path).set("Origin", "http://localhost:5173");
-const del = (path: string) => request(app).delete(path).set("Origin", "http://localhost:5173");
+const post = (path: string) =>
+  request(app).post(path).set("Origin", "http://localhost:5173");
+const patch = (path: string) =>
+  request(app).patch(path).set("Origin", "http://localhost:5173");
+const del = (path: string) =>
+  request(app).delete(path).set("Origin", "http://localhost:5173");
 const categoryId = "00000000-0000-4000-8000-000000000001";
 
 describe("category routes", () => {
@@ -59,23 +82,41 @@ describe("category routes", () => {
 
   it("denies staff from creating categories", async () => {
     authState.role = "staff";
-    const response = await post("/api/v1/categories").send({ name: "Beverages" });
+    const response = await post("/api/v1/categories").send({
+      name: "Beverages",
+    });
     expect(response.status).toBe(403);
     expect(createCategory).not.toHaveBeenCalled();
   });
 
   it("creates a category for the active shop", async () => {
-    vi.mocked(createCategory).mockResolvedValue({ id: categoryId, name: "Beverages", description: null } as any);
-    const response = await post("/api/v1/categories").send({ name: " Beverages " });
+    vi.mocked(createCategory).mockResolvedValue({
+      id: categoryId,
+      name: "Beverages",
+      description: null,
+    } as any);
+    const response = await post("/api/v1/categories").send({
+      name: " Beverages ",
+    });
     expect(response.status).toBe(201);
-    expect(createCategory).toHaveBeenCalledWith("organization-1", { name: "Beverages", description: null });
+    expect(createCategory).toHaveBeenCalledWith("organization-1", {
+      name: "Beverages",
+      description: null,
+    });
   });
 
   it("updates a category within the active shop", async () => {
-    vi.mocked(updateCategory).mockResolvedValue({ id: categoryId, name: "Drinks" } as any);
-    const response = await patch(`/api/v1/categories/${categoryId}`).send({ name: "Drinks" });
+    vi.mocked(updateCategory).mockResolvedValue({
+      id: categoryId,
+      name: "Drinks",
+    } as any);
+    const response = await patch(`/api/v1/categories/${categoryId}`).send({
+      name: "Drinks",
+    });
     expect(response.status).toBe(200);
-    expect(updateCategory).toHaveBeenCalledWith("organization-1", categoryId, { name: "Drinks" });
+    expect(updateCategory).toHaveBeenCalledWith("organization-1", categoryId, {
+      name: "Drinks",
+    });
   });
 
   it("denies staff from deleting categories", async () => {
