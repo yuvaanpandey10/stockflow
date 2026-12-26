@@ -64,11 +64,6 @@ jobs:
       - name: Format CSS
         run: pnpm exec prettier --write apps/web/src/index.css
 
-      - name: Print temporary password reset formatting reference
-        run: |
-          pnpm exec prettier apps/api/src/modules/auth/password-reset.service.ts
-          pnpm exec prettier apps/api/src/modules/auth/password-reset.service.test.ts
-
       - name: Check formatting
         run: pnpm format:check
 
