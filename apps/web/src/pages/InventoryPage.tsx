@@ -217,7 +217,9 @@ function InventoryPage() {
     <div className="min-w-0 space-y-8">
       <header>
         <p className="text-sm font-medium text-indigo-700">INVENTORY CONTROL</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+        <h1
+          className="mt-2 text-3xl font-semibold tracking-tight text-slate-950"
+        >
           Inventory
         </h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -237,8 +239,12 @@ function InventoryPage() {
         </div>
       )}
 
-      <section className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section
+        className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
+      >
+        <div
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        >
           <h2 className="font-semibold text-slate-950">Select a product</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px]">
             <label className="text-xs font-medium text-slate-600">
@@ -281,7 +287,9 @@ function InventoryPage() {
               </p>
             </div>
           ) : products.length === 0 ? (
-            <div className="my-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
+            <div
+              className="my-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center"
+            >
               <p className="text-sm font-semibold text-slate-800">
                 No products in this shop yet
               </p>
@@ -316,7 +324,9 @@ function InventoryPage() {
                   type="button"
                 >
                   <span>
-                    <span className="block text-sm font-semibold text-slate-900">
+                    <span
+                      className="block text-sm font-semibold text-slate-900"
+                    >
                       {product.name}
                     </span>
                     <span className="mt-0.5 block text-xs text-slate-700">
@@ -324,7 +334,9 @@ function InventoryPage() {
                     </span>
                   </span>
                   <span className="text-right">
-                    <span className="block text-sm font-semibold tabular-nums text-slate-900">
+                    <span
+                      className="block text-sm font-semibold tabular-nums text-slate-900"
+                    >
                       {product.onHandQuantity}
                     </span>
                     <span className="text-xs text-slate-700">
@@ -337,7 +349,9 @@ function InventoryPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        >
           {canAdjustStock ? (
             <>
               <h2 className="font-semibold text-slate-950">
@@ -365,7 +379,9 @@ function InventoryPage() {
                       >
                         <option value="receipt">Stock in · Receive</option>
                         <option value="stock_out">Stock out · Issue</option>
-                        <option value="adjustment">Adjust stock</option>
+                        <option value="adjustment">
+                          Adjust stock
+                        </option>
                       </select>
                     </label>
                     <label className="block text-sm font-medium text-slate-700">
@@ -437,7 +453,9 @@ function InventoryPage() {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section
+        className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+      >
         <div className="border-b border-slate-100 px-5 py-4">
           <h2 className="font-semibold text-slate-950">
             Movement history {selected ? "· " + selected.name : ""}
@@ -467,7 +485,9 @@ function InventoryPage() {
             tabIndex={0}
           >
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <thead
+                className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500"
+              >
                 <tr>
                   <th className="px-5 py-3">Date</th>
                   <th className="px-5 py-3">Movement</th>
@@ -503,7 +523,9 @@ function InventoryPage() {
                       {movement.quantityDelta > 0 ? "+" : ""}
                       {movement.quantityDelta}
                     </td>
-                    <td className="px-5 py-4 text-right tabular-nums text-slate-700">
+                    <td
+                      className="px-5 py-4 text-right tabular-nums text-slate-700"
+                    >
                       {movement.quantityAfter}
                     </td>
                     <td className="px-5 py-4 text-slate-600">
@@ -518,7 +540,9 @@ function InventoryPage() {
       </section>
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
+        <div
+          className="flex flex-col gap-4 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-end sm:justify-between"
+        >
           <div>
             <h2 className="font-semibold text-slate-950">
               All stock movement history
@@ -609,7 +633,9 @@ function InventoryPage() {
                         {movement.sku ?? "No SKU"}
                       </p>
                     </td>
-                    <td className="px-5 py-4 font-medium capitalize text-slate-800">
+                    <td
+                      className="px-5 py-4 font-medium capitalize text-slate-800"
+                    >
                       {movement.type.replaceAll("_", " ")}
                     </td>
                     <td
@@ -623,7 +649,9 @@ function InventoryPage() {
                       {movement.quantityDelta > 0 ? "+" : ""}
                       {movement.quantityDelta} {movement.unit}
                     </td>
-                    <td className="px-5 py-4 text-right tabular-nums text-slate-700">
+                    <td
+                      className="px-5 py-4 text-right tabular-nums text-slate-700"
+                    >
                       {movement.quantityAfter} {movement.unit}
                     </td>
                     <td className="max-w-56 px-5 py-4 text-slate-600">
@@ -641,7 +669,9 @@ function InventoryPage() {
         {!historyLoading &&
           !historyError &&
           historyPagination.totalPages > 0 && (
-            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
+            <div
+              className="flex items-center justify-between border-t border-slate-100 px-5 py-4"
+            >
               <span className="text-sm text-slate-600">
                 Page {historyPagination.page} of {historyPagination.totalPages}
               </span>
