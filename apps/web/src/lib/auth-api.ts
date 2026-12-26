@@ -105,6 +105,22 @@ export const authApi = {
     return result.user;
   },
 
+  async requestPasswordReset(email: string): Promise<string> {
+    const result = await request<{ success: boolean; message: string }>(
+      "/auth/password-reset/request",
+      { method: "POST", body: JSON.stringify({ email }) },
+    );
+    return result.message;
+  },
+
+  async resetPassword(token: string, password: string): Promise<string> {
+    const result = await request<{ success: boolean; message: string }>(
+      "/auth/password-reset/confirm",
+      { method: "POST", body: JSON.stringify({ token, password }) },
+    );
+    return result.message;
+  },
+
   async logout(): Promise<void> {
     await request<{ success: boolean }>("/auth/logout", {
       method: "POST",
