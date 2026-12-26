@@ -52,7 +52,7 @@ describe("authentication routes", () => {
     expect(response.body.success).toBe(false);
   });
 
-  it("rejects malformed reset tokens before persistence is accessed", async () => {
+  it(\n    "rejects malformed reset tokens before persistence is accessed",\n    async () => {
     const response = await request(app)
       .post("/api/v1/auth/password-reset/confirm")
       .set("Origin", "http://localhost:5173")
