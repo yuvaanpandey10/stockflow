@@ -166,12 +166,12 @@ function InventoryPage() {
       </header>
 
       {error && (
-        <p
-          className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-          role="alert"
-        >
-          {error}
-        </p>
+        <div className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 sm:flex-row sm:items-center sm:justify-between" role="alert">
+          <p>{error}</p>
+          <button className="w-fit font-semibold underline underline-offset-2" onClick={() => void refreshProducts()} type="button">
+            Retry loading inventory
+          </button>
+        </div>
       )}
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
@@ -204,15 +204,20 @@ function InventoryPage() {
             </label>
           </div>
           {loading ? (
-            <p className="py-6 text-sm text-slate-500">Loading inventory…</p>
+            <div aria-live="polite" aria-busy="true" className="my-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-8 text-center" role="status">
+              <p className="text-sm font-semibold text-slate-700">Loading inventory</p>
+              <p className="mt-1 text-xs text-slate-500">Fetching current product balances…</p>
+            </div>
           ) : products.length === 0 ? (
-            <p className="py-6 text-sm text-slate-500">
-              Add a product before adjusting stock.
-            </p>
+            <div className="my-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
+              <p className="text-sm font-semibold text-slate-800">No products in this shop yet</p>
+              <p className="mt-1 text-sm text-slate-500">Add a product to start tracking its stock.</p>
+            </div>
           ) : filteredProducts.length === 0 ? (
-            <p className="py-6 text-sm text-slate-500">
-              No products match your search and stock filter.
-            </p>
+            <div className="my-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
+              <p className="text-sm font-semibold text-slate-800">No inventory matches these filters</p>
+              <p className="mt-1 text-sm text-slate-500">Try another search or choose all stock.</p>
+            </div>
           ) : (
             <div className="mt-4 space-y-2">
               {filteredProducts.map((product) => (
@@ -359,9 +364,10 @@ function InventoryPage() {
             Select a product to view its history.
           </p>
         ) : movements.length === 0 ? (
-          <p className="p-6 text-sm text-slate-500">
-            No stock movements recorded yet.
-          </p>
+          <div className="px-5 py-10 text-center">
+            <p className="text-sm font-semibold text-slate-800">No stock history yet</p>
+            <p className="mt-1 text-sm text-slate-500">Receipts and adjustments for {selected.name} will appear here.</p>
+          </div>
         ) : (
           <div
             aria-label={`Stock movement history for ${selected.name}`}
