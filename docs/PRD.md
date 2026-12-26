@@ -72,15 +72,15 @@ These can be considered after the core stock and sales workflows are reliable.
 
 | Capability                            | Owner | Staff |
 | ------------------------------------- | :---: | :---: |
-| View shop dashboard                   |  Yes  |  Yes  |   Yes   |  Yes  |
-| View products and stock               |  Yes  |  Yes  |   Yes   |  Yes  |
-| Create/update products and categories |  Yes  |  Yes  |   Yes   |  No   |
-| Record a sale                         |  Yes  |  Yes  |   Yes   |  Yes  |
-| Record a stock adjustment             |  Yes  |  Yes  |   Yes   |  No   |
-| View inventory movement history       |  Yes  |  Yes  |   Yes   |  Yes  |
-| Manage members and roles              |  Yes  |  No   |   No    |  No   |
-| Update shop settings                  |  Yes  |  No   |   No    |  No   |
-| View activity log                     |  Yes  |  No   |   No    |  No   |
+| View shop dashboard                   |  Yes  |  Yes  |
+| View products and stock               |  Yes  |  Yes  |
+| Create/update products and categories |  Yes  |  No   |
+| Record a sale                         |  Yes  |  Yes  |
+| Record a stock adjustment             |  Yes  |  No   |
+| View inventory movement history       |  Yes  |  Yes  |
+| Manage members and roles              |  Yes  |  No   |
+| Update shop settings                  |  Yes  |  No   |
+| View activity log                     |  Yes  |  No   |
 
 The first-release Staff permissions are fixed and cannot be customized per shop: Staff can sell and view stock history, but cannot create or update products, manage categories, or adjust inventory. Only owners can perform those restricted actions. Configurable Staff permission overrides are out of scope for the first release.
 
