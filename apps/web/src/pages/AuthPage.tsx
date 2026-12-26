@@ -80,7 +80,11 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   }
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-slate-50 px-4 py-6 text-slate-950 sm:px-6 sm:py-10 lg:px-8">
+    <main
+      className="relative isolate min-h-screen overflow-hidden bg-slate-50 px-4 py-6 text-slate-950 sm:px-6 sm:py-10 lg:px-8"
+      id="main-content"
+      tabIndex={-1}
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
