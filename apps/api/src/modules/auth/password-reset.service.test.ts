@@ -25,10 +25,8 @@ vi.mock("./password-reset-email.js", () => ({
 describe.runIf(process.env.RUN_DB_INTEGRATION === "true")(
   "password reset service integration",
   () => {
-    it(
-      "uses a single-use token and revokes all existing sessions",
-      async () => {
-        const email = `password-reset-${randomUUID()}@example.test`;
+    it("uses a single-use token and revokes all existing sessions", async () => {
+      const email = `password-reset-${randomUUID()}@example.test`;
         const oldPassword = "StockFlow-old-password-123!";
         const newPassword = "StockFlow-new-password-456!";
         const [user] = await db
@@ -87,8 +85,7 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "true")(
         } finally {
           await db.delete(users).where(eq(users.id, user.id));
         }
-      },
-    );
+    });
 
     it("does not accept an expired reset token", async () => {
       const email = `password-expired-${randomUUID()}@example.test`;
