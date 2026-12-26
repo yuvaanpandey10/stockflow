@@ -11,9 +11,9 @@ StockFlow is a browser-based inventory and sales management application for smal
 
 The approved first release is a focused single-business workflow with multi-tenant foundations. Its core scope is: user login and shop creation; product management; stock management; sales and checkout; and dashboard and reports. Each shop's records must be inaccessible to users who are not members of that shop.
 
-### Current implementation status (2026-12-25)
+### Current implementation status (2026-12-26)
 
-This PRD describes the approved product requirements; it does not mean every requirement is already available in the application. The current API implements registration, login/logout, shop creation, category and product management, stock receipts and adjustments, sale checkout/cancellation, dashboard data, and reports. It does **not** currently implement email verification, password reset, member invitations or member management, shop-settings updates, or a general activity log. Inventory movement history is available, but it is not a general activity log. Use the [HTTP API reference](API.md) for the exact implemented routes and permissions. Production launch gates are tracked separately in [Production hardening](PRODUCTION-HARDENING.md).
+This PRD describes the approved product requirements; it does not mean every requirement is already available in the application. The current API implements registration, login/logout, shop creation, category and product management, stock receipts and adjustments, sale checkout/cancellation, dashboard data, and reports. It does **not** currently implement email verification, member invitations or member management, shop-settings updates, or a general activity log. Password reset is implemented with email delivery through Resend. Inventory movement history is available, but it is not a general activity log. Use the [HTTP API reference](API.md) for the exact implemented routes and permissions. Production launch gates are tracked separately in [Production hardening](PRODUCTION-HARDENING.md).
 
 ## 2. Problem statement
 

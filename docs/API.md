@@ -52,12 +52,14 @@ POST, PATCH, and DELETE requests under `/api/v1` must include an `Origin` matchi
 
 ### Authentication
 
-| Method | Path                    | Authentication       | Success                                                               |
-| ------ | ----------------------- | -------------------- | --------------------------------------------------------------------- |
-| POST   | `/api/v1/auth/register` | Public, rate-limited | `201`; creates account and starts a session                           |
-| POST   | `/api/v1/auth/login`    | Public, rate-limited | `200`; starts/rotates a session                                       |
-| GET    | `/api/v1/auth/me`       | Session              | `200`; returns the current user                                       |
-| POST   | `/api/v1/auth/logout`   | Session optional     | `200`; revokes the current session when present and clears the cookie |
+| Method | Path                                  | Authentication       | Success                                                                             |
+| ------ | ------------------------------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| POST   | `/api/v1/auth/register`               | Public, rate-limited | `201`; creates account and starts a session                                         |
+| POST   | `/api/v1/auth/login`                  | Public, rate-limited | `200`; starts/rotates a session                                                     |
+| GET    | `/api/v1/auth/me`                     | Session              | `200`; returns the current user                                                     |
+| POST   | `/api/v1/auth/logout`                 | Session optional     | `200`; revokes the current session when present and clears the cookie               |
+| POST   | `/api/v1/auth/password-reset/request` | Public, rate-limited | `200`; sends a reset link when the account exists, with an account-neutral response |
+| POST   | `/api/v1/auth/password-reset/confirm` | Public, rate-limited | `200`; consumes a single-use token, changes the password, and revokes all sessions  |
 
 Register body:
 

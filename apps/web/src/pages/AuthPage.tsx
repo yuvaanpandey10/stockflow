@@ -331,6 +331,17 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 </button>
               </form>
 
+              {!isRegister && !demoMode && (
+                <p className="mt-6 text-center text-sm">
+                  <Link
+                    className="font-semibold text-indigo-700 hover:text-indigo-800"
+                    to="/forgot-password"
+                  >
+                    Forgot your password?
+                  </Link>
+                </p>
+              )}
+
               {!demoMode && (
                 <p className="mt-7 text-center text-sm text-slate-500">
                   {isRegister

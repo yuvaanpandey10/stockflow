@@ -42,6 +42,26 @@ describe("authentication routes", () => {
     expect(statuses[9]).toBe(429);
   });
 
+  it("validates password reset request email addresses", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/password-reset/request")
+      .set("Origin", "http://localhost:5173")
+      .send({ email: "not-an-email" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.success).toBe(false);
+  });
+
+  it("rejects malformed reset tokens before persistence is accessed", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/password-reset/confirm")
+      .set("Origin", "http://localhost:5173")
+      .send({ token: "invalid", password: "a-secure-password-123" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.success).toBe(false);
+  });
+
   it("clears the session cookie on sign-out even when already signed out", async () => {
     const response = await request(app)
       .post("/api/v1/auth/logout")

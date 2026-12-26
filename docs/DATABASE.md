@@ -9,7 +9,7 @@
 
 An **organization** is the tenant and security boundary in the database. A small business may be presented as a shop in the product UI, but persisted tenant ownership uses `organization_id` consistently. An organization may later contain multiple physical locations without changing the tenant identity.
 
-The implemented schema creates `organizations`, `users`, `memberships`, `categories`, `products`, `stock_movements`, `sessions`, `sales`, and `sale_items`. The diagram below reflects the current Drizzle schema; it is not a future-state model.
+The implemented schema creates `organizations`, `users`, `memberships`, `categories`, `products`, `stock_movements`, `sessions`, `password_reset_tokens`, `sales`, and `sale_items`. The diagram below reflects the current Drizzle schema; it is not a future-state model.
 
 ## 2. Current entity-relationship diagram
 
@@ -24,6 +24,7 @@ erDiagram
     PRODUCTS ||--o{ STOCK_MOVEMENTS : changes
     MEMBERSHIPS ||--o{ STOCK_MOVEMENTS : acts
     USERS ||--o{ SESSIONS : holds
+    USERS ||--o{ PASSWORD_RESET_TOKENS : requests
     ORGANIZATIONS ||--o{ SALES : records
     MEMBERSHIPS ||--o{ SALES : creates
     SALES ||--|{ SALE_ITEMS : contains
@@ -80,6 +81,13 @@ erDiagram
         varchar token_hash UK
         timestamptz expires_at
         timestamptz revoked_at
+    }
+    PASSWORD_RESET_TOKENS {
+        uuid id PK
+        uuid user_id FK
+        varchar token_hash UK
+        timestamptz expires_at
+        timestamptz used_at
     }
     SALES {
         uuid id PK
@@ -222,6 +230,10 @@ Each line belongs to a sale and references a product in the same organization. I
 ### `sessions`
 
 A session belongs to a user and stores a unique HMAC-SHA-256 token verifier, expiry, creation time, nullable last-seen time, and nullable revocation time. The browser receives an opaque token; only its keyed verifier is stored in PostgreSQL. Sign-out and session rotation set `revoked_at`.
+
+### `password_reset_tokens`
+
+A password reset token belongs to a user and stores only a unique SHA-256 token hash, a 30-minute expiry, creation time, and nullable `used_at`. Tokens are single-use; requesting a new link invalidates previous outstanding links. Deleting a user cascades to their reset tokens. Successful password changes consume the token and revoke all active sessions in one transaction.
 
 ## 6. Transaction boundaries
 

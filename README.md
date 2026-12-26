@@ -45,7 +45,7 @@ This release is for portfolio demonstration only, not production use. Do not ent
 
 ## Features
 
-- **Authentication:** registration, login, logout, and revocable server-side sessions using HttpOnly cookies.
+- **Authentication:** registration, login, logout, secure email-based password reset, and revocable server-side sessions using HttpOnly cookies.
 - **Shop workspaces:** create a shop, select an active shop, and verify membership on protected API requests.
 - **Product catalogue:** create and list products with shop-scoped SKU uniqueness and opening stock.
 - **Inventory:** record stock adjustments with a reason and maintain a movement history.
@@ -123,6 +123,7 @@ Keep `DATABASE_URL` in both files pointed at the same local `stockflow` database
 - `CLIENT_URL`: exact trusted web origin; defaults to `http://localhost:5173`.
 - `DATABASE_URL`: PostgreSQL connection URL; the example points to a local `stockflow` database.
 - `SESSION_SECRET`: secret used to HMAC session-token verifiers; provide at least 32 characters and replace the example value locally.
+- `RESEND_API_KEY` and `AUTH_EMAIL_FROM`: configure a verified Resend sender to test password reset locally; both are required for non-demo production.
 
 Never commit `.env` or use the example session secret outside local development. Production must provide a strong secret and HTTPS.
 
