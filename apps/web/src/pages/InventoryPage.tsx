@@ -580,7 +580,12 @@ function InventoryPage() {
             No movements match these filters.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div
+            aria-label="All stock movement history"
+            className="overflow-x-auto"
+            role="region"
+            tabIndex={0}
+          >
             <table className="w-full min-w-[850px] text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
