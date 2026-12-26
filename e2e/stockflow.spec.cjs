@@ -40,6 +40,7 @@ test(
     await expectMobileWidths(page);
   },
 );
+
 test("an owner can onboard, create a product, receive stock, and complete a sale", async ({
   page,
 }) => {
