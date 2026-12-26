@@ -208,8 +208,8 @@ export default function SalesPage() {
         </p>
       )}
 
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.75fr)]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.75fr)]">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-semibold text-slate-950">Choose products</h2>
@@ -239,7 +239,7 @@ export default function SalesPage() {
               {filteredProducts.map((product) => (
                 <article
                   key={product.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
+                  className="flex min-w-0 w-full items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
                 >
                   <div className="min-w-0">
                     <h3 className="truncate text-sm font-semibold text-slate-900">
@@ -269,7 +269,7 @@ export default function SalesPage() {
 
         <section
           aria-label="Current sale"
-          className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+          className="min-w-0 h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
         >
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-slate-950">Current sale</h2>

@@ -151,7 +151,7 @@ function InventoryPage() {
     "mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       <header>
         <p className="text-sm font-medium text-indigo-700">INVENTORY CONTROL</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">

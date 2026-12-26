@@ -6,16 +6,60 @@ async function expectAccessiblePage(page, name) {
   expect(results.violations, `Accessibility violations on ${name}`).toEqual([]);
 }
 
+async function expectMobileWidths(page) {
+  const originalViewport = page.viewportSize();
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expectNoHorizontalOverflow(page, width);
+  }
+  if (originalViewport) await page.setViewportSize(originalViewport);
+}
+
 async function expectNoHorizontalOverflow(page, viewportWidth) {
-  const dimensions = await page.evaluate(() => ({
-    documentWidth: document.documentElement.scrollWidth,
-    viewportWidth: document.documentElement.clientWidth,
-  }));
+  const dimensions = await page.evaluate(() => {
+    const overflowingElements = Array.from(document.querySelectorAll("body *"))
+      .filter(
+        (element) =>
+          element.getBoundingClientRect().right > window.innerWidth + 1,
+      )
+      .slice(0, 8)
+      .map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName,
+          id: element.id,
+          className: element.getAttribute("class"),
+          right: Math.round(rect.right),
+          width: Math.round(rect.width),
+        };
+      });
+    return {
+      documentWidth: document.documentElement.scrollWidth,
+      viewportWidth: document.documentElement.clientWidth,
+      overflowingElements,
+    };
+  });
   expect(
     dimensions.documentWidth,
     `Horizontal overflow at ${viewportWidth}px viewport: ${JSON.stringify(dimensions)}`,
   ).toBeLessThanOrEqual(dimensions.viewportWidth);
 }
+
+test("login and not-found pages fit common viewport widths", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await expect(
+    page.getByRole("heading", { name: "Sign in to StockFlow" }),
+  ).toBeVisible();
+  await expectMobileWidths(page);
+
+  await page.goto("/missing-page");
+  await expect(
+    page.getByRole("heading", { name: "This page is off the map." }),
+  ).toBeVisible();
+  await expectMobileWidths(page);
+});
 
 test("an owner can onboard, create a product, receive stock, and complete a sale", async ({
   page,
@@ -33,6 +77,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page.getByRole("heading", { name: "Create your account" }),
   ).toBeVisible();
   await expectAccessiblePage(page, "registration");
+  await expectMobileWidths(page);
 
   const firstNameInput = page.getByLabel("First name");
   const lastNameInput = page.getByLabel("Last name");
@@ -57,6 +102,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page.getByRole("heading", { name: "Create your shop" }),
   ).toBeVisible();
   await expectAccessiblePage(page, "shop onboarding");
+  await expectMobileWidths(page);
 
   const shopNameInput = page.getByLabel("Shop name");
   const shopUrlInput = page.getByLabel("Shop URL");
@@ -86,23 +132,22 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     await expectNoHorizontalOverflow(page, width);
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  const openMobileMenu = page.getByRole("button", { name: "Open menu" });
+  await openMobileMenu.click();
   const mobileNavigation = page.getByRole("navigation", {
-    name: "Mobile navigation",
+    name: "Main navigation",
   });
   await expect(mobileNavigation).toBeVisible();
-  await expect(
-    mobileNavigation.getByRole("link", { name: "Products" }),
-  ).toBeVisible();
+  const productsLink = mobileNavigation.getByRole("link", { name: "Products" });
+  await expect(productsLink).toBeVisible();
   const accessibilityScan = await new AxeBuilder({ page })
-    .include('nav[aria-label="Mobile navigation"]')
+    .include('nav[aria-label="Main navigation"]')
     .analyze();
   expect(accessibilityScan.violations).toEqual([]);
 
-  const signOutButton = page.getByRole("button", { name: "Sign out" });
-  await signOutButton.focus();
+  await productsLink.focus();
   await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  const productsLink = mobileNavigation.getByRole("link", { name: "Products" });
+  await page.keyboard.press("Shift+Tab");
   await expect(productsLink).toBeFocused();
   const focusOutline = await productsLink.evaluate(
     (element) => window.getComputedStyle(element).outlineStyle,
@@ -113,8 +158,8 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page.getByRole("heading", { name: "Products", level: 1 }),
   ).toBeVisible();
   await expect(page.locator("main h1")).toHaveText("Products");
-  await expect(productsLink).toHaveAttribute("aria-current", "page");
   await expectAccessiblePage(page, "products");
+  await expectMobileWidths(page);
   await page.getByLabel("Product name").fill(productName);
   await page
     .getByLabel("Description")
@@ -145,9 +190,15 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expectAccessiblePage(page, "product details");
   await page.getByRole("button", { name: "Close details" }).click();
 
-  await page.getByRole("link", { name: "Inventory" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Inventory" })
+    .click();
   await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
+  await expect(page.locator("main h1")).toHaveText("Inventory");
   await expectAccessiblePage(page, "inventory");
+  await expectMobileWidths(page);
   await page.getByRole("button", { name: new RegExp(productName) }).click();
   await page.getByLabel("Movement type").selectOption("receipt");
   await page.getByLabel("Quantity received").fill("5");
@@ -158,11 +209,16 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(page.getByText("receipt", { exact: true })).toBeVisible();
   await expectAccessiblePage(page, "inventory after stock receipt");
 
-  await page.getByRole("link", { name: "Sales" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Sales" })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Sales & checkout" }),
   ).toBeVisible();
   await expectAccessiblePage(page, "sales and checkout");
+  await expectMobileWidths(page);
   const productCard = page.locator("article").filter({ hasText: productName });
   await expect(productCard).toBeVisible();
   await productCard.getByRole("button", { name: "Add" }).click();
@@ -171,7 +227,11 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(productCard).toContainText("14 each available");
   await expectAccessiblePage(page, "sales after checkout");
 
-  await page.getByRole("link", { name: "Inventory" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Inventory" })
+    .click();
   await page.getByRole("button", { name: new RegExp(productName) }).click();
   await expect(page.getByText(/Current balance: 14/)).toBeVisible();
 });

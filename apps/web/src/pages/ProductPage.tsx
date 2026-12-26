@@ -280,7 +280,7 @@ function ProductPage() {
     "mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-sm font-medium text-indigo-700">YOUR CATALOGUE</p>
