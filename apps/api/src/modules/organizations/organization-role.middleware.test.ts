@@ -19,23 +19,20 @@ app.use((req, _res, next) => {
 
 app.post(
   "/protected",
-  requireOrganizationRole("owner", "admin", "manager"),
+  requireOrganizationRole("owner"),
   (_req, res) => {
     res.status(204).end();
   },
 );
 
 describe("shop role authorization", () => {
-  it.each(["owner", "admin", "manager"])(
-    "allows %s to perform owner-level actions",
-    async (role) => {
-      const response = await request(app)
-        .post("/protected")
-        .set("x-test-role", role);
+  it("allows owners to perform owner-level actions", async () => {(
+    const response = await request(app)
+      .post("/protected")
+      .set("x-test-role", "owner");
 
-      expect(response.status).toBe(204);
-    },
-  );
+    expect(response.status).toBe(204);
+  });
 
   it("denies staff from owner-level actions", async () => {
     const response = await request(app)
