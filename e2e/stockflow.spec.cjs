@@ -50,7 +50,7 @@ test("public landing page is accessible and responsive", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "A clearer way to run your business." }),
   ).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Footer navigation" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Everything you need to stay in control." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Keep your catalogue clear" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Stay ahead of stock" })).toBeVisible();
@@ -60,7 +60,7 @@ test("public landing page is accessible and responsive", async ({ page }) => {
   await expectAccessiblePage(page, "public landing page");
   await expectMobileWidths(page);
   await page.getByRole("link", { name: "Sign in", exact: true }).first().click();
-  await expect(page).toHaveURL(/\\/login$/);
+  await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole("heading", { name: "Sign in to StockFlow" })).toBeVisible();
 });
 
