@@ -2,7 +2,11 @@ import { Link } from "react-router";
 
 function NotFoundPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-12">
+    <main
+      className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-12"
+      id="main-content"
+      tabIndex={-1}
+    >
       <section
         aria-labelledby="not-found-title"
         className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm sm:px-12"
