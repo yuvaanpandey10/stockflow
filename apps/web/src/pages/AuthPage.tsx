@@ -41,7 +41,8 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
-  const destination = (location.state as { from?: string } | null)?.from ?? "/dashboard";
+  const destination =
+    (location.state as { from?: string } | null)?.from ?? "/dashboard";
 
   useEffect(() => {
     if (demoMode && mode === "register") {
