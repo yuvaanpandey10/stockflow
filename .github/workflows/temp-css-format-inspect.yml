@@ -1,0 +1,22 @@
+name: Temporary CSS formatter inspection
+on:
+  push:
+    branches:
+      - ui/restyle-dashboard-forms-tables
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.30.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Print Prettier formatting diff
+        run: |
+          pnpm exec prettier --write apps/web/src/index.css
+          git diff -- apps/web/src/index.css
