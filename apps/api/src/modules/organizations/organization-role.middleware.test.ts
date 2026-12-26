@@ -17,6 +17,14 @@ app.use((req, _res, next) => {
   next();
 });
 
+app.get(
+  "/member",
+  requireOrganizationRole("owner", "staff"),
+  (_req, res) => {
+    res.status(204).end();
+  },
+);
+
 app.post(
   "/protected",
   requireOrganizationRole("owner"),
@@ -30,6 +38,14 @@ describe("shop role authorization", () => {
     const response = await request(app)
       .post("/protected")
       .set("x-test-role", "owner");
+
+    expect(response.status).toBe(204);
+  });
+
+  it("allows staff to use member-level endpoints", async () => {
+    const response = await request(app)
+      .get("/member")
+      .set("x-test-role", "staff");
 
     expect(response.status).toBe(204);
   });
