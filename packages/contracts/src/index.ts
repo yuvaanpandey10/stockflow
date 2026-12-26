@@ -201,13 +201,7 @@ export type ProductDto = {
 
 export type StockMovementDto = {
   id: string;
-  type:
-    | "opening_balance"
-    | "receipt"
-    | "stock_out"
-    | "sale"
-    | "adjustment"
-    | "sale_reversal";
+  type: "opening_balance" | "receipt" | "stock_out" | "sale" | "adjustment" | "sale_reversal";
   quantityDelta: number;
   quantityAfter: number;
   reason: string | null;
@@ -258,13 +252,7 @@ export type DashboardLowStockProductDto = {
 
 export type DashboardActivityDto = {
   id: string;
-  type:
-    | "opening_balance"
-    | "receipt"
-    | "stock_out"
-    | "sale"
-    | "adjustment"
-    | "sale_reversal";
+  type: "opening_balance" | "receipt" | "stock_out" | "sale" | "adjustment" | "sale_reversal";
   quantityDelta: number;
   quantityAfter: number;
   reason: string | null;
