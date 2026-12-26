@@ -6,6 +6,12 @@ StockFlow is a TypeScript full-stack portfolio project built as a modular monoli
 
 > **Project status:** StockFlow is available as a portfolio demo at [stockflow-demo-web.onrender.com](https://stockflow-demo-web.onrender.com/), with its API hosted on Render and PostgreSQL on Neon. Core workflows are implemented and covered by automated tests. It is **not yet production-ready**: staging application-event capture and alert delivery have been verified, but production monitoring configuration and production-event validation remain outstanding; Neon currently retains six hours of change history for instant restore on its Free plan, but no independent backup strategy or successful restore drill has been verified; and several planned product capabilities remain outstanding.
 
+## First release
+
+**StockFlow v1.0.0** is the first portfolio/demo release. See the [v1.0.0 release notes](https://github.com/yuvaanpandey10/stockflow/releases/tag/v1.0.0) for the feature, bug-fix, and change history.
+
+This release is for portfolio demonstration only, not production use. Do not enter real customer or business data. Production deployment, production monitoring validation, and a verified independent database backup/restore drill remain outstanding.
+
 ## Features
 
 - **Authentication:** registration, login, logout, and revocable server-side sessions using HttpOnly cookies.
