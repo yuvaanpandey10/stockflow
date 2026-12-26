@@ -117,6 +117,25 @@ function ProductPage() {
     cancelEditing();
   }, [activeOrganization?.id]);
 
+  const refreshCategories = useCallback(async () => {
+    if (!activeOrganization) {
+      setCategories([]);
+      return;
+    }
+    try {
+      setCategories(await categoryApi.list(activeOrganization.id));
+      setCategoryError(null);
+    } catch (caught) {
+      setCategoryError(
+        caught instanceof Error ? caught.message : "Unable to load categories.",
+      );
+    }
+  }, [activeOrganization]);
+
+  useEffect(() => {
+    void refreshCategories();
+  }, [refreshCategories]);
+
   useEffect(() => {
     void refresh();
   }, [refresh]);
