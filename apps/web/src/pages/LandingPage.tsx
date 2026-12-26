@@ -129,7 +129,7 @@ function LandingPage() {
               </p>
             </div>
 
-            <div aria-label="Illustration of the StockFlow workspace" className="relative mx-auto w-full max-w-lg">
+            <div role="img" aria-label="Illustration of the StockFlow workspace" className="relative mx-auto w-full max-w-lg">
               <div aria-hidden="true" className="absolute -inset-5 rounded-[2rem] bg-indigo-400/10 blur-2xl" />
               <div className="relative rounded-2xl border border-white/15 bg-white p-3 shadow-2xl shadow-black/30 sm:p-4">
                 <div className="flex items-center justify-between border-b border-slate-100 px-2 pb-4">
