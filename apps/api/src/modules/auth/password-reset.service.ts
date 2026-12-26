@@ -167,10 +167,7 @@ export async function resetUserPassword(
       .returning({ userId: passwordResetTokens.userId });
 
     if (!claimedToken) {
-      throw new AppError(
-        "This password reset link is invalid or expired.",
-        400,
-      );
+      throw new AppError("This password reset link is invalid or expired.", 400);
     }
 
     const [updatedUser] = await tx
