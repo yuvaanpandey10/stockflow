@@ -110,6 +110,7 @@ function DashboardLayout() {
       )}
 
       <aside
+        id="dashboard-sidebar"
         aria-label="Sidebar"
         className={[
           "fixed inset-y-0 left-0 z-50 w-72 flex-col border-r border-slate-200 bg-white shadow-xl transition-transform duration-200 lg:z-30 lg:flex lg:w-64 lg:translate-x-0 lg:shadow-none",
