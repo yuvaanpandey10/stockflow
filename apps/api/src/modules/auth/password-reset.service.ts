@@ -161,13 +161,14 @@ export async function resetUserPassword(
       );
     }
 
+    const consumedAt = new Date();
     const [claimedToken] = await tx
       .update(passwordResetTokens)
-      .set({ usedAt: now })
+      .set({ usedAt: consumedAt })
       .where(
         and(
           eq(passwordResetTokens.id, resetToken.id),
-          gt(passwordResetTokens.expiresAt, now),
+          gt(passwordResetTokens.expiresAt, consumedAt),
           isNull(passwordResetTokens.usedAt),
         ),
       )
@@ -182,7 +183,7 @@ export async function resetUserPassword(
 
     const [updatedUser] = await tx
       .update(users)
-      .set({ passwordHash, updatedAt: now })
+      .set({ passwordHash, updatedAt: consumedAt })
       .where(
         and(eq(users.id, claimedToken.userId), eq(users.isActive, true)),
       )
@@ -197,7 +198,7 @@ export async function resetUserPassword(
 
     await tx
       .update(sessions)
-      .set({ revokedAt: now })
+      .set({ revokedAt: consumedAt })
       .where(
         and(
           eq(sessions.userId, claimedToken.userId),
@@ -207,7 +208,7 @@ export async function resetUserPassword(
 
     await tx
       .update(passwordResetTokens)
-      .set({ usedAt: now })
+      .set({ usedAt: consumedAt })
       .where(
         and(
           eq(passwordResetTokens.userId, claimedToken.userId),
