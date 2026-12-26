@@ -181,7 +181,9 @@ function InventoryPage() {
           ? caught.message
           : movementMode === "receipt"
             ? "Unable to record stock receipt."
-            : "Unable to record adjustment.",
+            : movementMode === "stock_out"
+              ? "Unable to record stock out."
+              : "Unable to record adjustment.",
       );
     } finally {
       setSaving(false);
@@ -200,7 +202,7 @@ function InventoryPage() {
         </h1>
         <p className="mt-2 text-sm text-slate-500">
           {canAdjustStock
-            ? "Receive stock and make reasoned adjustments for "
+            ? "Receive stock, issue stock, and make reasoned adjustments for "
             : "Review stock balances and movement history for "}
           {activeOrganization?.name ?? "your shop"}.
         </p>
@@ -336,7 +338,7 @@ function InventoryPage() {
                         className={inputClass}
                         onChange={(event) =>
                           setMovementMode(
-                            event.target.value as "receipt" | "adjustment",
+                            event.target.value as "receipt" | "stock_out" | "adjustment",
                           )
                         }
                         value={movementMode}
@@ -355,7 +357,7 @@ function InventoryPage() {
                       <input
                         className={inputClass}
                         inputMode="numeric"
-                        min={movementMode === "receipt" ? 1 : undefined}
+                        min={movementMode === "adjustment" ? undefined : 1}
                         onChange={(event) => setDelta(event.target.value)}
                         required
                         step="1"
@@ -397,7 +399,7 @@ function InventoryPage() {
                 </>
               ) : (
                 <p className="mt-4 text-sm text-slate-500">
-                  Choose a product to receive stock or record an adjustment.
+                  Choose a product to receive stock, issue stock, or record an adjustment.
                 </p>
               )}
             </>
@@ -408,7 +410,7 @@ function InventoryPage() {
               </h2>
               <p className="mt-2 text-sm text-slate-500">
                 You can review stock balances and movement history. Ask an owner
-                to receive stock or record adjustments.
+                to receive stock, issue stock, or record adjustments.
               </p>
             </>
           )}
