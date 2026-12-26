@@ -4,7 +4,39 @@
 
 StockFlow is a TypeScript full-stack portfolio project built as a modular monolith. It helps shop owners manage products, track stock movements, record sales, and review shop-level performance.
 
-> **Project status:** StockFlow is available as a portfolio demo at [stockflow-demo-web.onrender.com](https://stockflow-demo-web.onrender.com/), with its API hosted on Render and PostgreSQL on Neon. Core workflows are implemented and covered by automated tests. It is **not yet production-ready**: staging application-event capture and alert delivery have been verified, but production monitoring configuration and production-event validation remain outstanding; Neon currently retains six hours of change history for instant restore on its Free plan, but no independent backup strategy or successful restore drill has been verified; and several planned product capabilities remain outstanding.
+> **Project status:** StockFlow has an original preview deployment on Cloudflare Pages + Render + Neon, alongside a separate isolated portfolio demo on Render. Core workflows are implemented and covered by automated tests. It is **not production-ready**: production monitoring configuration and event validation remain outstanding; Neon currently retains six hours of change history on its Free plan, but no independent backup strategy or successful restore drill has been verified; and several planned product capabilities remain outstanding.
+
+## Deployments and useful links
+
+### Original StockFlow preview
+
+This is the original application deployment documented in [Deployment](docs/DEPLOYMENT.md). The frontend is hosted on Cloudflare Pages, the API on Render, and PostgreSQL on Neon.
+
+- **Web application:** [stockflow-web-a02.pages.dev](https://stockflow-web-a02.pages.dev/)
+- **API:** [stockflow-api-gxh1.onrender.com](https://stockflow-api-gxh1.onrender.com)
+- **API readiness:** [health/readiness endpoint](https://stockflow-api-gxh1.onrender.com/api/health/ready)
+
+### Separate portfolio demo
+
+The demo is isolated from the original preview and uses fictional demo data.
+
+- **Demo web application:** [stockflow-demo-web.onrender.com](https://stockflow-demo-web.onrender.com/)
+- **Demo API:** [stockflow-demo-api-h4ji.onrender.com](https://stockflow-demo-api-h4ji.onrender.com)
+- **Demo API readiness:** [health/readiness endpoint](https://stockflow-demo-api-h4ji.onrender.com/api/health/ready)
+
+Use only fictional data in the demo. Do not enter real customer, business, or sensitive information.
+
+### Maintainer service dashboards
+
+These Render dashboard links require maintainer access:
+
+- [Original API — stockflow-api](https://dashboard.render.com/web/srv-dclnu87lot8c73fv20g0)
+- [Demo API — stockflow-demo-api](https://dashboard.render.com/web/srv-dcn1abd9fdbs73cgvuhg)
+- [Demo web — stockflow-demo-web](https://dashboard.render.com/web/srv-dcn1a5tckfvc73cer4cg)
+- [Sentry staging — stockflow-sentry-staging-y2u0](https://dashboard.render.com/web/srv-dcmj0gui0phs738maqjg)
+
+The Sentry staging service is for isolated monitoring verification, not a user-facing application or production service. The original Cloudflare Pages and Neon operator settings are described in [Deployment](docs/DEPLOYMENT.md).
+
 
 ## First release
 
@@ -144,7 +176,7 @@ GitHub Actions runs the formatting check, API test suite, API TypeScript build, 
 
 ## Current limitations
 
-- The application is a public preview, not a production service. Render's free service may sleep after inactivity; the first API request can be delayed while it wakes.
+- The original preview uses Cloudflare Pages for the web frontend and a Free Render API that may sleep after inactivity; the separate Render demo also runs on free-tier services and may have cold starts. Neither deployment is a production service.
 - Browser-level Playwright coverage exercises owner registration, shop onboarding, product creation, stock receipt, and sale checkout in Chromium, Firefox, and WebKit. Automated axe scans, keyboard-focus assertions, and responsive viewport checks run in CI. Maintainer-reported keyboard-only, mobile/tablet, and manual screen-reader testing is complete (2026-12-24); the manual checklist still lacks screen-reader/browser/OS versions and per-workflow results. Sentry application-event capture and alert routing were verified in isolated staging on 2026-12-25; production monitoring configuration and production-event validation remain part of release hardening.
 - The API does not yet expose member invitations/management, password reset, or email verification. Product category management and safe zero-stock product archiving are implemented. See [the API scope and omissions](docs/API.md).
 - No open-source license has been selected; all rights are reserved.
