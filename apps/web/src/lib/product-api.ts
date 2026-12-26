@@ -112,6 +112,7 @@ export const productApi = {
     if (options.search) params.set("search", options.search);
     if (options.stockStatus && options.stockStatus !== "all")
       params.set("stockStatus", options.stockStatus);
+    if (options.categoryId) params.set("categoryId", options.categoryId);
     if (options.sortBy) params.set("sortBy", options.sortBy);
     if (options.sortDirection)
       params.set("sortDirection", options.sortDirection);
