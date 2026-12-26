@@ -239,12 +239,36 @@ export type DashboardSaleDto = {
   createdByLastName: string;
 };
 
+export type DashboardLowStockProductDto = {
+  id: string;
+  name: string;
+  sku: string | null;
+  onHandQuantity: number;
+  reorderLevel: number;
+  unit: string;
+};
+
+export type DashboardActivityDto = {
+  id: string;
+  type: "opening_balance" | "receipt" | "sale" | "adjustment" | "sale_reversal";
+  quantityDelta: number;
+  quantityAfter: number;
+  reason: string | null;
+  createdAt: string;
+  productName: string;
+  productUnit: string;
+  actorFirstName: string;
+  actorLastName: string;
+};
+
 export type DashboardDataDto = {
   summary: {
     productCount: number;
     lowStockCount: number;
     todaySalesMinor: number;
     todaySaleCount: number;
+    stockValueMinor: number;
+    productsWithoutCost: number;
   };
   salesTrend: Array<{
     date: string;
@@ -252,6 +276,9 @@ export type DashboardDataDto = {
     saleCount: number;
   }>;
   recentSales: DashboardSaleDto[];
-  currencyCode: string | null;
+  lowStockProducts: DashboardLowStockProductDto[];
+  recentActivity: DashboardActivityDto[];
+  currencyCode: string;
+  timezone: string;
   range: { start: string; end: string };
 };
