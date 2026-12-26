@@ -192,12 +192,12 @@ export default function SalesPage() {
       </header>
 
       {error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-        >
-          {error}
-        </p>
+        <div role="alert" className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 sm:flex-row sm:items-center sm:justify-between">
+          <p>{error}</p>
+          <button className="w-fit font-semibold underline underline-offset-2" onClick={() => void refresh()} type="button">
+            Retry loading sales
+          </button>
+        </div>
       )}
       {success && (
         <p
@@ -229,11 +229,20 @@ export default function SalesPage() {
             value={search}
           />
           {loading ? (
-            <p className="py-8 text-sm text-slate-500">Loading products…</p>
+            <div aria-live="polite" aria-busy="true" className="my-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-8 text-center" role="status">
+              <p className="text-sm font-semibold text-slate-700">Loading products</p>
+              <p className="mt-1 text-xs text-slate-500">Getting products available for checkout…</p>
+            </div>
+          ) : products.length === 0 ? (
+            <div className="my-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
+              <p className="text-sm font-semibold text-slate-800">No products available yet</p>
+              <p className="mt-1 text-sm text-slate-500">Add products with available stock before starting a sale.</p>
+            </div>
           ) : filteredProducts.length === 0 ? (
-            <p className="py-8 text-sm text-slate-500">
-              No matching products found.
-            </p>
+            <div className="my-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
+              <p className="text-sm font-semibold text-slate-800">No matching products</p>
+              <p className="mt-1 text-sm text-slate-500">Try a different product name or SKU.</p>
+            </div>
           ) : (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {filteredProducts.map((product) => (
@@ -367,10 +376,16 @@ export default function SalesPage() {
             The latest 100 sales for this shop, including cancelled sales.
           </p>
         </div>
-        {sales.length === 0 ? (
-          <p className="p-6 text-sm text-slate-500">
-            {loading ? "Loading sales…" : "No sales recorded yet."}
-          </p>
+        {loading ? (
+          <div aria-live="polite" aria-busy="true" className="px-5 py-10 text-center" role="status">
+            <p className="text-sm font-semibold text-slate-700">Loading sales history</p>
+            <p className="mt-1 text-xs text-slate-500">Retrieving the latest transactions…</p>
+          </div>
+        ) : sales.length === 0 ? (
+          <div className="px-5 py-10 text-center">
+            <p className="text-sm font-semibold text-slate-800">No sales recorded yet</p>
+            <p className="mt-1 text-sm text-slate-500">Completed checkouts will appear in this history.</p>
+          </div>
         ) : (
           <div
             aria-label="Recent sales history"
