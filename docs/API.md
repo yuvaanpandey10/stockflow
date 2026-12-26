@@ -103,14 +103,14 @@ Create body:
 
 ### Categories
 
-All category endpoints require a session and `X-Organization-Id`. Reads are available to any active shop member. Create, update, and delete operations require the owner, admin, or manager role.
+All category endpoints require a session and `X-Organization-Id`. Both roles can read; only owners can create, update, or delete. The only membership roles are `owner` and `staff`.
 
 | Method | Path                             | Role                  | Description                                           |
 | ------ | -------------------------------- | --------------------- | ----------------------------------------------------- |
 | GET    | `/api/v1/categories`             | Any active member     | Lists categories belonging to the selected shop       |
-| POST   | `/api/v1/categories`             | Owner, admin, manager | Creates a category                                    |
-| PATCH  | `/api/v1/categories/:categoryId` | Owner, admin, manager | Updates a category name or description                |
-| DELETE | `/api/v1/categories/:categoryId` | Owner, admin, manager | Deletes a category only when no products reference it |
+| POST   | `/api/v1/categories`             | Owner | Creates a category                                    |
+| PATCH  | `/api/v1/categories/:categoryId` | Owner | Updates a category name or description                |
+| DELETE | `/api/v1/categories/:categoryId` | Owner | Deletes a category only when no products reference it |
 
 Create category body:
 
@@ -130,12 +130,12 @@ All endpoints in this section require a session and `X-Organization-Id`.
 | Method                            | Path                                      | Role                  | Description                                                            |
 | --------------------------------- | ----------------------------------------- | --------------------- | ---------------------------------------------------------------------- |
 | GET                               | `/api/v1/products`                        | Any active member     | Lists active products with server-side search, sorting, and pagination |
-| POST                              | `/api/v1/products`                        | Owner, admin, manager | Creates a product, optionally with opening stock                       |
-| PATCH                             | `/api/v1/products/:productId`             | Owner, admin, manager | Updates supplied product fields                                        |
-| POST                              | `/api/v1/products/:productId/archive`     | Owner, admin, manager | Archives a product only when its stock is zero                         |
+| POST                              | `/api/v1/products`                        | Owner | Creates a product, optionally with opening stock                       |
+| PATCH                             | `/api/v1/products/:productId`             | Owner | Updates supplied product fields                                        |
+| POST                              | `/api/v1/products/:productId/archive`     | Owner | Archives a product only when its stock is zero                         |
 | GET                               | `/api/v1/products/:productId/movements`   | Any active member     | Lists a product's stock movement history                               |
-| POST                              | `/api/v1/products/:productId/receipts`    | Owner, admin, manager | Receives stock with a positive quantity and reason                     |
-| POST                              | `/api/v1/products/:productId/adjustments` | Owner, admin, manager | Records a signed stock adjustment with a reason                        |
+| POST                              | `/api/v1/products/:productId/receipts`    | Owner | Receives stock with a positive quantity and reason                     |
+| POST                              | `/api/v1/products/:productId/adjustments` | Owner | Records a signed stock adjustment with a reason                        |
 | Product listing query parameters: |
 
 | Parameter       | Default | Allowed values / limits                      | Description                                   |
@@ -193,7 +193,7 @@ The adjustment delta must be a non-zero integer. A negative adjustment that woul
 
 ### Sales
 
-All endpoints require a session and `X-Organization-Id`. Staff and higher roles can record sales.
+All endpoints require a session and `X-Organization-Id`. Both owner and staff can record sales.
 
 | Method | Path                           | Role              | Description                                                                        |
 | ------ | ------------------------------ | ----------------- | ---------------------------------------------------------------------------------- |
