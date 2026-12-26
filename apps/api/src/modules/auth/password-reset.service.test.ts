@@ -75,12 +75,12 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "true")(
           const [updatedSession] = await db
             .select({ revokedAt: sessions.revokedAt })
             .from(sessions)
-            .where(eq(sessions.id, session!.id))
+            .where(eq(sessions.id, session.id))
             .limit(1);
           expect(updatedSession?.revokedAt).toBeInstanceOf(Date);
 
           await expect(
-            resetUserPassword(resetToken!, "Another-new-password-789!"),
+            resetUserPassword(resetToken, "Another-new-password-789!"),
           ).rejects.toThrow("invalid or expired");
         } finally {
           await db.delete(users).where(eq(users.id, user.id));
