@@ -311,79 +311,78 @@ function AppRoutes() {
         Skip to main content
       </a>
       <Routes>
-      <Route element={<LandingPage />} path="/welcome" />
-      <Route
-        element={
-          <GuestRoute>
-            <AuthPage mode="login" />
-          </GuestRoute>
-        }
-        path="/login"
-      />
-      <Route
-        element={
-          <GuestRoute>
-            <AuthPage mode="register" />
-          </GuestRoute>
-        }
-        path="/register"
-      />
-      <Route
-        element={
-          <ProtectedRoute>
-            <OrganizationGate mode="dashboard">
-              <DashboardLayout />
-            </OrganizationGate>
-          </ProtectedRoute>
-        }
-        path="/"
-      />
-      <Route
-        element={
-          <ProtectedRoute>
-            <OrganizationGate mode="dashboard">
-              <DashboardLayout />
-            </OrganizationGate>
-          </ProtectedRoute>
-        }
-        path="/products"
-      />
-      <Route
-        element={
-          <ProtectedRoute>
-            <OrganizationGate mode="dashboard">
-              <DashboardLayout />
-            </OrganizationGate>
-          </ProtectedRoute>
-        }
-        path="/inventory"
-      />
-      <Route
-        element={
-          <ProtectedRoute>
-            <OrganizationGate mode="dashboard">
-              <DashboardLayout />
-            </OrganizationGate>
-          </ProtectedRoute>
-        }
-        path="/sales"
-      />
-      <Route
-        element={
-          <ProtectedRoute>
-            <OrganizationGate mode="onboarding">
-              <ShopOnboardingPage />
-            </OrganizationGate>
-          </ProtectedRoute>
-        }
-        path="/onboarding"
-      />
-      <Route path="*" element={<NotFoundPage />} />
+        <Route element={<LandingPage />} path="/welcome" />
+        <Route
+          element={
+            <GuestRoute>
+              <AuthPage mode="login" />
+            </GuestRoute>
+          }
+          path="/login"
+        />
+        <Route
+          element={
+            <GuestRoute>
+              <AuthPage mode="register" />
+            </GuestRoute>
+          }
+          path="/register"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/products"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/inventory"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/sales"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="onboarding">
+                <ShopOnboardingPage />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/onboarding"
+        />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
   );
 }
-
 function App() {
   return (
     <BrowserRouter>
