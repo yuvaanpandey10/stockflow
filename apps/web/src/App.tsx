@@ -395,7 +395,9 @@ function ThemeControl() {
 function AppRoutes() {
   return (
     <>
-      <ThemeControl />
+      <aside aria-label="Display preferences">
+        <ThemeControl />
+      </aside>
       <a className="sf-skip-link" href="#main-content">
         Skip to main content
       </a>
