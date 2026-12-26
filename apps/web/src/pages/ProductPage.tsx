@@ -27,8 +27,7 @@ function formatMoney(minor: number, currencyCode: string) {
 
 function ProductPage() {
   const { activeOrganization } = useActiveOrganization();
-  const canManageCatalog =
-    activeOrganization?.role === "owner";
+  const canManageCatalog = activeOrganization?.role === "owner";
   const formRef = useRef<HTMLElement | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [page, setPage] = useState(1);
