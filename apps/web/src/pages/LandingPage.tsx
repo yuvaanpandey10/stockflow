@@ -127,15 +127,12 @@ function LandingPage() {
           <div aria-hidden="true" className="absolute inset-0 -z-10">
             <div
               className="absolute -top-48 right-[-8rem] size-[34rem] rounded-full bg-indigo-500/20 blur-3xl"
-              /
             />
             <div
               className="absolute -bottom-64 left-[-8rem] size-[34rem] rounded-full bg-blue-500/15 blur-3xl"
-              /
             />
             <div
               className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.08)_1px,transparent_0)] bg-[size:28px_28px] opacity-40"
-              /
             />
           </div>
 
