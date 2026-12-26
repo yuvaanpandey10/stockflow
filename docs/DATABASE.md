@@ -156,14 +156,14 @@ The API normalizes email before persistence (trim and lowercase). Passwords are 
 
 ### `memberships`
 
-| Column                  | Type        | Rules                        |
-| ----------------------- | ----------- | ---------------------------- |
-| id                      | uuid        | Primary key                  |
-| organization_id         | uuid        | FK organizations, not null   |
-| user_id                 | uuid        | FK users, not null           |
-| role                    | enum        | owner, admin, manager, staff |
-| status                  | enum        | active, invited, suspended   |
-| created_at / updated_at | timestamptz | Not null                     |
+| Column                  | Type        | Rules                      |
+| ----------------------- | ----------- | -------------------------- |
+| id                      | uuid        | Primary key                |
+| organization_id         | uuid        | FK organizations, not null |
+| user_id                 | uuid        | FK users, not null         |
+| role                    | enum        | owner, staff               |
+| status                  | enum        | active, invited, suspended |
+| created_at / updated_at | timestamptz | Not null                   |
 
 Unique `(organization_id, user_id)`; index `(user_id)`. An invited membership cannot have the owner role. Organization creation and initial owner membership must be one transaction. The service layer must maintain at least one active owner; this cross-row invariant is not expressible as a simple CHECK constraint.
 

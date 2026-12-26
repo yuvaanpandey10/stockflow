@@ -14,10 +14,7 @@ import {
 
 function InventoryPage() {
   const { activeOrganization } = useActiveOrganization();
-  const canAdjustStock =
-    activeOrganization?.role === "owner" ||
-    activeOrganization?.role === "admin" ||
-    activeOrganization?.role === "manager";
+  const canAdjustStock = activeOrganization?.role === "owner";
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState<"all" | "low">("all");
@@ -359,8 +356,8 @@ function InventoryPage() {
                 Read-only inventory access
               </h2>
               <p className="mt-2 text-sm text-slate-500">
-                You can review stock balances and movement history. Ask an
-                owner, admin, or manager to receive stock or record adjustments.
+                You can review stock balances and movement history. Ask an owner
+                to receive stock or record adjustments.
               </p>
             </>
           )}

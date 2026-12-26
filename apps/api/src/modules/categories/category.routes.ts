@@ -27,35 +27,31 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-router.post(
-  "/",
-  requireOrganizationRole("owner", "admin", "manager"),
-  async (req, res, next) => {
-    const parsed = createCategorySchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid category details.",
-        errors: parsed.error.flatten().fieldErrors,
-      });
-      return;
-    }
+router.post("/", requireOrganizationRole("owner"), async (req, res, next) => {
+  const parsed = createCategorySchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid category details.",
+      errors: parsed.error.flatten().fieldErrors,
+    });
+    return;
+  }
 
-    try {
-      const category = await createCategory(
-        req.activeOrganization!.id,
-        parsed.data,
-      );
-      res.status(201).json({ success: true, category });
-    } catch (error) {
-      next(error);
-    }
-  },
-);
+  try {
+    const category = await createCategory(
+      req.activeOrganization!.id,
+      parsed.data,
+    );
+    res.status(201).json({ success: true, category });
+  } catch (error) {
+    next(error);
+  }
+});
 
 router.patch(
   "/:categoryId",
-  requireOrganizationRole("owner", "admin", "manager"),
+  requireOrganizationRole("owner"),
   async (req, res, next) => {
     const parsedId = categoryIdSchema.safeParse(req.params.categoryId);
     if (!parsedId.success) {
@@ -91,7 +87,7 @@ router.patch(
 
 router.delete(
   "/:categoryId",
-  requireOrganizationRole("owner", "admin", "manager"),
+  requireOrganizationRole("owner"),
   async (req, res, next) => {
     const parsedId = categoryIdSchema.safeParse(req.params.categoryId);
     if (!parsedId.success) {
