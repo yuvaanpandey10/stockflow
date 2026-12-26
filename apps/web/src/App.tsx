@@ -101,6 +101,9 @@ function DashboardLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-950">
+      <a className="sf-skip-link" href="#main-content">
+        Skip to main content
+      </a>
       {mobileMenuOpen && (
         <button
           aria-label="Close navigation menu"
@@ -280,7 +283,11 @@ function DashboardLayout() {
           </div>
         )}
 
-        <main className="sf-workspace mx-auto min-w-0 w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 sm:py-9">
+        <main
+          className="sf-workspace mx-auto min-w-0 w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 sm:py-9"
+          id="main-content"
+          tabIndex={-1}
+        >
           {location.pathname === "/products" ? (
             <ProductPage />
           ) : location.pathname === "/inventory" ? (
