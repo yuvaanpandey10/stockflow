@@ -9,7 +9,7 @@
 
 An **organization** is the tenant and security boundary in the database. A small business may be presented as a shop in the product UI, but persisted tenant ownership uses `organization_id` consistently. An organization may later contain multiple physical locations without changing the tenant identity.
 
-The implemented schema creates `organizations`, `users`, `memberships`, `categories`, `products`, `stock_movements`, `sessions`, `sales`, and `sale_items`. The diagram below reflects the current Drizzle schema; it is not a future-state model.
+The implemented schema creates `organizations`, `users`, `memberships`, `categories`, `products`, `stock_movements`, `sessions`, `password_reset_tokens`, `sales`, and `sale_items`. The diagram below reflects the current Drizzle schema; it is not a future-state model.
 
 ## 2. Current entity-relationship diagram
 
@@ -23,7 +23,7 @@ erDiagram
     ORGANIZATIONS ||--o{ STOCK_MOVEMENTS : records
     PRODUCTS ||--o{ STOCK_MOVEMENTS : changes
     MEMBERSHIPS ||--o{ STOCK_MOVEMENTS : acts
-    USERS ||--o{ SESSIONS : holds
+    USERS ||--o{ SESSIONS : holds\n    USERS ||--o{ PASSWORD_RESET_TOKENS : requests
     ORGANIZATIONS ||--o{ SALES : records
     MEMBERSHIPS ||--o{ SALES : creates
     SALES ||--|{ SALE_ITEMS : contains
