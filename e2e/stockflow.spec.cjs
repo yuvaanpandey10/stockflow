@@ -18,22 +18,23 @@ async function expectMobileWidths(page) {
 async function expectNoHorizontalOverflow(page, viewportWidth) {
   const dimensions = await page.evaluate(() => {
     const overflowingElements = Array.from(
-      document.body.querySelectorAll("*"),
+      document.querySelectorAll("body *"),
     )
+      .filter(
+        (element) =>
+          element.getBoundingClientRect().right > window.innerWidth + 1,
+      )
+      .slice(0, 8)
       .map((element) => {
         const rect = element.getBoundingClientRect();
         return {
           tag: element.tagName,
           id: element.id,
           className: element.getAttribute("class"),
-          text: element.textContent?.trim().slice(0, 50),
           right: Math.round(rect.right),
           width: Math.round(rect.width),
         };
-      })
-      .filter((element) => element.right > window.innerWidth + 1)
-      .sort((a, b) => b.right - a.right)
-      .slice(0, 8);
+      });
     return {
       documentWidth: document.documentElement.scrollWidth,
       viewportWidth: document.documentElement.clientWidth,
