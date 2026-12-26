@@ -1,4 +1,12 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  ilike,
+  or,
+  sql,
+} from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { products } from "../../db/schema/products.js";
 import { stockMovements } from "../../db/schema/stock-movements.js";
@@ -6,7 +14,9 @@ import { users } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app-error.js";
 import type {
   AdjustStockInput,
+  ListStockMovementsQuery,
   ReceiveStockInput,
+  StockOutInput,
 } from "./inventory.schemas.js";
 
 async function recordStockMovement(
@@ -15,7 +25,7 @@ async function recordStockMovement(
   actorUserId: string,
   quantityDelta: number,
   reason: string,
-  type: "adjustment" | "receipt",
+  type: "adjustment" | "receipt" | "stock_out",
 ) {
   return db.transaction(async (tx) => {
     const [product] = await tx
@@ -60,7 +70,9 @@ async function recordStockMovement(
       throw new AppError(
         type === "receipt"
           ? "This receipt would exceed the supported stock quantity."
-          : "This adjustment would make stock negative or exceed the supported quantity.",
+          : type === "stock_out"
+            ? "There is not enough stock to complete this stock-out."
+            : "This adjustment would make stock negative or exceed the supported quantity.",
         409,
       );
     }
@@ -121,6 +133,22 @@ export function receiveProductStock(
   );
 }
 
+export function issueProductStock(
+  organizationId: string,
+  productId: string,
+  actorUserId: string,
+  input: StockOutInput,
+) {
+  return recordStockMovement(
+    organizationId,
+    productId,
+    actorUserId,
+    -input.quantity,
+    input.reason,
+    "stock_out",
+  );
+}
+
 export async function listProductMovements(
   organizationId: string,
   productId: string,
@@ -160,4 +188,71 @@ export async function listProductMovements(
     )
     .orderBy(desc(stockMovements.createdAt), desc(stockMovements.id))
     .limit(100);
+}
+
+export async function listStockMovements(
+  organizationId: string,
+  query: ListStockMovementsQuery,
+) {
+  const filters = [eq(stockMovements.organizationId, organizationId)];
+  if (query.type) filters.push(eq(stockMovements.type, query.type));
+  if (query.search) {
+    const term = `%${query.search.replace(/[\\\\%_]/g, "\\\\$&")}%`;
+    filters.push(or(ilike(products.name, term), ilike(products.sku, term))!);
+  }
+  const where = and(...filters);
+  const offset = (query.page - 1) * query.pageSize;
+
+  const [rows, totalRows] = await Promise.all([
+    db
+      .select({
+        id: stockMovements.id,
+        productId: stockMovements.productId,
+        productName: products.name,
+        sku: products.sku,
+        unit: products.unit,
+        type: stockMovements.type,
+        quantityDelta: stockMovements.quantityDelta,
+        quantityAfter: stockMovements.quantityAfter,
+        reason: stockMovements.reason,
+        createdAt: stockMovements.createdAt,
+        actorFirstName: users.firstName,
+        actorLastName: users.lastName,
+      })
+      .from(stockMovements)
+      .innerJoin(
+        products,
+        and(
+          eq(products.id, stockMovements.productId),
+          eq(products.organizationId, stockMovements.organizationId),
+        ),
+      )
+      .innerJoin(users, eq(stockMovements.actorUserId, users.id))
+      .where(where)
+      .orderBy(desc(stockMovements.createdAt), desc(stockMovements.id))
+      .limit(query.pageSize)
+      .offset(offset),
+    db
+      .select({ total: count() })
+      .from(stockMovements)
+      .innerJoin(
+        products,
+        and(
+          eq(products.id, stockMovements.productId),
+          eq(products.organizationId, stockMovements.organizationId),
+        ),
+      )
+      .where(where),
+  ]);
+
+  const total = totalRows[0]?.total ?? 0;
+  return {
+    movements: rows,
+    pagination: {
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+      totalPages: Math.ceil(total / query.pageSize),
+    },
+  };
 }
