@@ -162,7 +162,7 @@ export async function getDashboardSummary(
             sum(${products.costPriceMinor} * ${products.onHandQuantity})
               filter (where ${products.costPriceMinor} is not null),
             0
-          )::numeric
+          )::bigint
         `,
         productsWithoutCost: sql<number>`
           count(*) filter (
