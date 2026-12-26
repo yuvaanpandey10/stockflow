@@ -39,13 +39,13 @@ below once the image files have been committed. Screenshots must show only
 fictional demo information and must not contain credentials, browser password
 managers, session cookies, tokens, personal data, or private account settings.
 
-| Suggested file      | Screen and evidence                                                      |
-| ------------------- | ------------------------------------------------------------------------ |
-| `products.png`       | Products catalogue with fictional names, SKUs, prices, and stock         |
-| `inventory.png`      | Inventory balances and, where useful, stock movement history             |
-| `sale-completed.png` | Completed sale with fictional line item, quantity, and total              |
-| `overview.png`       | Overview dashboard and sales summary                                    |
-| `reports.png`        | Sales/reporting view, if included in the portfolio story                 |
+| Suggested file       | Screen and evidence                                                        |
+| -------------------- | -------------------------------------------------------------------------- |
+| `products.png`       | Products catalogue with fictional names, SKUs, prices, and stock           |
+| `inventory.png`      | Inventory balances and, where useful, stock movement history               |
+| `sale-completed.png` | Completed sale with fictional line item, quantity, and total                |
+| `overview.png`       | Overview dashboard and sales summary                                        |
+| `reports.png`        | Sales/reporting view, if included in the portfolio story                    |
 
 ### Evidence status
 
