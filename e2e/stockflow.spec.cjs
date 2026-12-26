@@ -256,6 +256,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(
     page.getByRole("heading", { name: "Sales & checkout" }),
   ).toBeVisible();
+  await expect(page.locator("main h1")).toHaveText("Sales & checkout");
   await expectAccessiblePage(page, "sales and checkout");
   await expectMobileWidths(page);
   const productCard = page.locator("article").filter({ hasText: productName });
