@@ -6,3 +6,4 @@ export * from "./products.js";
 export * from "./stock-movements.js";
 export * from "./sales.js";
 export * from "./sessions.js";
+export * from "./password-reset-tokens.js";
