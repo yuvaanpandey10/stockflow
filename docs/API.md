@@ -225,11 +225,13 @@ Clients may cancel a completed sale with `POST /api/v1/sales/:saleId/cancel`. Ca
 
 All endpoints require a session and `X-Organization-Id`.
 
-| Method | Path                                                                | Description                                        |
-| ------ | ------------------------------------------------------------------- | -------------------------------------------------- |
-| GET    | `/api/v1/dashboard`                                                 | Shop-scoped summary, sales trend, and recent sales |
-| GET    | `/api/v1/reports?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD`           | Shop-scoped report for an inclusive date range     |
-| GET    | `/api/v1/reports/sales.csv?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD` | CSV export for the same date range                 |
+| Method | Path                                                                | Description                                                                                    |
+| ------ | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/dashboard`                                                 | Shop-local sales summary/trend, stock value, low-stock alerts, recent sales and stock activity |
+| GET    | `/api/v1/reports?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD`           | Shop-scoped report for an inclusive date range                                                 |
+| GET    | `/api/v1/reports/sales.csv?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD` | CSV export for the same date range                                                             |
+
+The dashboard uses the selected shop's configured IANA timezone to determine today's sales and its seven-day trend. Stock value is the sum of on-hand quantity multiplied by each active product's recorded cost price; products with no cost price are excluded and counted separately when they have stock. The response includes up to six low-stock products and eight recent inventory movements (opening balances, receipts, sales, adjustments, and sale reversals), each with product and actor details. This is an inventory activity feed, not a general audit log of every application action.
 
 Report dates must be real calendar dates, start must not be after end, and the range may span at most 367 inclusive days. Invalid ranges return `400`.
 

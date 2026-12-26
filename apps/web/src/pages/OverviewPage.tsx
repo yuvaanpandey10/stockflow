@@ -14,6 +14,21 @@ function money(minor: number, currency: string) {
   }
 }
 
+function activityLabel(type: DashboardData["recentActivity"][number]["type"]) {
+  switch (type) {
+    case "opening_balance":
+      return "Opening stock recorded";
+    case "receipt":
+      return "Stock received";
+    case "sale":
+      return "Items sold";
+    case "adjustment":
+      return "Stock adjusted";
+    case "sale_reversal":
+      return "Sale stock restored";
+  }
+}
+
 function OverviewPage() {
   const { activeOrganization } = useActiveOrganization();
   const [data, setData] = useState<DashboardData | null>(null);
@@ -39,26 +54,37 @@ function OverviewPage() {
     setData(null);
     void refresh();
   }, [refresh]);
-  const currency = activeOrganization?.currencyCode ?? "USD";
+
+  const currency =
+    data?.currencyCode ?? activeOrganization?.currencyCode ?? "USD";
   const salesTrend = data?.salesTrend ?? [];
   const summaryItems = [
-    {
-      label: "Active products",
-      value: data?.summary.productCount.toLocaleString() ?? "—",
-      note: "Products in this shop's catalogue",
-    },
-    {
-      label: "Items running low",
-      value: data?.summary.lowStockCount.toLocaleString() ?? "—",
-      note: "At or below their reorder level",
-      href: "/inventory",
-    },
     {
       label: "Sales today",
       value: data ? money(data.summary.todaySalesMinor, currency) : "—",
       note: data
         ? `${data.summary.todaySaleCount} completed sales`
         : "Today's completed sales",
+    },
+    {
+      label: "Stock value",
+      value: data ? money(data.summary.stockValueMinor, currency) : "—",
+      note: data
+        ? data.summary.productsWithoutCost > 0
+          ? `Recorded cost · ${data.summary.productsWithoutCost} stocked products missing cost`
+          : "Based on recorded product cost"
+        : "Current inventory at cost",
+    },
+    {
+      label: "Low-stock products",
+      value: data?.summary.lowStockCount.toLocaleString() ?? "—",
+      note: "At or below reorder level",
+      href: "/inventory",
+    },
+    {
+      label: "Active products",
+      value: data?.summary.productCount.toLocaleString() ?? "—",
+      note: "Products in this shop's catalogue",
     },
   ];
 
@@ -73,9 +99,14 @@ function OverviewPage() {
             Business overview
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-            Live performance and inventory signals for{" "}
+            Today's performance, inventory value and stock alerts for{" "}
             {activeOrganization?.name ?? "your shop"}.
           </p>
+          {data && (
+            <p className="mt-1 text-xs text-slate-500">
+              Business day: {data.timezone}
+            </p>
+          )}
         </div>
         <button
           type="button"
@@ -98,7 +129,7 @@ function OverviewPage() {
 
       <section
         aria-label="Business summary"
-        className="grid gap-4 md:grid-cols-3"
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {summaryItems.map((item) => (
           <article
@@ -133,7 +164,7 @@ function OverviewPage() {
                 Sales over the last 7 days
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Daily completed sales, using UTC calendar days.
+                Daily completed sales in the shop's timezone.
               </p>
             </div>
             <Link
@@ -172,7 +203,7 @@ function OverviewPage() {
                     <span className="text-slate-500">
                       {new Date(`${day.date}T00:00:00Z`).toLocaleDateString(
                         undefined,
-                        { weekday: "short", day: "numeric" },
+                        { weekday: "short", day: "numeric", timeZone: "UTC" },
                       )}
                     </span>
                     <div className="h-3 overflow-hidden rounded-full bg-slate-100">
@@ -195,7 +226,7 @@ function OverviewPage() {
                 <caption>Daily sales totals for the last seven days</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Date (UTC)</th>
+                    <th scope="col">Date</th>
                     <th scope="col">Completed sales</th>
                     <th scope="col">Sales total</th>
                   </tr>
@@ -253,9 +284,119 @@ function OverviewPage() {
         </article>
       </section>
 
+      <section className="grid gap-6 xl:grid-cols-2">
+        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-semibold text-slate-950">Low-stock alerts</h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Products at or below their reorder level.
+              </p>
+            </div>
+            <Link
+              className="text-xs font-semibold text-indigo-700 hover:underline"
+              to="/inventory"
+            >
+              Manage stock
+            </Link>
+          </div>
+          {!data?.lowStockProducts.length ? (
+            <p className="py-10 text-sm text-slate-500">
+              {loading
+                ? "Checking stock…"
+                : "No low-stock products. You're all caught up."}
+            </p>
+          ) : (
+            <ul className="mt-4 divide-y divide-slate-100">
+              {data.lowStockProducts.map((product) => (
+                <li
+                  key={product.id}
+                  className="flex items-center justify-between gap-3 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-800">
+                      {product.name}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {product.sku ?? "No SKU"} · Reorder at{" "}
+                      {product.reorderLevel} {product.unit}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold tabular-nums text-amber-800">
+                    {product.onHandQuantity} {product.unit} left
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {data &&
+            data.summary.lowStockCount > data.lowStockProducts.length && (
+              <p className="mt-3 text-xs text-slate-500">
+                Showing {data.lowStockProducts.length} of{" "}
+                {data.summary.lowStockCount} low-stock products.
+              </p>
+            )}
+        </article>
+
+        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-semibold text-slate-950">Recent activity</h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Sales and inventory movements in this shop.
+              </p>
+            </div>
+            <Link
+              className="text-xs font-semibold text-indigo-700 hover:underline"
+              to="/inventory"
+            >
+              Inventory history
+            </Link>
+          </div>
+          {!data?.recentActivity.length ? (
+            <p className="py-10 text-sm text-slate-500">
+              {loading
+                ? "Loading activity…"
+                : "No inventory activity recorded yet."}
+            </p>
+          ) : (
+            <ul className="mt-4 divide-y divide-slate-100">
+              {data.recentActivity.map((activity) => (
+                <li
+                  key={activity.id}
+                  className="flex items-start justify-between gap-3 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-slate-800">
+                      {activityLabel(activity.type)} · {activity.productName}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {activity.actorFirstName} {activity.actorLastName} ·{" "}
+                      {new Date(activity.createdAt).toLocaleString()}
+                    </p>
+                    {activity.reason && (
+                      <p className="mt-1 truncate text-xs text-slate-500">
+                        {activity.reason}
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    className={`shrink-0 text-sm font-semibold tabular-nums ${activity.quantityDelta < 0 ? "text-slate-700" : "text-emerald-700"}`}
+                  >
+                    {activity.quantityDelta > 0 ? "+" : ""}
+                    {activity.quantityDelta} {activity.productUnit}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      </section>
+
       <p className="text-center text-xs text-slate-600">
-        All figures are scoped to the selected shop. Sales totals reflect
-        completed checkouts only.
+        All figures and activity are scoped to the selected shop. Stock value
+        uses recorded cost prices; products without a cost price are excluded.
+        Sales totals include completed checkouts only.
       </p>
     </div>
   );

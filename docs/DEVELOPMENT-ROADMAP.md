@@ -84,8 +84,9 @@ The roadmap is ordered by dependency and risk, not by visual appeal. A phase is 
 ## Phase 6 — Dashboard and reports
 
 - [x] Implement shop-scoped dashboard queries.
-- [x] Add sales summaries and low-stock summaries.
+- [x] Add shop-local today's sales, cost-based stock valuation, low-stock product alerts, and recent inventory activity alongside sales summaries.
 - [x] Build charts with accessible alternatives, including a screen-reader data table for the seven-day trend.
+- [x] Display dashboard sales days in the shop's configured timezone and expose the cost-price coverage caveat for stock valuation.
 - [x] Add date range filters and CSV export.
 - [x] Capture and review a repeatable synthetic query-plan baseline; existing sales/reversal indexes are used effectively and no additional index change was justified by the measured demo-scale workload (see the [query-plan review and baseline](QUERY-PERFORMANCE-REVIEW.md)). Production-scale validation remains outside this synthetic benchmark.
 
