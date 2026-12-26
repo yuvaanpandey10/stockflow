@@ -4,7 +4,7 @@
 
 StockFlow is a TypeScript full-stack portfolio project built as a modular monolith. It helps shop owners manage products, track stock movements, record sales, and review shop-level performance.
 
-> **Project status:** StockFlow is available as a fictional-data portfolio/demo preview. It is **not approved for production use**. Production hosting capacity and budget remain undecided, the current free-tier services are demo-only, and the backup/restore launch gate remains open. See the [production hosting plan](docs/PRODUCTION-HOSTING-PLAN.md) for the current decisions and blockers.
+> **Project status:** StockFlow is deployed as a public preview at [stockflow-web-a02.pages.dev](https://stockflow-web-a02.pages.dev/), with its API hosted on Render and PostgreSQL on Neon. Core workflows are implemented and covered by automated tests. It is **not yet production-ready**: staging application-event capture and alert delivery have been verified, but production monitoring configuration and production-event validation remain outstanding; Neon currently retains six hours of change history for instant restore on its Free plan, but no independent backup strategy or successful restore drill has been verified; and several planned product capabilities remain outstanding.
 
 ## Features
 
@@ -21,14 +21,15 @@ All tenant-owned reads and writes are scoped to the authenticated user's active 
 
 ## Reviewer walkthrough
 
-The public preview provides a fictional demo account. Reviewers can sign in using the credentials shared through the approved portfolio channel, then explore the seeded fictional business:
+The public preview does not currently provide shared demo credentials or a pre-seeded reviewer account. A reviewer can create a personal test account and shop using fictional data:
 
-1. Open the StockFlow demo preview.
-2. Sign in using the dedicated reviewer account; do not use owner credentials.
-3. Review the product catalogue and inventory.
-4. Record a stock receipt or adjustment with a reason.
-5. Create a sale and verify that available stock decreases.
-6. Review the dashboard, sales history, and reports.
+1. Open the [StockFlow preview](https://stockflow-web-a02.pages.dev/) and register an account.
+2. Create a shop workspace. Use fictional shop details and select the currency and timezone.
+3. Create a category, then add a product with a SKU, selling price, and opening stock.
+4. Open the inventory workflow and record a stock receipt or adjustment with a reason.
+5. Create a sale containing the product and verify that the available stock decreases.
+6. Review the dashboard, sales history, and reports to see the recorded activity.
+7. If desired, sign in as the shop owner and cancel a test sale to observe the compensating stock movement and preserved sale history.
 
 Use only fictional test data. Do not enter real customer information or reuse personal passwords. The preview may be subject to free-tier service sleep and availability limits; the first API request can be delayed while the service wakes.
 
@@ -138,7 +139,7 @@ GitHub Actions runs the formatting check, API test suite, API TypeScript build, 
 
 ## Current limitations
 
-- The application is a portfolio/demo preview, not a production service. Free-tier services may sleep after inactivity; first requests can be delayed and availability is not guaranteed.
+- The application is a public preview, not a production service. Render's free service may sleep after inactivity; the first API request can be delayed while it wakes.
 - Browser-level Playwright coverage exercises owner registration, shop onboarding, product creation, stock receipt, and sale checkout in Chromium, Firefox, and WebKit. Automated axe scans, keyboard-focus assertions, and responsive viewport checks run in CI. Maintainer-reported keyboard-only, mobile/tablet, and manual screen-reader testing is complete (2026-12-24); the manual checklist still lacks screen-reader/browser/OS versions and per-workflow results. Sentry application-event capture and alert routing were verified in isolated staging on 2026-12-25; production monitoring configuration and production-event validation remain part of release hardening.
 - The API does not yet expose member invitations/management, password reset, or email verification. Product category management and safe zero-stock product archiving are implemented. See [the API scope and omissions](docs/API.md).
 - No open-source license has been selected; all rights are reserved.
