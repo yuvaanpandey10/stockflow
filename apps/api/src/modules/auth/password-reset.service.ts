@@ -85,8 +85,21 @@ export async function requestPasswordReset(email: string): Promise<void> {
   if (issued) {
     // Do not wait for the mail provider: response timing should not reveal
     // whether an account exists, and provider latency should not block users.
-    void sendPasswordResetEmail(issued.email, token).catch(() => {
+    void sendPasswordResetEmail(issued.email, token).catch(async () => {
       console.error("Password reset email delivery failed.");
+      try {
+        await db
+          .update(passwordResetTokens)
+          .set({ usedAt: new Date() })
+          .where(
+            and(
+              eq(passwordResetTokens.tokenHash, hashResetToken(token)),
+              isNull(passwordResetTokens.usedAt),
+            ),
+          );
+      } catch {
+        console.error("Unable to invalidate an undelivered password reset token.");
+      }
     });
   }
 
