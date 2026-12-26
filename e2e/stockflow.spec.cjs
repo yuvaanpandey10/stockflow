@@ -177,6 +177,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     .getByRole("link", { name: "Inventory" })
     .click();
   await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
+  await expect(page.locator("main h1")).toHaveText("Inventory");
   await expectAccessiblePage(page, "inventory");
   await expectMobileWidths(page);
   await page.getByRole("button", { name: new RegExp(productName) }).click();
