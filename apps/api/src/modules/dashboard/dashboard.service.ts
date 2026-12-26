@@ -35,19 +35,19 @@ export async function getDashboardSummary(
       todayStart: sql<Date>`date_trunc(
         'day',
         ${now.toISOString()}::timestamptz at time zone ${organizations.timezone}
-      ) at time zone ${organizations.timezone}`,
+      ) at time zone ${organizations.timezone}`.mapWith((value) => new Date(String(value))),
       tomorrowStart: sql<Date>`(
         date_trunc(
           'day',
           ${now.toISOString()}::timestamptz at time zone ${organizations.timezone}
         ) + interval '1 day'
-      ) at time zone ${organizations.timezone}`,
+      ) at time zone ${organizations.timezone}`.mapWith((value) => new Date(String(value))),
       trendStart: sql<Date>`(
         date_trunc(
           'day',
           ${now.toISOString()}::timestamptz at time zone ${organizations.timezone}
         ) - interval '6 days'
-      ) at time zone ${organizations.timezone}`,
+      ) at time zone ${organizations.timezone}`.mapWith((value) => new Date(String(value))),
       todayDate: sql<string>`to_char(
         ${now.toISOString()}::timestamptz at time zone ${organizations.timezone},
         'YYYY-MM-DD'
