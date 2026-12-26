@@ -8,7 +8,7 @@ async function expectAccessiblePage(page, name) {
 
 async function expectMobileWidths(page) {
   const originalViewport = page.viewportSize();
-  for (const width of [320, 390, 768, 1280]) {
+  for (const width of [320, 360, 390, 430, 768, 820, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 844 });
     await expectNoHorizontalOverflow(page, width);
   }
@@ -91,12 +91,14 @@ test("login and not-found pages fit common viewport widths", async ({
   await expect(
     page.getByRole("heading", { name: "Sign in to StockFlow" }),
   ).toBeVisible();
+  await expectAccessiblePage(page, "login");
   await expectMobileWidths(page);
 
   await page.goto("/missing-page");
   await expect(
     page.getByRole("heading", { name: "This page is off the map." }),
   ).toBeVisible();
+  await expectAccessiblePage(page, "not-found page");
   await expectMobileWidths(page);
 });
 
