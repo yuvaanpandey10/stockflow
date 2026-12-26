@@ -70,8 +70,8 @@ These can be considered after the core stock and sales workflows are reliable.
 
 ## 5. Roles and permissions
 
-| Capability                            | Owner | Admin | Manager | Staff |
-| ------------------------------------- | :---: | :---: | :-----: | :---: |
+| Capability                            | Owner | Staff |
+| ------------------------------------- | :---: | :---: |
 | View shop dashboard                   |  Yes  |  Yes  |   Yes   |  Yes  |
 | View products and stock               |  Yes  |  Yes  |   Yes   |  Yes  |
 | Create/update products and categories |  Yes  |  Yes  |   Yes   |  No   |
