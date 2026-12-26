@@ -33,10 +33,18 @@ export const envSchema = z
     if (value.NODE_ENV !== "production") return;
 
     if (!value.DEMO_MODE && !value.RESEND_API_KEY) {
-      context.addIssue({ code: "custom", path: ["RESEND_API_KEY"], message: "RESEND_API_KEY is required in production." });
+      context.addIssue({
+        code: "custom",
+        path: ["RESEND_API_KEY"],
+        message: "RESEND_API_KEY is required in production.",
+      });
     }
     if (!value.DEMO_MODE && !value.AUTH_EMAIL_FROM) {
-      context.addIssue({ code: "custom", path: ["AUTH_EMAIL_FROM"], message: "AUTH_EMAIL_FROM is required in production." });
+      context.addIssue({
+        code: "custom",
+        path: ["AUTH_EMAIL_FROM"],
+        message: "AUTH_EMAIL_FROM is required in production.",
+      });
     }
 
     if (value.SESSION_SECRET === LOCAL_SESSION_SECRET) {
