@@ -158,9 +158,7 @@ test("login and not-found pages fit common viewport widths", async ({
   await expectAccessiblePage(page, "login");
   await expectMobileWidths(page);
 
-  await page
-    .getByRole("link", { name: "Forgot your password?" })
-    .click();
+  await page.getByRole("link", { name: "Forgot your password?" }).click();
   await expect(page).toHaveURL(/\/forgot-password$/);
   await expect(
     page.getByRole("heading", { name: "Forgot your password?" }),
