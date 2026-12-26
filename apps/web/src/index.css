@@ -827,7 +827,7 @@ textarea {
   position: fixed;
   right: max(1rem, env(safe-area-inset-right));
   bottom: max(1rem, env(safe-area-inset-bottom));
-  z-index: 60;
+  z-index: 30;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -861,7 +861,7 @@ textarea {
   background: var(--sf-canvas);
   color: var(--sf-text);
 }
-:root[data-theme="dark"] :is(.bg-white, .bg-slate-50, .bg-gray-50) {
+:root[data-theme="dark"] :is(.bg-white, .bg-white\\/95, .bg-slate-50, .bg-gray-50) {
   background-color: var(--sf-surface) !important;
 }
 :root[data-theme="dark"] :is(.bg-slate-100, .bg-gray-100, .hover\:bg-slate-100:hover, .hover\:bg-slate-50:hover) {
@@ -882,7 +882,7 @@ textarea {
 :root[data-theme="dark"] :is(.text-slate-950, .text-slate-900, .text-slate-800, .text-gray-900, .text-gray-800) {
   color: var(--sf-text) !important;
 }
-:root[data-theme="dark"] :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-gray-700, .text-gray-600, .text-gray-500) {
+:root[data-theme="dark"] :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-slate-300, .text-slate-200, .text-gray-700, .text-gray-600, .text-gray-500) {
   color: var(--sf-text-muted) !important;
 }
 :root[data-theme="dark"] :is(.text-slate-400, .text-gray-400) {
