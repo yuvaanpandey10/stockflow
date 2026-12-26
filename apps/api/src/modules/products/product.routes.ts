@@ -41,7 +41,7 @@ router.get("/", async (req, res, next) => {
 
 router.post(
   "/",
-  requireOrganizationRole("owner", "admin", "manager"),
+  requireOrganizationRole("owner"),
   async (req, res, next) => {
     const parsed = createProductSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -68,7 +68,7 @@ router.post(
 
 router.patch(
   "/:productId",
-  requireOrganizationRole("owner", "admin", "manager"),
+  requireOrganizationRole("owner"),
   async (req, res, next) => {
     const parsed = updateProductSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -104,7 +104,7 @@ router.patch(
 
 router.post(
   "/:productId/archive",
-  requireOrganizationRole("owner", "admin", "manager"),
+  requireOrganizationRole("owner"),
   async (req, res, next) => {
     const parsedProductId = productIdSchema.safeParse(req.params.productId);
     if (!parsedProductId.success) {
