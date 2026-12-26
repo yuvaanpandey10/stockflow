@@ -68,7 +68,9 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "true")(
           .where(eq(users.id, user.id))
           .limit(1);
         if (!updatedUser) throw new Error("Password was not updated.");
-        expect(await argon2.verify(updatedUser.passwordHash, newPassword)).toBe(true);
+        expect(await argon2.verify(updatedUser.passwordHash, newPassword)).toBe(
+          true,
+        );
 
         const [updatedSession] = await db
           .select({ revokedAt: sessions.revokedAt })
