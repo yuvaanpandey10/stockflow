@@ -26,6 +26,7 @@ function hashResetToken(token: string): string {
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
+  const startedAt = Date.now();
   const now = new Date();
   const token = randomBytes(32).toString("hex");
   const issued = await db.transaction(async (tx) => {
@@ -81,13 +82,18 @@ export async function requestPasswordReset(email: string): Promise<void> {
     return user;
   });
 
-  if (!issued) return;
+  if (issued) {
+    // Do not wait for the mail provider: response timing should not reveal
+    // whether an account exists, and provider latency should not block users.
+    void sendPasswordResetEmail(issued.email, token).catch(() => {
+      console.error("Password reset email delivery failed.");
+    });
+  }
 
-  try {
-    await sendPasswordResetEmail(issued.email, token);
-  } catch {
-    // Do not reveal account existence or provider details to the requester.
-    console.error("Password reset email delivery failed.");
+  // Keep unknown-account and known-account responses on a similar time floor.
+  const remainingDelay = 300 - (Date.now() - startedAt);
+  if (remainingDelay > 0) {
+    await new Promise((resolve) => setTimeout(resolve, remainingDelay));
   }
 }
 
