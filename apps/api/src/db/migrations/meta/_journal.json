@@ -36,6 +36,13 @@
       "when": 1797967200000,
       "tag": "0004_password_reset",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798300000000,
+      "tag": "0005_owner_staff_roles",
+      "breakpoints": true
     }
   ]
 }
