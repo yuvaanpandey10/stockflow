@@ -363,4 +363,21 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     .click();
   await page.getByRole("button", { name: new RegExp(productName) }).click();
   await expect(page.getByText(/Current balance: 14/)).toBeVisible();
+
+  await page.getByLabel("Movement type").selectOption("stock_out");
+  await page.getByLabel("Quantity issued").fill("2");
+  await page.getByLabel("Reason").fill("E2E stock out");
+  await page.getByRole("button", { name: "Record stock out" }).click();
+  await expect(page.getByText(/Current balance: 12/)).toBeVisible();
+  const allHistory = page.getByRole("heading", { name: "All stock movement history" }).locator("..");
+  const stockOutRow = allHistory.getByRole("row").filter({ hasText: productName }).filter({ hasText: "stock out" });
+  await expect(stockOutRow).toContainText("-2");
+  await expect(stockOutRow).toContainText("E2E stock out");
+
+  await page.getByLabel("Movement type").selectOption("adjustment");
+  await page.getByLabel(/Quantity change/).fill("-1");
+  await page.getByLabel("Reason").fill("E2E count correction");
+  await page.getByRole("button", { name: "Record adjustment" }).click();
+  await expect(page.getByText(/Current balance: 11/)).toBeVisible();
+  await expect(allHistory.getByRole("row").filter({ hasText: "E2E count correction" })).toBeVisible();
 });
