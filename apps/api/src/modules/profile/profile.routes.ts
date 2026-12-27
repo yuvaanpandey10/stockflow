@@ -1,15 +1,17 @@
+import { eq } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
-import { eq } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { users } from "../../db/schema/users.js";
 import { requireAuthentication } from "../auth/auth.middleware.js";
 
 const router: ReturnType<typeof Router> = Router();
-const updateProfileSchema = z.object({
-  firstName: z.string().trim().min(1).max(80),
-  lastName: z.string().trim().min(1).max(80),
-}).strict();
+const updateProfileSchema = z
+  .object({
+    firstName: z.string().trim().min(1).max(80),
+    lastName: z.string().trim().min(1).max(80),
+  })
+  .strict();
 
 router.use(requireAuthentication);
 
