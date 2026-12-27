@@ -62,8 +62,8 @@ function safeJson(value: unknown): string {
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
     .replace(/&/g, "\\u0026")
-    .replace(/\\u2028/g, "\\u2028")
-    .replace(/\\u2029/g, "\\u2029");
+    .replaceAll(String.fromCharCode(0x2028), "\\u2028")
+    .replaceAll(String.fromCharCode(0x2029), "\\u2029");
 }
 
 async function fetchJson(
@@ -78,7 +78,7 @@ async function fetchJson(
   try {
     const response = await fetch(new URL(path, apiOrigin), { headers });
     if (!response.ok) return null;
-    return (await response.json()) as Record<string, any>;
+    return (await response.json()) as Record<string, unknown>;
   } catch {
     return null;
   }
