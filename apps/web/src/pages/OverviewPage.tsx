@@ -205,7 +205,7 @@ function OverviewPage() {
                   >
                     <span className="text-slate-500">
                       {new Date(`${day.date}T00:00:00Z`).toLocaleDateString(
-                        undefined,
+                        "en-US",
                         { weekday: "short", day: "numeric", timeZone: "UTC" },
                       )}
                     </span>
