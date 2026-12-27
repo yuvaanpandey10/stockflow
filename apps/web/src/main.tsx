@@ -1,15 +1,35 @@
 import React from "react";
-import ReactDOM from "react-dom/client";
+import { hydrateRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
 
 const rootElement = document.getElementById("root");
+if (!rootElement) throw new Error("Root element was not found.");
 
-if (!rootElement) {
-  throw new Error("Root element was not found.");
-}
+// Route links deliberately make a document request. Cloudflare Pages renders
+// the destination on the server; React hydrates that response afterwards.
+document.addEventListener(
+  "click",
+  (event) => {
+    if (!(event instanceof MouseEvent) || event.defaultPrevented) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const anchor = target.closest("a[href]");
+    if (!(anchor instanceof HTMLAnchorElement)) return;
+    if (anchor.target && anchor.target !== "_self") return;
+    if (anchor.hasAttribute("download")) return;
+    const destination = new URL(anchor.href, window.location.href);
+    if (destination.origin !== window.location.origin) return;
+    if (destination.pathname === window.location.pathname && destination.search === window.location.search) return;
+    event.preventDefault();
+    window.location.assign(destination.href);
+  },
+  true,
+);
 
-ReactDOM.createRoot(rootElement).render(
+hydrateRoot(
+  rootElement,
   <React.StrictMode>
     <App />
   </React.StrictMode>,
