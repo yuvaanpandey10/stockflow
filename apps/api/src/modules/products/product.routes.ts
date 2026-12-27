@@ -76,8 +76,8 @@ router.patch(
       return;
     }
 
-    const productId = req.params.productId;
-    if (typeof productId !== "string") {
+    const parsedProductId = productIdSchema.safeParse(req.params.productId);
+    if (!parsedProductId.success) {
       res.status(400).json({
         success: false,
         message: "Invalid product identifier.",
@@ -88,7 +88,7 @@ router.patch(
     try {
       const product = await updateProduct(
         req.activeOrganization!.id,
-        productId,
+        parsedProductId.data,
         parsed.data,
       );
       res.status(200).json({ success: true, product });
