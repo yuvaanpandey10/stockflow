@@ -1,4 +1,4 @@
-﻿import { useState, type FormEvent } from "react";
+﻿import { useEffect, useState, type FormEvent } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { OrganizationApiError, organizationApi } from "../lib/organization-api";
 
@@ -25,7 +25,11 @@ function ShopOnboardingPage() {
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
   const [currencyCode, setCurrencyCode] = useState("USD");
-  const [timezone, setTimezone] = useState(getBrowserTimezone);
+  const [timezone, setTimezone] = useState("UTC");
+
+  useEffect(() => {
+    setTimezone(getBrowserTimezone());
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
