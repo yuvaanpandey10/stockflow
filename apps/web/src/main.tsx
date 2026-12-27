@@ -39,11 +39,13 @@ document.addEventListener(
       destination.pathname === window.location.pathname &&
       destination.search === window.location.search &&
       destination.hash
-    ) return;
+    )
+      return;
     if (
       destination.pathname === window.location.pathname &&
       destination.search === window.location.search
-    ) return;
+    )
+      return;
     event.preventDefault();
     window.location.assign(destination.href);
   },
