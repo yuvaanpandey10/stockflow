@@ -118,9 +118,7 @@ function ProductPage() {
     } catch (caught) {
       if (requestId === refreshSequence.current) {
         setError(
-          caught instanceof Error
-            ? caught.message
-            : "Unable to load products.",
+          caught instanceof Error ? caught.message : "Unable to load products.",
         );
       }
     } finally {
