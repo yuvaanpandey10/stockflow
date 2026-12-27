@@ -132,6 +132,14 @@ jobs:
           grep --ignore-case --quiet '^location: /login?returnTo=' \
             "$RUNNER_TEMP/stockflow-redirect-headers.txt"
 
+          not_found_status=$(curl --silent --output "$RUNNER_TEMP/stockflow-404.html" \
+            --write-out '%{http_code}' -D "$RUNNER_TEMP/stockflow-404-headers.txt" \
+            http://localhost:5173/this-route-does-not-exist)
+          test "$not_found_status" = "404"
+          grep --ignore-case --quiet '^x-stockflow-render: server' \
+            "$RUNNER_TEMP/stockflow-404-headers.txt"
+          grep --quiet 'Page not found' "$RUNNER_TEMP/stockflow-404.html"
+
       - name: Run browser end-to-end tests
         env:
           NODE_PATH: ${{ runner.temp }}/stockflow-playwright/node_modules
