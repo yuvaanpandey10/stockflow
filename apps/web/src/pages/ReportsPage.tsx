@@ -25,7 +25,8 @@ function ReportsPage() {
   const [report, setReport] = useState<ShopReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [exporting, setExporting] = useState(false);\n  const [exportingPdf, setExportingPdf] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const currency = activeOrganization?.currencyCode ?? "USD";
 
   const refresh = useCallback(async () => {
@@ -75,6 +76,36 @@ function ReportsPage() {
     }
   }
 
+
+  async function exportPdf() {
+    if (!activeOrganization || !report) return;
+    setExportingPdf(true);
+    setError(null);
+    try {
+      const blob = await reportsApi.exportPdf(activeOrganization.id, startDate, endDate);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `stockflow-report-${startDate}-to-${endDate}.pdf`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to export PDF.");
+    } finally {
+      setExportingPdf(false);
+    }
+  }
+
+  function setPreset(days: number) {
+    const end = new Date();
+    const start = new Date(end);
+    start.setUTCDate(start.getUTCDate() - (days - 1));
+    setStartDate(start.toISOString().slice(0, 10));
+    setEndDate(end.toISOString().slice(0, 10));
+  }
+
   return (
     <div className="min-w-0 space-y-6">
       <header>
@@ -88,7 +119,13 @@ function ReportsPage() {
         </p>
       </header>
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div className="mb-4 flex flex-wrap items-center gap-2">\n          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Quick range</span>\n          {[7, 30, 90].map((days) => (\n            <button key={days} type="button" onClick={() => setPreset(days)} className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">Last {days} days</button>\n          ))}\n        </div>\n        <div className="flex flex-wrap items-end gap-3">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Quick range</span>
+          {[7, 30, 90].map((days) => (
+            <button key={days} type="button" onClick={() => setPreset(days)} className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">Last {days} days</button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-end gap-3">
           <label className="text-xs font-medium text-slate-600">
             From
             <input
