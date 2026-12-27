@@ -19,7 +19,8 @@ vi.mock("../organizations/organization-context.middleware.js", () => ({
 }));
 vi.mock("./reports.service.js", () => ({
   getShopReport: vi.fn(),
-  salesReportCsv: vi.fn(() => '"Sale ID"\r\n'),\n  salesReportPdf: vi.fn(() => Buffer.from("%PDF-1.4 test")),
+  salesReportCsv: vi.fn(() => '"Sale ID"\r\n'),
+  salesReportPdf: vi.fn(() => Buffer.from("%PDF-1.4 test")),
 }));
 import app from "../../app.js";
 import { getShopReport, salesReportCsv, salesReportPdf } from "./reports.service.js";
