@@ -579,13 +579,12 @@ export type AppBootstrap = {
   pageData?: Record<string, unknown>;
 };
 
-function App({
-  url,
-  bootstrap,
-}: {
+export type AppProps = {
   url?: string | undefined;
   bootstrap?: AppBootstrap | undefined;
-} = {}) {
+};
+
+function App({ url, bootstrap }: AppProps) {
   const content = (
     <SSRDataProvider value={bootstrap?.pageData ?? {}}>
       <AuthProvider
