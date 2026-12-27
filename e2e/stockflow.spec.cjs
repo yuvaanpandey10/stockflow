@@ -283,7 +283,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page,
     page.getByRole("button", { name: "Create shop" }),
     "/dashboard",
-    "Dashboard",
+    shopName,
   );
   expect(
     dashboardResponse.headers()["set-cookie"],
@@ -371,7 +371,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Inventory" }),
     "/inventory",
-    "Inventory",
+    productName,
   );
   await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
   await expect(page.locator("main h1")).toHaveText("Inventory");
@@ -402,7 +402,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Sales" }),
     "/sales",
-    "Sales",
+    productName,
   );
   await expect(
     page.getByRole("heading", { name: "Sales & checkout" }),
@@ -484,7 +484,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Settings" }),
     "/settings",
-    "Settings",
+    shopName,
   );
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await expectAccessiblePage(page, "settings profile");
