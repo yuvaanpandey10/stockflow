@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "../auth/AuthProvider";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { SuccessState, StateMessage } from "../components/PageStates";
@@ -7,11 +7,15 @@ import {
   type Organization,
   type TeamMember,
 } from "../lib/organization-api";
+import { useSSRData } from "../ssr/SSRDataContext";
 
 type Tab = "profile" | "shop" | "team";
 
 function SettingsPage() {
   const { user, updateProfile } = useAuth();
+  const initialShop = useSSRData<Organization>("settingsShop");
+  const initialMembers = useSSRData<TeamMember[]>("settingsMembers");
+  const skipInitialLoad = useRef(Boolean(initialShop && initialMembers));
   const {
     activeOrganization,
     organizations,
@@ -26,8 +30,12 @@ function SettingsPage() {
   });
   const [shop, setShop] = useState<
     Pick<Organization, "name" | "currencyCode" | "timezone">
-  >({ name: "", currencyCode: "USD", timezone: "UTC" });
-  const [members, setMembers] = useState<TeamMember[]>([]);
+  >({
+    name: initialShop?.name ?? "",
+    currencyCode: initialShop?.currencyCode ?? "USD",
+    timezone: initialShop?.timezone ?? "UTC",
+  });
+  const [members, setMembers] = useState<TeamMember[]>(initialMembers ?? []);
   const [memberEmail, setMemberEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -43,6 +51,10 @@ function SettingsPage() {
   }, [user?.firstName, user?.lastName]);
 
   useEffect(() => {
+    if (skipInitialLoad.current) {
+      skipInitialLoad.current = false;
+      return;
+    }
     if (!activeOrganization) return;
     let cancelled = false;
     setLoading(true);
