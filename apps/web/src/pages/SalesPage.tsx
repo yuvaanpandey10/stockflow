@@ -263,7 +263,7 @@ export default function SalesPage() {
                   Issued by {selectedInvoice.createdByFirstName} {selectedInvoice.createdByLastName}
                 </p>
                 <p className={selectedInvoice.status === "cancelled" ? "mt-2 inline-block rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700" : "mt-2 inline-block rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"}>
-                  {selectedInvoice.status === "cancelled" ? "CANCELLED" : "PAID"}
+                  {selectedInvoice.status === "cancelled" ? "CANCELLED" : "COMPLETED"}
                 </p>
               </div>
             </div>
