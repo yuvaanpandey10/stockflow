@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Navigate } from "react-router";
+import ServerRedirect from "./ServerRedirect";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { PageLoading, StateMessage } from "./PageStates";
 
@@ -51,11 +51,11 @@ function OrganizationGate({ children, mode }: OrganizationGateProps) {
   const hasOrganization = organizations.length > 0;
 
   if (mode === "dashboard" && !hasOrganization) {
-    return <Navigate replace to="/onboarding" />;
+    return <ServerRedirect to="/onboarding" />;
   }
 
   if (mode === "onboarding" && hasOrganization) {
-    return <Navigate replace to="/dashboard" />;
+    return <ServerRedirect to="/dashboard" />;
   }
 
   return children;
