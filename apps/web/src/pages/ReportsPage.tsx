@@ -6,7 +6,7 @@ import { useSSRData } from "../ssr/SSRDataContext";
 
 function money(minor: number, currency: string) {
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency,
     }).format(minor / 100);
@@ -215,7 +215,7 @@ function ReportsPage() {
             ],
             [
               "Completed sales",
-              report?.summary.saleCount.toLocaleString() ?? "—",
+              report?.summary.saleCount.toLocaleString("en-US") ?? "—",
             ],
             [
               "Average sale",
