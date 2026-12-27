@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
+  StaticRouter,
   Link,
   Navigate,
   NavLink,
@@ -565,17 +566,21 @@ function AppRoutes() {
     </>
   );
 }
-function App() {
-  return (
-    <BrowserRouter>
-      <AuthProvider>
-        <ActiveOrganizationProvider>
-          <AppErrorBoundary>
-            <AppRoutes />
-          </AppErrorBoundary>
-        </ActiveOrganizationProvider>
-      </AuthProvider>
-    </BrowserRouter>
+function App({ url }: { url?: string } = {}) {
+  const content = (
+    <AuthProvider>
+      <ActiveOrganizationProvider>
+        <AppErrorBoundary>
+          <AppRoutes />
+        </AppErrorBoundary>
+      </ActiveOrganizationProvider>
+    </AuthProvider>
+  );
+
+  return url === undefined ? (
+    <BrowserRouter>{content}</BrowserRouter>
+  ) : (
+    <StaticRouter location={url}>{content}</StaticRouter>
   );
 }
 
