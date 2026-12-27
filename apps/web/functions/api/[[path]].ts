@@ -28,7 +28,11 @@ export const onRequest = async (context: {
     (context.env.ALLOW_INSECURE_LOCAL_API === "true" &&
       apiOrigin.protocol === "http:" &&
       ["localhost", "127.0.0.1"].includes(apiOrigin.hostname));
-  if (!isValidApiOrigin || apiOrigin.username !== "" || apiOrigin.password !== "") {
+  if (
+    !isValidApiOrigin ||
+    apiOrigin.username !== "" ||
+    apiOrigin.password !== ""
+  ) {
     return new Response("StockFlow API configuration is invalid.", {
       status: 500,
     });
