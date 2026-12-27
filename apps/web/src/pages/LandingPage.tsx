@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-const demoMode = import.meta.env.VITE_DEMO_MODE === "true";
+const demoMode = import.meta.env?.VITE_DEMO_MODE === "true";
 
 const features = [
   {
