@@ -26,9 +26,7 @@ function ReportsPage() {
   const [startDate, setStartDate] = useState(
     initialReport?.range.startDate ?? monthAgo,
   );
-  const [endDate, setEndDate] = useState(
-    initialReport?.range.endDate ?? today,
-  );
+  const [endDate, setEndDate] = useState(initialReport?.range.endDate ?? today);
   const [report, setReport] = useState<ShopReport | null>(initialReport);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
