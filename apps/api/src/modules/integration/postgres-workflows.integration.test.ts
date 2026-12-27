@@ -1,3 +1,4 @@
+import argon2 from "argon2";
 import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { and, eq } from "drizzle-orm";
@@ -49,7 +50,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       .insert(users)
       .values({
         emailNormalized: `integration-${randomUUID()}@example.test`,
-        passwordHash: "integration-test-only",
+        passwordHash: await argon2.hash("Integration-Password-42!"),
         firstName: "Integration",
         lastName: "Tester",
       })
@@ -133,6 +134,120 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       status: "ready",
       requestId: response.headers["x-request-id"],
     });
+  });
+
+  it("logs in, receives stock, and completes checkout through authenticated API routes", async () => {
+    const [user] = await db
+      .select({ email: users.emailNormalized })
+      .from(users)
+      .where(eq(users.id, userId));
+    if (!user) throw new Error("Integration login fixture is missing.");
+
+    const login = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", env.CLIENT_URL)
+      .send({ email: user.email.toUpperCase(), password: "Integration-Password-42!" });
+
+    expect(login.status).toBe(200);
+    expect(login.body).toMatchObject({
+      success: true,
+      user: {
+        email: user.email,
+        firstName: "Integration",
+        lastName: "Tester",
+      },
+    });
+
+    const sessionCookie = (login.headers["set-cookie"] as string[] | undefined)
+      ?.find((value) => value.startsWith(`${env.SESSION_COOKIE_NAME}=`))
+      ?.split(";")[0];
+    if (!sessionCookie) throw new Error("Login did not issue a session cookie.");
+
+    const session = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Cookie", sessionCookie);
+    expect(session.status).toBe(200);
+    expect(session.body.user.email).toBe(user.email);
+
+    const invalidLogin = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", env.CLIENT_URL)
+      .send({ email: user.email, password: "Incorrect-Password-42!" });
+    expect(invalidLogin.status).toBe(401);
+    expect(invalidLogin.body.message).toBe("Invalid email or password.");
+
+    const product = await createProduct(organizationAId, userId, {
+      name: "Authenticated API Workflow Product",
+      sku: `AUTH-WORKFLOW-${randomUUID().slice(0, 8)}`,
+      description: null,
+      sellingPriceMinor: 2500,
+      costPriceMinor: null,
+      unit: "each",
+      openingQuantity: 8,
+      reorderLevel: 1,
+    });
+    const api = (method: "post" | "get", path: string) =>
+      request(app)[method](path)
+        .set("Cookie", sessionCookie)
+        .set("X-Organization-Id", organizationAId)
+        .set("Origin", env.CLIENT_URL);
+
+    const receipt = await api("post", `/api/v1/products/${product.id}/receipts`)
+      .send({ quantity: 4, reason: "Authenticated API supplier delivery" });
+    expect(receipt.status).toBe(201);
+    expect(receipt.body.product.onHandQuantity).toBe(12);
+    expect(receipt.body.movement).toMatchObject({
+      type: "receipt",
+      quantityDelta: 4,
+      quantityAfter: 12,
+    });
+
+    const checkout = await api("post", "/api/v1/sales").send({
+      items: [{ productId: product.id, quantity: 3 }],
+    });
+    expect(checkout.status).toBe(201);
+    expect(checkout.body.sale).toMatchObject({
+      currencyCode: "NPR",
+      totalMinor: 7500,
+      items: [
+        {
+          productId: product.id,
+          quantity: 3,
+          unitPriceMinor: 2500,
+          lineTotalMinor: 7500,
+        },
+      ],
+    });
+
+    const movements = await api(
+      "get",
+      `/api/v1/products/${product.id}/movements`,
+    );
+    expect(movements.status).toBe(200);
+    expect(movements.body.movements).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: "receipt",
+          quantityDelta: 4,
+          quantityAfter: 12,
+        }),
+        expect.objectContaining({
+          type: "sale",
+          quantityDelta: -3,
+          quantityAfter: 9,
+        }),
+      ]),
+    );
+
+    const insufficientCheckout = await api("post", "/api/v1/sales").send({
+      items: [{ productId: product.id, quantity: 10 }],
+    });
+    expect(insufficientCheckout.status).toBe(409);
+
+    const remaining = (
+      await listProducts(organizationAId, listQuery)
+    ).products.find((candidate) => candidate.id === product.id);
+    expect(remaining?.onHandQuantity).toBe(9);
   });
 
   it("isolates product reads and rejects cross-shop checkout", async () => {
