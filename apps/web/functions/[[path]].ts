@@ -84,6 +84,45 @@ async function fetchJson(
   }
 }
 
+async function fetchAllProducts(
+  apiOrigin: URL,
+  cookie: string,
+  organizationId: string,
+): Promise<Array<{ id: string } & Record<string, unknown>>> {
+  const firstPage = await fetchJson(
+    apiOrigin,
+    cookie,
+    "/api/v1/products?page=1&pageSize=100&sortBy=name",
+    organizationId,
+  );
+  const firstProducts = Array.isArray(firstPage?.products)
+    ? (firstPage.products as Array<{ id: string } & Record<string, unknown>>)
+    : [];
+  const pagination = firstPage?.pagination as
+    | { totalPages?: number }
+    | undefined;
+  const products = [...firstProducts];
+  const totalPages = Math.min(pagination?.totalPages ?? 1, 100);
+
+  for (let page = 2; page <= totalPages; page += 1) {
+    const result = await fetchJson(
+      apiOrigin,
+      cookie,
+      `/api/v1/products?page=${page}&pageSize=100&sortBy=name`,
+      organizationId,
+    );
+    if (Array.isArray(result?.products)) {
+      products.push(
+        ...(result.products as Array<
+          { id: string } & Record<string, unknown>
+        >),
+      );
+    }
+  }
+
+  return products;
+}
+
 async function loadPageData(
   pathname: string,
   apiOrigin: URL,
@@ -91,8 +130,6 @@ async function loadPageData(
   organizationId: string,
 ): Promise<Record<string, unknown>> {
   const pageData: Record<string, unknown> = {};
-  const productsPath = "/api/v1/products?page=1&pageSize=100&sortBy=name";
-
   if (pathname === "/dashboard") {
     const result = await fetchJson(
       apiOrigin,
@@ -122,7 +159,7 @@ async function loadPageData(
     }
   } else if (pathname === "/inventory") {
     const [products, history] = await Promise.all([
-      fetchJson(apiOrigin, cookie, productsPath, organizationId),
+      fetchAllProducts(apiOrigin, cookie, organizationId),
       fetchJson(
         apiOrigin,
         cookie,
@@ -130,16 +167,14 @@ async function loadPageData(
         organizationId,
       ),
     ]);
-    if (products?.products) pageData.inventoryProducts = products.products;
+    pageData.inventoryProducts = products;
     if (history?.movements) {
       pageData.inventoryHistory = {
         movements: history.movements,
         pagination: history.pagination,
       };
     }
-    const firstProductId = (
-      products?.products as Array<{ id: string }> | undefined
-    )?.[0]?.id;
+    const firstProductId = products[0]?.id;
     if (firstProductId) {
       const movement = await fetchJson(
         apiOrigin,
@@ -156,10 +191,10 @@ async function loadPageData(
     }
   } else if (pathname === "/sales") {
     const [products, sales] = await Promise.all([
-      fetchJson(apiOrigin, cookie, productsPath, organizationId),
+      fetchAllProducts(apiOrigin, cookie, organizationId),
       fetchJson(apiOrigin, cookie, "/api/v1/sales", organizationId),
     ]);
-    if (products?.products) pageData.salesProducts = products.products;
+    pageData.salesProducts = products;
     if (sales?.sales) pageData.sales = sales.sales;
   } else if (pathname === "/reports") {
     const endDate = new Date().toISOString().slice(0, 10);
