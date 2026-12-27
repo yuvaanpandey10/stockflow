@@ -29,9 +29,17 @@ function InventoryPage() {
         unit: string;
       }
     >;
-    pagination: { page: number; pageSize: number; total: number; totalPages: number };
+    pagination: {
+      page: number;
+      pageSize: number;
+      total: number;
+      totalPages: number;
+    };
   }>("inventoryHistory");
-  const initialSelected = useSSRData<{ productId: string; movements: StockMovement[] }>("inventorySelected");
+  const initialSelected = useSSRData<{
+    productId: string;
+    movements: StockMovement[];
+  }>("inventorySelected");
   const isInitialOrganization = useRef(true);
   const skipProductsFetch = useRef(Boolean(initialProducts));
   const skipHistoryFetch = useRef(Boolean(initialHistory));
@@ -43,7 +51,9 @@ function InventoryPage() {
   const [selectedId, setSelectedId] = useState(
     initialSelected?.productId ?? initialProducts?.[0]?.id ?? "",
   );
-  const [movements, setMovements] = useState<StockMovement[]>(initialSelected?.movements ?? []);
+  const [movements, setMovements] = useState<StockMovement[]>(
+    initialSelected?.movements ?? [],
+  );
   const [delta, setDelta] = useState("1");
   const [movementMode, setMovementMode] = useState<MovementMode>("receipt");
   const [reason, setReason] = useState("");
