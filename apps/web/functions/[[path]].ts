@@ -412,24 +412,14 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     return redirect(url.pathname.slice(0, -1) + url.search);
   }
 
-  if (!knownRoutes.has(url.pathname)) {
-    // The optional catch-all also matches Vite's generated JS/CSS and public
-    // files. Let Pages' asset binding serve those files instead of returning
-    // an application-route 404 for every browser asset request.
-    if (
-      url.pathname.startsWith("/assets/") ||
-      /\\.[a-zA-Z0-9]{1,12}$/.test(url.pathname)
-    ) {
-      return env.ASSETS.fetch(request);
-    }
-
-    return new Response("Not found", {
-      status: 404,
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "private, no-store",
-      },
-    });
+  // Static files are served by the Pages asset binding. All other paths,
+  // including unknown application routes, pass through SSR so React Router's
+  // not-found page is rendered on the server with an HTTP 404.
+  if (
+    url.pathname.startsWith("/assets/") ||
+    /\.[a-zA-Z0-9]{1,12}$/.test(url.pathname)
+  ) {
+    return env.ASSETS.fetch(request);
   }
 
   if (url.pathname === "/welcome") return redirect("/");
@@ -550,7 +540,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   }
 
   return new Response(request.method === "HEAD" ? null : html, {
-    status: 200,
+    status: knownRoutes.has(url.pathname) ? 200 : 404,
     headers,
   });
 }
