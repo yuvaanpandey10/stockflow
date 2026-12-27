@@ -9,7 +9,7 @@ const router: ReturnType<typeof Router> = Router();
 const updateProfileSchema = z.object({
   firstName: z.string().trim().min(1).max(80),
   lastName: z.string().trim().min(1).max(80),
-});
+}).strict();
 
 router.use(requireAuthentication);
 

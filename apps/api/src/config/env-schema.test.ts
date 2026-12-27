@@ -5,7 +5,7 @@ const productionEnvironment = {
   NODE_ENV: "production",
   CLIENT_URL: "https://stockflow.example.com",
   DATABASE_URL: "postgresql://user:pass@localhost/stockflow",
-  SESSION_SECRET: "unique-production-secret-with-more-than-32-characters",
+  SESSION_SECRET: "x".repeat(64),
   RESEND_API_KEY: "re_test_key",
   AUTH_EMAIL_FROM: "StockFlow <accounts@example.com>",
 };
@@ -13,6 +13,17 @@ const productionEnvironment = {
 describe("production environment validation", () => {
   it("accepts a complete production configuration", () => {
     expect(envSchema.safeParse(productionEnvironment).success).toBe(true);
+  });
+
+  it("rejects production session secrets shorter than 64 characters", () => {
+    const result = envSchema.safeParse({
+      ...productionEnvironment,
+      SESSION_SECRET: "short-but-longer-than-thirty-two-characters",
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.flatten().fieldErrors.SESSION_SECRET).toBeDefined();
+    }
   });
 
   it("rejects the local development session secret in production", () => {

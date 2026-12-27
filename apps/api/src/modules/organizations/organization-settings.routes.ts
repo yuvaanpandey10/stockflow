@@ -32,9 +32,9 @@ const updateShopSchema = z.object({
         return false;
       }
     }, "Enter a valid IANA timezone."),
-});
-const addMemberSchema = z.object({ email: z.string().trim().email().max(320) });
-const roleSchema = z.object({ role: z.enum(["owner", "staff"]) });
+}).strict();
+const addMemberSchema = z.object({ email: z.string().trim().email().max(320) }).strict();
+const roleSchema = z.object({ role: z.enum(["owner", "staff"]) }).strict();
 const memberIdSchema = z.string().uuid();
 
 router.use(requireAuthentication, requireOrganizationMembership);

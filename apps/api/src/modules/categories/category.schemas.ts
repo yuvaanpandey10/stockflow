@@ -28,13 +28,14 @@ const updateDescription = z
 export const createCategorySchema = z.object({
   name: categoryName,
   description: createDescription,
-});
+}).strict();
 
 export const updateCategorySchema = z
   .object({
     name: categoryName.optional(),
     description: updateDescription,
   })
+  .strict()
   .refine(
     (input) => input.name !== undefined || input.description !== undefined,
     {

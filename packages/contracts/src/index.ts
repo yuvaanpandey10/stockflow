@@ -43,6 +43,7 @@ export const createOrganizationSchema = z
       .default("USD"),
     timezone: z.string().trim().min(1).max(64).default("UTC"),
   })
+  .strict()
   .superRefine((value, context) => {
     try {
       new Intl.DateTimeFormat("en-US", { timeZone: value.timezone });
@@ -85,7 +86,7 @@ export const createProductSchema = z.object({
   unit: z.string().trim().min(1).max(24).default("each"),
   openingQuantity: z.number().int().min(0).max(2_147_483_647).default(0),
   reorderLevel: z.number().int().min(0).max(2_147_483_647).default(0),
-});
+}).strict();
 
 export type CreateProductInput = z.output<typeof createProductSchema>;
 export type CreateProductRequest = z.input<typeof createProductSchema>;
@@ -122,6 +123,7 @@ export const updateProductSchema = z
     unit: z.string().trim().min(1).max(24).optional(),
     reorderLevel: z.number().int().min(0).max(2_147_483_647).optional(),
   })
+  .strict()
   .refine(
     (input) => Object.values(input).some((value) => value !== undefined),
     {
@@ -142,7 +144,7 @@ export const listProductsQuerySchema = z.object({
     .enum(["name", "sku", "price", "stock", "createdAt"])
     .default("name"),
   sortDirection: z.enum(["asc", "desc"]).default("asc"),
-});
+}).strict();
 
 export type ListProductsQuery = z.output<typeof listProductsQuerySchema>;
 export type ListProductsRequest = z.input<typeof listProductsQuerySchema>;

@@ -47,6 +47,14 @@ export const envSchema = z
       });
     }
 
+    if (value.SESSION_SECRET.length < 64) {
+      context.addIssue({
+        code: "custom",
+        path: ["SESSION_SECRET"],
+        message: "SESSION_SECRET must contain at least 64 characters in production.",
+      });
+    }
+
     if (value.SESSION_SECRET === LOCAL_SESSION_SECRET) {
       context.addIssue({
         code: "custom",

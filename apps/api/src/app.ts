@@ -6,6 +6,7 @@ import { errorHandler } from "./middleware/error.middleware.js";
 import { requestContextMiddleware } from "./middleware/request-context.middleware.js";
 import { requireTrustedOriginForMutations } from "./middleware/trusted-origin.middleware.js";
 import { notFoundHandler } from "./middleware/not-found.middleware.js";
+import { apiRateLimiter } from "./middleware/api-rate-limit.middleware.js";
 import authRouter from "./modules/auth/auth.routes.js";
 import profileRouter from "./modules/profile/profile.routes.js";
 import organizationSettingsRouter from "./modules/organizations/organization-settings.routes.js";
@@ -18,10 +19,12 @@ import reportsRouter from "./modules/reports/reports.routes.js";
 import healthRouter from "./routes/health.routes.js";
 
 const app: Express = express();
+// Trust the single ingress proxy so per-client rate limits use the real client IP.
+app.set("trust proxy", 1);
 app.use(requestContextMiddleware);
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
-app.use("/api/v1", requireTrustedOriginForMutations);
+app.use("/api/v1", apiRateLimiter, requireTrustedOriginForMutations);
 app.use(express.json({ limit: "1mb" }));
 app.use("/api/health", healthRouter);
 app.use("/api/v1/auth", authRouter);
