@@ -16,7 +16,7 @@ type CartLine = { productId: string; quantity: number };
 
 function money(minor: number, currency: string) {
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency,
     }).format(minor / 100);
@@ -290,7 +290,7 @@ export default function SalesPage() {
                   INV-{selectedInvoice.id.slice(0, 8).toUpperCase()}
                 </p>
                 <p className="mt-2 text-sm text-slate-600">
-                  {new Date(selectedInvoice.createdAt).toLocaleString()}
+                  {new Date(selectedInvoice.createdAt).toLocaleString("en-US")}
                 </p>
                 <p className="mt-1 text-sm text-slate-600">
                   Issued by {selectedInvoice.createdByFirstName}{" "}
@@ -630,7 +630,7 @@ export default function SalesPage() {
                         </button>
                       </td>
                       <td className="px-5 py-4 text-slate-600">
-                        {new Date(sale.createdAt).toLocaleString()}
+                        {new Date(sale.createdAt).toLocaleString("en-US")}
                       </td>
                       <td className="px-5 py-4 text-slate-600">
                         {sale.items.reduce(
