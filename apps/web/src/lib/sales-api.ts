@@ -57,9 +57,14 @@ export const salesApi = {
     return request<Sale[]>(``, organizationId);
   },
 
-  create(organizationId: string, items: CreateSaleRequest["items"]) {
+  create(
+    organizationId: string,
+    items: CreateSaleRequest["items"],
+    idempotencyKey: string,
+  ) {
     return request<Sale>(``, organizationId, {
       method: "POST",
+      headers: { "Idempotency-Key": idempotencyKey },
       body: JSON.stringify({ items }),
     });
   },
