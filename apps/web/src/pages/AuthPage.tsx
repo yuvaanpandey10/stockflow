@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useAuth } from "../auth/AuthProvider";
 import { ApiError } from "../lib/auth-api";
 
@@ -29,7 +29,6 @@ function BrandMark() {
 function AuthPage({ mode }: { mode: AuthMode }) {
   const isRegister = mode === "register" && !demoMode;
   const { login, register } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
 
   const [firstName, setFirstName] = useState("");
@@ -46,9 +45,9 @@ function AuthPage({ mode }: { mode: AuthMode }) {
 
   useEffect(() => {
     if (demoMode && mode === "register") {
-      navigate("/login", { replace: true });
+      window.location.replace("/login");
     }
-  }, [mode, navigate]);
+  }, [mode]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,7 +62,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
         await login({ email, password });
       }
 
-      navigate(destination, { replace: true });
+      window.location.assign(destination);
     } catch (caught) {
       if (caught instanceof ApiError) {
         setError(caught.message);
