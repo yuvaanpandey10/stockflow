@@ -71,7 +71,7 @@ async function fetchJson(
   cookie: string,
   path: string,
   organizationId?: string,
-): Promise<Record<string, any> | null> {
+): Promise<Record<string, unknown> | null> {
   const headers = new Headers();
   if (cookie) headers.set("Cookie", cookie);
   if (organizationId) headers.set("X-Organization-Id", organizationId);
@@ -120,7 +120,7 @@ async function loadPageData(
         pagination: history.pagination,
       };
     }
-    const firstProductId = products?.products?.[0]?.id;
+    const firstProductId = (products?.products as Array<{ id: string }> | undefined)?.[0]?.id;
     if (firstProductId) {
       const movement = await fetchJson(
         apiOrigin,
@@ -281,15 +281,12 @@ async function loadRequestState(
           ? selectedOrganizationId
           : null,
     };
-  } catch (error) {
+  } catch {
     return {
       bootstrap: {
         ...empty,
         authStatus: "error",
-        authError:
-          error instanceof Error
-            ? "Unable to verify your session with the server."
-            : "Unable to verify your session with the server.",
+        authError: "Unable to verify your session with the server.",
       },
       selectedCookie: null,
     };
@@ -337,7 +334,10 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     url.pathname,
   );
 
-  if (protectedRoutes.has(url.pathname) && bootstrap.authStatus === "unauthenticated") {
+  if (
+    protectedRoutes.has(url.pathname) &&
+    bootstrap.authStatus === "unauthenticated"
+  ) {
     const returnTo = encodeURIComponent(url.pathname + url.search);
     return redirect(`/login?returnTo=${returnTo}`);
   }
