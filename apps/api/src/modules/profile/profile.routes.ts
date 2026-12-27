@@ -16,14 +16,30 @@ router.use(requireAuthentication);
 router.patch("/", async (req, res, next) => {
   const parsed = updateProfileSchema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ success: false, message: "Invalid profile details.", errors: parsed.error.flatten().fieldErrors });
+    res
+      .status(400)
+      .json({
+        success: false,
+        message: "Invalid profile details.",
+        errors: parsed.error.flatten().fieldErrors,
+      });
     return;
   }
   try {
-    const [user] = await db.update(users)
-      .set({ firstName: parsed.data.firstName, lastName: parsed.data.lastName, updatedAt: new Date() })
+    const [user] = await db
+      .update(users)
+      .set({
+        firstName: parsed.data.firstName,
+        lastName: parsed.data.lastName,
+        updatedAt: new Date(),
+      })
       .where(eq(users.id, req.authUser!.id))
-      .returning({ id: users.id, email: users.emailNormalized, firstName: users.firstName, lastName: users.lastName });
+      .returning({
+        id: users.id,
+        email: users.emailNormalized,
+        firstName: users.firstName,
+        lastName: users.lastName,
+      });
     if (!user) {
       res.status(404).json({ success: false, message: "Account not found." });
       return;

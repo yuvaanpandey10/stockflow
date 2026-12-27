@@ -10,8 +10,14 @@ export type Organization = {
 };
 
 export type TeamMember = {
-  id: string; userId: string; email: string; firstName: string; lastName: string;
-  role: "owner" | "staff"; status: "active" | "invited" | "suspended"; createdAt: string;
+  id: string;
+  userId: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: "owner" | "staff";
+  status: "active" | "invited" | "suspended";
+  createdAt: string;
 };
 
 export type CreateOrganizationInput = {
@@ -90,36 +96,65 @@ export const organizationApi = {
   },
 
   async getSettings(organizationId: string): Promise<Organization> {
-    const result = await request<{ success: boolean; shop: Organization }>("/current", {
-      headers: { "X-Organization-Id": organizationId },
-    });
+    const result = await request<{ success: boolean; shop: Organization }>(
+      "/current",
+      {
+        headers: { "X-Organization-Id": organizationId },
+      },
+    );
     return result.shop;
   },
 
-  async updateSettings(organizationId: string, input: Pick<Organization, "name" | "currencyCode" | "timezone">): Promise<Organization> {
-    const result = await request<{ success: boolean; shop: Organization }>("/current", {
-      method: "PATCH", headers: { "X-Organization-Id": organizationId }, body: JSON.stringify(input),
-    });
+  async updateSettings(
+    organizationId: string,
+    input: Pick<Organization, "name" | "currencyCode" | "timezone">,
+  ): Promise<Organization> {
+    const result = await request<{ success: boolean; shop: Organization }>(
+      "/current",
+      {
+        method: "PATCH",
+        headers: { "X-Organization-Id": organizationId },
+        body: JSON.stringify(input),
+      },
+    );
     return result.shop;
   },
 
   async listMembers(organizationId: string): Promise<TeamMember[]> {
-    const result = await request<{ success: boolean; members: TeamMember[] }>("/current/members", {
-      headers: { "X-Organization-Id": organizationId },
-    });
+    const result = await request<{ success: boolean; members: TeamMember[] }>(
+      "/current/members",
+      {
+        headers: { "X-Organization-Id": organizationId },
+      },
+    );
     return result.members;
   },
 
   async addMember(organizationId: string, email: string): Promise<void> {
-    await request("/current/members", { method: "POST", headers: { "X-Organization-Id": organizationId }, body: JSON.stringify({ email }) });
+    await request("/current/members", {
+      method: "POST",
+      headers: { "X-Organization-Id": organizationId },
+      body: JSON.stringify({ email }),
+    });
   },
 
-  async updateMemberRole(organizationId: string, memberId: string, role: "owner" | "staff"): Promise<void> {
-    await request(`/current/members/${memberId}`, { method: "PATCH", headers: { "X-Organization-Id": organizationId }, body: JSON.stringify({ role }) });
+  async updateMemberRole(
+    organizationId: string,
+    memberId: string,
+    role: "owner" | "staff",
+  ): Promise<void> {
+    await request(`/current/members/${memberId}`, {
+      method: "PATCH",
+      headers: { "X-Organization-Id": organizationId },
+      body: JSON.stringify({ role }),
+    });
   },
 
   async removeMember(organizationId: string, memberId: string): Promise<void> {
-    await request(`/current/members/${memberId}`, { method: "DELETE", headers: { "X-Organization-Id": organizationId } });
+    await request(`/current/members/${memberId}`, {
+      method: "DELETE",
+      headers: { "X-Organization-Id": organizationId },
+    });
   },
 
   async create(input: CreateOrganizationInput): Promise<Organization> {

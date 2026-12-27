@@ -121,10 +121,17 @@ export const authApi = {
     return result.message;
   },
 
-  async updateProfile(input: { firstName: string; lastName: string }): Promise<AuthUser> {
-    const result = await request<{ success: boolean; user: AuthUser }>("/profile", {
-      method: "PATCH", body: JSON.stringify(input),
-    });
+  async updateProfile(input: {
+    firstName: string;
+    lastName: string;
+  }): Promise<AuthUser> {
+    const result = await request<{ success: boolean; user: AuthUser }>(
+      "/profile",
+      {
+        method: "PATCH",
+        body: JSON.stringify(input),
+      },
+    );
     return result.user;
   },
 
