@@ -80,21 +80,13 @@ function OverviewPage() {
     },
     {
       label: "Low-stock products",
-      value: data?.summary.lowStockCount.toLocaleString("en-US", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                        timeZone: "UTC",
-                      }) ?? "—",
+      value: data?.summary.lowStockCount.toLocaleString("en-US") ?? "—",
       note: "At or below reorder level",
       href: "/inventory",
     },
     {
       label: "Active products",
-      value: data?.summary.productCount.toLocaleString("en-US", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                        timeZone: "UTC",
-                      }) ?? "—",
+      value: data?.summary.productCount.toLocaleString("en-US") ?? "—",
       note: "Products in this shop's catalogue",
     },
   ];
