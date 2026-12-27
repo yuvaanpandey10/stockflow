@@ -566,10 +566,27 @@ function AppRoutes() {
     </>
   );
 }
-function App({ url }: { url?: string } = {}) {
+export type AppBootstrap = {
+  user: import("./lib/auth-api").AuthUser | null;
+  authStatus: "authenticated" | "unauthenticated" | "error";
+  authError: string | null;
+  organizations: import("./lib/organization-api").Organization[];
+  selectedOrganizationId: string | null;
+  organizationLoadComplete: boolean;
+};
+
+function App({ url, bootstrap }: { url?: string; bootstrap?: AppBootstrap } = {}) {
   const content = (
-    <AuthProvider>
-      <ActiveOrganizationProvider>
+    <AuthProvider
+      initialUser={bootstrap?.user ?? null}
+      initialStatus={bootstrap?.authStatus ?? "loading"}
+      initialError={bootstrap?.authError ?? null}
+    >
+      <ActiveOrganizationProvider
+        initialOrganizations={bootstrap?.organizations ?? []}
+        initialSelectedId={bootstrap?.selectedOrganizationId ?? null}
+        initialLoadComplete={bootstrap?.organizationLoadComplete ?? false}
+      >
         <AppErrorBoundary>
           <AppRoutes />
         </AppErrorBoundary>
