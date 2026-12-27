@@ -139,8 +139,6 @@ export function salesReportCsv(
   return [header.map(csvCell).join(","), ...lines].join("\r\n");
 }
 
-
-
 function pdfText(value: string) {
   return value
     .normalize("NFKD")
@@ -151,7 +149,9 @@ function pdfText(value: string) {
 }
 
 /** Build a dependency-free PDF snapshot of the selected report. */
-export function salesReportPdf(report: Awaited<ReturnType<typeof getShopReport>>) {
+export function salesReportPdf(
+  report: Awaited<ReturnType<typeof getShopReport>>,
+) {
   const lines = [
     "STOCKFLOW - SALES & INVENTORY REPORT",
     `Period: ${report.range.startDate} to ${report.range.endDate} (UTC)`,
@@ -162,22 +162,31 @@ export function salesReportPdf(report: Awaited<ReturnType<typeof getShopReport>>
     "",
     "DAILY SALES",
     ...(report.dailySales.length
-      ? report.dailySales.map((day) => `${day.date} | ${day.saleCount} sales | ${day.totalMinor} minor units`)
+      ? report.dailySales.map(
+          (day) =>
+            `${day.date} | ${day.saleCount} sales | ${day.totalMinor} minor units`,
+        )
       : ["No sales in this date range."]),
     "",
     "LOW-STOCK PRODUCTS",
     ...(report.lowStockProducts.length
-      ? report.lowStockProducts.map((product) => `${product.name} | SKU: ${product.sku ?? "N/A"} | ${product.onHandQuantity} / ${product.reorderLevel} ${product.unit}`)
+      ? report.lowStockProducts.map(
+          (product) =>
+            `${product.name} | SKU: ${product.sku ?? "N/A"} | ${product.onHandQuantity} / ${product.reorderLevel} ${product.unit}`,
+        )
       : ["No products are below their reorder level."]),
     "",
     "SALES DETAILS",
     "Sale ID | Date (UTC) | Staff | Currency | Total (minor units)",
-    ...report.sales.map((sale) =>
-      `${sale.id} | ${sale.createdAt.toISOString()} | ${sale.firstName} ${sale.lastName} | ${sale.currencyCode} | ${sale.totalMinor}`,
+    ...report.sales.map(
+      (sale) =>
+        `${sale.id} | ${sale.createdAt.toISOString()} | ${sale.firstName} ${sale.lastName} | ${sale.currencyCode} | ${sale.totalMinor}`,
     ),
   ];
   const pages: string[][] = [];
-  for (let i = 0; i < lines.length; i += 48) pages.push(lines.slice(i, i + 48));
+  for (let i = 0; i < lines.length; i += 48) {
+    pages.push(lines.slice(i, i + 48));
+  }
   if (!pages.length) pages.push(["No report data."]);
 
   const objects: string[] = [];
@@ -188,18 +197,24 @@ export function salesReportPdf(report: Awaited<ReturnType<typeof getShopReport>>
     const contentId = pageId + 1;
     pageIds.push(pageId);
     const commands = [
-      "BT", "/F1 9 Tf", "48 790 Td", "12 TL",
+      "BT",
+      "/F1 9 Tf",
+      "48 790 Td",
+      "12 TL",
       ...page.flatMap((line, lineIndex) => [
         ...(lineIndex ? ["T*"] : []),
         `(${pdfText(line).slice(0, 115)}) Tj`,
       ]),
       "ET",
     ].join("\n");
-    objects[pageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentId} 0 R >>`;
-    objects[contentId] = `<< /Length ${Buffer.byteLength(commands, "ascii")} >>\nstream\n${commands}\nendstream`;
+    objects[pageId] =
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentId} 0 R >>`;
+    objects[contentId] =
+      `<< /Length ${Buffer.byteLength(commands, "ascii")} >>\nstream\n${commands}\nendstream`;
   });
   objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
-  objects[2] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
+  objects[2] =
+    `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
 
   let pdf = "%PDF-1.4\n";
   const offsets = [0];
