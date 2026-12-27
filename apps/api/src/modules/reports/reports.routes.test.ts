@@ -100,7 +100,9 @@ describe("shop reports routes", () => {
     );
     expect(response.status).toBe(200);
     expect(response.headers["content-type"]).toContain("application/pdf");
-    expect(response.headers["content-disposition"]).toContain("stockflow-report-");
+    expect(response.headers["content-disposition"]).toContain(
+      "stockflow-report-",
+    );
     expect(salesReportPdf).toHaveBeenCalledWith({ sales: [] });
   });
 });
