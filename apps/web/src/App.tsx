@@ -407,14 +407,16 @@ type ThemePreference = "light" | "dark" | "system";
 const THEME_STORAGE_KEY = "stockflow-theme";
 
 function ThemeControl() {
-  const [theme, setTheme] = useState<ThemePreference>(() => {
+  const [theme, setTheme] = useState<ThemePreference>("system");
+
+  useEffect(() => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      return saved === "light" || saved === "dark" ? saved : "system";
+      if (saved === "light" || saved === "dark") setTheme(saved);
     } catch {
-      return "system";
+      // The system theme remains active when storage is unavailable.
     }
-  });
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
