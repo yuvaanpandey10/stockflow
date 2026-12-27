@@ -33,8 +33,16 @@ const updateShopSchema = z.object({
       }
     }, "Enter a valid IANA timezone."),
 }).strict();
-const addMemberSchema = z.object({ email: z.string().trim().email().max(320) }).strict();
-const roleSchema = z.object({ role: z.enum(["owner", "staff"]) }).strict();
+const addMemberSchema = z
+  .object({
+    email: z.string().trim().email().max(320),
+  })
+  .strict();
+const roleSchema = z
+  .object({
+    role: z.enum(["owner", "staff"]),
+  })
+  .strict();
 const memberIdSchema = z.string().uuid();
 
 router.use(requireAuthentication, requireOrganizationMembership);
@@ -59,7 +67,10 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-router.patch("/", requireOrganizationRole("owner"), async (req, res, next) => {
+router.patch(
+  "/",
+  requireOrganizationRole("owner"),
+  async (req, res, next) => {
   const parsed = updateShopSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({
