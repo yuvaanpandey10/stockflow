@@ -3,7 +3,6 @@ import {
   BrowserRouter,
   StaticRouter,
   Link,
-  Navigate,
   NavLink,
   Route,
   Routes,
@@ -16,6 +15,7 @@ import {
 } from "./auth/ActiveOrganizationProvider";
 import { GuestRoute, ProtectedRoute } from "./components/AuthStatus";
 import AppErrorBoundary from "./components/AppErrorBoundary";
+import ServerRedirect from "./components/ServerRedirect";
 import AuthPage from "./pages/AuthPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OverviewPage from "./pages/OverviewPage";
@@ -471,7 +471,7 @@ function AppRoutes() {
         <Route element={<PrivacyPolicyPage />} path="/privacy" />
         <Route element={<TermsPage />} path="/terms" />
         <Route element={<ContactPage />} path="/contact" />
-        <Route element={<Navigate replace to="/" />} path="/welcome" />
+        <Route element={<ServerRedirect to="/" />} path="/welcome" />
         <Route
           element={
             <GuestRoute>
@@ -488,7 +488,7 @@ function AppRoutes() {
           }
           path="/signup"
         />
-        <Route element={<Navigate replace to="/signup" />} path="/register" />
+        <Route element={<ServerRedirect to="/signup" />} path="/register" />
         <Route element={<ForgotPasswordPage />} path="/forgot-password" />
         <Route element={<ResetPasswordPage />} path="/reset-password" />
         <Route
