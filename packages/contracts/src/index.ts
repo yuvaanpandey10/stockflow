@@ -71,7 +71,7 @@ const optionalText = (max: number) =>
     .transform((value) => value || null);
 
 export const createProductSchema = z
-    .object({
+  .object({
     name: z.string().trim().min(2).max(180),
     sku: optionalText(80).transform((value) => value?.toUpperCase() ?? null),
     description: optionalText(1000),
@@ -86,7 +86,7 @@ export const createProductSchema = z
       .optional(),
     unit: z.string().trim().min(1).max(24).default("each"),
     openingQuantity: z.number().int().min(0).max(2_147_483_647).default(0),
-      reorderLevel: z.number().int().min(0).max(2_147_483_647).default(0),
+    reorderLevel: z.number().int().min(0).max(2_147_483_647).default(0),
   })
   .strict();
 
@@ -137,7 +137,7 @@ export type UpdateProductInput = z.output<typeof updateProductSchema>;
 export type UpdateProductRequest = z.input<typeof updateProductSchema>;
 
 export const listProductsQuerySchema = z
-    .object({
+  .object({
     page: z.coerce.number().int().min(1).max(1_000_000).default(1),
     pageSize: z.coerce.number().int().min(1).max(100).default(20),
     search: z.string().trim().max(100).default(""),
@@ -146,7 +146,7 @@ export const listProductsQuerySchema = z
     sortBy: z
       .enum(["name", "sku", "price", "stock", "createdAt"])
       .default("name"),
-      sortDirection: z.enum(["asc", "desc"]).default("asc"),
+    sortDirection: z.enum(["asc", "desc"]).default("asc"),
   })
   .strict();
 
