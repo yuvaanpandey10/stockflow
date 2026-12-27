@@ -1,4 +1,11 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { productApi, type Product } from "../lib/product-api";
 import { salesApi, type Sale } from "../lib/sales-api";
@@ -135,7 +142,11 @@ export default function SalesPage() {
     setSuccess(null);
     try {
       checkoutKey.current ??= crypto.randomUUID();
-      const sale = await salesApi.create(activeOrganization.id, cart, checkoutKey.current);
+      const sale = await salesApi.create(
+        activeOrganization.id,
+        cart,
+        checkoutKey.current,
+      );
       checkoutKey.current = null;
       setCart([]);
       setSelectedInvoice(sale);
@@ -170,8 +181,13 @@ export default function SalesPage() {
     setError(null);
     setSuccess(null);
     try {
-      const cancelledSale = await salesApi.cancel(activeOrganization.id, sale.id);
-      setSelectedInvoice((current) => current?.id === sale.id ? cancelledSale : current);
+      const cancelledSale = await salesApi.cancel(
+        activeOrganization.id,
+        sale.id,
+      );
+      setSelectedInvoice((current) =>
+        current?.id === sale.id ? cancelledSale : current,
+      );
       setSuccess("Sale cancelled and stock restored.");
       await refresh();
     } catch (caught) {
@@ -223,7 +239,9 @@ export default function SalesPage() {
         >
           <div className="sf-no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <p className="text-sm font-semibold text-slate-900">Invoice ready</p>
+              <p className="text-sm font-semibold text-slate-900">
+                Invoice ready
+              </p>
               <p className="mt-1 text-xs text-slate-500">
                 Print this invoice or save it as a PDF from your browser.
               </p>
@@ -248,9 +266,15 @@ export default function SalesPage() {
           <div className="mx-auto max-w-3xl">
             <div className="flex flex-wrap items-start justify-between gap-6 border-b border-slate-200 pb-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-700">Invoice</p>
-                <h2 className="mt-2 text-2xl font-bold text-slate-950">{activeOrganization.name}</h2>
-                <p className="mt-1 text-sm text-slate-500">{activeOrganization.slug}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-700">
+                  Invoice
+                </p>
+                <h2 className="mt-2 text-2xl font-bold text-slate-950">
+                  {activeOrganization.name}
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  {activeOrganization.slug}
+                </p>
               </div>
               <div className="text-left sm:text-right">
                 <p className="font-mono text-sm font-semibold text-slate-900">
@@ -260,10 +284,19 @@ export default function SalesPage() {
                   {new Date(selectedInvoice.createdAt).toLocaleString()}
                 </p>
                 <p className="mt-1 text-sm text-slate-600">
-                  Issued by {selectedInvoice.createdByFirstName} {selectedInvoice.createdByLastName}
+                  Issued by {selectedInvoice.createdByFirstName}{" "}
+                  {selectedInvoice.createdByLastName}
                 </p>
-                <p className={selectedInvoice.status === "cancelled" ? "mt-2 inline-block rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700" : "mt-2 inline-block rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"}>
-                  {selectedInvoice.status === "cancelled" ? "CANCELLED" : "COMPLETED"}
+                <p
+                  className={
+                    selectedInvoice.status === "cancelled"
+                      ? "mt-2 inline-block rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700"
+                      : "mt-2 inline-block rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
+                  }
+                >
+                  {selectedInvoice.status === "cancelled"
+                    ? "CANCELLED"
+                    : "COMPLETED"}
                 </p>
               </div>
             </div>
@@ -281,12 +314,28 @@ export default function SalesPage() {
                   {selectedInvoice.items.map((item) => (
                     <tr key={item.id}>
                       <td className="py-3 pr-3">
-                        <p className="font-medium text-slate-900">{item.productName}</p>
-                        <p className="mt-1 text-xs text-slate-500">{item.sku ?? "No SKU"}</p>
+                        <p className="font-medium text-slate-900">
+                          {item.productName}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {item.sku ?? "No SKU"}
+                        </p>
                       </td>
-                      <td className="px-3 py-3 text-right tabular-nums">{item.quantity} {item.unit}</td>
-                      <td className="px-3 py-3 text-right tabular-nums">{money(item.unitPriceMinor, selectedInvoice.currencyCode)}</td>
-                      <td className="py-3 pl-3 text-right font-medium tabular-nums">{money(item.lineTotalMinor, selectedInvoice.currencyCode)}</td>
+                      <td className="px-3 py-3 text-right tabular-nums">
+                        {item.quantity} {item.unit}
+                      </td>
+                      <td className="px-3 py-3 text-right tabular-nums">
+                        {money(
+                          item.unitPriceMinor,
+                          selectedInvoice.currencyCode,
+                        )}
+                      </td>
+                      <td className="py-3 pl-3 text-right font-medium tabular-nums">
+                        {money(
+                          item.lineTotalMinor,
+                          selectedInvoice.currencyCode,
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -295,10 +344,17 @@ export default function SalesPage() {
             <div className="ml-auto mt-5 max-w-xs border-t border-slate-200 pt-4">
               <div className="flex items-center justify-between gap-4 text-base font-bold text-slate-950">
                 <span>Total</span>
-                <span className="tabular-nums">{money(selectedInvoice.totalMinor, selectedInvoice.currencyCode)}</span>
+                <span className="tabular-nums">
+                  {money(
+                    selectedInvoice.totalMinor,
+                    selectedInvoice.currencyCode,
+                  )}
+                </span>
               </div>
               <p className="mt-2 text-xs leading-5 text-slate-500">
-                Amounts are shown in {selectedInvoice.currencyCode}. Tax is not included because tax calculation is not configured for this shop.
+                Amounts are shown in {selectedInvoice.currencyCode}. Tax is not
+                included because tax calculation is not configured for this
+                shop.
               </p>
             </div>
             <p className="mt-10 border-t border-slate-100 pt-4 text-center text-xs text-slate-400">
@@ -601,17 +657,17 @@ export default function SalesPage() {
                           </button>
                           {activeOrganization?.role === "owner" &&
                             sale.status === "completed" && (
-                            <button
-                              type="button"
-                              disabled={cancellingSaleId === sale.id}
-                              onClick={() => void cancel(sale)}
-                              className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              {cancellingSaleId === sale.id
-                                ? "Cancelling…"
-                                : "Cancel sale"}
-                            </button>
-                          )}
+                              <button
+                                type="button"
+                                disabled={cancellingSaleId === sale.id}
+                                onClick={() => void cancel(sale)}
+                                className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {cancellingSaleId === sale.id
+                                  ? "Cancelling…"
+                                  : "Cancel sale"}
+                              </button>
+                            )}
                         </div>
                       </td>
                     </tr>
