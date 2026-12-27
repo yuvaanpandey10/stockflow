@@ -21,7 +21,7 @@ function PrivacyPolicyPage() {
           Privacy Policy
         </h1>
         <p className="mt-3 text-sm text-slate-500">
-          Last updated: December 26, 2026
+          Last updated: December 27, 2026
         </p>
 
         <div className="mt-9 space-y-7 text-sm leading-7 text-slate-600">
@@ -30,37 +30,96 @@ function PrivacyPolicyPage() {
               About this policy
             </h2>
             <p className="mt-2">
-              This policy explains how StockFlow handles information when you
-              use the StockFlow website and application. StockFlow is a
-              portfolio and demonstration project. Do not enter real customer,
-              payment-card, or other sensitive business information into a demo
-              workspace.
+              StockFlow is a portfolio and demonstration project. This policy
+              describes information handled by the application as it is
+              currently implemented. Features and service providers may change
+              as the project evolves. Do not enter real customer, payment-card,
+              or other sensitive business information into a demo workspace.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-slate-900">
-              Information the app may process
+              Information stored in your account
             </h2>
             <ul className="mt-2 list-disc space-y-2 pl-5">
               <li>
-                Account information you provide, such as your name and email
-                address, and information needed to authenticate your session.
+                Account details: your first and last name, email address, a
+                password hash (not your plain-text password), account status,
+                and account timestamps.
               </li>
               <li>
-                Shop or workspace details you enter, such as its name, currency,
-                and time zone.
+                Session records: a hash of the session token, its expiry,
+                creation and last-use timestamps, and whether it has been
+                revoked. The session token itself is sent in an HTTP-only cookie
+                and is not stored in browser local storage.
               </li>
               <li>
-                Product catalogue, inventory quantities and movements, and sales
-                records that you create in the application.
+                Workspace information: shop name, URL slug, currency, time zone,
+                membership and role information, and categories you create.
               </li>
               <li>
-                Technical information required to operate, secure, troubleshoot,
-                and maintain the website and its services, which may be recorded
-                by the infrastructure providers hosting them.
+                Business records you enter: product names, descriptions, SKUs,
+                prices, units, stock quantities and reorder levels; stock
+                movements; and sales, sale items, quantities, prices, totals,
+                currency, and the account that recorded a sale.
+              </li>
+              <li>
+                When you request a password reset, the app stores a hash of a
+                one-time reset token, its expiry and use timestamps. The raw
+                token is included in the reset link sent to your account email.
               </li>
             </ul>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Browser storage
+            </h2>
+            <p className="mt-2">
+              The web app uses browser local storage for your display theme
+              preference and the ID of your last selected shop. These values
+              help remember your interface preferences between visits. The
+              authentication session is handled separately using a
+              server-validated, HTTP-only cookie.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Operational logs and error monitoring
+            </h2>
+            <p className="mt-2">
+              The API writes operational request logs containing a generated
+              request ID, HTTP method, request path, response status, and
+              request duration. Error logs can also include the request ID,
+              method, path, status, and error type. The application code does
+              not intentionally put request bodies, passwords, session cookies,
+              or raw session tokens in these log records.
+            </p>
+            <p className="mt-2">
+              If a Sentry DSN is configured for the API, unexpected server
+              errors are sent to Sentry using a minimized event. The event
+              includes the environment, application component, error type,
+              generated event ID, and (when available) stack-frame file names,
+              function names, and line/column numbers. The integration is
+              designed not to send request details, user identity, IP addresses,
+              headers, cookies, query strings, request bodies, or exception
+              messages. Sentry reporting is disabled when no DSN is configured.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Password reset emails
+            </h2>
+            <p className="mt-2">
+              If you request a password reset and email delivery is configured,
+              StockFlow sends your email address and a one-time reset link to
+              Resend for delivery. The link expires after 30 minutes. Resend
+              processes the message under its own terms and privacy policy.
+              StockFlow does not send routine marketing emails.
+            </p>
           </section>
 
           <section>
@@ -68,11 +127,12 @@ function PrivacyPolicyPage() {
               How information is used
             </h2>
             <p className="mt-2">
-              Information is used to provide account access and the app's
-              existing catalogue, inventory, checkout, and reporting features;
-              maintain service security; diagnose errors; and operate the
-              demonstration. This policy does not claim that the app uses
-              advertising profiles or sells personal information.
+              The app uses account and workspace information to authenticate
+              users, apply shop membership permissions, and provide product,
+              inventory, sales, and reporting features. Session and operational
+              records support account security, session expiry and revocation,
+              troubleshooting, and service operation. Password-reset information
+              is used only to process a reset request.
             </p>
           </section>
 
@@ -81,23 +141,47 @@ function PrivacyPolicyPage() {
               Service providers
             </h2>
             <p className="mt-2">
-              StockFlow is hosted using third-party infrastructure services.
-              Information needed to deliver the app may be handled by those
-              providers under their own terms and privacy policies. Their
-              systems and policies may change over time.
+              The project uses external services for hosting, database
+              infrastructure, and (when configured) password-reset email and
+              error monitoring. Those providers may process information needed
+              to deliver their services under their own privacy terms. Their
+              handling and retention practices are governed by their current
+              policies, not by this page. Provider-side connection logs and
+              retention settings may differ from the application logs described
+              above.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-slate-900">
-              Retention and security
+              Retention, deletion, and security
             </h2>
             <p className="mt-2">
-              Information may remain in application databases and service logs
-              for as long as needed to operate, secure, and maintain the
-              project. No specific deletion schedule or security outcome is
-              promised by this policy. Avoid entering information that you would
-              not want stored in a demonstration system.
+              Account, workspace, inventory, and sales records are retained in
+              the application database while present in the service. Sessions
+              expire or can be revoked, and password-reset tokens expire or are
+              marked used. The project does not currently publish a fixed
+              retention period or automated account-deletion process. Hosting
+              and monitoring providers may have separate log-retention periods.
+            </p>
+            <p className="mt-2">
+              The app uses password hashing, server-side session validation,
+              HTTP-only session cookies, and access controls. No online service
+              can promise absolute security, and this demonstration should not
+              be treated as a production system for sensitive records.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Analytics and advertising
+            </h2>
+            <p className="mt-2">
+              The application code does not currently implement an advertising
+              network, behavioral advertising profile, or general-purpose
+              analytics tracker. This statement does not cover independent
+              measurements or logs that hosting and infrastructure providers may
+              create to operate and protect their services.
             </p>
           </section>
 
@@ -106,26 +190,29 @@ function PrivacyPolicyPage() {
               Your choices and questions
             </h2>
             <p className="mt-2">
-              Do not use the demo for real personal or business records. For
+              You can change your saved theme and selected shop in the app;
+              browser local-storage values can also be cleared through your
+              browser settings. Signing out revokes the current session. For
               questions about this policy or a request concerning information
-              you have entered, use the contact details on our{" "}
+              you have entered, use the channels on our{" "}
               <Link
                 className="font-semibold text-indigo-700 hover:underline"
                 to="/contact"
               >
                 Contact page
               </Link>
-              . A request may require enough information to identify the
-              relevant account, but do not post passwords or sensitive details
-              in a public issue.
+              . Do not include passwords, reset links, customer records, or
+              other personal information in a public issue. The project does not
+              currently provide a self-service account or data deletion control.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-slate-900">Changes</h2>
             <p className="mt-2">
-              This policy may be updated as the project changes. The date at the
-              top of this page indicates when this version was last revised.
+              This policy may be updated when the app's data handling changes.
+              The date at the top of this page indicates when this version was
+              last revised.
             </p>
           </section>
         </div>
