@@ -76,7 +76,6 @@ function ReportsPage() {
     }
   }
 
-
   async function exportPdf() {
     if (!activeOrganization || !report) return;
     setExportingPdf(true);
