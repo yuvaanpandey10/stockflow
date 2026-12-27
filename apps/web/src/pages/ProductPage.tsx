@@ -39,8 +39,12 @@ function ProductPage() {
   const hasInitialCategories = useRef(Boolean(initialCategories));
   const canManageCatalog = activeOrganization?.role === "owner";
   const formRef = useRef<HTMLElement | null>(null);
-  const [products, setProducts] = useState<Product[]>(initialPage?.products ?? []);
-  const [categories, setCategories] = useState<Category[]>(initialCategories ?? []);
+  const [products, setProducts] = useState<Product[]>(
+    initialPage?.products ?? [],
+  );
+  const [categories, setCategories] = useState<Category[]>(
+    initialCategories ?? [],
+  );
   const [categoryFilter, setCategoryFilter] = useState("");
   const [categoryName, setCategoryName] = useState("");
   const [categoryDescription, setCategoryDescription] = useState("");
