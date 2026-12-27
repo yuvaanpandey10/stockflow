@@ -84,7 +84,7 @@ router.post("/members", requireOrganizationRole("owner"), async (req, res, next)
     const organizationId = req.activeOrganization!.id;
     const [existing] = await db.select({ id: memberships.id, status: memberships.status })
       .from(memberships).where(and(eq(memberships.organizationId, organizationId), eq(memberships.userId, user.id))).limit(1);
-    let member;
+    let member: { id: string; userId: string; role: "owner" | "staff"; status: "active" | "invited" | "suspended"; createdAt: Date } | undefined;
     if (existing) {
       if (existing.status === "active") throw new AppError("That person is already on this team.", 409);
       [member] = await db.update(memberships).set({ role: "staff", status: "active", updatedAt: new Date() })
