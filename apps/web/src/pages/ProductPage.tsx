@@ -37,6 +37,7 @@ function ProductPage() {
   const initialCategories = useSSRData<Category[]>("categories");
   const hasInitialProducts = useRef(Boolean(initialPage));
   const hasInitialCategories = useRef(Boolean(initialCategories));
+  const refreshSequence = useRef(0);
   const canManageCatalog = activeOrganization?.role === "owner";
   const formRef = useRef<HTMLElement | null>(null);
   const [products, setProducts] = useState<Product[]>(
@@ -91,6 +92,7 @@ function ProductPage() {
   const [unit, setUnit] = useState("each");
 
   const refresh = useCallback(async () => {
+    const requestId = ++refreshSequence.current;
     if (!activeOrganization) {
       setProducts([]);
       setPagination({ page: 1, pageSize, total: 0, totalPages: 0 });
@@ -109,14 +111,20 @@ function ProductPage() {
         ...(categoryFilter ? { categoryId: categoryFilter } : {}),
         sortBy,
       });
-      setProducts(result.products);
-      setPagination(result.pagination);
+      if (requestId === refreshSequence.current) {
+        setProducts(result.products);
+        setPagination(result.pagination);
+      }
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Unable to load products.",
-      );
+      if (requestId === refreshSequence.current) {
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "Unable to load products.",
+        );
+      }
     } finally {
-      setLoading(false);
+      if (requestId === refreshSequence.current) setLoading(false);
     }
   }, [
     activeOrganization,
@@ -557,7 +565,7 @@ function ProductPage() {
             <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-4">
               <button
                 className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={submitting || !activeOrganization}
+                disabled={submitting || loading || !activeOrganization}
                 type="submit"
               >
                 {submitting
