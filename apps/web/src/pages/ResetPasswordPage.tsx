@@ -16,6 +16,8 @@ export default function ResetPasswordPage() {
   useEffect(() => {
     // The reset token is delivered in the URL fragment so it is not sent to
     // the web server in HTTP requests or Referer headers.
+    const resetToken = new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "";
+    setToken(resetToken);
     if (window.location.hash) {
       window.history.replaceState(
         window.history.state,
