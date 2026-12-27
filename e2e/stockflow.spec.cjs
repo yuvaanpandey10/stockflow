@@ -103,7 +103,8 @@ test("public landing page is accessible and responsive", async ({ page }) => {
   await clickAndExpectServerNavigation(
     page,
     page.getByRole("link", { name: "Sign in", exact: true }).first(),
-    "/login", "Sign in to StockFlow",
+    "/login",
+    "Sign in to StockFlow",
   );
   await expect(page).toHaveURL(/\/login$/);
   await expect(
@@ -125,7 +126,8 @@ test("legal and contact pages are linked, accessible, and responsive", async ({
   await clickAndExpectServerNavigation(
     page,
     footer.getByRole("link", { name: "Privacy Policy" }),
-    "/privacy", "Privacy Policy",
+    "/privacy",
+    "Privacy Policy",
   );
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(
@@ -283,9 +285,9 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     "/dashboard",
     "Dashboard",
   );
-  expect(dashboardResponse.headers()["set-cookie"]).toContain(
-    "stockflow.active-organization=",
-  );
+  expect(
+    dashboardResponse.headers()["set-cookie"],
+  ).toContain("stockflow.active-organization=");
   await expect(page.getByRole("link", { name: "Products" })).toBeVisible();
   await expectAccessiblePage(page, "business overview");
   const salesTrendTable = page.getByRole("table", {
@@ -368,7 +370,8 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Inventory" }),
-    "/inventory", "Inventory",
+    "/inventory",
+    "Inventory",
   );
   await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
   await expect(page.locator("main h1")).toHaveText("Inventory");
@@ -398,7 +401,8 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Sales" }),
-    "/sales", "Sales",
+    "/sales",
+    "Sales",
   );
   await expect(
     page.getByRole("heading", { name: "Sales & checkout" }),
@@ -466,7 +470,8 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Reports" }),
-    "/reports", "Reports",
+    "/reports",
+    "Reports",
   );
   await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
   await expectAccessiblePage(page, "reports");
@@ -478,7 +483,8 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Settings" }),
-    "/settings", "Settings",
+    "/settings",
+    "Settings",
   );
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await expectAccessiblePage(page, "settings profile");
