@@ -577,24 +577,30 @@ export type AppBootstrap = {
   pageData?: Record<string, unknown>;
 };
 
-function App({ url, bootstrap }: { url?: string; bootstrap?: AppBootstrap } = {}) {
+function App({
+  url,
+  bootstrap,
+}: {
+  url?: string;
+  bootstrap?: AppBootstrap;
+} = {}) {
   const content = (
     <SSRDataProvider value={bootstrap?.pageData}>
-    <AuthProvider
-      initialUser={bootstrap?.user ?? null}
-      initialStatus={bootstrap?.authStatus ?? "loading"}
-      initialError={bootstrap?.authError ?? null}
-    >
-      <ActiveOrganizationProvider
-        initialOrganizations={bootstrap?.organizations ?? []}
-        initialSelectedId={bootstrap?.selectedOrganizationId ?? null}
-        initialLoadComplete={bootstrap?.organizationLoadComplete ?? false}
+      <AuthProvider
+        initialUser={bootstrap?.user ?? null}
+        initialStatus={bootstrap?.authStatus ?? "loading"}
+        initialError={bootstrap?.authError ?? null}
       >
-        <AppErrorBoundary>
-          <AppRoutes />
-        </AppErrorBoundary>
-      </ActiveOrganizationProvider>
-    </AuthProvider>
+        <ActiveOrganizationProvider
+          initialOrganizations={bootstrap?.organizations ?? []}
+          initialSelectedId={bootstrap?.selectedOrganizationId ?? null}
+          initialLoadComplete={bootstrap?.organizationLoadComplete ?? false}
+        >
+          <AppErrorBoundary>
+            <AppRoutes />
+          </AppErrorBoundary>
+        </ActiveOrganizationProvider>
+      </AuthProvider>
     </SSRDataProvider>
   );
 
