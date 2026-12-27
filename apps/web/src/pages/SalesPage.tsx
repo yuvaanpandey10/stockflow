@@ -303,7 +303,7 @@ export default function SalesPage() {
             <div className="mt-6 overflow-x-auto">
               <table className="w-full min-w-[480px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+                  <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-600">
                     <th className="py-3 pr-3">Item</th>
                     <th className="px-3 py-3 text-right">Qty</th>
                     <th className="px-3 py-3 text-right">Unit price</th>
@@ -357,7 +357,7 @@ export default function SalesPage() {
                 shop.
               </p>
             </div>
-            <p className="mt-10 border-t border-slate-100 pt-4 text-center text-xs text-slate-400">
+            <p className="mt-10 border-t border-slate-100 pt-4 text-center text-xs text-slate-600">
               Thank you for your business · {activeOrganization.name}
             </p>
           </div>
