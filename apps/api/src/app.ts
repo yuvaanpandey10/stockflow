@@ -1,5 +1,6 @@
 import cors from "cors";
 import express, { type Express } from "express";
+import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/error.middleware.js";
@@ -18,12 +19,28 @@ import reportsRouter from "./modules/reports/reports.routes.js";
 import healthRouter from "./routes/health.routes.js";
 
 const app: Express = express();
+
+// Render terminates TLS at one trusted reverse-proxy hop in production. Do not
+// trust forwarded client IP headers in local development or tests.
+app.set("trust proxy", env.NODE_ENV === "production" ? 1 : false);
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many requests. Try again later.",
+  },
+});
+
 app.use(requestContextMiddleware);
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
-app.use("/api/v1", requireTrustedOriginForMutations);
 app.use(express.json({ limit: "1mb" }));
 app.use("/api/health", healthRouter);
+app.use("/api/v1", apiLimiter, requireTrustedOriginForMutations);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/profile", profileRouter);
 app.use("/api/v1/organizations/current", organizationSettingsRouter);
