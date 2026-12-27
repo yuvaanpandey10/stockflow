@@ -43,6 +43,7 @@ export const createOrganizationSchema = z
       .default("USD"),
     timezone: z.string().trim().min(1).max(64).default("UTC"),
   })
+  .strict()
   .superRefine((value, context) => {
     try {
       new Intl.DateTimeFormat("en-US", { timeZone: value.timezone });
@@ -69,23 +70,25 @@ const optionalText = (max: number) =>
     .optional()
     .transform((value) => value || null);
 
-export const createProductSchema = z.object({
-  name: z.string().trim().min(2).max(180),
-  sku: optionalText(80).transform((value) => value?.toUpperCase() ?? null),
-  description: optionalText(1000),
-  categoryId: z.string().uuid().nullable().optional(),
-  sellingPriceMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
-  costPriceMinor: z
-    .number()
-    .int()
-    .min(0)
-    .max(Number.MAX_SAFE_INTEGER)
-    .nullable()
-    .optional(),
-  unit: z.string().trim().min(1).max(24).default("each"),
-  openingQuantity: z.number().int().min(0).max(2_147_483_647).default(0),
-  reorderLevel: z.number().int().min(0).max(2_147_483_647).default(0),
-});
+export const createProductSchema = z
+  .object({
+    name: z.string().trim().min(2).max(180),
+    sku: optionalText(80).transform((value) => value?.toUpperCase() ?? null),
+    description: optionalText(1000),
+    categoryId: z.string().uuid().nullable().optional(),
+    sellingPriceMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+    costPriceMinor: z
+      .number()
+      .int()
+      .min(0)
+      .max(Number.MAX_SAFE_INTEGER)
+      .nullable()
+      .optional(),
+    unit: z.string().trim().min(1).max(24).default("each"),
+    openingQuantity: z.number().int().min(0).max(2_147_483_647).default(0),
+    reorderLevel: z.number().int().min(0).max(2_147_483_647).default(0),
+  })
+  .strict();
 
 export type CreateProductInput = z.output<typeof createProductSchema>;
 export type CreateProductRequest = z.input<typeof createProductSchema>;
@@ -122,6 +125,7 @@ export const updateProductSchema = z
     unit: z.string().trim().min(1).max(24).optional(),
     reorderLevel: z.number().int().min(0).max(2_147_483_647).optional(),
   })
+  .strict()
   .refine(
     (input) => Object.values(input).some((value) => value !== undefined),
     {
@@ -132,17 +136,19 @@ export const updateProductSchema = z
 export type UpdateProductInput = z.output<typeof updateProductSchema>;
 export type UpdateProductRequest = z.input<typeof updateProductSchema>;
 
-export const listProductsQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).max(1_000_000).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
-  search: z.string().trim().max(100).default(""),
-  stockStatus: z.enum(["all", "low", "in-stock"]).optional(),
-  categoryId: z.string().uuid().optional(),
-  sortBy: z
-    .enum(["name", "sku", "price", "stock", "createdAt"])
-    .default("name"),
-  sortDirection: z.enum(["asc", "desc"]).default("asc"),
-});
+export const listProductsQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).max(1_000_000).default(1),
+    pageSize: z.coerce.number().int().min(1).max(100).default(20),
+    search: z.string().trim().max(100).default(""),
+    stockStatus: z.enum(["all", "low", "in-stock"]).optional(),
+    categoryId: z.string().uuid().optional(),
+    sortBy: z
+      .enum(["name", "sku", "price", "stock", "createdAt"])
+      .default("name"),
+    sortDirection: z.enum(["asc", "desc"]).default("asc"),
+  })
+  .strict();
 
 export type ListProductsQuery = z.output<typeof listProductsQuerySchema>;
 export type ListProductsRequest = z.input<typeof listProductsQuerySchema>;

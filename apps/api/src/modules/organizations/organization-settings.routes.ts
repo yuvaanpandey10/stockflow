@@ -11,30 +11,40 @@ import { requireOrganizationMembership } from "./organization-context.middleware
 import { requireOrganizationRole } from "./organization-role.middleware.js";
 
 const router: ReturnType<typeof Router> = Router();
-const updateShopSchema = z.object({
-  name: z.string().trim().min(2).max(160),
-  currencyCode: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .length(3)
-    .regex(/^[A-Z]{3}$/),
-  timezone: z
-    .string()
-    .trim()
-    .min(1)
-    .max(64)
-    .refine((value) => {
-      try {
-        new Intl.DateTimeFormat("en-US", { timeZone: value });
-        return true;
-      } catch {
-        return false;
-      }
-    }, "Enter a valid IANA timezone."),
-});
-const addMemberSchema = z.object({ email: z.string().trim().email().max(320) });
-const roleSchema = z.object({ role: z.enum(["owner", "staff"]) });
+const updateShopSchema = z
+  .object({
+    name: z.string().trim().min(2).max(160),
+    currencyCode: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .length(3)
+      .regex(/^[A-Z]{3}$/),
+    timezone: z
+      .string()
+      .trim()
+      .min(1)
+      .max(64)
+      .refine((value) => {
+        try {
+          new Intl.DateTimeFormat("en-US", { timeZone: value });
+          return true;
+        } catch {
+          return false;
+        }
+      }, "Enter a valid IANA timezone."),
+  })
+  .strict();
+const addMemberSchema = z
+  .object({
+    email: z.string().trim().email().max(320),
+  })
+  .strict();
+const roleSchema = z
+  .object({
+    role: z.enum(["owner", "staff"]),
+  })
+  .strict();
 const memberIdSchema = z.string().uuid();
 
 router.use(requireAuthentication, requireOrganizationMembership);
