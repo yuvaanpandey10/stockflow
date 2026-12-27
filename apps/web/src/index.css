@@ -1010,3 +1010,32 @@ textarea {
 .sf-invoice-print .sf-invoice-table thead th {
   color: #334155;
 }
+
+/* Shared page-state motion: restrained, quick, and respectful of user preferences. */
+@layer components {
+  .sf-skeleton {
+    background: linear-gradient(100deg, #eef2f7 20%, #f8fafc 38%, #eef2f7 56%);
+    background-size: 220% 100%;
+    animation: sf-skeleton-shimmer 1.45s ease-in-out infinite;
+  }
+
+  .sf-page-loading {
+    animation: sf-page-enter 220ms ease-out both;
+  }
+}
+
+@keyframes sf-skeleton-shimmer {
+  to { background-position-x: -220%; }
+}
+
+@keyframes sf-page-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-skeleton,
+  .sf-page-loading {
+    animation: none;
+  }
+}
