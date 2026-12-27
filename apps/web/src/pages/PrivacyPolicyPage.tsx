@@ -51,13 +51,12 @@ function PrivacyPolicyPage() {
               <li>
                 Session records: a hash of the session token, its expiry,
                 creation and last-use timestamps, and whether it has been
-                revoked. The session token itself is sent in an HTTP-only
-                cookie and is not stored in browser local storage.
+                revoked. The session token itself is sent in an HTTP-only cookie
+                and is not stored in browser local storage.
               </li>
               <li>
-                Workspace information: shop name, URL slug, currency, time
-                zone, membership and role information, and categories you
-                create.
+                Workspace information: shop name, URL slug, currency, time zone,
+                membership and role information, and categories you create.
               </li>
               <li>
                 Business records you enter: product names, descriptions, SKUs,
@@ -95,8 +94,8 @@ function PrivacyPolicyPage() {
               request ID, HTTP method, request path, response status, and
               request duration. Error logs can also include the request ID,
               method, path, status, and error type. The application code does
-              not intentionally put request bodies, passwords, session
-              cookies, or raw session tokens in these log records.
+              not intentionally put request bodies, passwords, session cookies,
+              or raw session tokens in these log records.
             </p>
             <p className="mt-2">
               If a Sentry DSN is configured for the API, unexpected server
@@ -104,10 +103,9 @@ function PrivacyPolicyPage() {
               includes the environment, application component, error type,
               generated event ID, and (when available) stack-frame file names,
               function names, and line/column numbers. The integration is
-              designed not to send request details, user identity, IP
-              addresses, headers, cookies, query strings, request bodies, or
-              exception messages. Sentry reporting is disabled when no DSN is
-              configured.
+              designed not to send request details, user identity, IP addresses,
+              headers, cookies, query strings, request bodies, or exception
+              messages. Sentry reporting is disabled when no DSN is configured.
             </p>
           </section>
 
@@ -133,8 +131,8 @@ function PrivacyPolicyPage() {
               users, apply shop membership permissions, and provide product,
               inventory, sales, and reporting features. Session and operational
               records support account security, session expiry and revocation,
-              troubleshooting, and service operation. Password-reset
-              information is used only to process a reset request.
+              troubleshooting, and service operation. Password-reset information
+              is used only to process a reset request.
             </p>
           </section>
 
@@ -182,8 +180,8 @@ function PrivacyPolicyPage() {
               The application code does not currently implement an advertising
               network, behavioral advertising profile, or general-purpose
               analytics tracker. This statement does not cover independent
-              measurements or logs that hosting and infrastructure providers
-              may create to operate and protect their services.
+              measurements or logs that hosting and infrastructure providers may
+              create to operate and protect their services.
             </p>
           </section>
 
@@ -204,9 +202,8 @@ function PrivacyPolicyPage() {
                 Contact page
               </Link>
               . Do not include passwords, reset links, customer records, or
-              other personal information in a public issue. The project does
-              not currently provide a self-service account or data deletion
-              control.
+              other personal information in a public issue. The project does not
+              currently provide a self-service account or data deletion control.
             </p>
           </section>
 
