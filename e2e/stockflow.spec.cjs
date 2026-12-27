@@ -1,7 +1,7 @@
 const { expect, test } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 
-async function clickAndExpectServerNavigation(page, locator, pathname) {
+async function clickAndExpectServerNavigation(page, locator, pathname, marker) {
   const responsePromise = page.waitForResponse((response) => {
     const request = response.request();
     return (
@@ -12,6 +12,7 @@ async function clickAndExpectServerNavigation(page, locator, pathname) {
   await locator.click();
   const response = await responsePromise;
   expect(response.headers()["x-stockflow-render"]).toBe("server");
+  expect(await response.text()).toContain(marker);
   return response;
 }
 
@@ -97,7 +98,7 @@ test("public landing page is accessible and responsive", async ({ page }) => {
   await clickAndExpectServerNavigation(
     page,
     page.getByRole("link", { name: "Sign in", exact: true }).first(),
-    "/login",
+    "/login", "Sign in to StockFlow",
   );
   await expect(page).toHaveURL(/\/login$/);
   await expect(
@@ -119,7 +120,7 @@ test("legal and contact pages are linked, accessible, and responsive", async ({
   await clickAndExpectServerNavigation(
     page,
     footer.getByRole("link", { name: "Privacy Policy" }),
-    "/privacy",
+    "/privacy", "Privacy Policy",
   );
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(
@@ -243,7 +244,12 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page
     .locator('input[autocomplete="new-password"]')
     .fill("StockFlow-E2E-Password-42!");
-  await page.getByRole("button", { name: "Create account" }).click();
+  await clickAndExpectServerNavigation(
+    page,
+    page.getByRole("button", { name: "Create account" }),
+    "/onboarding",
+    "Create your shop",
+  );
 
   await expect(
     page.getByRole("heading", { name: "Create your shop" }),
@@ -266,7 +272,12 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByLabel("Shop URL").fill(`e2e-${suffix}`);
   await page.getByLabel("Currency code").fill("NPR");
   await page.getByLabel("Timezone").fill("Asia/Kathmandu");
-  await page.getByRole("button", { name: "Create shop" }).click();
+  await clickAndExpectServerNavigation(
+    page,
+    page.getByRole("button", { name: "Create shop" }),
+    "/dashboard",
+    "Dashboard",
+  );
   await expect(page.getByRole("link", { name: "Products" })).toBeVisible();
   await expectAccessiblePage(page, "business overview");
   const salesTrendTable = page.getByRole("table", {
@@ -349,7 +360,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Inventory" }),
-    "/inventory",
+    "/inventory", "Inventory",
   );
   await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
   await expect(page.locator("main h1")).toHaveText("Inventory");
@@ -379,7 +390,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Sales" }),
-    "/sales",
+    "/sales", "Sales",
   );
   await expect(
     page.getByRole("heading", { name: "Sales & checkout" }),
@@ -447,7 +458,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Reports" }),
-    "/reports",
+    "/reports", "Reports",
   );
   await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
   await expectAccessiblePage(page, "reports");
@@ -459,7 +470,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     page
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("link", { name: "Settings" }),
-    "/settings",
+    "/settings", "Settings",
   );
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await expectAccessiblePage(page, "settings profile");
