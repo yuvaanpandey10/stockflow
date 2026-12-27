@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
   Link,
@@ -68,10 +68,53 @@ function DashboardLayout() {
   const [signingOut, setSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const sidebar = document.getElementById("dashboard-sidebar");
+    const getFocusable = () =>
+      Array.from(
+        sidebar?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), select:not([disabled])',
+        ) ?? [],
+      ).filter((element) => element.offsetParent !== null);
+
+    getFocusable()[0]?.focus();
+
+    function handleMenuKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMobileMenuOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleMenuKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleMenuKeyDown);
+      mobileMenuTriggerRef.current?.focus();
+    };
+  }, [mobileMenuOpen]);
 
   async function handleLogout() {
     setSigningOut(true);
@@ -129,7 +172,9 @@ function DashboardLayout() {
 
       <aside
         id="dashboard-sidebar"
-        aria-label="Sidebar"
+        aria-label={mobileMenuOpen ? "Mobile navigation menu" : "Sidebar"}
+        role={mobileMenuOpen ? "dialog" : undefined}
+        aria-modal={mobileMenuOpen || undefined}
         className={[
           "fixed inset-y-0 left-0 z-50 w-72 flex-col border-r border-slate-200 bg-white shadow-xl transition-transform duration-200 lg:z-30 lg:flex lg:w-64 lg:translate-x-0 lg:shadow-none",
           mobileMenuOpen ? "flex translate-x-0" : "hidden -translate-x-full",
@@ -183,6 +228,7 @@ function DashboardLayout() {
           <div className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
+                ref={mobileMenuTriggerRef}
                 aria-controls="dashboard-sidebar"
                 aria-expanded={mobileMenuOpen}
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
