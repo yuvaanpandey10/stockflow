@@ -416,12 +416,20 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     allHistory.getByRole("row").filter({ hasText: "E2E count correction" }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Reports" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Reports" })
+    .click();
   await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
   await expectAccessiblePage(page, "reports");
   await expectMobileWidths(page);
 
-  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Settings" })
+    .click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await expectAccessiblePage(page, "settings profile");
   await expectMobileWidths(page);
