@@ -24,7 +24,9 @@ document.addEventListener(
       event.ctrlKey ||
       event.shiftKey ||
       event.altKey
-    ) return;
+    ) {
+      return;
+    }
     const target = event.target;
     if (!(target instanceof Element)) return;
     const anchor = target.closest("a[href]");
