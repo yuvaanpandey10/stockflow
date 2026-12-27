@@ -46,13 +46,12 @@ function AuthPage({ mode }: { mode: AuthMode }) {
     "returnTo",
   );
   const safeReturnTo =
-    requestedReturnTo?.startsWith("/") && !requestedReturnTo.startsWith("//")
+    requestedReturnTo?.startsWith("/") &&
+    !requestedReturnTo.startsWith("//") &&
+    !requestedReturnTo.includes("\\")
       ? requestedReturnTo
       : null;
-  const destination =
-    (location.state as { from?: string } | null)?.from ??
-    safeReturnTo ??
-    "/dashboard";
+  const destination = safeReturnTo ?? "/dashboard";
 
   useEffect(() => {
     if (demoMode && mode === "register") {
