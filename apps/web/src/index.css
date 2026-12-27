@@ -1090,10 +1090,7 @@ textarea {
 }
 
 /* Disabled controls remain legible instead of fading below contrast thresholds. */
-:root:not([data-theme="dark"]) button:disabled {
-  border-color: #cbd5e1 !important;
-  background-color: #e2e8f0 !important;
-  color: #334155 !important;
+button:disabled {
   opacity: 1 !important;
 }
 
