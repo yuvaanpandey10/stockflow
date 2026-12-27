@@ -107,7 +107,7 @@ test("public landing page is accessible and responsive", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("legal and contact pages are linked, accessible, and responsive", async ({
+test("every public-page navigation link requests a server-rendered route", async ({
   page,
 }) => {
   await page.goto("/");
@@ -120,44 +120,61 @@ test("legal and contact pages are linked, accessible, and responsive", async ({
 
   await clickAndExpectServerNavigation(
     page,
-    footer.getByRole("link", { name: "Privacy Policy" }),
+    page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Features" }),
+    "/features",
+    "StockFlow features",
+  );
+  await expect(
+    page.getByRole("heading", { name: "StockFlow features" }),
+  ).toBeVisible();
+  await expectAccessiblePage(page, "features");
+
+  await page.goto("/");
+  await clickAndExpectServerNavigation(
+    page,
+    page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "About" }),
+    "/about",
+    "About StockFlow",
+  );
+  await expect(
+    page.getByRole("heading", { name: "About StockFlow" }),
+  ).toBeVisible();
+  await expectAccessiblePage(page, "about");
+
+  await page.goto("/");
+  const landingFooter = page.getByRole("navigation", { name: "Footer navigation" });
+  await clickAndExpectServerNavigation(
+    page,
+    landingFooter.getByRole("link", { name: "Privacy Policy" }),
     "/privacy",
     "Privacy Policy",
   );
-  await expect(page).toHaveURL(/\/privacy$/);
   await expect(
     page.getByRole("heading", { name: "Privacy Policy" }),
   ).toBeVisible();
   await expectAccessiblePage(page, "privacy policy");
   await expectMobileWidths(page);
 
-  await page.goto("/features");
-  await expect(
-    page.getByRole("heading", { name: "StockFlow features" }),
-  ).toBeVisible();
-  await expectAccessiblePage(page, "features");
-  await page.goto("/about");
-  await expect(
-    page.getByRole("heading", { name: "About StockFlow" }),
-  ).toBeVisible();
-  await expectAccessiblePage(page, "about");
-  await page.reload();
-  await expect(
-    page.getByRole("heading", { name: "About StockFlow" }),
-  ).toBeVisible();
-  await page.goBack();
-  await expect(
-    page.getByRole("heading", { name: "StockFlow features" }),
-  ).toBeVisible();
-
-  await page.goto("/terms");
+  await page.goto("/");
+  await clickAndExpectServerNavigation(
+    page,
+    page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Terms" }),
+    "/terms",
+    "Terms of Use",
+  );
   await expect(
     page.getByRole("heading", { name: "Terms of Use" }),
   ).toBeVisible();
   await expectAccessiblePage(page, "terms");
   await expectMobileWidths(page);
 
-  await page.goto("/contact");
+  await page.goto("/");
+  await clickAndExpectServerNavigation(
+    page,
+    page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Contact" }),
+    "/contact",
+    "Contact",
+  );
   await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Open GitHub issues" }),
