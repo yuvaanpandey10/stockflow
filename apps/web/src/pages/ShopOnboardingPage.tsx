@@ -1,5 +1,4 @@
 ﻿import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { OrganizationApiError, organizationApi } from "../lib/organization-api";
 
@@ -21,7 +20,6 @@ function getBrowserTimezone(): string {
 }
 
 function ShopOnboardingPage() {
-  const navigate = useNavigate();
   const { refreshOrganizations } = useActiveOrganization();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -47,7 +45,7 @@ function ShopOnboardingPage() {
       });
       await refreshOrganizations();
 
-      navigate("/dashboard", { replace: true });
+      window.location.assign("/dashboard");
     } catch (caught) {
       if (caught instanceof OrganizationApiError) {
         setError(caught.message);
