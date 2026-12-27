@@ -798,10 +798,13 @@ function ProductPage() {
             <div>
               <dt className="text-xs font-medium text-slate-500">Created</dt>
               <dd className="mt-1 text-sm font-semibold text-slate-900">
-                {new Date(viewingProduct.createdAt).toLocaleDateString("en-US", {
-                  dateStyle: "medium",
-                  timeZone: "UTC",
-                })}
+                {new Date(viewingProduct.createdAt).toLocaleDateString(
+                  "en-US",
+                  {
+                    dateStyle: "medium",
+                    timeZone: "UTC",
+                  },
+                )}
               </dd>
             </div>
           </dl>
@@ -854,11 +857,14 @@ function ProductPage() {
                     {movements.map((movement) => (
                       <tr key={movement.id}>
                         <td className="px-3 py-3 text-slate-600">
-                          {new Date(movement.createdAt).toLocaleString("en-US", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                        timeZone: "UTC",
-                      })}
+                          {new Date(movement.createdAt).toLocaleString(
+                            "en-US",
+                            {
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                              timeZone: "UTC",
+                            },
+                          )}
                         </td>
                         <td className="px-3 py-3">
                           <span className="font-medium capitalize text-slate-800">
