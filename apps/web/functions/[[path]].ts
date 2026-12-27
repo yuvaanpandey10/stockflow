@@ -66,9 +66,109 @@ function safeJson(value: unknown): string {
     .replace(/\\u2029/g, "\\u2029");
 }
 
+async function fetchJson(
+  apiOrigin: URL,
+  cookie: string,
+  path: string,
+  organizationId?: string,
+): Promise<Record<string, any> | null> {
+  const headers = new Headers();
+  if (cookie) headers.set("Cookie", cookie);
+  if (organizationId) headers.set("X-Organization-Id", organizationId);
+  try {
+    const response = await fetch(new URL(path, apiOrigin), { headers });
+    if (!response.ok) return null;
+    return (await response.json()) as Record<string, any>;
+  } catch {
+    return null;
+  }
+}
+
+async function loadPageData(
+  pathname: string,
+  apiOrigin: URL,
+  cookie: string,
+  organizationId: string,
+): Promise<Record<string, unknown>> {
+  const pageData: Record<string, unknown> = {};
+  const productsPath = "/api/v1/products?page=1&pageSize=100&sortBy=name";
+
+  if (pathname === "/dashboard") {
+    const result = await fetchJson(apiOrigin, cookie, "/api/v1/dashboard", organizationId);
+    if (result?.dashboard) pageData.dashboard = result.dashboard;
+  } else if (pathname === "/products") {
+    const [products, categories] = await Promise.all([
+      fetchJson(apiOrigin, cookie, "/api/v1/products?page=1&pageSize=20&sortBy=name", organizationId),
+      fetchJson(apiOrigin, cookie, "/api/v1/categories", organizationId),
+    ]);
+    if (products?.products) {
+      pageData.productsPage = {
+        products: products.products,
+        pagination: products.pagination,
+      };
+    }
+    if (categories?.categories) pageData.categories = categories.categories;
+  } else if (pathname === "/inventory") {
+    const [products, history] = await Promise.all([
+      fetchJson(apiOrigin, cookie, productsPath, organizationId),
+      fetchJson(apiOrigin, cookie, "/api/v1/products/movements?page=1&pageSize=25", organizationId),
+    ]);
+    if (products?.products) pageData.inventoryProducts = products.products;
+    if (history?.movements) {
+      pageData.inventoryHistory = {
+        movements: history.movements,
+        pagination: history.pagination,
+      };
+    }
+    const firstProductId = products?.products?.[0]?.id;
+    if (firstProductId) {
+      const movement = await fetchJson(
+        apiOrigin,
+        cookie,
+        `/api/v1/products/${encodeURIComponent(firstProductId)}/movements`,
+        organizationId,
+      );
+      if (movement?.movements) {
+        pageData.inventorySelected = {
+          productId: firstProductId,
+          movements: movement.movements,
+        };
+      }
+    }
+  } else if (pathname === "/sales") {
+    const [products, sales] = await Promise.all([
+      fetchJson(apiOrigin, cookie, productsPath, organizationId),
+      fetchJson(apiOrigin, cookie, "/api/v1/sales", organizationId),
+    ]);
+    if (products?.products) pageData.salesProducts = products.products;
+    if (sales?.sales) pageData.sales = sales.sales;
+  } else if (pathname === "/reports") {
+    const endDate = new Date().toISOString().slice(0, 10);
+    const startDate = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+    const query = new URLSearchParams({ startDate, endDate });
+    const result = await fetchJson(
+      apiOrigin,
+      cookie,
+      `/api/v1/reports?${query.toString()}`,
+      organizationId,
+    );
+    if (result?.report) pageData.report = result.report;
+  } else if (pathname === "/settings") {
+    const [shop, members] = await Promise.all([
+      fetchJson(apiOrigin, cookie, "/api/v1/organizations/current", organizationId),
+      fetchJson(apiOrigin, cookie, "/api/v1/organizations/current/members", organizationId),
+    ]);
+    if (shop?.shop) pageData.settingsShop = shop.shop;
+    if (members?.members) pageData.settingsMembers = members.members;
+  }
+
+  return pageData;
+}
+
 async function loadRequestState(
   request: Request,
   apiOriginValue: string | undefined,
+  pathname: string,
 ): Promise<{ bootstrap: AppBootstrap; selectedCookie: string | null }> {
   const empty: AppBootstrap = {
     user: null,
@@ -162,6 +262,9 @@ async function loadRequestState(
     )
       ? requestedId
       : (organizations[0]?.id ?? null);
+    const pageData = selectedOrganizationId
+      ? await loadPageData(pathname, apiOrigin, cookie, selectedOrganizationId)
+      : {};
 
     return {
       bootstrap: {
@@ -171,6 +274,7 @@ async function loadRequestState(
         organizations,
         selectedOrganizationId,
         organizationLoadComplete: true,
+        pageData,
       },
       selectedCookie:
         selectedOrganizationId && selectedOrganizationId !== requestedId
@@ -230,6 +334,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   const { bootstrap, selectedCookie } = await loadRequestState(
     request,
     env.API_ORIGIN,
+    url.pathname,
   );
 
   if (protectedRoutes.has(url.pathname) && bootstrap.authStatus === "unauthenticated") {
