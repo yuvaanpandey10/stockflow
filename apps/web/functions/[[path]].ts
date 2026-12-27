@@ -439,6 +439,10 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     return redirect(`/login?returnTo=${returnTo}`);
   }
 
+  if (url.pathname === "/signup" && bootstrap.pageData?.demoMode === true) {
+    return redirect("/login");
+  }
+
   if (
     (url.pathname === "/login" || url.pathname === "/signup") &&
     bootstrap.authStatus === "authenticated"
