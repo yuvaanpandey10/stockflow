@@ -71,34 +71,35 @@ router.patch(
   "/",
   requireOrganizationRole("owner"),
   async (req, res, next) => {
-  const parsed = updateShopSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({
-      success: false,
-      message: "Invalid shop details.",
-      errors: parsed.error.flatten().fieldErrors,
-    });
-    return;
-  }
-  try {
-    const [shop] = await db
-      .update(organizations)
-      .set({ ...parsed.data, updatedAt: new Date() })
-      .where(eq(organizations.id, req.activeOrganization!.id))
-      .returning({
-        id: organizations.id,
-        name: organizations.name,
-        slug: organizations.slug,
-        currencyCode: organizations.currencyCode,
-        timezone: organizations.timezone,
-        createdAt: organizations.createdAt,
+    const parsed = updateShopSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid shop details.",
+        errors: parsed.error.flatten().fieldErrors,
       });
-    if (!shop) throw new AppError("Shop not found.", 404);
-    res.status(200).json({ success: true, shop });
-  } catch (error) {
-    next(error);
-  }
-});
+      return;
+    }
+    try {
+      const [shop] = await db
+        .update(organizations)
+        .set({ ...parsed.data, updatedAt: new Date() })
+        .where(eq(organizations.id, req.activeOrganization!.id))
+        .returning({
+          id: organizations.id,
+          name: organizations.name,
+          slug: organizations.slug,
+          currencyCode: organizations.currencyCode,
+          timezone: organizations.timezone,
+          createdAt: organizations.createdAt,
+        });
+      if (!shop) throw new AppError("Shop not found.", 404);
+      res.status(200).json({ success: true, shop });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 router.get("/members", async (req, res, next) => {
   try {
