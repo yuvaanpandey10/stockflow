@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
+import { EmptyState } from "../components/PageStates";
 import { productApi, type Product } from "../lib/product-api";
 import { salesApi, type Sale } from "../lib/sales-api";
 
@@ -576,14 +577,7 @@ export default function SalesPage() {
             </p>
           </div>
         ) : sales.length === 0 ? (
-          <div className="px-5 py-10 text-center">
-            <p className="text-sm font-semibold text-slate-800">
-              No sales recorded yet
-            </p>
-            <p className="mt-1 text-sm text-slate-500">
-              Completed checkouts will appear in this history.
-            </p>
-          </div>
+          <div className="px-5 py-6"><EmptyState title="Your sales history is ready" description="Once you complete your first checkout, the transaction and its details will appear here." /></div>
         ) : (
           <div
             aria-label="Recent sales history"
