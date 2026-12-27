@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Navigate, useLocation } from "react-router";
+import { useLocation } from "react-router";
+import ServerRedirect from "./ServerRedirect";
 import { useAuth } from "../auth/AuthProvider";
 import { PageLoading, StateMessage } from "./PageStates";
 
@@ -44,7 +45,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   }
 
   if (status === "unauthenticated") {
-    return <Navigate replace to="/login" state={{ from: location.pathname }} />;
+    return <ServerRedirect to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`} />;
   }
 
   return children;
@@ -58,7 +59,7 @@ export function GuestRoute({ children }: { children: ReactNode }) {
   }
 
   if (status === "authenticated") {
-    return <Navigate replace to="/dashboard" />;
+    return <ServerRedirect to="/dashboard" />;
   }
 
   return children;
