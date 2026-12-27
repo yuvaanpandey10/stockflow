@@ -63,4 +63,29 @@ router.get("/sales.csv", async (req, res, next) => {
   }
 });
 
+router.get("/sales.pdf", async (req, res, next) => {
+  const range = readRange(req.query as Record<string, unknown>);
+  if (!range) {
+    res.status(400).json({
+      success: false,
+      message: "Choose a valid date range of up to 367 days.",
+    });
+    return;
+  }
+  try {
+    const report = await getShopReport(req.activeOrganization!.id, range);
+    const pdf = salesReportPdf(report);
+    res
+      .status(200)
+      .type("application/pdf")
+      .set(
+        "Content-Disposition",
+        `attachment; filename="stockflow-report-${range.startDate}-to-${range.endDate}.pdf"`,
+      )
+      .send(pdf);
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;
