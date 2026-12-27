@@ -1,9 +1,10 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
-import App from "../src/App";
+import App, { type AppBootstrap } from "../src/App";
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
+  API_ORIGIN?: string;
 }
 
 interface PagesContext {
@@ -33,6 +34,175 @@ const knownRoutes = new Set([
   "/onboarding",
 ]);
 
+const protectedRoutes = new Set([
+  "/dashboard",
+  "/products",
+  "/inventory",
+  "/sales",
+  "/reports",
+  "/settings",
+  "/onboarding",
+]);
+
+function cookieValue(header: string, name: string): string | null {
+  const entry = header
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${name}=`));
+  if (!entry) return null;
+  try {
+    return decodeURIComponent(entry.slice(name.length + 1));
+  } catch {
+    return null;
+  }
+}
+
+function safeJson(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\\u2028/g, "\\u2028")
+    .replace(/\\u2029/g, "\\u2029");
+}
+
+async function loadRequestState(
+  request: Request,
+  apiOriginValue: string | undefined,
+): Promise<{ bootstrap: AppBootstrap; selectedCookie: string | null }> {
+  const empty: AppBootstrap = {
+    user: null,
+    authStatus: "unauthenticated",
+    authError: null,
+    organizations: [],
+    selectedOrganizationId: null,
+    organizationLoadComplete: true,
+  };
+
+  if (!apiOriginValue) {
+    return {
+      bootstrap: {
+        ...empty,
+        authStatus: "error",
+        authError: "The server authentication API is not configured.",
+      },
+      selectedCookie: null,
+    };
+  }
+
+  let apiOrigin: URL;
+  try {
+    apiOrigin = new URL(apiOriginValue);
+  } catch {
+    return {
+      bootstrap: {
+        ...empty,
+        authStatus: "error",
+        authError: "The server authentication API configuration is invalid.",
+      },
+      selectedCookie: null,
+    };
+  }
+
+  if (
+    apiOrigin.protocol !== "https:" ||
+    apiOrigin.username ||
+    apiOrigin.password
+  ) {
+    return {
+      bootstrap: {
+        ...empty,
+        authStatus: "error",
+        authError: "The server authentication API configuration is invalid.",
+      },
+      selectedCookie: null,
+    };
+  }
+
+  const cookie = request.headers.get("Cookie") ?? "";
+  const headers = new Headers();
+  if (cookie) headers.set("Cookie", cookie);
+
+  try {
+    const authResponse = await fetch(
+      new URL("/api/v1/auth/me", apiOrigin),
+      { headers, redirect: "manual" },
+    );
+
+    if (authResponse.status === 401) {
+      return { bootstrap: empty, selectedCookie: null };
+    }
+
+    if (!authResponse.ok) {
+      throw new Error(`Authentication API returned ${authResponse.status}.`);
+    }
+
+    const authPayload = (await authResponse.json()) as {
+      user?: AppBootstrap["user"];
+    };
+    if (!authPayload.user) throw new Error("Authentication response was invalid.");
+
+    const organizationResponse = await fetch(
+      new URL("/api/v1/organizations/", apiOrigin),
+      { headers, redirect: "manual" },
+    );
+    if (!organizationResponse.ok) {
+      throw new Error(
+        `Shop API returned ${organizationResponse.status}.`,
+      );
+    }
+
+    const organizationPayload = (await organizationResponse.json()) as {
+      organizations?: AppBootstrap["organizations"];
+    };
+    const organizations = organizationPayload.organizations ?? [];
+    const requestedId = cookieValue(cookie, "stockflow.active-organization");
+    const selectedOrganizationId = organizations.some(
+      (organization) => organization.id === requestedId,
+    )
+      ? requestedId
+      : (organizations[0]?.id ?? null);
+
+    return {
+      bootstrap: {
+        user: authPayload.user,
+        authStatus: "authenticated",
+        authError: null,
+        organizations,
+        selectedOrganizationId,
+        organizationLoadComplete: true,
+      },
+      selectedCookie:
+        selectedOrganizationId && selectedOrganizationId !== requestedId
+          ? selectedOrganizationId
+          : null,
+    };
+  } catch (error) {
+    return {
+      bootstrap: {
+        ...empty,
+        authStatus: "error",
+        authError:
+          error instanceof Error
+            ? "Unable to verify your session with the server."
+            : "Unable to verify your session with the server.",
+      },
+      selectedCookie: null,
+    };
+  }
+}
+
+function redirect(location: string): Response {
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: location,
+      "Cache-Control": "private, no-store",
+      "X-StockFlow-Render": "server",
+    },
+  });
+}
+
 export async function onRequest(context: PagesContext): Promise<Response> {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -44,20 +214,61 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     });
   }
 
-  const assetResponse = await env.ASSETS.fetch(
-    new Request(new URL("/index.html", url.origin), {
-      headers: request.headers,
-    }),
+  if (!knownRoutes.has(url.pathname)) {
+    return new Response("Not found", {
+      status: 404,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "private, no-store",
+      },
+    });
+  }
+
+  if (url.pathname === "/welcome") return redirect("/");
+  if (url.pathname === "/register") return redirect("/signup");
+
+  const { bootstrap, selectedCookie } = await loadRequestState(
+    request,
+    env.API_ORIGIN,
   );
 
+  if (protectedRoutes.has(url.pathname) && bootstrap.authStatus === "unauthenticated") {
+    const returnTo = encodeURIComponent(url.pathname + url.search);
+    return redirect(`/login?returnTo=${returnTo}`);
+  }
+
+  if (
+    (url.pathname === "/login" || url.pathname === "/signup") &&
+    bootstrap.authStatus === "authenticated"
+  ) {
+    return redirect(
+      bootstrap.organizations.length > 0 ? "/dashboard" : "/onboarding",
+    );
+  }
+
+  if (
+    url.pathname === "/onboarding" &&
+    bootstrap.authStatus === "authenticated" &&
+    bootstrap.organizations.length > 0
+  ) {
+    return redirect("/dashboard");
+  }
+
+  const assetResponse = await env.ASSETS.fetch(
+    new Request(new URL("/index.html", url.origin)),
+  );
   if (!assetResponse.ok) return assetResponse;
 
   const template = await assetResponse.text();
-  const routeLocation = url.pathname + url.search + url.hash;
   let markup: string;
 
   try {
-    markup = renderToString(createElement(App, { url: routeLocation }));
+    markup = renderToString(
+      createElement(App, {
+        url: url.pathname + url.search,
+        bootstrap,
+      }),
+    );
   } catch (error) {
     console.error("StockFlow SSR render failed", {
       pathname: url.pathname,
@@ -69,26 +280,37 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     });
   }
 
-  if (!template.includes('<div id="root"></div>')) {
-    return new Response("SSR root element is missing from the app template.", {
+  if (
+    !template.includes('<div id="root"></div>') ||
+    !template.includes("</head>")
+  ) {
+    return new Response("SSR app template is missing required elements.", {
       status: 500,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
   }
 
-  const html = template.replace(
+  const bootstrapScript = `<script>window.__STOCKFLOW_SSR__=${safeJson(bootstrap)};</script>`;
+  const withBootstrap = template.replace("</head>", `${bootstrapScript}</head>`);
+  const html = withBootstrap.replace(
     '<div id="root"></div>',
     `<div id="root">${markup}</div>`,
   );
+
   const headers = new Headers(assetResponse.headers);
   headers.set("Content-Type", "text/html; charset=utf-8");
-  // Until authenticated route data is serialized per request, do not cache HTML
-  // that may contain request-dependent UI.
   headers.set("Cache-Control", "private, no-store");
+  headers.set("Vary", "Cookie");
   headers.set("X-StockFlow-Render", "server");
+  if (selectedCookie) {
+    headers.append(
+      "Set-Cookie",
+      `stockflow.active-organization=${encodeURIComponent(selectedCookie)}; Path=/; Max-Age=31536000; SameSite=Lax${url.protocol === "https:" ? "; Secure" : ""}`,
+    );
+  }
 
   return new Response(request.method === "HEAD" ? null : html, {
-    status: knownRoutes.has(url.pathname) ? 200 : 404,
+    status: 200,
     headers,
   });
 }
