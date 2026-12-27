@@ -56,7 +56,7 @@ export function ActiveOrganizationProvider({
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId ?? readStoredOrganizationId(),
   );
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(!initialLoadComplete);
   const [error, setError] = useState<string | null>(null);
 
   const refreshOrganizations = useCallback(async () => {
@@ -93,6 +93,7 @@ export function ActiveOrganizationProvider({
     } else if (status === "unauthenticated") {
       setOrganizations([]);
       setSelectedId(null);
+      setLoading(false);
       setError(null);
     }
   }, [status, refreshOrganizations, initialLoadComplete]);
