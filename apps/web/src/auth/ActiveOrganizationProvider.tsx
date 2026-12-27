@@ -51,9 +51,8 @@ export function ActiveOrganizationProvider({
   initialLoadComplete?: boolean;
 }) {
   const { user, status } = useAuth();
-  const [organizations, setOrganizations] = useState<Organization[]>(
-    initialOrganizations,
-  );
+  const [organizations, setOrganizations] =
+    useState<Organization[]>(initialOrganizations);
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId ?? readStoredOrganizationId(),
   );
@@ -110,7 +109,8 @@ export function ActiveOrganizationProvider({
       setSelectedId(organizationId);
       storeOrganizationId(organizationId);
       try {
-        document.cookie = `${STORAGE_KEY}=${encodeURIComponent(organizationId)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+        document.cookie =
+          `${STORAGE_KEY}=${encodeURIComponent(organizationId)}; Path=/; Max-Age=31536000; SameSite=Lax`;
         window.location.assign(window.location.href);
       } catch {
         // Server rendering uses the request cookie; local state remains active.
