@@ -495,6 +495,10 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   );
 
   const headers = new Headers(assetResponse.headers);
+  headers.delete("Content-Length");
+  headers.delete("Content-Encoding");
+  headers.delete("ETag");
+  headers.delete("Accept-Ranges");
   headers.set("Content-Type", "text/html; charset=utf-8");
   headers.set("Cache-Control", "private, no-store");
   headers.set("Vary", "Cookie");
