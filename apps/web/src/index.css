@@ -1006,3 +1006,7 @@ textarea {
     display: none !important;
   }
 }
+
+.sf-invoice-print .sf-invoice-table thead th {
+  color: #334155;
+}
