@@ -290,7 +290,11 @@ export default function SalesPage() {
                   INV-{selectedInvoice.id.slice(0, 8).toUpperCase()}
                 </p>
                 <p className="mt-2 text-sm text-slate-600">
-                  {new Date(selectedInvoice.createdAt).toLocaleString("en-US")}
+                  {new Date(selectedInvoice.createdAt).toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "UTC",
+                      })}
                 </p>
                 <p className="mt-1 text-sm text-slate-600">
                   Issued by {selectedInvoice.createdByFirstName}{" "}
@@ -630,7 +634,11 @@ export default function SalesPage() {
                         </button>
                       </td>
                       <td className="px-5 py-4 text-slate-600">
-                        {new Date(sale.createdAt).toLocaleString("en-US")}
+                        {new Date(sale.createdAt).toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "UTC",
+                      })}
                       </td>
                       <td className="px-5 py-4 text-slate-600">
                         {sale.items.reduce(
