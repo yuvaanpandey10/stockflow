@@ -5,7 +5,7 @@ import { ApiError, authApi } from "../lib/auth-api";
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
   const [token] = useState(
-    () => new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "",
+    () => typeof window === "undefined"\n      ? ""\n      : (new URLSearchParams(window.location.hash.slice(1)).get("token") ?? ""),
   );
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
