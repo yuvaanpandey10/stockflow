@@ -1,6 +1,20 @@
 const { expect, test } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 
+async function clickAndExpectServerNavigation(page, locator, pathname) {
+  const responsePromise = page.waitForResponse((response) => {
+    const request = response.request();
+    return (
+      request.isNavigationRequest() &&
+      new URL(response.url()).pathname === pathname
+    );
+  });
+  await locator.click();
+  const response = await responsePromise;
+  expect(response.headers()["x-stockflow-render"]).toBe("server");
+  return response;
+}
+
 async function expectAccessiblePage(page, name) {
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations, `Accessibility violations on ${name}`).toEqual([]);
@@ -80,10 +94,11 @@ test("public landing page is accessible and responsive", async ({ page }) => {
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expectAccessiblePage(page, "public landing page");
   await expectMobileWidths(page);
-  await page
-    .getByRole("link", { name: "Sign in", exact: true })
-    .first()
-    .click();
+  await clickAndExpectServerNavigation(
+    page,
+    page.getByRole("link", { name: "Sign in", exact: true }).first(),
+    "/login",
+  );
   await expect(page).toHaveURL(/\/login$/);
   await expect(
     page.getByRole("heading", { name: "Sign in to StockFlow" }),
@@ -101,7 +116,11 @@ test("legal and contact pages are linked, accessible, and responsive", async ({
   await expect(footer.getByRole("link", { name: "Terms" })).toBeVisible();
   await expect(footer.getByRole("link", { name: "Contact" })).toBeVisible();
 
-  await footer.getByRole("link", { name: "Privacy Policy" }).click();
+  await clickAndExpectServerNavigation(
+    page,
+    footer.getByRole("link", { name: "Privacy Policy" }),
+    "/privacy",
+  );
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(
     page.getByRole("heading", { name: "Privacy Policy" }),
@@ -325,10 +344,13 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByRole("button", { name: "Close details" }).click();
 
   await page.getByRole("button", { name: "Open menu" }).click();
-  await page
-    .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Inventory" })
-    .click();
+  await clickAndExpectServerNavigation(
+    page,
+    page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "Inventory" }),
+    "/inventory",
+  );
   await expect(page.getByRole("heading", { name: "Inventory" })).toBeVisible();
   await expect(page.locator("main h1")).toHaveText("Inventory");
   await expectAccessiblePage(page, "inventory");
@@ -352,10 +374,13 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expectAccessiblePage(page, "inventory after stock receipt");
 
   await page.getByRole("button", { name: "Open menu" }).click();
-  await page
-    .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Sales" })
-    .click();
+  await clickAndExpectServerNavigation(
+    page,
+    page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "Sales" }),
+    "/sales",
+  );
   await expect(
     page.getByRole("heading", { name: "Sales & checkout" }),
   ).toBeVisible();
@@ -417,19 +442,25 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Open menu" }).click();
-  await page
-    .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Reports" })
-    .click();
+  await clickAndExpectServerNavigation(
+    page,
+    page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "Reports" }),
+    "/reports",
+  );
   await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
   await expectAccessiblePage(page, "reports");
   await expectMobileWidths(page);
 
   await page.getByRole("button", { name: "Open menu" }).click();
-  await page
-    .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Settings" })
-    .click();
+  await clickAndExpectServerNavigation(
+    page,
+    page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "Settings" }),
+    "/settings",
+  );
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await expectAccessiblePage(page, "settings profile");
   await expectMobileWidths(page);
