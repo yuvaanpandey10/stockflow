@@ -6,6 +6,7 @@ import {
   type FormEvent,
 } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
+import { EmptyState } from "../components/PageStates";
 import { categoryApi, type Category } from "../lib/category-api";
 import {
   ProductApiError,
@@ -957,13 +958,11 @@ function ProductPage() {
             Loading products…
           </p>
         ) : !error && products.length === 0 ? (
-          <div className="px-6 py-12 text-center">
-            <p className="text-sm font-semibold text-slate-800">
-              Your catalogue is empty
-            </p>
-            <p className="mt-1 text-sm text-slate-500">
-              Add your first product using the form above.
-            </p>
+          <div className="px-6 py-6">
+            <EmptyState
+              title="Your catalogue is ready for its first product"
+              description="Add your first product using the form above. Your catalogue will appear here as soon as it is saved."
+            />
           </div>
         ) : !error && filteredProducts.length === 0 ? (
           <div className="px-6 py-12 text-center">
