@@ -23,16 +23,12 @@ export const onRequest = async (context: {
     });
   }
 
-  const isLocalDevelopmentOrigin =
-    context.env.ALLOW_INSECURE_LOCAL_API === "true" &&
-    apiOrigin.protocol === "http:" &&
-    (apiOrigin.hostname === "localhost" ||
-      apiOrigin.hostname === "127.0.0.1");
-  if (
-    (apiOrigin.protocol !== "https:" && !isLocalDevelopmentOrigin) ||
-    apiOrigin.username !== "" ||
-    apiOrigin.password !== ""
-  ) {
+  const isValidApiOrigin =
+    apiOrigin.protocol === "https:" ||
+    (context.env.ALLOW_INSECURE_LOCAL_API === "true" &&
+      apiOrigin.protocol === "http:" &&
+      ["localhost", "127.0.0.1"].includes(apiOrigin.hostname));
+  if (!isValidApiOrigin || apiOrigin.username !== "" || apiOrigin.password !== "") {
     return new Response("StockFlow API configuration is invalid.", {
       status: 500,
     });
