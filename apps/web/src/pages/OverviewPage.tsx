@@ -80,13 +80,21 @@ function OverviewPage() {
     },
     {
       label: "Low-stock products",
-      value: data?.summary.lowStockCount.toLocaleString("en-US") ?? "—",
+      value: data?.summary.lowStockCount.toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "UTC",
+                      }) ?? "—",
       note: "At or below reorder level",
       href: "/inventory",
     },
     {
       label: "Active products",
-      value: data?.summary.productCount.toLocaleString("en-US") ?? "—",
+      value: data?.summary.productCount.toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "UTC",
+                      }) ?? "—",
       note: "Products in this shop's catalogue",
     },
   ];
@@ -274,7 +282,11 @@ function OverviewPage() {
                       {sale.createdByFirstName} {sale.createdByLastName}
                     </p>
                     <p className="mt-1 text-xs text-slate-600">
-                      {new Date(sale.createdAt).toLocaleString("en-US")}
+                      {new Date(sale.createdAt).toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "UTC",
+                      })}
                     </p>
                   </div>
                   <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">
@@ -375,7 +387,11 @@ function OverviewPage() {
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
                       {activity.actorFirstName} {activity.actorLastName} ·{" "}
-                      {new Date(activity.createdAt).toLocaleString("en-US")}
+                      {new Date(activity.createdAt).toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "UTC",
+                      })}
                     </p>
                     {activity.reason && (
                       <p className="mt-1 truncate text-xs text-slate-500">
