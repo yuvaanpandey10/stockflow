@@ -103,7 +103,11 @@ async function fetchAllProducts(
   const products = [...firstProducts];
   const totalPages = Math.min(pagination?.totalPages ?? 1, 100);
 
-  for (let firstPageNumber = 2; firstPageNumber <= totalPages; firstPageNumber += 10) {
+  for (
+    let firstPageNumber = 2;
+    firstPageNumber <= totalPages;
+    firstPageNumber += 10
+  ) {
     const pageNumbers = Array.from(
       { length: Math.min(10, totalPages - firstPageNumber + 1) },
       (_, index) => firstPageNumber + index,
@@ -122,7 +126,9 @@ async function fetchAllProducts(
     for (const result of pageResults) {
       if (Array.isArray(result?.products)) {
         products.push(
-          ...(result.products as Array<{ id: string } & Record<string, unknown>>),
+          ...(result.products as Array<
+            { id: string } & Record<string, unknown>
+          >),
         );
       }
     }
