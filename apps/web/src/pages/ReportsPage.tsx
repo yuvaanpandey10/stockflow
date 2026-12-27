@@ -82,7 +82,7 @@ function ReportsPage() {
     setExportingPdf(true);
     setError(null);
     try {
-      const blob = await reportsApi.exportPdf(activeOrganization.id, startDate, endDate);
+      const blob = await reportsApi.exportPdf(\n        activeOrganization.id,\n        startDate,\n        endDate,\n      );
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
@@ -92,7 +92,7 @@ function ReportsPage() {
       anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Unable to export PDF.");
+      setError(\n        caught instanceof Error ? caught.message : "Unable to export PDF.",\n      );
     } finally {
       setExportingPdf(false);
     }
@@ -109,7 +109,7 @@ function ReportsPage() {
   return (
     <div className="min-w-0 space-y-6">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">Business intelligence</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">\n          Business intelligence\n        </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
           Reports
         </h1>
@@ -120,9 +120,9 @@ function ReportsPage() {
       </header>
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Quick range</span>
+          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">\n            Quick range\n          </span>
           {[7, 30, 90].map((days) => (
-            <button key={days} type="button" onClick={() => setPreset(days)} className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">Last {days} days</button>
+            <button\n              key={days}\n              type="button"\n              onClick={() => setPreset(days)}\n              className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"\n            >\n              Last {days} days\n            </button>
           ))}
         </div>
         <div className="flex flex-wrap items-end gap-3">
@@ -197,7 +197,7 @@ function ReportsPage() {
               report ? money(report.summary.averageSaleMinor, currency) : "—",
             ],
           ].map(([label, value]) => (
-            <article key={label} className="rounded-xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white p-4">
+            <article\n              key={label}\n              className="rounded-xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white p-4"\n            >
               <p className="text-xs text-slate-500">{label}</p>
               <p className="mt-2 text-2xl font-semibold text-slate-950">
                 {loading && !report ? "…" : value}
