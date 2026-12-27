@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { reportsApi, type ShopReport } from "../lib/reports-api";
+import { useSSRData } from "../ssr/SSRDataContext";
 
 function money(minor: number, currency: string) {
   try {
@@ -16,13 +17,15 @@ function money(minor: number, currency: string) {
 
 function ReportsPage() {
   const { activeOrganization } = useActiveOrganization();
+  const initialReport = useSSRData<ShopReport>("report");
+  const skipInitialFetch = useRef(Boolean(initialReport));
   const today = new Date().toISOString().slice(0, 10);
   const monthAgo = new Date(Date.now() - 29 * 86400000)
     .toISOString()
     .slice(0, 10);
-  const [startDate, setStartDate] = useState(monthAgo);
-  const [endDate, setEndDate] = useState(today);
-  const [report, setReport] = useState<ShopReport | null>(null);
+  const [startDate, setStartDate] = useState(initialReport?.range.startDate ?? monthAgo);
+  const [endDate, setEndDate] = useState(initialReport?.range.endDate ?? today);
+  const [report, setReport] = useState<ShopReport | null>(initialReport);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -47,6 +50,10 @@ function ReportsPage() {
   }, [activeOrganization, startDate, endDate]);
 
   useEffect(() => {
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
+      return;
+    }
     setReport(null);
     void refresh();
   }, [refresh]);
