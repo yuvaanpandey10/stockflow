@@ -136,7 +136,9 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     });
   });
 
-  it("logs in, receives stock, and completes checkout through authenticated API routes", async () => {
+  it(
+    "logs in, receives stock, and completes checkout through authenticated API routes",
+    async () => {
     const [user] = await db
       .select({ email: users.emailNormalized })
       .from(users)
