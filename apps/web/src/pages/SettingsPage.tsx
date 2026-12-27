@@ -248,7 +248,9 @@ function SettingsPage() {
               onClick={() => setTab(item.id)}
               onKeyDown={(event) => {
                 if (
-                  !["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)
+                  !["ArrowRight", "ArrowLeft", "Home", "End"].includes(
+                    event.key,
+                  )
                 ) {
                   return;
                 }

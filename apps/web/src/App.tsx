@@ -81,7 +81,7 @@ function DashboardLayout() {
     const getFocusable = () =>
       Array.from(
         sidebar?.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), select:not([disabled])',
+          "a[href], button:not([disabled]), select:not([disabled])",
         ) ?? [],
       ).filter((element) => element.offsetParent !== null);
 
