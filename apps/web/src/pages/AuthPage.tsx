@@ -6,7 +6,6 @@ import { useSSRData } from "../ssr/SSRDataContext";
 
 type AuthMode = "login" | "register";
 
-
 const inputClass = "sf-input mt-2 min-h-12 rounded-xl px-4 text-sm";
 
 function BrandMark() {
