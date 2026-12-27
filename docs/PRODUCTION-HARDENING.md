@@ -2,6 +2,13 @@
 
 This document tracks operational controls required before StockFlow is exposed as a public production service. A passing application build is not, by itself, production readiness.
 
+## Application security controls
+
+- **Input validation:** API request bodies, query filters, and resource identifiers are validated with Zod before database operations. Keep schemas bounded (string lengths, numeric ranges, pagination limits, and array sizes) and validate every new route parameter.
+- **Request throttling:** all `/api/v1` routes have a 300-request per 15-minute IP-based ceiling; login/registration and password-reset routes have stricter endpoint-specific limits. The built-in limiter store is process-local: configure a shared store before scaling the API horizontally so limits apply across instances.
+- **Sessions:** opaque 256-bit random tokens are stored only as HMAC-SHA-256 hashes, expire after seven days, and support revocation. Production cookies are HttpOnly, Secure, SameSite=None, host-prefixed, and scoped to `/`; production requires a unique `SESSION_SECRET` of at least 32 characters.
+- **Secret hygiene:** `.env` and `.env.*` are ignored (except `.env.example`), and CI runs Gitleaks against the full checkout history. The example environment file contains placeholders only. Rotate any credential found in Git history; deleting a file does not invalidate an exposed secret.
+
 ## Automated security checks
 
 - **GitHub Actions token permissions:** the main CI workflow explicitly grants only `contents: read` and `pull-requests: read`. Do not add write permissions to pull-request CI unless a narrowly scoped job and documented need require them.
