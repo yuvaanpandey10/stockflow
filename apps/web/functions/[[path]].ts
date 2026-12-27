@@ -5,6 +5,7 @@ import App, { type AppBootstrap } from "../src/App";
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   API_ORIGIN?: string;
+  ALLOW_INSECURE_LOCAL_API?: string;
   DEMO_MODE?: string;
   VITE_DEMO_MODE?: string;
 }
@@ -294,7 +295,8 @@ async function loadRequestState(
     (apiOrigin.hostname === "localhost" ||
       apiOrigin.hostname === "127.0.0.1");
   if (
-    (apiOrigin.protocol !== "https:" && !isLocalDevelopmentOrigin) ||
+    (apiOrigin.protocol !== "https:" &&
+      !(env.ALLOW_INSECURE_LOCAL_API === "true" && isLocalDevelopmentOrigin)) ||
     apiOrigin.username ||
     apiOrigin.password
   ) {
