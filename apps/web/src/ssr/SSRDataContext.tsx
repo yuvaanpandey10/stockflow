@@ -6,7 +6,7 @@ export function SSRDataProvider({
   value,
   children,
 }: {
-  value?: Record<string, unknown>;
+  value?: Record<string, unknown> | undefined;
   children: ReactNode;
 }) {
   return (
