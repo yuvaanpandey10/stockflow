@@ -103,17 +103,28 @@ async function fetchAllProducts(
   const products = [...firstProducts];
   const totalPages = Math.min(pagination?.totalPages ?? 1, 100);
 
-  for (let page = 2; page <= totalPages; page += 1) {
-    const result = await fetchJson(
-      apiOrigin,
-      cookie,
-      `/api/v1/products?page=${page}&pageSize=100&sortBy=name`,
-      organizationId,
+  for (let firstPageNumber = 2; firstPageNumber <= totalPages; firstPageNumber += 10) {
+    const pageNumbers = Array.from(
+      { length: Math.min(10, totalPages - firstPageNumber + 1) },
+      (_, index) => firstPageNumber + index,
     );
-    if (Array.isArray(result?.products)) {
-      products.push(
-        ...(result.products as Array<{ id: string } & Record<string, unknown>>),
-      );
+    const pageResults = await Promise.all(
+      pageNumbers.map((page) =>
+        fetchJson(
+          apiOrigin,
+          cookie,
+          `/api/v1/products?page=${page}&pageSize=100&sortBy=name`,
+          organizationId,
+        ),
+      ),
+    );
+
+    for (const result of pageResults) {
+      if (Array.isArray(result?.products)) {
+        products.push(
+          ...(result.products as Array<{ id: string } & Record<string, unknown>>),
+        );
+      }
     }
   }
 
