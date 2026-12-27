@@ -1,4 +1,7 @@
-import { loginSchema as baseLoginSchema, registerSchema as baseRegisterSchema } from "@stockflow/contracts";
+import {
+  loginSchema as baseLoginSchema,
+  registerSchema as baseRegisterSchema,
+} from "@stockflow/contracts";
 
 export const loginSchema = baseLoginSchema.strict();
 export const registerSchema = baseRegisterSchema.strict();
