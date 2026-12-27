@@ -115,7 +115,9 @@ function ReportsPage() {
   return (
     <div className="min-w-0 space-y-6">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">
+        <p
+          className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600"
+        >
           Business intelligence
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
@@ -128,7 +130,9 @@ function ReportsPage() {
       </header>
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <span
+            className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500"
+          >
             Quick range
           </span>
           {[7, 30, 90].map((days) => (
