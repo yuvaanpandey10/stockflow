@@ -161,8 +161,14 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       },
     });
 
-    const sessionCookie = (login.headers["set-cookie"] as string[] | undefined)
-      ?.find((value) => value.startsWith(`${env.SESSION_COOKIE_NAME}=`))
+    const cookieHeader = login.headers["set-cookie"];
+    const cookieHeaders = Array.isArray(cookieHeader)
+      ? cookieHeader
+      : cookieHeader
+        ? [cookieHeader]
+        : [];
+    const sessionCookie = cookieHeaders
+      .find((value) => value.startsWith(`${env.SESSION_COOKIE_NAME}=`))
       ?.split(";")[0];
     if (!sessionCookie)
       throw new Error("Login did not issue a session cookie.");
