@@ -28,6 +28,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Show formatter version
         run: pnpm exec prettier --version
+      - name: Apply the same CSS formatting step as CI
+        run: pnpm exec prettier --write apps/web/src/index.css
       - name: Format exact CI failures
         run: pnpm exec prettier --write apps/api/src/modules/profile/profile.routes.ts apps/api/src/modules/organizations/organization-settings.routes.ts
       - name: Verify complete repository formatting
