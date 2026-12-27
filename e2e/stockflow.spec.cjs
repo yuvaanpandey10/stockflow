@@ -1,12 +1,7 @@
 const { expect, test } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 
-async function clickAndExpectServerNavigation(
-  page,
-  locator,
-  pathname,
-  marker,
-) {
+async function clickAndExpectServerNavigation(page, locator, pathname, marker) {
   const responsePromise = page.waitForResponse((response) => {
     const request = response.request();
     return (
