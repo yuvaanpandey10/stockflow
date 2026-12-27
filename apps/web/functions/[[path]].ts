@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import App from "../src/App";
 
@@ -56,7 +57,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   let markup: string;
 
   try {
-    markup = renderToString(<App url={routeLocation} />);
+    markup = renderToString(createElement(App, { url: routeLocation }));
   } catch (error) {
     console.error("StockFlow SSR render failed", {
       pathname: url.pathname,
