@@ -1,5 +1,6 @@
 interface Env {
   API_ORIGIN?: string;
+  ALLOW_INSECURE_LOCAL_API?: string;
 }
 
 export const onRequest = async (context: {
@@ -23,6 +24,7 @@ export const onRequest = async (context: {
   }
 
   const isLocalDevelopmentOrigin =
+    context.env.ALLOW_INSECURE_LOCAL_API === "true" &&
     apiOrigin.protocol === "http:" &&
     (apiOrigin.hostname === "localhost" ||
       apiOrigin.hostname === "127.0.0.1");
