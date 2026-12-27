@@ -583,11 +583,11 @@ function App({
   url,
   bootstrap,
 }: {
-  url?: string;
-  bootstrap?: AppBootstrap;
+  url?: string | undefined;
+  bootstrap?: AppBootstrap | undefined;
 } = {}) {
   const content = (
-    <SSRDataProvider value={bootstrap?.pageData}>
+    <SSRDataProvider value={bootstrap?.pageData ?? {}}>
       <AuthProvider
         initialUser={bootstrap?.user ?? null}
         initialStatus={bootstrap?.authStatus ?? "loading"}
