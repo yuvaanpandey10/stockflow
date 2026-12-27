@@ -14,6 +14,7 @@ import {
   useActiveOrganization,
 } from "./auth/ActiveOrganizationProvider";
 import { GuestRoute, ProtectedRoute } from "./components/AuthStatus";
+import AppErrorBoundary from "./components/AppErrorBoundary";
 import AuthPage from "./pages/AuthPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OverviewPage from "./pages/OverviewPage";
@@ -522,7 +523,9 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <ActiveOrganizationProvider>
-          <AppRoutes />
+          <AppErrorBoundary>
+            <AppRoutes />
+          </AppErrorBoundary>
         </ActiveOrganizationProvider>
       </AuthProvider>
     </BrowserRouter>
