@@ -1,4 +1,11 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { productApi, type Product } from "../lib/product-api";
 import { salesApi, type Sale } from "../lib/sales-api";
@@ -28,6 +35,8 @@ export default function SalesPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [expandedSaleId, setExpandedSaleId] = useState<string | null>(null);
   const [cancellingSaleId, setCancellingSaleId] = useState<string | null>(null);
+  const [selectedInvoice, setSelectedInvoice] = useState<Sale | null>(null);
+  const checkoutKey = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!activeOrganization) return;
@@ -53,6 +62,8 @@ export default function SalesPage() {
     setProducts([]);
     setSales([]);
     setCart([]);
+    setSelectedInvoice(null);
+    checkoutKey.current = null;
     setError(null);
     setSuccess(null);
     void refresh();
@@ -97,6 +108,7 @@ export default function SalesPage() {
       }
       return [...current, { productId: product.id, quantity: 1 }];
     });
+    checkoutKey.current = null;
     setError(null);
     setSuccess(null);
   }
@@ -104,6 +116,7 @@ export default function SalesPage() {
   function changeQuantity(productId: string, quantity: number) {
     const product = products.find((item) => item.id === productId);
     if (!product) return;
+    checkoutKey.current = null;
     if (quantity <= 0) {
       setCart((current) =>
         current.filter((line) => line.productId !== productId),
@@ -128,8 +141,15 @@ export default function SalesPage() {
     setError(null);
     setSuccess(null);
     try {
-      const sale = await salesApi.create(activeOrganization.id, cart);
+      checkoutKey.current ??= crypto.randomUUID();
+      const sale = await salesApi.create(
+        activeOrganization.id,
+        cart,
+        checkoutKey.current,
+      );
+      checkoutKey.current = null;
       setCart([]);
+      setSelectedInvoice(sale);
       setSuccess(
         `Sale recorded · ${money(sale.totalMinor, sale.currencyCode)}`,
       );
@@ -161,7 +181,13 @@ export default function SalesPage() {
     setError(null);
     setSuccess(null);
     try {
-      await salesApi.cancel(activeOrganization.id, sale.id);
+      const cancelledSale = await salesApi.cancel(
+        activeOrganization.id,
+        sale.id,
+      );
+      setSelectedInvoice((current) =>
+        current?.id === sale.id ? cancelledSale : current,
+      );
       setSuccess("Sale cancelled and stock restored.");
       await refresh();
     } catch (caught) {
@@ -206,6 +232,143 @@ export default function SalesPage() {
           </button>
         </div>
       )}
+      {selectedInvoice && activeOrganization && (
+        <section
+          aria-label="Invoice"
+          className="sf-invoice-print rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+        >
+          <div className="sf-no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <p className="text-sm font-semibold text-slate-900">
+                Invoice ready
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Print this invoice or save it as a PDF from your browser.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="min-h-10 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
+              >
+                Print invoice
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedInvoice(null)}
+                className="min-h-10 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+          <div className="mx-auto max-w-3xl">
+            <div className="flex flex-wrap items-start justify-between gap-6 border-b border-slate-200 pb-6">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-700">
+                  Invoice
+                </p>
+                <h2 className="mt-2 text-2xl font-bold text-slate-950">
+                  {activeOrganization.name}
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  {activeOrganization.slug}
+                </p>
+              </div>
+              <div className="text-left sm:text-right">
+                <p className="font-mono text-sm font-semibold text-slate-900">
+                  INV-{selectedInvoice.id.slice(0, 8).toUpperCase()}
+                </p>
+                <p className="mt-2 text-sm text-slate-600">
+                  {new Date(selectedInvoice.createdAt).toLocaleString()}
+                </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  Issued by {selectedInvoice.createdByFirstName}{" "}
+                  {selectedInvoice.createdByLastName}
+                </p>
+                <p
+                  className={
+                    selectedInvoice.status === "cancelled"
+                      ? "mt-2 inline-block rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700"
+                      : "mt-2 inline-block rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
+                  }
+                >
+                  {selectedInvoice.status === "cancelled"
+                    ? "CANCELLED"
+                    : "COMPLETED"}
+                </p>
+              </div>
+            </div>
+            <div
+              role="region"
+              aria-label="Invoice line items"
+              tabIndex={0}
+              className="mt-6 overflow-x-auto"
+            >
+              <table className="sf-invoice-table w-full min-w-[480px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-700">
+                    <th className="py-3 pr-3">Item</th>
+                    <th className="px-3 py-3 text-right">Qty</th>
+                    <th className="px-3 py-3 text-right">Unit price</th>
+                    <th className="py-3 pl-3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {selectedInvoice.items.map((item) => (
+                    <tr key={item.id}>
+                      <td className="py-3 pr-3">
+                        <p className="font-medium text-slate-900">
+                          {item.productName}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {item.sku ?? "No SKU"}
+                        </p>
+                      </td>
+                      <td className="px-3 py-3 text-right tabular-nums">
+                        {item.quantity} {item.unit}
+                      </td>
+                      <td className="px-3 py-3 text-right tabular-nums">
+                        {money(
+                          item.unitPriceMinor,
+                          selectedInvoice.currencyCode,
+                        )}
+                      </td>
+                      <td className="py-3 pl-3 text-right font-medium tabular-nums">
+                        {money(
+                          item.lineTotalMinor,
+                          selectedInvoice.currencyCode,
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="ml-auto mt-5 max-w-xs border-t border-slate-200 pt-4">
+              <div className="flex items-center justify-between gap-4 text-base font-bold text-slate-950">
+                <span>Total</span>
+                <span className="tabular-nums">
+                  {money(
+                    selectedInvoice.totalMinor,
+                    selectedInvoice.currencyCode,
+                  )}
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                Amounts are shown in {selectedInvoice.currencyCode}. Tax is not
+                included because tax calculation is not configured for this
+                shop.
+              </p>
+            </div>
+            <p className="mt-10 border-t border-slate-100 pt-4 text-center text-xs text-slate-600">
+              Thank you for your business · {activeOrganization.name}
+            </p>
+          </div>
+        </section>
+      )}
+
       {success && (
         <p
           role="status"
@@ -489,19 +652,28 @@ export default function SalesPage() {
                         {money(sale.totalMinor, sale.currencyCode)}
                       </td>
                       <td className="px-5 py-4 text-right">
-                        {activeOrganization?.role === "owner" &&
-                          sale.status === "completed" && (
-                            <button
-                              type="button"
-                              disabled={cancellingSaleId === sale.id}
-                              onClick={() => void cancel(sale)}
-                              className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              {cancellingSaleId === sale.id
-                                ? "Cancelling…"
-                                : "Cancel sale"}
-                            </button>
-                          )}
+                        <div className="flex flex-wrap justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedInvoice(sale)}
+                            className="min-h-9 rounded-lg border border-indigo-200 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                          >
+                            Invoice
+                          </button>
+                          {activeOrganization?.role === "owner" &&
+                            sale.status === "completed" && (
+                              <button
+                                type="button"
+                                disabled={cancellingSaleId === sale.id}
+                                onClick={() => void cancel(sale)}
+                                className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {cancellingSaleId === sale.id
+                                  ? "Cancelling…"
+                                  : "Cancel sale"}
+                              </button>
+                            )}
+                        </div>
                       </td>
                     </tr>
                     {expandedSaleId === sale.id && (

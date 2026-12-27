@@ -234,6 +234,8 @@ The cart must contain 1–100 unique product IDs, each with a positive integer q
 
 Clients may send an `Idempotency-Key` header (1–255 printable ASCII characters) for safe checkout retries. Keys are scoped to the selected shop and retained with the sale. Repeating the same key and equivalent cart returns the original sale without another stock deduction. Reusing a key with a different cart returns `409`. Requests without a key retain the legacy non-idempotent behavior; clients should send a unique key for each intended checkout and reuse it only when retrying that same checkout.
 
+The Sales & checkout page generates a printable invoice from the server-returned sale and immutable item/price snapshots. It includes the shop name, invoice reference (derived from the sale ID), issue timestamp, recorded-by user, line quantities and prices, total, and payment/cancellation status. Use **Print invoice** and choose the browser's **Save as PDF** destination to keep a PDF copy. Tax is explicitly not included until tax calculation is configured. Invoices are generated from the same shop-scoped sale record; no client-supplied prices are accepted.
+
 Clients may cancel a completed sale with `POST /api/v1/sales/:saleId/cancel`. Cancellation is owner-only. The API locks the sale and its products, restores each sold quantity, and inserts a positive `sale_reversal` movement linked to the original sale in one transaction. Original sale items, prices, and totals are preserved; the sale is reported with status `cancelled`. Repeated cancellation returns `409` and cannot restore stock twice. If stock cannot be restored within the supported integer range, the transaction is rolled back.
 
 ### Dashboard and reports

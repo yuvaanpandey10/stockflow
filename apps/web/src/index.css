@@ -968,3 +968,45 @@ textarea {
 :root[data-theme="dark"] select:focus-visible {
   outline-color: var(--sf-brand);
 }
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  body {
+    min-width: 0;
+    background: #fff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .sf-invoice-print,
+  .sf-invoice-print * {
+    visibility: visible !important;
+  }
+
+  .sf-invoice-print {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111827 !important;
+  }
+
+  .sf-no-print {
+    display: none !important;
+  }
+}
+
+.sf-invoice-print .sf-invoice-table thead th {
+  color: #334155;
+}
