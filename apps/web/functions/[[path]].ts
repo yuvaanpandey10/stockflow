@@ -61,12 +61,22 @@ function cookieValue(header: string, name: string): string | null {
 }
 
 function safeJson(value: unknown): string {
-  return JSON.stringify(value)
-    .replace(/</g, "\\u003c")
-    .replace(/>/g, "\\u003e")
-    .replace(/&/g, "\\u0026")
-    .replaceAll(String.fromCharCode(0x2028), "\\u2028")
-    .replaceAll(String.fromCharCode(0x2029), "\\u2029");
+  return JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (character) => {
+    switch (character) {
+      case "<":
+        return "\\u003c";
+      case ">":
+        return "\\u003e";
+      case "&":
+        return "\\u0026";
+      case "\u2028":
+        return "\\u2028";
+      case "\u2029":
+        return "\\u2029";
+      default:
+        return character;
+    }
+  });
 }
 
 async function fetchJson(
