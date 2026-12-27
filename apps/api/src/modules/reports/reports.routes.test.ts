@@ -88,4 +88,15 @@ describe("shop reports routes", () => {
     expect(response.headers["content-type"]).toContain("text/csv");
     expect(salesReportCsv).toHaveBeenCalledWith([]);
   });
+  it("exports a PDF for the authenticated shop and selected date range", async () => {
+    vi.mocked(getShopReport).mockResolvedValue({ sales: [] } as any);
+    const response = await request(app).get(
+      "/api/v1/reports/sales.pdf?startDate=2026-12-01&endDate=2026-12-22",
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers["content-type"]).toContain("application/pdf");
+    expect(response.headers["content-disposition"]).toContain("stockflow-report-");
+    expect(salesReportPdf).toHaveBeenCalledWith({ sales: [] });
+  });
+
 });
