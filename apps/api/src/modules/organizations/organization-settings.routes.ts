@@ -7,9 +7,7 @@ import { organizations } from "../../db/schema/organizations.js";
 import { users } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app-error.js";
 import { requireAuthentication } from "../auth/auth.middleware.js";
-import {
-  requireOrganizationMembership,
-} from "./organization-context.middleware.js";
+import { requireOrganizationMembership } from "./organization-context.middleware.js";
 import { requireOrganizationRole } from "./organization-role.middleware.js";
 
 const router: ReturnType<typeof Router> = Router();
@@ -71,39 +69,35 @@ router.get("/", async (req, res, next) => {
   }
 });
 
-router.patch(
-  "/",
-  requireOrganizationRole("owner"),
-  async (req, res, next) => {
-    const parsed = updateShopSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid shop details.",
-        errors: parsed.error.flatten().fieldErrors,
+router.patch("/", requireOrganizationRole("owner"), async (req, res, next) => {
+  const parsed = updateShopSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid shop details.",
+      errors: parsed.error.flatten().fieldErrors,
+    });
+    return;
+  }
+  try {
+    const [shop] = await db
+      .update(organizations)
+      .set({ ...parsed.data, updatedAt: new Date() })
+      .where(eq(organizations.id, req.activeOrganization!.id))
+      .returning({
+        id: organizations.id,
+        name: organizations.name,
+        slug: organizations.slug,
+        currencyCode: organizations.currencyCode,
+        timezone: organizations.timezone,
+        createdAt: organizations.createdAt,
       });
-      return;
-    }
-    try {
-      const [shop] = await db
-        .update(organizations)
-        .set({ ...parsed.data, updatedAt: new Date() })
-        .where(eq(organizations.id, req.activeOrganization!.id))
-        .returning({
-          id: organizations.id,
-          name: organizations.name,
-          slug: organizations.slug,
-          currencyCode: organizations.currencyCode,
-          timezone: organizations.timezone,
-          createdAt: organizations.createdAt,
-        });
-      if (!shop) throw new AppError("Shop not found.", 404);
-      res.status(200).json({ success: true, shop });
-    } catch (error) {
-      next(error);
-    }
-  },
-);
+    if (!shop) throw new AppError("Shop not found.", 404);
+    res.status(200).json({ success: true, shop });
+  } catch (error) {
+    next(error);
+  }
+});
 
 router.get("/members", async (req, res, next) => {
   try {
