@@ -307,11 +307,8 @@ export default function SalesPage() {
               className="mt-6 overflow-x-auto"
             >
               <table className="w-full min-w-[480px] text-left text-sm">
-                <thead>
-                  <tr
-                    className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-700"
-                    style={{ color: "#334155" }}
-                  >
+                <thead style={{ color: "#334155" }}>
+                  <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-700">
                     <th className="py-3 pr-3">Item</th>
                     <th className="px-3 py-3 text-right">Qty</th>
                     <th className="px-3 py-3 text-right">Unit price</th>
