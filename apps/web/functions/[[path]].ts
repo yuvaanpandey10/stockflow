@@ -408,6 +408,16 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   }
 
   if (!knownRoutes.has(url.pathname)) {
+    // The optional catch-all also matches Vite's generated JS/CSS and public
+    // files. Let Pages' asset binding serve those files instead of returning
+    // an application-route 404 for every browser asset request.
+    if (
+      url.pathname.startsWith("/assets/") ||
+      /\\.[a-zA-Z0-9]{1,12}$/.test(url.pathname)
+    ) {
+      return env.ASSETS.fetch(request);
+    }
+
     return new Response("Not found", {
       status: 404,
       headers: {
