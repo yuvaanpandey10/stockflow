@@ -141,9 +141,7 @@ async function fetchAllProducts(
     for (const result of pageResults) {
       if (!Array.isArray(result?.products)) return null;
       products.push(
-        ...(result.products as Array<
-          { id: string } & Record<string, unknown>
-        >),
+        ...(result.products as Array<{ id: string } & Record<string, unknown>>),
       );
     }
   }
