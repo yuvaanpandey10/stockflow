@@ -94,11 +94,21 @@ async function loadPageData(
   const productsPath = "/api/v1/products?page=1&pageSize=100&sortBy=name";
 
   if (pathname === "/dashboard") {
-    const result = await fetchJson(apiOrigin, cookie, "/api/v1/dashboard", organizationId);
+    const result = await fetchJson(
+      apiOrigin,
+      cookie,
+      "/api/v1/dashboard",
+      organizationId,
+    );
     if (result?.dashboard) pageData.dashboard = result.dashboard;
   } else if (pathname === "/products") {
     const [products, categories] = await Promise.all([
-      fetchJson(apiOrigin, cookie, "/api/v1/products?page=1&pageSize=20&sortBy=name", organizationId),
+      fetchJson(
+        apiOrigin,
+        cookie,
+        "/api/v1/products?page=1&pageSize=20&sortBy=name",
+        organizationId,
+      ),
       fetchJson(apiOrigin, cookie, "/api/v1/categories", organizationId),
     ]);
     if (products?.products) {
@@ -107,11 +117,18 @@ async function loadPageData(
         pagination: products.pagination,
       };
     }
-    if (categories?.categories) pageData.categories = categories.categories;
+    if (categories?.categories) {
+      pageData.categories = categories.categories;
+    }
   } else if (pathname === "/inventory") {
     const [products, history] = await Promise.all([
       fetchJson(apiOrigin, cookie, productsPath, organizationId),
-      fetchJson(apiOrigin, cookie, "/api/v1/products/movements?page=1&pageSize=25", organizationId),
+      fetchJson(
+        apiOrigin,
+        cookie,
+        "/api/v1/products/movements?page=1&pageSize=25",
+        organizationId,
+      ),
     ]);
     if (products?.products) pageData.inventoryProducts = products.products;
     if (history?.movements) {
@@ -120,7 +137,9 @@ async function loadPageData(
         pagination: history.pagination,
       };
     }
-    const firstProductId = (products?.products as Array<{ id: string }> | undefined)?.[0]?.id;
+    const firstProductId = (
+      products?.products as Array<{ id: string }> | undefined
+    )?.[0]?.id;
     if (firstProductId) {
       const movement = await fetchJson(
         apiOrigin,
@@ -144,7 +163,9 @@ async function loadPageData(
     if (sales?.sales) pageData.sales = sales.sales;
   } else if (pathname === "/reports") {
     const endDate = new Date().toISOString().slice(0, 10);
-    const startDate = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+    const startDate = new Date(Date.now() - 29 * 86400000)
+      .toISOString()
+      .slice(0, 10);
     const query = new URLSearchParams({ startDate, endDate });
     const result = await fetchJson(
       apiOrigin,
@@ -155,11 +176,23 @@ async function loadPageData(
     if (result?.report) pageData.report = result.report;
   } else if (pathname === "/settings") {
     const [shop, members] = await Promise.all([
-      fetchJson(apiOrigin, cookie, "/api/v1/organizations/current", organizationId),
-      fetchJson(apiOrigin, cookie, "/api/v1/organizations/current/members", organizationId),
+      fetchJson(
+        apiOrigin,
+        cookie,
+        "/api/v1/organizations/current",
+        organizationId,
+      ),
+      fetchJson(
+        apiOrigin,
+        cookie,
+        "/api/v1/organizations/current/members",
+        organizationId,
+      ),
     ]);
     if (shop?.shop) pageData.settingsShop = shop.shop;
-    if (members?.members) pageData.settingsMembers = members.members;
+    if (members?.members) {
+      pageData.settingsMembers = members.members;
+    }
   }
 
   return pageData;
@@ -240,7 +273,9 @@ async function loadRequestState(
     const authPayload = (await authResponse.json()) as {
       user?: AppBootstrap["user"];
     };
-    if (!authPayload.user) throw new Error("Authentication response was invalid.");
+    if (!authPayload.user) {
+      throw new Error("Authentication response was invalid.");
+    }
 
     const organizationResponse = await fetch(
       new URL("/api/v1/organizations/", apiOrigin),
@@ -396,7 +431,10 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   }
 
   const bootstrapScript = `<script>window.__STOCKFLOW_SSR__=${safeJson(bootstrap)};</script>`;
-  const withBootstrap = template.replace("</head>", `${bootstrapScript}</head>`);
+  const withBootstrap = template.replace(
+    "</head>",
+    `${bootstrapScript}</head>`,
+  );
   const html = withBootstrap.replace(
     '<div id="root"></div>',
     `<div id="root">${markup}</div>`,
