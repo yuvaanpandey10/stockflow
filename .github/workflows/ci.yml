@@ -64,11 +64,6 @@ jobs:
       - name: Format CSS
         run: pnpm exec prettier --write apps/web/src/index.css
 
-      - name: Inspect SSR formatter output
-        run: |
-          pnpm exec prettier --write "apps/web/functions/[[path]].ts"
-          git diff --no-ext-diff --color=never -- "apps/web/functions/[[path]].ts"
-
       - name: Check formatting
         run: pnpm format:check
 
