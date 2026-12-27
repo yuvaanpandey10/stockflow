@@ -51,7 +51,8 @@ export const envSchema = z
       context.addIssue({
         code: "custom",
         path: ["SESSION_SECRET"],
-        message: "SESSION_SECRET must contain at least 64 characters in production.",
+        message:
+          "SESSION_SECRET must contain at least 64 characters in production.",
       });
     }
 
