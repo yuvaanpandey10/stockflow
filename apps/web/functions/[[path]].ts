@@ -293,9 +293,14 @@ async function loadRequestState(
 
   const isValidApiOrigin =
     apiOrigin.protocol === "https:" ||
-    (allowInsecureLocalApi && apiOrigin.protocol === "http:" &&
+    (allowInsecureLocalApi &&
+      apiOrigin.protocol === "http:" &&
       ["localhost", "127.0.0.1"].includes(apiOrigin.hostname));
-  if (!isValidApiOrigin || apiOrigin.username || apiOrigin.password) {
+  if (
+    !isValidApiOrigin ||
+    apiOrigin.username ||
+    apiOrigin.password
+  ) {
     return {
       bootstrap: {
         ...empty,
