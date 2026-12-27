@@ -306,8 +306,8 @@ export default function SalesPage() {
               tabIndex={0}
               className="mt-6 overflow-x-auto"
             >
-              <table className="w-full min-w-[480px] text-left text-sm">
-                <thead style={{ color: "#334155" }}>
+              <table className="sf-invoice-table w-full min-w-[480px] text-left text-sm">
+                <thead>
                   <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-700">
                     <th className="py-3 pr-3">Item</th>
                     <th className="px-3 py-3 text-right">Qty</th>
