@@ -5,7 +5,7 @@ import { ApiError } from "../lib/auth-api";
 
 type AuthMode = "login" | "register";
 
-const demoMode = import.meta.env.VITE_DEMO_MODE === "true";
+const demoMode = import.meta.env?.VITE_DEMO_MODE === "true";
 
 const inputClass = "sf-input mt-2 min-h-12 rounded-xl px-4 text-sm";
 
