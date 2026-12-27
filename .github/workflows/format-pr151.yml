@@ -1,4 +1,4 @@
-name: Format PR 151
+name: Format PR 151 (one-time)
 on:
   push:
     branches:
