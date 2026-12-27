@@ -6,6 +6,7 @@ import {
   type FormEvent,
 } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
+import { EmptyState } from "../components/PageStates";
 import {
   productApi,
   type Product,
@@ -281,14 +282,7 @@ function InventoryPage() {
               </p>
             </div>
           ) : products.length === 0 ? (
-            <div className="my-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-              <p className="text-sm font-semibold text-slate-800">
-                No products in this shop yet
-              </p>
-              <p className="mt-1 text-sm text-slate-500">
-                Add a product to start tracking its stock.
-              </p>
-            </div>
+            <div className="my-4"><EmptyState title="Your inventory starts with a product" description="Add a product to start tracking quantities, receipts, and stock movements." /></div>
           ) : filteredProducts.length === 0 ? (
             <div className="my-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
               <p className="text-sm font-semibold text-slate-800">
