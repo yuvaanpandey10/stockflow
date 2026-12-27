@@ -34,6 +34,7 @@ import ReportsPage from "./pages/ReportsPage";
 import SettingsPage from "./pages/SettingsPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import { SSRDataProvider } from "./ssr/SSRDataContext";
 
 const navigationItems = [
   { label: "Dashboard", to: "/dashboard", icon: "◫" },
@@ -573,10 +574,12 @@ export type AppBootstrap = {
   organizations: import("./lib/organization-api").Organization[];
   selectedOrganizationId: string | null;
   organizationLoadComplete: boolean;
+  pageData?: Record<string, unknown>;
 };
 
 function App({ url, bootstrap }: { url?: string; bootstrap?: AppBootstrap } = {}) {
   const content = (
+    <SSRDataProvider value={bootstrap?.pageData}>
     <AuthProvider
       initialUser={bootstrap?.user ?? null}
       initialStatus={bootstrap?.authStatus ?? "loading"}
@@ -592,6 +595,7 @@ function App({ url, bootstrap }: { url?: string; bootstrap?: AppBootstrap } = {}
         </AppErrorBoundary>
       </ActiveOrganizationProvider>
     </AuthProvider>
+    </SSRDataProvider>
   );
 
   return url === undefined ? (
