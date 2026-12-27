@@ -1,7 +1,13 @@
 import React from "react";
 import { hydrateRoot } from "react-dom/client";
-import App from "./App";
+import App, { type AppBootstrap } from "./App";
 import "./index.css";
+
+declare global {
+  interface Window {
+    __STOCKFLOW_SSR__?: AppBootstrap;
+  }
+}
 
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Root element was not found.");
@@ -12,7 +18,13 @@ document.addEventListener(
   "click",
   (event) => {
     if (!(event instanceof MouseEvent) || event.defaultPrevented) return;
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) return;
     const target = event.target;
     if (!(target instanceof Element)) return;
     const anchor = target.closest("a[href]");
@@ -21,7 +33,15 @@ document.addEventListener(
     if (anchor.hasAttribute("download")) return;
     const destination = new URL(anchor.href, window.location.href);
     if (destination.origin !== window.location.origin) return;
-    if (destination.pathname === window.location.pathname && destination.search === window.location.search) return;
+    if (
+      destination.pathname === window.location.pathname &&
+      destination.search === window.location.search &&
+      destination.hash
+    ) return;
+    if (
+      destination.pathname === window.location.pathname &&
+      destination.search === window.location.search
+    ) return;
     event.preventDefault();
     window.location.assign(destination.href);
   },
@@ -31,6 +51,6 @@ document.addEventListener(
 hydrateRoot(
   rootElement,
   <React.StrictMode>
-    <App />
+    <App bootstrap={window.__STOCKFLOW_SSR__} />
   </React.StrictMode>,
 );
