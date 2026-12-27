@@ -1039,3 +1039,72 @@ textarea {
     animation: none;
   }
 }
+
+
+/*
+ * Accessibility and narrow-screen guardrails.
+ * Keep focus visible even where legacy Tailwind utilities set outline:none.
+ */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--sf-brand);
+  outline-offset: 3px;
+  scroll-margin-block: 6rem;
+}
+
+:where(button, input, select, textarea):disabled {
+  cursor: not-allowed;
+}
+
+:where(.overflow-x-auto, [role="region"][tabindex="0"]) {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.overflow-x-auto:focus-visible,
+[role="region"][tabindex="0"]:focus-visible {
+  outline-offset: -2px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-brand) 22%, transparent);
+}
+
+:where(main, section, article, header, footer, nav, form, fieldset) {
+  min-width: 0;
+}
+
+:where(img, video, canvas, svg) {
+  max-width: 100%;
+}
+
+:where(input, select, textarea) {
+  max-width: 100%;
+}
+
+@media (pointer: coarse) {
+  :where(button, a, input, select, textarea, summary) {
+    scroll-margin-block: 5rem;
+  }
+
+  :where(button, a, input, select, textarea) {
+    touch-action: manipulation;
+  }
+}
+
+/* Slate-400 is too faint for meaningful text on light surfaces. */
+:root:not([data-theme="dark"]) :where(.text-slate-400, .text-gray-400) {
+  color: #475569 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
