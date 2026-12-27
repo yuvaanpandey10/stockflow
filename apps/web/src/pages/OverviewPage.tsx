@@ -20,6 +20,8 @@ function activityLabel(type: DashboardData["recentActivity"][number]["type"]) {
       return "Opening stock recorded";
     case "receipt":
       return "Stock received";
+    case "stock_out":
+      return "Stock issued";
     case "sale":
       return "Items sold";
     case "adjustment":
