@@ -9,12 +9,8 @@ type OrganizationGateProps = {
 };
 
 function OrganizationGate({ children, mode }: OrganizationGateProps) {
-  const {
-    organizations,
-    loading,
-    error,
-    refreshOrganizations,
-  } = useActiveOrganization();
+  const { organizations, loading, error, refreshOrganizations } =
+    useActiveOrganization();
 
   if (error) {
     return (
