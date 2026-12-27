@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { dashboardApi, type DashboardData } from "../lib/dashboard-api";
+import { useSSRData } from "../ssr/SSRDataContext";
 
 function money(minor: number, currency: string) {
   try {
@@ -33,8 +34,9 @@ function activityLabel(type: DashboardData["recentActivity"][number]["type"]) {
 
 function OverviewPage() {
   const { activeOrganization } = useActiveOrganization();
-  const [data, setData] = useState<DashboardData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initialData = useSSRData<DashboardData>("dashboard");
+  const [data, setData] = useState<DashboardData | null>(initialData);
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -53,9 +55,8 @@ function OverviewPage() {
   }, [activeOrganization]);
 
   useEffect(() => {
-    setData(null);
-    void refresh();
-  }, [refresh]);
+    if (!initialData) void refresh();
+  }, [refresh, initialData]);
 
   const currency =
     data?.currencyCode ?? activeOrganization?.currencyCode ?? "USD";
