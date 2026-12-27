@@ -79,7 +79,10 @@ async function fetchJson(
   if (cookie) headers.set("Cookie", cookie);
   if (organizationId) headers.set("X-Organization-Id", organizationId);
   try {
-    const response = await fetch(new URL(path, apiOrigin), { headers });
+    const response = await fetch(new URL(path, apiOrigin), {
+      headers,
+      cache: "no-store",
+    });
     if (!response.ok) return null;
     return (await response.json()) as Record<string, unknown>;
   } catch {
@@ -315,6 +318,7 @@ async function loadRequestState(
     const authResponse = await fetch(new URL("/api/v1/auth/me", apiOrigin), {
       headers,
       redirect: "manual",
+      cache: "no-store",
     });
 
     if (authResponse.status === 401) {
@@ -334,7 +338,7 @@ async function loadRequestState(
 
     const organizationResponse = await fetch(
       new URL("/api/v1/organizations/", apiOrigin),
-      { headers, redirect: "manual" },
+      { headers, redirect: "manual", cache: "no-store" },
     );
     if (!organizationResponse.ok) {
       throw new Error(`Shop API returned ${organizationResponse.status}.`);
