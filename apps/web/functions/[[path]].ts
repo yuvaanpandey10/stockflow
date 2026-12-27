@@ -290,16 +290,12 @@ async function loadRequestState(
     };
   }
 
-  const isLocalDevelopmentOrigin =
-    apiOrigin.protocol === "http:" &&
-    (apiOrigin.hostname === "localhost" ||
-      apiOrigin.hostname === "127.0.0.1");
-  if (
-    (apiOrigin.protocol !== "https:" &&
-      !(env.ALLOW_INSECURE_LOCAL_API === "true" && isLocalDevelopmentOrigin)) ||
-    apiOrigin.username ||
-    apiOrigin.password
-  ) {
+  const isValidApiOrigin =
+    apiOrigin.protocol === "https:" ||
+    (env.ALLOW_INSECURE_LOCAL_API === "true" &&
+      apiOrigin.protocol === "http:" &&
+      ["localhost", "127.0.0.1"].includes(apiOrigin.hostname));
+  if (!isValidApiOrigin || apiOrigin.username || apiOrigin.password) {
     return {
       bootstrap: {
         ...empty,
