@@ -16,13 +16,11 @@ router.use(requireAuthentication);
 router.patch("/", async (req, res, next) => {
   const parsed = updateProfileSchema.safeParse(req.body);
   if (!parsed.success) {
-    res
-      .status(400)
-      .json({
-        success: false,
-        message: "Invalid profile details.",
-        errors: parsed.error.flatten().fieldErrors,
-      });
+    res.status(400).json({
+      success: false,
+      message: "Invalid profile details.",
+      errors: parsed.error.flatten().fieldErrors,
+    });
     return;
   }
   try {

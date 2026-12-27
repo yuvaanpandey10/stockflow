@@ -62,13 +62,11 @@ router.get("/", async (req, res, next) => {
 router.patch("/", requireOrganizationRole("owner"), async (req, res, next) => {
   const parsed = updateShopSchema.safeParse(req.body);
   if (!parsed.success) {
-    res
-      .status(400)
-      .json({
-        success: false,
-        message: "Invalid shop details.",
-        errors: parsed.error.flatten().fieldErrors,
-      });
+    res.status(400).json({
+      success: false,
+      message: "Invalid shop details.",
+      errors: parsed.error.flatten().fieldErrors,
+    });
     return;
   }
   try {
@@ -120,13 +118,11 @@ router.post(
   async (req, res, next) => {
     const parsed = addMemberSchema.safeParse(req.body);
     if (!parsed.success) {
-      res
-        .status(400)
-        .json({
-          success: false,
-          message: "Enter a valid account email.",
-          errors: parsed.error.flatten().fieldErrors,
-        });
+      res.status(400).json({
+        success: false,
+        message: "Enter a valid account email.",
+        errors: parsed.error.flatten().fieldErrors,
+      });
       return;
     }
     try {
