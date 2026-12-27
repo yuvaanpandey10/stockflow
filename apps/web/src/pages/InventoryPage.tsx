@@ -21,7 +21,14 @@ function InventoryPage() {
   const { activeOrganization } = useActiveOrganization();
   const initialProducts = useSSRData<Product[]>("inventoryProducts");
   const initialHistory = useSSRData<{
-    movements: Array<StockMovement & { productId: string; productName: string; sku: string | null; unit: string }>;
+    movements: Array<
+      StockMovement & {
+        productId: string;
+        productName: string;
+        sku: string | null;
+        unit: string;
+      }
+    >;
     pagination: { page: number; pageSize: number; total: number; totalPages: number };
   }>("inventoryHistory");
   const initialSelected = useSSRData<{ productId: string; movements: StockMovement[] }>("inventorySelected");
@@ -33,7 +40,9 @@ function InventoryPage() {
   const [products, setProducts] = useState<Product[]>(initialProducts ?? []);
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState<"all" | "low">("all");
-  const [selectedId, setSelectedId] = useState(initialSelected?.productId ?? initialProducts?.[0]?.id ?? "");
+  const [selectedId, setSelectedId] = useState(
+    initialSelected?.productId ?? initialProducts?.[0]?.id ?? "",
+  );
   const [movements, setMovements] = useState<StockMovement[]>(initialSelected?.movements ?? []);
   const [delta, setDelta] = useState("1");
   const [movementMode, setMovementMode] = useState<MovementMode>("receipt");
@@ -42,7 +51,14 @@ function InventoryPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<
-    Array<StockMovement & { productId: string; productName: string; sku: string | null; unit: string }>
+    Array<
+      StockMovement & {
+        productId: string;
+        productName: string;
+        sku: string | null;
+        unit: string;
+      }
+    >
   >(initialHistory?.movements ?? []);
   const [historySearch, setHistorySearch] = useState("");
   const [historyType, setHistoryType] = useState<StockMovement["type"] | "all">(
@@ -50,7 +66,12 @@ function InventoryPage() {
   );
   const [historyPage, setHistoryPage] = useState(1);
   const [historyPagination, setHistoryPagination] = useState(
-    initialHistory?.pagination ?? { page: 1, pageSize: 25, total: 0, totalPages: 0 },
+    initialHistory?.pagination ?? {
+      page: 1,
+      pageSize: 25,
+      total: 0,
+      totalPages: 0,
+    },
   );
   const [historyLoading, setHistoryLoading] = useState(!initialHistory);
   const [historyError, setHistoryError] = useState<string | null>(null);
