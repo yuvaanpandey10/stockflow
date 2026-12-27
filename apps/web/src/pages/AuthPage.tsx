@@ -59,7 +59,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
     if (demoMode && mode === "register") {
       window.location.replace("/login");
     }
-  }, [mode]);
+  }, [demoMode, mode]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
