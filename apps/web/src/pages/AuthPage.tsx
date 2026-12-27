@@ -2,10 +2,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "../auth/AuthProvider";
 import { ApiError } from "../lib/auth-api";
+import { useSSRData } from "../ssr/SSRDataContext";
 
 type AuthMode = "login" | "register";
 
-const demoMode = import.meta.env?.VITE_DEMO_MODE === "true";
 
 const inputClass = "sf-input mt-2 min-h-12 rounded-xl px-4 text-sm";
 
@@ -27,6 +27,9 @@ function BrandMark() {
 }
 
 function AuthPage({ mode }: { mode: AuthMode }) {
+  const demoMode =
+    useSSRData<boolean>("demoMode") ??
+    import.meta.env?.VITE_DEMO_MODE === "true";
   const isRegister = mode === "register" && !demoMode;
   const { login, register } = useAuth();
   const location = useLocation();
