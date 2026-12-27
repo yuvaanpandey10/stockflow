@@ -15,6 +15,7 @@ import {
   type ProductListPagination,
   type StockMovement,
 } from "../lib/product-api";
+import { useSSRData } from "../ssr/SSRDataContext";
 
 function formatMoney(minor: number, currencyCode: string) {
   try {
@@ -29,10 +30,17 @@ function formatMoney(minor: number, currencyCode: string) {
 
 function ProductPage() {
   const { activeOrganization } = useActiveOrganization();
+  const initialPage = useSSRData<{
+    products: Product[];
+    pagination: ProductListPagination;
+  }>("productsPage");
+  const initialCategories = useSSRData<Category[]>("categories");
+  const hasInitialProducts = useRef(Boolean(initialPage));
+  const hasInitialCategories = useRef(Boolean(initialCategories));
   const canManageCatalog = activeOrganization?.role === "owner";
   const formRef = useRef<HTMLElement | null>(null);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<Product[]>(initialPage?.products ?? []);
+  const [categories, setCategories] = useState<Category[]>(initialCategories ?? []);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [categoryName, setCategoryName] = useState("");
   const [categoryDescription, setCategoryDescription] = useState("");
@@ -42,12 +50,14 @@ function ProductPage() {
   const [categoryId, setCategoryId] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [pagination, setPagination] = useState<ProductListPagination>({
-    page: 1,
-    pageSize: 20,
-    total: 0,
-    totalPages: 0,
-  });
+  const [pagination, setPagination] = useState<ProductListPagination>(
+    initialPage?.pagination ?? {
+      page: 1,
+      pageSize: 20,
+      total: 0,
+      totalPages: 0,
+    },
+  );
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
   const [movements, setMovements] = useState<StockMovement[]>([]);
@@ -60,7 +70,7 @@ function ProductPage() {
   const [stockFilter, setStockFilter] = useState<"all" | "low" | "in-stock">(
     "all",
   );
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialPage);
   const [submitting, setSubmitting] = useState(false);
   const [archivingProductId, setArchivingProductId] = useState<string | null>(
     null,
@@ -142,10 +152,18 @@ function ProductPage() {
   }, [activeOrganization]);
 
   useEffect(() => {
+    if (hasInitialCategories.current) {
+      hasInitialCategories.current = false;
+      return;
+    }
     void refreshCategories();
   }, [refreshCategories]);
 
   useEffect(() => {
+    if (hasInitialProducts.current) {
+      hasInitialProducts.current = false;
+      return;
+    }
     void refresh();
   }, [refresh]);
 
