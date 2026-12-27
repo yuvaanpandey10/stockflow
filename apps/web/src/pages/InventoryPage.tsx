@@ -526,7 +526,11 @@ function InventoryPage() {
                 {movements.map((movement) => (
                   <tr key={movement.id}>
                     <td className="px-5 py-4 text-slate-600">
-                      {new Date(movement.createdAt).toLocaleString("en-US")}
+                      {new Date(movement.createdAt).toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "UTC",
+                      })}
                     </td>
                     <td className="px-5 py-4">
                       <span className="font-medium capitalize text-slate-800">
@@ -650,7 +654,11 @@ function InventoryPage() {
                 {history.map((movement) => (
                   <tr key={movement.id}>
                     <td className="whitespace-nowrap px-5 py-4 text-slate-600">
-                      {new Date(movement.createdAt).toLocaleString("en-US")}
+                      {new Date(movement.createdAt).toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "UTC",
+                      })}
                     </td>
                     <td className="px-5 py-4">
                       <p className="font-semibold text-slate-900">
