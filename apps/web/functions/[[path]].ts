@@ -426,7 +426,9 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   bootstrap.pageData = {
     ...(bootstrap.pageData ?? {}),
     demoMode:
-      env.DEMO_MODE === "true" || env.VITE_DEMO_MODE === "true",
+      env.DEMO_MODE === "true" ||
+      env.VITE_DEMO_MODE === "true" ||
+      import.meta.env?.VITE_DEMO_MODE === "true",
   };
 
   if (
