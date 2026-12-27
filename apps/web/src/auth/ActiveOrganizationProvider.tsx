@@ -110,8 +110,7 @@ export function ActiveOrganizationProvider({
       setSelectedId(organizationId);
       storeOrganizationId(organizationId);
       try {
-        document.cookie =
-          `${STORAGE_KEY}=${encodeURIComponent(organizationId)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+        document.cookie = `${STORAGE_KEY}=${encodeURIComponent(organizationId)}; Path=/; Max-Age=31536000; SameSite=Lax`;
         window.location.assign(window.location.href);
       } catch {
         // Server rendering uses the request cookie; local state remains active.
