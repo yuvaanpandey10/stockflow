@@ -5,13 +5,13 @@ type Props = { children: ReactNode };
 type State = { hasError: boolean };
 
 export default class AppErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false };
+  override state: State = { hasError: false };
 
   static getDerivedStateFromError(): State {
     return { hasError: true };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  override componentDidCatch(error: Error, info: ErrorInfo) {
     console.error(
       "StockFlow page rendering failed",
       error,
@@ -24,7 +24,7 @@ export default class AppErrorBoundary extends Component<Props, State> {
     window.location.reload();
   };
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       return (
         <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-12">
