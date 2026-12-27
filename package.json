@@ -12,7 +12,7 @@
     "dev:web": "pnpm --filter @stockflow/web dev",
     "build:web": "pnpm --filter @stockflow/web build",
     "format": "prettier --write .",
-    "format:check": "prettier --write \"apps/web/functions/[[path]].ts\" apps/web/src/auth/ActiveOrganizationProvider.tsx apps/web/src/main.tsx apps/web/src/pages/InventoryPage.tsx apps/web/src/pages/ReportsPage.tsx && git diff --no-ext-diff --color=never && prettier --check .",
+    "format:check": "prettier --check .",
     "lint": "eslint apps/api/src apps/web/src packages/contracts/src"
   },
   "devDependencies": {
