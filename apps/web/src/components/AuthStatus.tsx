@@ -56,7 +56,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 }
 
 export function GuestRoute({ children }: { children: ReactNode }) {
-  const { status } = useAuth();
+  const { status, authError, refreshSession } = useAuth();
 
   if (status === "loading") {
     return <LoadingScreen />;
@@ -68,8 +68,17 @@ export function GuestRoute({ children }: { children: ReactNode }) {
         <div className="w-full">
           <StateMessage
             title="Sign-in is temporarily unavailable"
-            description="We couldn’t verify your session. Check your connection and try again."
+            description={authError ?? "Check your connection and try again."}
             tone="error"
+            action={
+              <button
+                className="sf-btn sf-btn-primary"
+                onClick={() => void refreshSession()}
+                type="button"
+              >
+                Try again
+              </button>
+            }
           />
         </div>
       </main>
