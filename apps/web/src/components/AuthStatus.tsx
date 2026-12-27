@@ -4,7 +4,12 @@ import { useAuth } from "../auth/AuthProvider";
 import { PageLoading, StateMessage } from "./PageStates";
 
 function LoadingScreen() {
-  return <PageLoading title="Restoring your secure session" description="Checking your sign-in and preparing your workspace." />;
+  return (
+    <PageLoading
+      title="Restoring your secure session"
+      description="Checking your sign-in and preparing your workspace."
+    />
+  );
 }
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
@@ -19,7 +24,20 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     return (
       <main className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12">
         <div className="w-full">
-          <StateMessage title="We couldn’t restore your session" description={authError ?? "Check your connection and try again."} tone="error" action={<button className="sf-btn sf-btn-primary" onClick={() => void refreshSession()} type="button">Try again</button>} />
+          <StateMessage
+            title="We couldn’t restore your session"
+            description={authError ?? "Check your connection and try again."}
+            tone="error"
+            action={
+              <button
+                className="sf-btn sf-btn-primary"
+                onClick={() => void refreshSession()}
+                type="button"
+              >
+                Try again
+              </button>
+            }
+          />
         </div>
       </main>
     );

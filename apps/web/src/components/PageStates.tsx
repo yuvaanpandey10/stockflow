@@ -29,17 +29,25 @@ export function PageLoading({
             S
           </span>
           <div>
-            <p className="text-sm font-semibold tracking-tight text-slate-900">StockFlow</p>
+            <p className="text-sm font-semibold tracking-tight text-slate-900">
+              StockFlow
+            </p>
             <p className="text-xs text-slate-500">Your business, in view</p>
           </div>
-          <span className="ml-auto size-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" aria-hidden="true" />
+          <span
+            className="ml-auto size-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent"
+            aria-hidden="true"
+          />
         </div>
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/[0.04] sm:p-8">
           <p className="text-sm font-semibold text-indigo-700">{title}</p>
           <p className="mt-1 text-sm text-slate-500">{description}</p>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {[0, 1, 2].map((item) => (
-              <div key={item} className="rounded-2xl border border-slate-100 p-4">
+              <div
+                key={item}
+                className="rounded-2xl border border-slate-100 p-4"
+              >
                 <div className="sf-skeleton h-3 w-2/3 rounded-full" />
                 <div className="sf-skeleton mt-5 h-8 w-1/2 rounded-lg" />
                 <div className="sf-skeleton mt-3 h-2.5 w-full rounded-full" />
@@ -48,7 +56,10 @@ export function PageLoading({
           </div>
           <div className="mt-5 space-y-3">
             {[0, 1, 2].map((item) => (
-              <div key={item} className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+              <div
+                key={item}
+                className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"
+              >
                 <span className="sf-skeleton size-9 shrink-0 rounded-xl" />
                 <span className="min-w-0 flex-1">
                   <span className="sf-skeleton block h-3 w-2/5 rounded-full" />
@@ -58,7 +69,9 @@ export function PageLoading({
               </div>
             ))}
           </div>
-          <p className="mt-6 text-center text-xs text-slate-400">Securely loading your shop data</p>
+          <p className="mt-6 text-center text-xs text-slate-400">
+            Securely loading your shop data
+          </p>
         </div>
       </div>
     </main>
@@ -77,7 +90,10 @@ export function StateMessage({
   action?: ReactNode;
 }) {
   return (
-    <section className={`rounded-2xl border p-5 ${toneClasses[tone]}`} aria-live={tone === "error" || tone === "success" ? "polite" : undefined}>
+    <section
+      className={`rounded-2xl border p-5 ${toneClasses[tone]}`}
+      aria-live={tone === "error" || tone === "success" ? "polite" : undefined}
+    >
       <h2 className="text-sm font-semibold">{title}</h2>
       <p className="mt-1 text-sm leading-6 opacity-85">{description}</p>
       {action && <div className="mt-4">{action}</div>}
@@ -96,14 +112,33 @@ export function EmptyState({
 }) {
   return (
     <section className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 px-6 py-12 text-center">
-      <span aria-hidden="true" className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-white text-xl text-indigo-600 shadow-sm">✦</span>
+      <span
+        aria-hidden="true"
+        className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-white text-xl text-indigo-600 shadow-sm"
+      >
+        ✦
+      </span>
       <h2 className="mt-4 text-base font-semibold text-slate-900">{title}</h2>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">{description}</p>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+        {description}
+      </p>
       {action && <div className="mt-5">{action}</div>}
     </section>
   );
 }
 
-export function SuccessState({ title, description }: { title: string; description?: string }) {
-  return <StateMessage title={title} description={description ?? "Your changes have been saved successfully."} tone="success" />;
+export function SuccessState({
+  title,
+  description,
+}: {
+  title: string;
+  description?: string;
+}) {
+  return (
+    <StateMessage
+      title={title}
+      description={description ?? "Your changes have been saved successfully."}
+      tone="success"
+    />
+  );
 }

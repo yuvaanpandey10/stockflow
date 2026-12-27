@@ -577,7 +577,12 @@ export default function SalesPage() {
             </p>
           </div>
         ) : sales.length === 0 ? (
-          <div className="px-5 py-6"><EmptyState title="Your sales history is ready" description="Once you complete your first checkout, the transaction and its details will appear here." /></div>
+          <div className="px-5 py-6">
+            <EmptyState
+              title="Your sales history is ready"
+              description="Once you complete your first checkout, the transaction and its details will appear here."
+            />
+          </div>
         ) : (
           <div
             aria-label="Recent sales history"

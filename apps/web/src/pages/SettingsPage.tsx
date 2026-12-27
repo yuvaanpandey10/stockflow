@@ -222,11 +222,13 @@ function SettingsPage() {
       </header>
 
       {error && (
-        <StateMessage title="We couldn’t save or load these settings" description={error} tone="error" />
+        <StateMessage
+          title="We couldn’t save or load these settings"
+          description={error}
+          tone="error"
+        />
       )}
-      {notice && (
-        <SuccessState title={notice} />
-      )}
+      {notice && <SuccessState title={notice} />}
 
       <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
         <nav

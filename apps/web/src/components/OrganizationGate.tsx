@@ -49,14 +49,32 @@ function OrganizationGate({ children, mode }: OrganizationGateProps) {
     return (
       <main className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12">
         <div className="w-full">
-          <StateMessage title="Your workspace is unavailable" description={error} tone="error" action={<button className="sf-btn sf-btn-primary" onClick={() => setAttempt((value) => value + 1)} type="button">Try again</button>} />
+          <StateMessage
+            title="Your workspace is unavailable"
+            description={error}
+            tone="error"
+            action={
+              <button
+                className="sf-btn sf-btn-primary"
+                onClick={() => setAttempt((value) => value + 1)}
+                type="button"
+              >
+                Try again
+              </button>
+            }
+          />
         </div>
       </main>
     );
   }
 
   if (organizations === null) {
-    return <PageLoading title="Finding your shop" description="Loading your workspace and access permissions." />;
+    return (
+      <PageLoading
+        title="Finding your shop"
+        description="Loading your workspace and access permissions."
+      />
+    );
   }
 
   const hasOrganization = organizations.length > 0;
