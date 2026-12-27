@@ -102,35 +102,50 @@ jobs:
           )
 
           for attempt in $(seq 1 90); do
-            if curl --fail --silent http://localhost:4000/api/health > /dev/null &&
-              curl --fail --silent http://localhost:5173 > /dev/null; then
+            if curl --fail --silent --max-time 5 http://localhost:4000/api/health > /dev/null &&
+              curl --fail --silent --max-time 5 http://localhost:5173 > /dev/null; then
               break
             fi
             sleep 2
           done
 
-          if ! curl --fail --silent http://localhost:4000/api/health > /dev/null ||
-            ! curl --fail --silent http://localhost:5173 > /dev/null; then
+          if ! curl --fail --silent --max-time 5 http://localhost:4000/api/health > /dev/null ||
+            ! curl --fail --silent --max-time 5 http://localhost:5173 > /dev/null; then
             echo "StockFlow servers did not become ready."
             cat "$RUNNER_TEMP/stockflow-api.log"
             cat "$RUNNER_TEMP/stockflow-web.log"
             exit 1
           fi
 
-          curl --fail --silent --show-error \
-            -D "$RUNNER_TEMP/stockflow-ssr-headers.txt" \
-            -o "$RUNNER_TEMP/stockflow-ssr-page.html" \
-            http://localhost:5173/
-          grep --ignore-case --quiet '^x-stockflow-render: server' \
-            "$RUNNER_TEMP/stockflow-ssr-headers.txt"
-          grep --quiet '<div id="root"><' "$RUNNER_TEMP/stockflow-ssr-page.html"
+          for route in / /features /about /privacy /terms /contact /login /signup /forgot-password /reset-password; do
+            curl --fail --silent --show-error --max-time 10 \
+              -D "$RUNNER_TEMP/stockflow-ssr-headers.txt" \
+              -o "$RUNNER_TEMP/stockflow-ssr-page.html" \
+              "http://localhost:5173$route"
+            grep --ignore-case --quiet '^x-stockflow-render: server' \
+              "$RUNNER_TEMP/stockflow-ssr-headers.txt"
+            grep --quiet '<div id="root"><' "$RUNNER_TEMP/stockflow-ssr-page.html"
+          done
 
-          redirect_status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
-            --dump-header "$RUNNER_TEMP/stockflow-redirect-headers.txt" \
-            http://localhost:5173/dashboard)
-          test "$redirect_status" = "302"
-          grep --ignore-case --quiet '^location: /login?returnTo=' \
-            "$RUNNER_TEMP/stockflow-redirect-headers.txt"
+          for route in /dashboard /products /inventory /sales /reports /settings /onboarding; do
+            redirect_status=$(curl --silent --max-time 10 --output /dev/null --write-out '%{http_code}' \
+              --dump-header "$RUNNER_TEMP/stockflow-redirect-headers.txt" \
+              "http://localhost:5173$route")
+            test "$redirect_status" = "302"
+            grep --ignore-case --quiet '^location: /login?returnTo=' \
+              "$RUNNER_TEMP/stockflow-redirect-headers.txt"
+          done
+
+          for route in /welcome /register; do
+            redirect_status=$(curl --silent --max-time 10 --output /dev/null --write-out '%{http_code}' \
+              --dump-header "$RUNNER_TEMP/stockflow-redirect-headers.txt" \
+              "http://localhost:5173$route")
+            test "$redirect_status" = "302"
+          done
+
+          missing_status=$(curl --silent --max-time 10 --output /dev/null --write-out '%{http_code}' \
+            http://localhost:5173/not-a-stockflow-route)
+          test "$missing_status" = "404"
 
           not_found_status=$(curl --silent --output "$RUNNER_TEMP/stockflow-404.html" \
             --write-out '%{http_code}' -D "$RUNNER_TEMP/stockflow-404-headers.txt" \
