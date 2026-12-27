@@ -51,7 +51,9 @@ export function ActiveOrganizationProvider({
   initialLoadComplete?: boolean;
 }) {
   const { user, status } = useAuth();
-  const [organizations, setOrganizations] = useState<Organization[]>(initialOrganizations);
+  const [organizations, setOrganizations] = useState<Organization[]>(
+    initialOrganizations,
+  );
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId ?? readStoredOrganizationId(),
   );
