@@ -385,6 +385,10 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     });
   }
 
+  if (url.pathname !== "/" && url.pathname.endsWith("/")) {
+    return redirect(url.pathname.slice(0, -1) + url.search);
+  }
+
   if (!knownRoutes.has(url.pathname)) {
     return new Response("Not found", {
       status: 404,
@@ -419,6 +423,15 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     return redirect(
       bootstrap.organizations.length > 0 ? "/dashboard" : "/onboarding",
     );
+  }
+
+  if (
+    protectedRoutes.has(url.pathname) &&
+    url.pathname !== "/onboarding" &&
+    bootstrap.authStatus === "authenticated" &&
+    bootstrap.organizations.length === 0
+  ) {
+    return redirect("/onboarding");
   }
 
   if (
