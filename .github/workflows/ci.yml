@@ -64,6 +64,11 @@ jobs:
       - name: Format CSS
         run: pnpm exec prettier --write apps/web/src/index.css
 
+      - name: Inspect E2E formatter output
+        run: |
+          pnpm exec prettier --write e2e/stockflow.spec.cjs
+          git diff --no-ext-diff --color=never -- e2e/stockflow.spec.cjs
+
       - name: Check formatting
         run: pnpm format:check
 
