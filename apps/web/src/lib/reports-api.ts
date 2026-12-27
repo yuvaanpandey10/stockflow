@@ -13,18 +13,6 @@ export type ShopReport = {
     reorderLevel: number;
     unit: string;
   }>;
-  async exportPdf(
-    organizationId: string,
-    startDate: string,
-    endDate: string,
-  ): Promise<Blob> {
-    const query = new URLSearchParams({ startDate, endDate });
-    const response = await request(
-      organizationId,
-      `/api/v1/reports/sales.pdf?${query}`,
-    );
-    return response.blob();
-  },
 };
 
 async function request(organizationId: string, path: string) {
@@ -74,6 +62,18 @@ export const reportsApi = {
     const response = await request(
       organizationId,
       `/api/v1/reports/sales.csv?${query}`,
+    );
+    return response.blob();
+  },
+  async exportPdf(
+    organizationId: string,
+    startDate: string,
+    endDate: string,
+  ): Promise<Blob> {
+    const query = new URLSearchParams({ startDate, endDate });
+    const response = await request(
+      organizationId,
+      `/api/v1/reports/sales.pdf?${query}`,
     );
     return response.blob();
   },
