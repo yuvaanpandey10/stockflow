@@ -99,8 +99,7 @@ async function fetchAllProducts(
     ? (firstPage.products as Array<{ id: string } & Record<string, unknown>>)
     : [];
   const pagination = firstPage?.pagination as
-    | { totalPages?: number }
-    | undefined;
+    { totalPages?: number } | undefined;
   const products = [...firstProducts];
   const totalPages = Math.min(pagination?.totalPages ?? 1, 100);
 
@@ -113,9 +112,7 @@ async function fetchAllProducts(
     );
     if (Array.isArray(result?.products)) {
       products.push(
-        ...(result.products as Array<
-          { id: string } & Record<string, unknown>
-        >),
+        ...(result.products as Array<{ id: string } & Record<string, unknown>>),
       );
     }
   }
@@ -292,10 +289,10 @@ async function loadRequestState(
   if (cookie) headers.set("Cookie", cookie);
 
   try {
-    const authResponse = await fetch(
-      new URL("/api/v1/auth/me", apiOrigin),
-      { headers, redirect: "manual" },
-    );
+    const authResponse = await fetch(new URL("/api/v1/auth/me", apiOrigin), {
+      headers,
+      redirect: "manual",
+    });
 
     if (authResponse.status === 401) {
       return { bootstrap: empty, selectedCookie: null };
@@ -317,9 +314,7 @@ async function loadRequestState(
       { headers, redirect: "manual" },
     );
     if (!organizationResponse.ok) {
-      throw new Error(
-        `Shop API returned ${organizationResponse.status}.`,
-      );
+      throw new Error(`Shop API returned ${organizationResponse.status}.`);
     }
 
     const organizationPayload = (await organizationResponse.json()) as {
