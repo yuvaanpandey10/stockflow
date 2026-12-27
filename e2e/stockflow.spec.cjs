@@ -367,7 +367,9 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(invoice).toContainText(shopName);
   await expect(invoice).toContainText(productName);
   await expect(invoice).toContainText("INV-");
-  await expect(invoice.getByRole("button", { name: "Print invoice" })).toBeVisible();
+  await expect(
+    invoice.getByRole("button", { name: "Print invoice" }),
+  ).toBeVisible();
   await expectAccessiblePage(page, "sales with generated invoice");
 
   await page.getByRole("button", { name: "Open menu" }).click();
