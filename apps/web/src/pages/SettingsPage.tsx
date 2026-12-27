@@ -231,16 +231,48 @@ function SettingsPage() {
       {notice && <SuccessState title={notice} />}
 
       <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
-        <nav
+        <div
           aria-label="Settings sections"
           className="flex gap-2 overflow-x-auto lg:flex-col lg:gap-1"
+          role="tablist"
         >
           {tabs.map((item) => (
             <button
               key={item.id}
               type="button"
+              id={`settings-tab-${item.id}`}
+              role="tab"
+              aria-selected={tab === item.id}
+              aria-controls="settings-panel"
+              tabIndex={tab === item.id ? 0 : -1}
               onClick={() => setTab(item.id)}
-              aria-current={tab === item.id ? "page" : undefined}
+              onKeyDown={(event) => {
+                if (
+                  !["ArrowRight", "ArrowLeft", "Home", "End"].includes(
+                    event.key,
+                  )
+                ) {
+                  return;
+                }
+                event.preventDefault();
+                const tabs = Array.from(
+                  event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                    '[role="tab"]',
+                  ) ?? [],
+                );
+                const currentIndex = tabs.indexOf(event.currentTarget);
+                const nextIndex =
+                  event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? tabs.length - 1
+                      : (currentIndex +
+                          (event.key === "ArrowRight" ? 1 : -1) +
+                          tabs.length) %
+                        tabs.length;
+                tabs[nextIndex]?.focus();
+                tabs[nextIndex]?.click();
+              }}
               className={`min-w-36 rounded-xl px-4 py-3 text-left transition lg:min-w-0 ${tab === item.id ? "bg-indigo-50 text-indigo-800 ring-1 ring-indigo-100" : "text-slate-600 hover:bg-white"}`}
             >
               <span className="block text-sm font-semibold">{item.label}</span>
@@ -249,9 +281,15 @@ function SettingsPage() {
               </span>
             </button>
           ))}
-        </nav>
+        </div>
 
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <section
+          id="settings-panel"
+          role="tabpanel"
+          aria-labelledby={`settings-tab-${tab}`}
+          tabIndex={0}
+          className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+        >
           {tab === "profile" && (
             <>
               <div className="border-b border-slate-100 pb-5">

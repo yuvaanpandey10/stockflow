@@ -273,6 +273,12 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     .analyze();
   expect(accessibilityScan.violations).toEqual([]);
 
+  await page.keyboard.press("Escape");
+  await expect(mobileNavigation).toBeHidden();
+  await expect(openMobileMenu).toBeFocused();
+  await openMobileMenu.click();
+  await expect(mobileNavigation).toBeVisible();
+
   await productsLink.focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");
@@ -409,4 +415,38 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expect(
     allHistory.getByRole("row").filter({ hasText: "E2E count correction" }),
   ).toBeVisible();
+
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Reports" })
+    .click();
+  await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
+  await expectAccessiblePage(page, "reports");
+  await expectMobileWidths(page);
+
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Settings" })
+    .click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await expectAccessiblePage(page, "settings profile");
+  await expectMobileWidths(page);
+
+  const settingsTabs = page.getByRole("tablist", { name: "Settings sections" });
+  const profileTab = settingsTabs.getByRole("tab", { name: "Profile" });
+  const shopTab = settingsTabs.getByRole("tab", { name: "Shop details" });
+  await profileTab.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(shopTab).toBeFocused();
+  await expect(shopTab).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toBeVisible();
+  await expectAccessiblePage(page, "settings shop details");
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    settingsTabs.getByRole("tab", { name: "Team members" }),
+  ).toBeFocused();
+  await expectAccessiblePage(page, "settings team members");
+  await expectMobileWidths(page);
 });
