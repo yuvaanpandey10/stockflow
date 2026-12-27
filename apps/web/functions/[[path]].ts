@@ -105,10 +105,18 @@ async function fetchAllProducts(
   const firstProducts = firstPage.products as Array<
     { id: string } & Record<string, unknown>
   >;
-  const pagination = firstPage?.pagination as
+  const pagination = firstPage.pagination as
     { totalPages?: number } | undefined;
   const products = [...firstProducts];
-  const totalPages = Math.min(pagination?.totalPages ?? 1, 100);
+  const reportedTotalPages = pagination?.totalPages ?? 1;
+  if (
+    !Number.isInteger(reportedTotalPages) ||
+    reportedTotalPages < 0 ||
+    reportedTotalPages > 100
+  ) {
+    return null;
+  }
+  const totalPages = reportedTotalPages;
 
   for (
     let firstPageNumber = 2;
@@ -131,13 +139,12 @@ async function fetchAllProducts(
     );
 
     for (const result of pageResults) {
-      if (Array.isArray(result?.products)) {
-        products.push(
-          ...(result.products as Array<
-            { id: string } & Record<string, unknown>
-          >),
-        );
-      }
+      if (!Array.isArray(result?.products)) return null;
+      products.push(
+        ...(result.products as Array<
+          { id: string } & Record<string, unknown>
+        >),
+      );
     }
   }
 
