@@ -289,8 +289,12 @@ async function loadRequestState(
     };
   }
 
+  const isLocalDevelopmentOrigin =
+    apiOrigin.protocol === "http:" &&
+    (apiOrigin.hostname === "localhost" ||
+      apiOrigin.hostname === "127.0.0.1");
   if (
-    apiOrigin.protocol !== "https:" ||
+    (apiOrigin.protocol !== "https:" && !isLocalDevelopmentOrigin) ||
     apiOrigin.username ||
     apiOrigin.password
   ) {
