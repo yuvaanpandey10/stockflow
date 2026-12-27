@@ -986,7 +986,12 @@ function ProductPage() {
             </button>
           </div>
         ) : !error ? (
-          <div aria-label="Product catalogue" className="overflow-x-auto" role="region" tabIndex={0}>
+          <div
+            aria-label="Product catalogue"
+            className="overflow-x-auto"
+            role="region"
+            tabIndex={0}
+          >
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
