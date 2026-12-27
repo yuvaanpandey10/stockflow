@@ -362,7 +362,13 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByRole("button", { name: "Complete sale" }).click();
   await expect(page.getByRole("status")).toContainText("Sale recorded");
   await expect(productCard).toContainText("14 each available");
-  await expectAccessiblePage(page, "sales after checkout");
+  const invoice = page.getByRole("region", { name: "Invoice" });
+  await expect(invoice).toBeVisible();
+  await expect(invoice).toContainText(shopName);
+  await expect(invoice).toContainText(productName);
+  await expect(invoice).toContainText("INV-");
+  await expect(invoice.getByRole("button", { name: "Print invoice" })).toBeVisible();
+  await expectAccessiblePage(page, "sales with generated invoice");
 
   await page.getByRole("button", { name: "Open menu" }).click();
   await page
