@@ -40,13 +40,17 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
-  const requestedReturnTo = new URLSearchParams(location.search).get("returnTo");
+  const requestedReturnTo = new URLSearchParams(location.search).get(
+    "returnTo",
+  );
   const safeReturnTo =
     requestedReturnTo?.startsWith("/") && !requestedReturnTo.startsWith("//")
       ? requestedReturnTo
       : null;
   const destination =
-    (location.state as { from?: string } | null)?.from ?? safeReturnTo ?? "/dashboard";
+    (location.state as { from?: string } | null)?.from ??
+    safeReturnTo ??
+    "/dashboard";
 
   useEffect(() => {
     if (demoMode && mode === "register") {
