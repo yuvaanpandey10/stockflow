@@ -32,10 +32,20 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [status, setStatus] = useState<AuthStatus>("loading");
-  const [authError, setAuthError] = useState<string | null>(null);
+export function AuthProvider({
+  children,
+  initialUser = null,
+  initialStatus = "loading",
+  initialError = null,
+}: {
+  children: ReactNode;
+  initialUser?: AuthUser | null;
+  initialStatus?: AuthStatus;
+  initialError?: string | null;
+}) {
+  const [user, setUser] = useState<AuthUser | null>(initialUser);
+  const [status, setStatus] = useState<AuthStatus>(initialStatus);
+  const [authError, setAuthError] = useState<string | null>(initialError);
 
   const refreshSession = useCallback(async () => {
     setStatus("loading");
@@ -63,8 +73,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (initialStatus !== "loading") return;
     void refreshSession();
-  }, [refreshSession]);
+  }, [initialStatus, refreshSession]);
 
   const login = useCallback(async (input: LoginInput) => {
     const authenticatedUser = await authApi.login(input);
