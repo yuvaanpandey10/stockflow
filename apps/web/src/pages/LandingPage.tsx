@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 import { useSSRData } from "../ssr/SSRDataContext";
 
-
 const features = [
   {
     number: "01",
