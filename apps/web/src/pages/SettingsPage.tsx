@@ -247,16 +247,27 @@ function SettingsPage() {
               tabIndex={tab === item.id ? 0 : -1}
               onClick={() => setTab(item.id)}
               onKeyDown={(event) => {
-                if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+                if (
+                  !["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)
+                ) {
+                  return;
+                }
                 event.preventDefault();
                 const tabs = Array.from(
-                  event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [],
+                  event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                    '[role="tab"]',
+                  ) ?? [],
                 );
                 const currentIndex = tabs.indexOf(event.currentTarget);
                 const nextIndex =
-                  event.key === "Home" ? 0 :
-                  event.key === "End" ? tabs.length - 1 :
-                  (currentIndex + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+                  event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? tabs.length - 1
+                      : (currentIndex +
+                          (event.key === "ArrowRight" ? 1 : -1) +
+                          tabs.length) %
+                        tabs.length;
                 tabs[nextIndex]?.focus();
                 tabs[nextIndex]?.click();
               }}
