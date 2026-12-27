@@ -1,7 +1,11 @@
 import { Router } from "express";
 import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
-import { getShopReport, salesReportCsv } from "./reports.service.js";
+import {
+  getShopReport,
+  salesReportCsv,
+  salesReportPdf,
+} from "./reports.service.js";
 
 const router: ReturnType<typeof Router> = Router();
 router.use(requireAuthentication, requireOrganizationMembership);
@@ -58,6 +62,31 @@ router.get("/sales.csv", async (req, res, next) => {
         `attachment; filename="stockflow-sales-${range.startDate}-to-${range.endDate}.csv"`,
       )
       .send(salesReportCsv(report.sales));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/sales.pdf", async (req, res, next) => {
+  const range = readRange(req.query as Record<string, unknown>);
+  if (!range) {
+    res.status(400).json({
+      success: false,
+      message: "Choose a valid date range of up to 367 days.",
+    });
+    return;
+  }
+  try {
+    const report = await getShopReport(req.activeOrganization!.id, range);
+    const pdf = salesReportPdf(report);
+    res
+      .status(200)
+      .type("application/pdf")
+      .set(
+        "Content-Disposition",
+        `attachment; filename="stockflow-report-${range.startDate}-to-${range.endDate}.pdf"`,
+      )
+      .send(pdf);
   } catch (error) {
     next(error);
   }

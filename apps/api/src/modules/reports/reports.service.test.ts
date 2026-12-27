@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { salesReportCsv } from "./reports.service.js";
+import { salesReportCsv, salesReportPdf } from "./reports.service.js";
 
 const sale = {
   id: "sale-1",
@@ -31,5 +31,20 @@ describe("sales report CSV", () => {
     ]);
 
     expect(csv).toContain(`"'=1+1 Owner ""A"""`);
+  });
+});
+
+describe("sales report PDF", () => {
+  it("returns a PDF document containing the selected report period", () => {
+    const pdf = salesReportPdf({
+      range: { startDate: "2026-12-01", endDate: "2026-12-22" },
+      summary: { salesMinor: 1200, saleCount: 1, averageSaleMinor: 1200 },
+      dailySales: [{ date: "2026-12-22", totalMinor: 1200, saleCount: 1 }],
+      lowStockProducts: [],
+      sales: [sale],
+    });
+    expect(pdf.subarray(0, 8).toString("ascii")).toBe("%PDF-1.4");
+    expect(pdf.toString("ascii")).toContain("2026-12-01 to 2026-12-22");
+    expect(pdf.toString("ascii")).toContain("xref");
   });
 });

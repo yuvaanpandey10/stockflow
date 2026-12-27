@@ -65,4 +65,16 @@ export const reportsApi = {
     );
     return response.blob();
   },
+  async exportPdf(
+    organizationId: string,
+    startDate: string,
+    endDate: string,
+  ): Promise<Blob> {
+    const query = new URLSearchParams({ startDate, endDate });
+    const response = await request(
+      organizationId,
+      `/api/v1/reports/sales.pdf?${query}`,
+    );
+    return response.blob();
+  },
 };
