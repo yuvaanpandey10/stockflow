@@ -10,6 +10,7 @@ import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { EmptyState } from "../components/PageStates";
 import { productApi, type Product } from "../lib/product-api";
 import { salesApi, type Sale } from "../lib/sales-api";
+import { useSSRData } from "../ssr/SSRDataContext";
 
 type CartLine = { productId: string; quantity: number };
 
@@ -26,11 +27,14 @@ function money(minor: number, currency: string) {
 
 export default function SalesPage() {
   const { activeOrganization } = useActiveOrganization();
-  const [products, setProducts] = useState<Product[]>([]);
-  const [sales, setSales] = useState<Sale[]>([]);
+  const initialProducts = useSSRData<Product[]>("salesProducts");
+  const initialSales = useSSRData<Sale[]>("sales");
+  const skipInitialFetch = useRef(Boolean(initialProducts && initialSales));
+  const [products, setProducts] = useState<Product[]>(initialProducts ?? []);
+  const [sales, setSales] = useState<Sale[]>(initialSales ?? []);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialProducts || !initialSales);
   const [checkingOut, setCheckingOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -60,6 +64,10 @@ export default function SalesPage() {
   }, [activeOrganization]);
 
   useEffect(() => {
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
+      return;
+    }
     setProducts([]);
     setSales([]);
     setCart([]);
