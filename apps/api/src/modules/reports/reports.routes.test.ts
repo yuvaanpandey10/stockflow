@@ -19,11 +19,16 @@ vi.mock("../organizations/organization-context.middleware.js", () => ({
 }));
 vi.mock("./reports.service.js", () => ({
   getShopReport: vi.fn(),
-  salesReportCsv: vi.fn(() => '"Sale ID"\r\n'),
+  salesReportCsv: vi.fn(() => '"Sale ID"\r
+'),
   salesReportPdf: vi.fn(() => Buffer.from("%PDF-1.4 test")),
 }));
 import app from "../../app.js";
-import {\n  getShopReport,\n  salesReportCsv,\n  salesReportPdf,\n} from "./reports.service.js";
+import {
+  getShopReport,
+  salesReportCsv,
+  salesReportPdf,
+} from "./reports.service.js";
 
 describe("shop reports routes", () => {
   beforeEach(() => {
