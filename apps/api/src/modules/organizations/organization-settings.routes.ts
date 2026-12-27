@@ -11,7 +11,8 @@ import { requireOrganizationMembership } from "./organization-context.middleware
 import { requireOrganizationRole } from "./organization-role.middleware.js";
 
 const router: ReturnType<typeof Router> = Router();
-const updateShopSchema = z.object({
+const updateShopSchema = z
+  .object({
   name: z.string().trim().min(2).max(160),
   currencyCode: z
     .string()
@@ -32,7 +33,8 @@ const updateShopSchema = z.object({
         return false;
       }
     }, "Enter a valid IANA timezone."),
-}).strict();
+  })
+  .strict();
 const addMemberSchema = z
   .object({
     email: z.string().trim().email().max(320),
