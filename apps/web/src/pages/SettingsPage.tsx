@@ -1,88 +1,205 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { useAuth } from "../auth/AuthProvider";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
+import { organizationApi, type Organization, type TeamMember } from "../lib/organization-api";
+
+type Tab = "profile" | "shop" | "team";
 
 function SettingsPage() {
-  const {
-    organizations,
-    activeOrganization,
-    loading,
-    error,
-    selectOrganization,
-  } = useActiveOrganization();
+  const { user, updateProfile } = useAuth();
+  const { activeOrganization, organizations, loading: organizationsLoading, selectOrganization, refreshOrganizations } = useActiveOrganization();
+  const [tab, setTab] = useState<Tab>("profile");
+  const [profile, setProfile] = useState({ firstName: user?.firstName ?? "", lastName: user?.lastName ?? "" });
+  const [shop, setShop] = useState<Pick<Organization, "name" | "currencyCode" | "timezone">>({ name: "", currencyCode: "USD", timezone: "UTC" });
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [memberEmail, setMemberEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const isOwner = activeOrganization?.role === "owner";
+
+  useEffect(() => {
+    setProfile({ firstName: user?.firstName ?? "", lastName: user?.lastName ?? "" });
+  }, [user?.firstName, user?.lastName]);
+
+  useEffect(() => {
+    if (!activeOrganization) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    Promise.all([
+      organizationApi.getSettings(activeOrganization.id),
+      organizationApi.listMembers(activeOrganization.id),
+    ]).then(([currentShop, team]) => {
+      if (cancelled) return;
+      setShop({ name: currentShop.name, currencyCode: currentShop.currencyCode, timezone: currentShop.timezone });
+      setMembers(team);
+    }).catch((caught: unknown) => {
+      if (!cancelled) setError(caught instanceof Error ? caught.message : "Unable to load settings.");
+    }).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [activeOrganization?.id]);
+
+  async function submitProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSaving(true); setError(null); setNotice(null);
+    try { await updateProfile(profile); setNotice("Your profile has been updated."); }
+    catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to update your profile."); }
+    finally { setSaving(false); }
+  }
+
+  async function submitShop(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeOrganization) return;
+    setSaving(true); setError(null); setNotice(null);
+    try {
+      await organizationApi.updateSettings(activeOrganization.id, shop);
+      await refreshOrganizations();
+      setNotice("Shop details have been saved.");
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to save shop details."); }
+    finally { setSaving(false); }
+  }
+
+  async function refreshTeam() {
+    if (activeOrganization) setMembers(await organizationApi.listMembers(activeOrganization.id));
+  }
+
+  async function addMember(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeOrganization) return;
+    setSaving(true); setError(null); setNotice(null);
+    try {
+      await organizationApi.addMember(activeOrganization.id, memberEmail);
+      setMemberEmail(""); await refreshTeam(); setNotice("Team member added.");
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to add team member."); }
+    finally { setSaving(false); }
+  }
+
+  async function changeRole(member: TeamMember, role: "owner" | "staff") {
+    if (!activeOrganization) return;
+    setSaving(true); setError(null); setNotice(null);
+    try { await organizationApi.updateMemberRole(activeOrganization.id, member.id, role); await refreshTeam(); setNotice("Team role updated."); }
+    catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to update team role."); }
+    finally { setSaving(false); }
+  }
+
+  async function removeMember(member: TeamMember) {
+    if (!activeOrganization || !window.confirm(`Remove ${member.firstName} ${member.lastName} from this shop?`)) return;
+    setSaving(true); setError(null); setNotice(null);
+    try { await organizationApi.removeMember(activeOrganization.id, member.id); await refreshTeam(); setNotice("Team access has been removed."); }
+    catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to remove team member."); }
+    finally { setSaving(false); }
+  }
+
+  const tabs: { id: Tab; label: string; description: string }[] = [
+    { id: "profile", label: "Profile", description: "Your personal account details" },
+    { id: "shop", label: "Shop details", description: "Business information and defaults" },
+    { id: "team", label: "Team members", description: "People who can access this shop" },
+  ];
+
   return (
     <div className="min-w-0 space-y-8">
       <header>
         <p className="text-sm font-medium text-indigo-700">WORKSPACE</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
-          Settings
-        </h1>
-        <p className="mt-3 text-sm text-slate-500">
-          View your current shop details and choose which shop is active.
-        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Settings</h1>
+        <p className="mt-3 text-sm text-slate-500">Manage your account, shop information, and team access.</p>
       </header>
-      {error && (
-        <p
-          role="alert"
-          className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700"
-        >
-          {error}
-        </p>
-      )}
-      <section className="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="font-semibold text-slate-950">Active shop</h2>
-        {loading ? (
-          <p className="mt-4 text-sm text-slate-500">Loading shops…</p>
-        ) : organizations.length > 0 ? (
-          <>
-            <label
-              className="mt-4 block text-sm font-medium text-slate-700"
-              htmlFor="settings-shop"
-            >
-              Choose shop
-            </label>
-            <select
-              id="settings-shop"
-              value={activeOrganization?.id ?? ""}
-              onChange={(event) => selectOrganization(event.target.value)}
-              className="mt-2 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
-            >
-              {organizations.map((org) => (
-                <option key={org.id} value={org.id}>
-                  {org.name}
-                </option>
-              ))}
-            </select>
-            <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div>
-                <dt className="text-xs text-slate-500">Shop name</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">
-                  {activeOrganization?.name ?? "—"}
-                </dd>
+
+      {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
+      {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{notice}</p>}
+
+      <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
+        <nav aria-label="Settings sections" className="flex gap-2 overflow-x-auto lg:flex-col lg:gap-1">
+          {tabs.map((item) => (
+            <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-current={tab === item.id ? "page" : undefined}
+              className={`min-w-36 rounded-xl px-4 py-3 text-left transition lg:min-w-0 ${tab === item.id ? "bg-indigo-50 text-indigo-800 ring-1 ring-indigo-100" : "text-slate-600 hover:bg-white"}`}>
+              <span className="block text-sm font-semibold">{item.label}</span>
+              <span className="mt-1 hidden text-xs text-slate-500 lg:block">{item.description}</span>
+            </button>
+          ))}
+        </nav>
+
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          {tab === "profile" && (
+            <>
+              <div className="border-b border-slate-100 pb-5">
+                <h2 className="text-lg font-semibold text-slate-950">Personal profile</h2>
+                <p className="mt-1 text-sm text-slate-500">Update the name shown across your StockFlow workspace.</p>
               </div>
-              <div>
-                <dt className="text-xs text-slate-500">Currency</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">
-                  {activeOrganization?.currencyCode ?? "—"}
-                </dd>
+              <form className="mt-6 max-w-xl space-y-5" onSubmit={submitProfile}>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block text-sm font-medium text-slate-700">First name
+                    <input required maxLength={80} value={profile.firstName} onChange={(event) => setProfile((value) => ({ ...value, firstName: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+                  </label>
+                  <label className="block text-sm font-medium text-slate-700">Last name
+                    <input required maxLength={80} value={profile.lastName} onChange={(event) => setProfile((value) => ({ ...value, lastName: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+                  </label>
+                </div>
+                <label className="block text-sm font-medium text-slate-700">Email address
+                  <input disabled value={user?.email ?? ""} className="mt-2 min-h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500" />
+                  <span className="mt-1 block text-xs font-normal text-slate-500">Email changes are not available yet.</span>
+                </label>
+                <button disabled={saving} className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{saving ? "Saving…" : "Save profile"}</button>
+              </form>
+            </>
+          )}
+
+          {tab === "shop" && (
+            <>
+              <div className="flex flex-col gap-3 border-b border-slate-100 pb-5 sm:flex-row sm:items-start sm:justify-between">
+                <div><h2 className="text-lg font-semibold text-slate-950">Shop details</h2><p className="mt-1 text-sm text-slate-500">Set the business name, currency, and reporting timezone.</p></div>
+                <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{activeOrganization?.role === "owner" ? "Owner access" : "Staff access"}</span>
               </div>
-              <div>
-                <dt className="text-xs text-slate-500">Timezone</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">
-                  {activeOrganization?.timezone ?? "—"}
-                </dd>
+              {organizationsLoading || loading ? <p className="py-8 text-sm text-slate-500">Loading shop settings…</p> : !activeOrganization ? <p className="py-8 text-sm text-slate-500">No shop is connected to this account.</p> : (
+                <form className="mt-6 max-w-xl space-y-5" onSubmit={submitShop}>
+                  {organizations.length > 1 && <label className="block text-sm font-medium text-slate-700">Active shop<select value={activeOrganization.id} onChange={(event) => selectOrganization(event.target.value)} className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm">{organizations.map((org) => <option key={org.id} value={org.id}>{org.name}</option>)}</select></label>}
+                  <label className="block text-sm font-medium text-slate-700">Shop name<input required minLength={2} maxLength={160} disabled={!isOwner} value={shop.name} onChange={(event) => setShop((value) => ({ ...value, name: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" /></label>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block text-sm font-medium text-slate-700">Currency code<input required minLength={3} maxLength={3} disabled={!isOwner} value={shop.currencyCode} onChange={(event) => setShop((value) => ({ ...value, currencyCode: event.target.value.toUpperCase() }))} className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50" /></label>
+                    <label className="block text-sm font-medium text-slate-700">Timezone<input required disabled={!isOwner} value={shop.timezone} onChange={(event) => setShop((value) => ({ ...value, timezone: event.target.value }))} placeholder="Asia/Kathmandu" className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" /></label>
+                  </div>
+                  {isOwner ? <button disabled={saving} className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{saving ? "Saving…" : "Save shop details"}</button> : <p className="text-sm text-slate-500">Only shop owners can edit shop details.</p>}
+                </form>
+              )}
+            </>
+          )}
+
+          {tab === "team" && (
+            <>
+              <div className="border-b border-slate-100 pb-5">
+                <h2 className="text-lg font-semibold text-slate-950">Team members</h2>
+                <p className="mt-1 text-sm text-slate-500">Manage who has access to {activeOrganization?.name ?? "this shop"}.</p>
               </div>
-            </dl>
-            <p className="mt-6 border-t border-slate-100 pt-4 text-xs leading-6 text-slate-500">
-              These details are shown from your existing shop record. Editing
-              shop details is not currently available in StockFlow.
-            </p>
-          </>
-        ) : (
-          <p className="mt-4 text-sm text-slate-500">
-            No shop is connected to this account yet.
-          </p>
-        )}
-      </section>
+              {loading ? <p className="py-8 text-sm text-slate-500">Loading team…</p> : (
+                <>
+                  {isOwner && <form onSubmit={addMember} className="mt-6 flex flex-col gap-3 sm:flex-row">
+                    <label className="min-w-0 flex-1 text-sm font-medium text-slate-700">Add an existing StockFlow account<input type="email" required value={memberEmail} onChange={(event) => setMemberEmail(event.target.value)} placeholder="teammate@example.com" className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm" /></label>
+                    <button disabled={saving} className="min-h-11 self-end rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{saving ? "Working…" : "Add member"}</button>
+                  </form>}
+                  <div className="mt-6 divide-y divide-slate-100">
+                    {members.map((member) => (
+                      <div key={member.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-semibold text-indigo-700">{(member.firstName[0] ?? "") + (member.lastName[0] ?? "")}</span>
+                          <div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-900">{member.firstName} {member.lastName}{member.userId === user?.id ? " (you)" : ""}</p><p className="truncate text-xs text-slate-500">{member.email}</p></div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${member.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{member.status}</span>
+                          {isOwner && member.userId !== user?.id && member.status === "active" ? <><select aria-label={`Role for ${member.email}`} disabled={saving} value={member.role} onChange={(event) => void changeRole(member, event.target.value as "owner" | "staff")} className="min-h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs"><option value="staff">Staff</option><option value="owner">Owner</option></select><button type="button" disabled={saving} onClick={() => void removeMember(member)} className="min-h-9 rounded-lg px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50">Remove</button></> : <span className="text-xs font-medium text-slate-500">{member.role}</span>}
+                        </div>
+                      </div>
+                    ))}
+                    {members.length === 0 && <p className="py-8 text-center text-sm text-slate-500">No team members yet.</p>}
+                  </div>
+                  <p className="mt-4 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">Members must already have a StockFlow account. New invitations by email are not available yet. Owners can manage roles and remove access; each shop must retain at least one owner.</p>
+                </>
+              )}
+            </>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
+
 export default SettingsPage;

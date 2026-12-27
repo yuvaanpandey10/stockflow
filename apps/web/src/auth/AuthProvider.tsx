@@ -22,6 +22,7 @@ type AuthContextValue = {
   authError: string | null;
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
+  updateProfile: (input: { firstName: string; lastName: string }) => Promise<void>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
 };
@@ -76,6 +77,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus("authenticated");
   }, []);
 
+  const updateProfile = useCallback(async (input: { firstName: string; lastName: string }) => {
+    const updatedUser = await authApi.updateProfile(input);
+    setUser(updatedUser);
+  }, []);
+
   const logout = useCallback(async () => {
     await authApi.logout();
     setUser(null);
@@ -91,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         authError,
         login,
         register,
+        updateProfile,
         logout,
         refreshSession,
       }}
