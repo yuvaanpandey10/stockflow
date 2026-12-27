@@ -1089,11 +1089,12 @@ textarea {
   }
 }
 
-/* Increase muted-text contrast on light surfaces without changing dark hero panels. */
-:root:not([data-theme="dark"])
-  :is(.bg-white, .bg-slate-50, .bg-gray-50, .bg-slate-100)
-  :where(.text-slate-400, .text-gray-400) {
-  color: #475569 !important;
+/* Disabled controls remain legible instead of fading below contrast thresholds. */
+:root:not([data-theme="dark"]) button:disabled {
+  border-color: #cbd5e1 !important;
+  background-color: #e2e8f0 !important;
+  color: #334155 !important;
+  opacity: 1 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
