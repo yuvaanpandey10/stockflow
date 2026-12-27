@@ -25,10 +25,12 @@ const updateDescription = z
     value === undefined ? undefined : value?.trim() || null,
   );
 
-export const createCategorySchema = z.object({
-  name: categoryName,
-  description: createDescription,
-}).strict();
+export const createCategorySchema = z
+  .object({
+    name: categoryName,
+    description: createDescription,
+  })
+  .strict();
 
 export const updateCategorySchema = z
   .object({
