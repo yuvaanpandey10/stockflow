@@ -7,7 +7,9 @@ import { organizations } from "../../db/schema/organizations.js";
 import { users } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app-error.js";
 import { requireAuthentication } from "../auth/auth.middleware.js";
-import { requireOrganizationMembership } from "./organization-context.middleware.js";
+import {
+  requireOrganizationMembership,
+} from "./organization-context.middleware.js";
 import { requireOrganizationRole } from "./organization-role.middleware.js";
 
 const router: ReturnType<typeof Router> = Router();
