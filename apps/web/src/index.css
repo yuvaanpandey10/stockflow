@@ -1089,8 +1089,10 @@ textarea {
   }
 }
 
-/* Slate-400 is too faint for meaningful text on light surfaces. */
-:root:not([data-theme="dark"]) :where(.text-slate-400, .text-gray-400) {
+/* Increase muted-text contrast on light surfaces without changing dark hero panels. */
+:root:not([data-theme="dark"])
+  :is(.bg-white, .bg-slate-50, .bg-gray-50, .bg-slate-100)
+  :where(.text-slate-400, .text-gray-400) {
   color: #475569 !important;
 }
 
