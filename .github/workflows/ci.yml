@@ -97,6 +97,7 @@ jobs:
             cd apps/web
             nohup npx --yes wrangler@4 pages dev dist --port 5173 \
               --binding API_ORIGIN=http://127.0.0.1:4000 \
+              --binding ALLOW_INSECURE_LOCAL_API=true \
               > "$RUNNER_TEMP/stockflow-web.log" 2>&1 < /dev/null &
           )
 
