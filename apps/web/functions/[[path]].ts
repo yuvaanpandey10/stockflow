@@ -5,6 +5,8 @@ import App, { type AppBootstrap } from "../src/App";
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   API_ORIGIN?: string;
+  DEMO_MODE?: string;
+  VITE_DEMO_MODE?: string;
 }
 
 interface PagesContext {
@@ -421,6 +423,11 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     env.API_ORIGIN,
     url.pathname,
   );
+  bootstrap.pageData = {
+    ...(bootstrap.pageData ?? {}),
+    demoMode:
+      env.DEMO_MODE === "true" || env.VITE_DEMO_MODE === "true",
+  };
 
   if (
     protectedRoutes.has(url.pathname) &&
