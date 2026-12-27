@@ -41,13 +41,19 @@ function storeOrganizationId(organizationId: string) {
 
 export function ActiveOrganizationProvider({
   children,
+  initialOrganizations = [],
+  initialSelectedId = null,
+  initialLoadComplete = false,
 }: {
   children: ReactNode;
+  initialOrganizations?: Organization[];
+  initialSelectedId?: string | null;
+  initialLoadComplete?: boolean;
 }) {
   const { user, status } = useAuth();
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [organizations, setOrganizations] = useState<Organization[]>(initialOrganizations);
   const [selectedId, setSelectedId] = useState<string | null>(
-    readStoredOrganizationId,
+    initialSelectedId ?? readStoredOrganizationId(),
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,14 +87,14 @@ export function ActiveOrganizationProvider({
   }, [user]);
 
   useEffect(() => {
-    if (status === "authenticated") {
+    if (status === "authenticated" && !initialLoadComplete) {
       void refreshOrganizations();
     } else if (status === "unauthenticated") {
       setOrganizations([]);
       setSelectedId(null);
       setError(null);
     }
-  }, [status, refreshOrganizations]);
+  }, [status, refreshOrganizations, initialLoadComplete]);
 
   const selectOrganization = useCallback(
     (organizationId: string) => {
@@ -101,6 +107,11 @@ export function ActiveOrganizationProvider({
       }
       setSelectedId(organizationId);
       storeOrganizationId(organizationId);
+      try {
+        document.cookie = `${STORAGE_KEY}=${encodeURIComponent(organizationId)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      } catch {
+        // Server rendering uses the request cookie; local state remains active.
+      }
     },
     [organizations],
   );
