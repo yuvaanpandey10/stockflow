@@ -274,7 +274,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await page.getByLabel("Shop URL").fill(`e2e-${suffix}`);
   await page.getByLabel("Currency code").fill("NPR");
   await page.getByLabel("Timezone").fill("Asia/Kathmandu");
-  const dashboardResponse = await clickAndExpectServerNavigation(
+  await clickAndExpectServerNavigation(
     page,
     page.getByRole("button", { name: "Create shop" }),
     "/dashboard",
