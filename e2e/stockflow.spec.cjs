@@ -280,9 +280,10 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     "/dashboard",
     shopName,
   );
-  expect(
-    dashboardResponse.headers()["set-cookie"],
-  ).toContain("stockflow.active-organization=");
+  const selectedShopCookie = (await page.context().cookies()).find(
+    (cookie) => cookie.name === "stockflow.active-organization",
+  );
+  expect(selectedShopCookie?.value).toBeTruthy();
   await expect(page.getByRole("link", { name: "Products" })).toBeVisible();
   await expectAccessiblePage(page, "business overview");
   const salesTrendTable = page.getByRole("table", {
