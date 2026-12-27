@@ -136,9 +136,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     });
   });
 
-  it(
-    "logs in, receives stock, and completes checkout through authenticated API routes",
-    async () => {
+  it("logs in, receives stock, and completes checkout through authenticated API routes", async () => {
     const [user] = await db
       .select({ email: users.emailNormalized })
       .from(users)
@@ -148,7 +146,10 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     const login = await request(app)
       .post("/api/v1/auth/login")
       .set("Origin", env.CLIENT_URL)
-      .send({ email: user.email.toUpperCase(), password: "Integration-Password-42!" });
+      .send({
+        email: user.email.toUpperCase(),
+        password: "Integration-Password-42!",
+      });
 
     expect(login.status).toBe(200);
     expect(login.body).toMatchObject({
@@ -163,7 +164,8 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     const sessionCookie = (login.headers["set-cookie"] as string[] | undefined)
       ?.find((value) => value.startsWith(`${env.SESSION_COOKIE_NAME}=`))
       ?.split(";")[0];
-    if (!sessionCookie) throw new Error("Login did not issue a session cookie.");
+    if (!sessionCookie)
+      throw new Error("Login did not issue a session cookie.");
 
     const session = await request(app)
       .get("/api/v1/auth/me")
@@ -189,13 +191,16 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       reorderLevel: 1,
     });
     const api = (method: "post" | "get", path: string) =>
-      request(app)[method](path)
+      request(app)
+        [method](path)
         .set("Cookie", sessionCookie)
         .set("X-Organization-Id", organizationAId)
         .set("Origin", env.CLIENT_URL);
 
-    const receipt = await api("post", `/api/v1/products/${product.id}/receipts`)
-      .send({ quantity: 4, reason: "Authenticated API supplier delivery" });
+    const receipt = await api(
+      "post",
+      `/api/v1/products/${product.id}/receipts`,
+    ).send({ quantity: 4, reason: "Authenticated API supplier delivery" });
     expect(receipt.status).toBe(201);
     expect(receipt.body.product.onHandQuantity).toBe(12);
     expect(receipt.body.movement).toMatchObject({
@@ -479,8 +484,10 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
       lineTotalMinor: 10000,
     });
 
-    const [product] = (await listProducts(organizationAId, listQuery)).products;
-    expect(product.onHandQuantity).toBe(11);
+    const product = (
+      await listProducts(organizationAId, listQuery)
+    ).products.find((candidate) => candidate.id === productAId);
+    expect(product?.onHandQuantity).toBe(11);
 
     const movements = await listProductMovements(organizationAId, productAId);
     expect(
