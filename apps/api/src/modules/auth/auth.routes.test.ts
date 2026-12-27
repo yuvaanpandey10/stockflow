@@ -3,6 +3,14 @@ import { describe, expect, it } from "vitest";
 import app from "../../app.js";
 
 describe("authentication routes", () => {
+  it("applies the API-wide rate limit to versioned endpoints", async () => {
+    const response = await request(app).get("/api/v1/auth/me");
+
+    expect(response.status).toBe(401);
+    expect(response.headers["ratelimit"]).toBeDefined();
+    expect(response.headers["ratelimit-policy"]).toContain("300");
+  });
+
   it("rejects cookie-authenticated mutations without a trusted origin", async () => {
     const response = await request(app).post("/api/v1/auth/logout").send({});
 
