@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../auth/AuthProvider";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
+import { SuccessState, StateMessage } from "../components/PageStates";
 import {
   organizationApi,
   type Organization,
@@ -221,20 +222,10 @@ function SettingsPage() {
       </header>
 
       {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-        >
-          {error}
-        </p>
+        <StateMessage title="We couldn’t save or load these settings" description={error} tone="error" />
       )}
       {notice && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
-        >
-          {notice}
-        </p>
+        <SuccessState title={notice} />
       )}
 
       <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
