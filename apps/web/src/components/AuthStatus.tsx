@@ -45,7 +45,11 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   }
 
   if (status === "unauthenticated") {
-    return <ServerRedirect to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`} />;
+    return (
+      <ServerRedirect
+        to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
+      />
+    );
   }
 
   return children;
@@ -54,8 +58,22 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 export function GuestRoute({ children }: { children: ReactNode }) {
   const { status } = useAuth();
 
-  if (status === "loading" || status === "error") {
+  if (status === "loading") {
     return <LoadingScreen />;
+  }
+
+  if (status === "error") {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12">
+        <div className="w-full">
+          <StateMessage
+            title="Sign-in is temporarily unavailable"
+            description="We couldn’t verify your session. Check your connection and try again."
+            tone="error"
+          />
+        </div>
+      </main>
+    );
   }
 
   if (status === "authenticated") {
