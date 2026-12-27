@@ -23,8 +23,12 @@ function ReportsPage() {
   const monthAgo = new Date(Date.now() - 29 * 86400000)
     .toISOString()
     .slice(0, 10);
-  const [startDate, setStartDate] = useState(initialReport?.range.startDate ?? monthAgo);
-  const [endDate, setEndDate] = useState(initialReport?.range.endDate ?? today);
+  const [startDate, setStartDate] = useState(
+    initialReport?.range.startDate ?? monthAgo,
+  );
+  const [endDate, setEndDate] = useState(
+    initialReport?.range.endDate ?? today,
+  );
   const [report, setReport] = useState<ShopReport | null>(initialReport);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
