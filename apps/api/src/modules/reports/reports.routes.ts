@@ -1,7 +1,11 @@
 import { Router } from "express";
 import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
-import {\n  getShopReport,\n  salesReportCsv,\n  salesReportPdf,\n} from "./reports.service.js";
+import {
+  getShopReport,
+  salesReportCsv,
+  salesReportPdf,
+} from "./reports.service.js";
 
 const router: ReturnType<typeof Router> = Router();
 router.use(requireAuthentication, requireOrganizationMembership);
