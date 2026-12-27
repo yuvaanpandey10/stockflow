@@ -88,16 +88,17 @@ async function fetchAllProducts(
   apiOrigin: URL,
   cookie: string,
   organizationId: string,
-): Promise<Array<{ id: string } & Record<string, unknown>>> {
+): Promise<Array<{ id: string } & Record<string, unknown>> | null> {
   const firstPage = await fetchJson(
     apiOrigin,
     cookie,
     "/api/v1/products?page=1&pageSize=100&sortBy=name",
     organizationId,
   );
-  const firstProducts = Array.isArray(firstPage?.products)
-    ? (firstPage.products as Array<{ id: string } & Record<string, unknown>>)
-    : [];
+  if (!firstPage || !Array.isArray(firstPage.products)) return null;
+  const firstProducts = firstPage.products as Array<
+    { id: string } & Record<string, unknown>
+  >;
   const pagination = firstPage?.pagination as
     { totalPages?: number } | undefined;
   const products = [...firstProducts];
@@ -181,14 +182,14 @@ async function loadPageData(
         organizationId,
       ),
     ]);
-    pageData.inventoryProducts = products;
+    if (products !== null) pageData.inventoryProducts = products;
     if (history?.movements) {
       pageData.inventoryHistory = {
         movements: history.movements,
         pagination: history.pagination,
       };
     }
-    const firstProductId = products[0]?.id;
+    const firstProductId = products?.[0]?.id;
     if (firstProductId) {
       const movement = await fetchJson(
         apiOrigin,
@@ -208,7 +209,7 @@ async function loadPageData(
       fetchAllProducts(apiOrigin, cookie, organizationId),
       fetchJson(apiOrigin, cookie, "/api/v1/sales", organizationId),
     ]);
-    pageData.salesProducts = products;
+    if (products !== null) pageData.salesProducts = products;
     if (sales?.sales) pageData.sales = sales.sales;
   } else if (pathname === "/reports") {
     const endDate = new Date().toISOString().slice(0, 10);
@@ -369,6 +370,7 @@ async function loadRequestState(
         ...empty,
         authStatus: "error",
         authError: "Unable to verify your session with the server.",
+        organizationLoadComplete: false,
       },
       selectedCookie: null,
     };
