@@ -273,6 +273,12 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     .analyze();
   expect(accessibilityScan.violations).toEqual([]);
 
+  await page.keyboard.press("Escape");
+  await expect(mobileNavigation).toBeHidden();
+  await expect(openMobileMenu).toBeFocused();
+  await openMobileMenu.click();
+  await expect(mobileNavigation).toBeVisible();
+
   await productsLink.focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");
@@ -421,7 +427,7 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await expectMobileWidths(page);
 
   const settingsTabs = page.getByRole("tablist", { name: "Settings sections" });
-  const profileTab = settingsTabs.getByRole("tab", { name: "Personal profile" });
+  const profileTab = settingsTabs.getByRole("tab", { name: "Profile" });
   const shopTab = settingsTabs.getByRole("tab", { name: "Shop details" });
   await profileTab.focus();
   await page.keyboard.press("ArrowRight");
