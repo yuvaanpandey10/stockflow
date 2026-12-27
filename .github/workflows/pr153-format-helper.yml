@@ -26,6 +26,5 @@ jobs:
       - name: Format policy
         run: |
           pnpm exec prettier --write apps/web/src/pages/PrivacyPolicyPage.tsx
-          echo '---FORMATTED_POLICY_START---'
-          cat apps/web/src/pages/PrivacyPolicyPage.tsx
-          echo '---FORMATTED_POLICY_END---'
+          git diff -- apps/web/src/pages/PrivacyPolicyPage.tsx
+          pnpm exec prettier --check apps/web/src/pages/PrivacyPolicyPage.tsx
