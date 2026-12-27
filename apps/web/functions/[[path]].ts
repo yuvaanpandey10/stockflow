@@ -255,6 +255,7 @@ async function loadRequestState(
   request: Request,
   apiOriginValue: string | undefined,
   pathname: string,
+  allowInsecureLocalApi: boolean,
 ): Promise<{ bootstrap: AppBootstrap; selectedCookie: string | null }> {
   const empty: AppBootstrap = {
     user: null,
@@ -292,8 +293,7 @@ async function loadRequestState(
 
   const isValidApiOrigin =
     apiOrigin.protocol === "https:" ||
-    (env.ALLOW_INSECURE_LOCAL_API === "true" &&
-      apiOrigin.protocol === "http:" &&
+    (allowInsecureLocalApi && apiOrigin.protocol === "http:" &&
       ["localhost", "127.0.0.1"].includes(apiOrigin.hostname));
   if (!isValidApiOrigin || apiOrigin.username || apiOrigin.password) {
     return {
@@ -434,6 +434,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     request,
     env.API_ORIGIN,
     url.pathname,
+    env.ALLOW_INSECURE_LOCAL_API === "true",
   );
   bootstrap.pageData = {
     ...(bootstrap.pageData ?? {}),
