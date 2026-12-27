@@ -120,7 +120,9 @@ test("every public-page navigation link requests a server-rendered route", async
 
   await clickAndExpectServerNavigation(
     page,
-    page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Features" }),
+    page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "Features" }),
     "/features",
     "StockFlow features",
   );
@@ -132,7 +134,9 @@ test("every public-page navigation link requests a server-rendered route", async
   await page.goto("/");
   await clickAndExpectServerNavigation(
     page,
-    page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "About" }),
+    page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "About" }),
     "/about",
     "About StockFlow",
   );
@@ -142,7 +146,9 @@ test("every public-page navigation link requests a server-rendered route", async
   await expectAccessiblePage(page, "about");
 
   await page.goto("/");
-  const landingFooter = page.getByRole("navigation", { name: "Footer navigation" });
+  const landingFooter = page.getByRole("navigation", {
+    name: "Footer navigation",
+  });
   await clickAndExpectServerNavigation(
     page,
     landingFooter.getByRole("link", { name: "Privacy Policy" }),
@@ -158,7 +164,9 @@ test("every public-page navigation link requests a server-rendered route", async
   await page.goto("/");
   await clickAndExpectServerNavigation(
     page,
-    page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Terms" }),
+    page
+      .getByRole("navigation", { name: "Footer navigation" })
+      .getByRole("link", { name: "Terms" }),
     "/terms",
     "Terms of Use",
   );
@@ -171,7 +179,9 @@ test("every public-page navigation link requests a server-rendered route", async
   await page.goto("/");
   await clickAndExpectServerNavigation(
     page,
-    page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Contact" }),
+    page
+      .getByRole("navigation", { name: "Footer navigation" })
+      .getByRole("link", { name: "Contact" }),
     "/contact",
     "Contact",
   );
