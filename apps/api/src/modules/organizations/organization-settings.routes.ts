@@ -14,7 +14,7 @@ import { requireOrganizationRole } from "./organization-role.middleware.js";
 
 const router: ReturnType<typeof Router> = Router();
 const updateShopSchema = z
-    .object({
+  .object({
     name: z.string().trim().min(2).max(160),
     currencyCode: z
       .string()
