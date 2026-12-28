@@ -42,6 +42,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsVerification, setNeedsVerification] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
   const requestedReturnTo = new URLSearchParams(location.search).get(
@@ -64,6 +65,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setNeedsVerification(false);
     setFieldErrors({});
     if (isRegister && !emailIsValid) {
       setError("Please enter a valid email address.");
@@ -84,6 +86,11 @@ function AuthPage({ mode }: { mode: AuthMode }) {
     } catch (caught) {
       if (caught instanceof ApiError) {
         setError(caught.message);
+        setNeedsVerification(
+          !isRegister &&
+            caught.status === 403 &&
+            caught.message.toLowerCase().includes("verify your email"),
+        );
         setFieldErrors(caught.fieldErrors);
       } else {
         setError("Something went wrong. Please try again.");
@@ -232,6 +239,16 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                     role="alert"
                   >
                     {error}
+                    {needsVerification && (
+                      <p className="mt-2">
+                        <Link
+                          className="font-semibold underline"
+                          to={`/verify-email?email=${encodeURIComponent(email)}`}
+                        >
+                          Open email verification and resend the link
+                        </Link>
+                      </p>
+                    )}
                   </div>
                 )}
 
