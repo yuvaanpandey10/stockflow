@@ -1,4 +1,4 @@
-const configuredOrigin = import.meta.env.VITE_API_ORIGIN?.trim() ?? "";
+const configuredOrigin = import.meta.env?.VITE_API_ORIGIN?.trim() ?? "";
 
 function resolveApiOrigin(): string {
   if (!configuredOrigin) return "";
@@ -12,7 +12,7 @@ function resolveApiOrigin(): string {
 
   const allowedProtocol =
     parsed.protocol === "https:" ||
-    (import.meta.env.DEV && parsed.protocol === "http:");
+    (import.meta.env?.DEV && parsed.protocol === "http:");
   if (
     !allowedProtocol ||
     parsed.username ||

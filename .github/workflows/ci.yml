@@ -93,20 +93,67 @@ jobs:
       - name: Start API and web servers
         run: |
           nohup pnpm --filter @stockflow/api start > "$RUNNER_TEMP/stockflow-api.log" 2>&1 < /dev/null &
-          nohup pnpm --filter @stockflow/web dev -- --host 0.0.0.0 > "$RUNNER_TEMP/stockflow-web.log" 2>&1 < /dev/null &
+          (
+            cd apps/web
+            nohup npx --yes wrangler@4 pages dev dist --port 5173 \
+              --binding API_ORIGIN=http://127.0.0.1:4000 \
+              --binding ALLOW_INSECURE_LOCAL_API=true \
+              > "$RUNNER_TEMP/stockflow-web.log" 2>&1 < /dev/null &
+          )
 
-          for attempt in $(seq 1 60); do
-            if curl --fail --silent http://localhost:4000/api/health > /dev/null &&
-              curl --fail --silent http://localhost:5173 > /dev/null; then
-              exit 0
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent --max-time 5 http://localhost:4000/api/health > /dev/null &&
+              curl --fail --silent --max-time 5 http://localhost:5173 > /dev/null; then
+              break
             fi
             sleep 2
           done
 
-          echo "StockFlow servers did not become ready."
-          cat "$RUNNER_TEMP/stockflow-api.log"
-          cat "$RUNNER_TEMP/stockflow-web.log"
-          exit 1
+          if ! curl --fail --silent --max-time 5 http://localhost:4000/api/health > /dev/null ||
+            ! curl --fail --silent --max-time 5 http://localhost:5173 > /dev/null; then
+            echo "StockFlow servers did not become ready."
+            cat "$RUNNER_TEMP/stockflow-api.log"
+            cat "$RUNNER_TEMP/stockflow-web.log"
+            exit 1
+          fi
+
+          for route in / /features /about /privacy /terms /contact /login /signup /forgot-password /reset-password; do
+            curl --fail --silent --show-error --max-time 10 \
+              -D "$RUNNER_TEMP/stockflow-ssr-headers.txt" \
+              -o "$RUNNER_TEMP/stockflow-ssr-page.html" \
+              "http://localhost:5173$route"
+            grep --ignore-case --quiet '^x-stockflow-render: server' \
+              "$RUNNER_TEMP/stockflow-ssr-headers.txt"
+            grep --quiet '<div id="root"><' "$RUNNER_TEMP/stockflow-ssr-page.html"
+          done
+
+          for route in /dashboard /products /inventory /sales /reports /settings /onboarding; do
+            redirect_status=$(curl --silent --max-time 10 --output /dev/null --write-out '%{http_code}' \
+              --dump-header "$RUNNER_TEMP/stockflow-redirect-headers.txt" \
+              "http://localhost:5173$route")
+            test "$redirect_status" = "302"
+            grep --ignore-case --quiet '^location: /login?returnTo=' \
+              "$RUNNER_TEMP/stockflow-redirect-headers.txt"
+          done
+
+          for route in /welcome /register; do
+            redirect_status=$(curl --silent --max-time 10 --output /dev/null --write-out '%{http_code}' \
+              --dump-header "$RUNNER_TEMP/stockflow-redirect-headers.txt" \
+              "http://localhost:5173$route")
+            test "$redirect_status" = "302"
+          done
+
+          missing_status=$(curl --silent --max-time 10 --output /dev/null --write-out '%{http_code}' \
+            http://localhost:5173/not-a-stockflow-route)
+          test "$missing_status" = "404"
+
+          not_found_status=$(curl --silent --output "$RUNNER_TEMP/stockflow-404.html" \
+            --write-out '%{http_code}' -D "$RUNNER_TEMP/stockflow-404-headers.txt" \
+            http://localhost:5173/this-route-does-not-exist)
+          test "$not_found_status" = "404"
+          grep --ignore-case --quiet '^x-stockflow-render: server' \
+            "$RUNNER_TEMP/stockflow-404-headers.txt"
+          grep --quiet 'Page not found' "$RUNNER_TEMP/stockflow-404.html"
 
       - name: Run browser end-to-end tests
         env:

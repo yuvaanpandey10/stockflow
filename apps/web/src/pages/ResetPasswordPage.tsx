@@ -1,12 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { ApiError, authApi } from "../lib/auth-api";
 
 export default function ResetPasswordPage() {
-  const navigate = useNavigate();
-  const [token] = useState(
-    () => new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "",
-  );
+  const [token, setToken] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -14,8 +11,11 @@ export default function ResetPasswordPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    // The reset token is delivered in the URL fragment so it is not sent to
-    // the web server in HTTP requests or Referer headers.
+    // The fragment is intentionally read only in the browser; it is never
+    // included in the server request or in the server-rendered HTML.
+    const resetToken =
+      new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "";
+    setToken(resetToken);
     if (window.location.hash) {
       window.history.replaceState(
         window.history.state,
@@ -34,7 +34,6 @@ export default function ResetPasswordPage() {
       setError("This reset link is missing or invalid. Request a new one.");
       return;
     }
-
     if (password !== confirmPassword) {
       setError("The passwords do not match.");
       return;
@@ -43,7 +42,7 @@ export default function ResetPasswordPage() {
     setSubmitting(true);
     try {
       setSuccess(await authApi.resetPassword(token, password));
-      window.setTimeout(() => navigate("/login", { replace: true }), 1800);
+      window.setTimeout(() => window.location.assign("/login"), 1800);
     } catch (caught) {
       setError(
         caught instanceof ApiError

@@ -1,10 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Navigate, useLocation } from "react-router";
-import {
-  OrganizationApiError,
-  organizationApi,
-  type Organization,
-} from "../lib/organization-api";
+import type { ReactNode } from "react";
+import ServerRedirect from "./ServerRedirect";
+import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { PageLoading, StateMessage } from "./PageStates";
 
 type OrganizationGateProps = {
@@ -13,37 +9,8 @@ type OrganizationGateProps = {
 };
 
 function OrganizationGate({ children, mode }: OrganizationGateProps) {
-  const location = useLocation();
-  const [organizations, setOrganizations] = useState<Organization[] | null>(
-    null,
-  );
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-
-    setOrganizations(null);
-    setError(null);
-
-    organizationApi
-      .list()
-      .then((result) => {
-        if (active) setOrganizations(result);
-      })
-      .catch((caught: unknown) => {
-        if (!active) return;
-        setError(
-          caught instanceof OrganizationApiError
-            ? caught.message
-            : "Unable to load your shops. Please try again.",
-        );
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [location.pathname, attempt]);
+  const { organizations, loading, error, refreshOrganizations } =
+    useActiveOrganization();
 
   if (error) {
     return (
@@ -56,7 +23,7 @@ function OrganizationGate({ children, mode }: OrganizationGateProps) {
             action={
               <button
                 className="sf-btn sf-btn-primary"
-                onClick={() => setAttempt((value) => value + 1)}
+                onClick={() => void refreshOrganizations()}
                 type="button"
               >
                 Try again
@@ -68,7 +35,7 @@ function OrganizationGate({ children, mode }: OrganizationGateProps) {
     );
   }
 
-  if (organizations === null) {
+  if (loading) {
     return (
       <PageLoading
         title="Finding your shop"
@@ -80,11 +47,11 @@ function OrganizationGate({ children, mode }: OrganizationGateProps) {
   const hasOrganization = organizations.length > 0;
 
   if (mode === "dashboard" && !hasOrganization) {
-    return <Navigate replace to="/onboarding" />;
+    return <ServerRedirect to="/onboarding" />;
   }
 
   if (mode === "onboarding" && hasOrganization) {
-    return <Navigate replace to="/dashboard" />;
+    return <ServerRedirect to="/dashboard" />;
   }
 
   return children;

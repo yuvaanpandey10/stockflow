@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
+  StaticRouter,
   Link,
-  Navigate,
   NavLink,
   Route,
   Routes,
@@ -15,6 +15,7 @@ import {
 } from "./auth/ActiveOrganizationProvider";
 import { GuestRoute, ProtectedRoute } from "./components/AuthStatus";
 import AppErrorBoundary from "./components/AppErrorBoundary";
+import ServerRedirect from "./components/ServerRedirect";
 import AuthPage from "./pages/AuthPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OverviewPage from "./pages/OverviewPage";
@@ -33,6 +34,7 @@ import ReportsPage from "./pages/ReportsPage";
 import SettingsPage from "./pages/SettingsPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import { SSRDataProvider } from "./ssr/SSRDataContext";
 
 const navigationItems = [
   { label: "Dashboard", to: "/dashboard", icon: "◫" },
@@ -405,14 +407,16 @@ type ThemePreference = "light" | "dark" | "system";
 const THEME_STORAGE_KEY = "stockflow-theme";
 
 function ThemeControl() {
-  const [theme, setTheme] = useState<ThemePreference>(() => {
+  const [theme, setTheme] = useState<ThemePreference>("system");
+
+  useEffect(() => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      return saved === "light" || saved === "dark" ? saved : "system";
+      if (saved === "light" || saved === "dark") setTheme(saved);
     } catch {
-      return "system";
+      // The system theme remains active when storage is unavailable.
     }
-  });
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -470,7 +474,7 @@ function AppRoutes() {
         <Route element={<PrivacyPolicyPage />} path="/privacy" />
         <Route element={<TermsPage />} path="/terms" />
         <Route element={<ContactPage />} path="/contact" />
-        <Route element={<Navigate replace to="/" />} path="/welcome" />
+        <Route element={<ServerRedirect to="/" />} path="/welcome" />
         <Route
           element={
             <GuestRoute>
@@ -487,7 +491,7 @@ function AppRoutes() {
           }
           path="/signup"
         />
-        <Route element={<Navigate replace to="/signup" />} path="/register" />
+        <Route element={<ServerRedirect to="/signup" />} path="/register" />
         <Route element={<ForgotPasswordPage />} path="/forgot-password" />
         <Route element={<ResetPasswordPage />} path="/reset-password" />
         <Route
@@ -565,17 +569,46 @@ function AppRoutes() {
     </>
   );
 }
-function App() {
-  return (
-    <BrowserRouter>
-      <AuthProvider>
-        <ActiveOrganizationProvider>
+export type AppBootstrap = {
+  user: import("./lib/auth-api").AuthUser | null;
+  authStatus: "authenticated" | "unauthenticated" | "error";
+  authError: string | null;
+  organizations: import("./lib/organization-api").Organization[];
+  selectedOrganizationId: string | null;
+  organizationLoadComplete: boolean;
+  pageData?: Record<string, unknown>;
+};
+
+export type AppProps = {
+  url?: string | undefined;
+  bootstrap?: AppBootstrap | undefined;
+};
+
+function App({ url, bootstrap }: AppProps) {
+  const content = (
+    <SSRDataProvider value={bootstrap?.pageData ?? {}}>
+      <AuthProvider
+        initialUser={bootstrap?.user ?? null}
+        initialStatus={bootstrap?.authStatus ?? "loading"}
+        initialError={bootstrap?.authError ?? null}
+      >
+        <ActiveOrganizationProvider
+          initialOrganizations={bootstrap?.organizations ?? []}
+          initialSelectedId={bootstrap?.selectedOrganizationId ?? null}
+          initialLoadComplete={bootstrap?.organizationLoadComplete ?? false}
+        >
           <AppErrorBoundary>
             <AppRoutes />
           </AppErrorBoundary>
         </ActiveOrganizationProvider>
       </AuthProvider>
-    </BrowserRouter>
+    </SSRDataProvider>
+  );
+
+  return url === undefined ? (
+    <BrowserRouter>{content}</BrowserRouter>
+  ) : (
+    <StaticRouter location={url}>{content}</StaticRouter>
   );
 }
 

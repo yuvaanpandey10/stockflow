@@ -1,5 +1,4 @@
-﻿import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+﻿import { useEffect, useState, type FormEvent } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { OrganizationApiError, organizationApi } from "../lib/organization-api";
 
@@ -21,13 +20,16 @@ function getBrowserTimezone(): string {
 }
 
 function ShopOnboardingPage() {
-  const navigate = useNavigate();
   const { refreshOrganizations } = useActiveOrganization();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
   const [currencyCode, setCurrencyCode] = useState("USD");
-  const [timezone, setTimezone] = useState(getBrowserTimezone);
+  const [timezone, setTimezone] = useState("UTC");
+
+  useEffect(() => {
+    setTimezone(getBrowserTimezone());
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
@@ -47,7 +49,7 @@ function ShopOnboardingPage() {
       });
       await refreshOrganizations();
 
-      navigate("/dashboard", { replace: true });
+      window.location.assign("/dashboard");
     } catch (caught) {
       if (caught instanceof OrganizationApiError) {
         setError(caught.message);

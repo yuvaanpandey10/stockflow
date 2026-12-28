@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FormEvent,
 } from "react";
@@ -12,21 +13,51 @@ import {
   type Product,
   type StockMovement,
 } from "../lib/product-api";
+import { useSSRData } from "../ssr/SSRDataContext";
 
 type MovementMode = "receipt" | "stock_out" | "adjustment";
 
 function InventoryPage() {
   const { activeOrganization } = useActiveOrganization();
+  const initialProducts = useSSRData<Product[]>("inventoryProducts");
+  const initialHistory = useSSRData<{
+    movements: Array<
+      StockMovement & {
+        productId: string;
+        productName: string;
+        sku: string | null;
+        unit: string;
+      }
+    >;
+    pagination: {
+      page: number;
+      pageSize: number;
+      total: number;
+      totalPages: number;
+    };
+  }>("inventoryHistory");
+  const initialSelected = useSSRData<{
+    productId: string;
+    movements: StockMovement[];
+  }>("inventorySelected");
+  const isInitialOrganization = useRef(true);
+  const skipProductsFetch = useRef(Boolean(initialProducts));
+  const skipHistoryFetch = useRef(Boolean(initialHistory));
+  const skipMovementsFetch = useRef(Boolean(initialSelected));
   const canAdjustStock = activeOrganization?.role === "owner";
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(initialProducts ?? []);
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState<"all" | "low">("all");
-  const [selectedId, setSelectedId] = useState("");
-  const [movements, setMovements] = useState<StockMovement[]>([]);
+  const [selectedId, setSelectedId] = useState(
+    initialSelected?.productId ?? initialProducts?.[0]?.id ?? "",
+  );
+  const [movements, setMovements] = useState<StockMovement[]>(
+    initialSelected?.movements ?? [],
+  );
   const [delta, setDelta] = useState("1");
   const [movementMode, setMovementMode] = useState<MovementMode>("receipt");
   const [reason, setReason] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialProducts);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<
@@ -38,22 +69,28 @@ function InventoryPage() {
         unit: string;
       }
     >
-  >([]);
+  >(initialHistory?.movements ?? []);
   const [historySearch, setHistorySearch] = useState("");
   const [historyType, setHistoryType] = useState<StockMovement["type"] | "all">(
     "all",
   );
   const [historyPage, setHistoryPage] = useState(1);
-  const [historyPagination, setHistoryPagination] = useState({
-    page: 1,
-    pageSize: 25,
-    total: 0,
-    totalPages: 0,
-  });
-  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyPagination, setHistoryPagination] = useState(
+    initialHistory?.pagination ?? {
+      page: 1,
+      pageSize: 25,
+      total: 0,
+      totalPages: 0,
+    },
+  );
+  const [historyLoading, setHistoryLoading] = useState(!initialHistory);
   const [historyError, setHistoryError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isInitialOrganization.current) {
+      isInitialOrganization.current = false;
+      return;
+    }
     setSelectedId("");
     setProducts([]);
     setSearch("");
@@ -80,6 +117,10 @@ function InventoryPage() {
   }, [activeOrganization, selectedId]);
 
   useEffect(() => {
+    if (skipProductsFetch.current) {
+      skipProductsFetch.current = false;
+      return;
+    }
     void refreshProducts();
   }, [refreshProducts]);
 
@@ -117,6 +158,10 @@ function InventoryPage() {
   }, [activeOrganization, selectedId]);
 
   useEffect(() => {
+    if (skipMovementsFetch.current) {
+      skipMovementsFetch.current = false;
+      return;
+    }
     void refreshMovements();
   }, [refreshMovements]);
 
@@ -150,6 +195,10 @@ function InventoryPage() {
   }, [activeOrganization, historyPage, historySearch, historyType]);
 
   useEffect(() => {
+    if (skipHistoryFetch.current) {
+      skipHistoryFetch.current = false;
+      return;
+    }
     void refreshHistory();
   }, [refreshHistory]);
 
@@ -477,7 +526,11 @@ function InventoryPage() {
                 {movements.map((movement) => (
                   <tr key={movement.id}>
                     <td className="px-5 py-4 text-slate-600">
-                      {new Date(movement.createdAt).toLocaleString()}
+                      {new Date(movement.createdAt).toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "UTC",
+                      })}
                     </td>
                     <td className="px-5 py-4">
                       <span className="font-medium capitalize text-slate-800">
@@ -601,7 +654,11 @@ function InventoryPage() {
                 {history.map((movement) => (
                   <tr key={movement.id}>
                     <td className="whitespace-nowrap px-5 py-4 text-slate-600">
-                      {new Date(movement.createdAt).toLocaleString()}
+                      {new Date(movement.createdAt).toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "UTC",
+                      })}
                     </td>
                     <td className="px-5 py-4">
                       <p className="font-semibold text-slate-900">

@@ -1,0 +1,561 @@
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import App, { type AppBootstrap } from "../src/App";
+
+interface Env {
+  ASSETS: { fetch(request: Request): Promise<Response> };
+  API_ORIGIN?: string;
+  ALLOW_INSECURE_LOCAL_API?: string;
+  DEMO_MODE?: string;
+  VITE_DEMO_MODE?: string;
+}
+
+interface PagesContext {
+  request: Request;
+  env: Env;
+}
+
+const knownRoutes = new Set([
+  "/",
+  "/features",
+  "/about",
+  "/privacy",
+  "/terms",
+  "/contact",
+  "/welcome",
+  "/login",
+  "/signup",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/dashboard",
+  "/products",
+  "/inventory",
+  "/sales",
+  "/reports",
+  "/settings",
+  "/onboarding",
+]);
+
+const protectedRoutes = new Set([
+  "/dashboard",
+  "/products",
+  "/inventory",
+  "/sales",
+  "/reports",
+  "/settings",
+  "/onboarding",
+]);
+
+function cookieValue(header: string, name: string): string | null {
+  const entry = header
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${name}=`));
+  if (!entry) return null;
+  try {
+    return decodeURIComponent(entry.slice(name.length + 1));
+  } catch {
+    return null;
+  }
+}
+
+function safeJson(value: unknown): string {
+  return JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (character) => {
+    switch (character) {
+      case "<":
+        return "\\u003c";
+      case ">":
+        return "\\u003e";
+      case "&":
+        return "\\u0026";
+      case "\u2028":
+        return "\\u2028";
+      case "\u2029":
+        return "\\u2029";
+      default:
+        return character;
+    }
+  });
+}
+
+async function fetchJson(
+  apiOrigin: URL,
+  cookie: string,
+  path: string,
+  organizationId?: string,
+): Promise<Record<string, unknown> | null> {
+  const headers = new Headers();
+  if (cookie) headers.set("Cookie", cookie);
+  if (organizationId) headers.set("X-Organization-Id", organizationId);
+  try {
+    const response = await fetch(new URL(path, apiOrigin), {
+      headers,
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchAllProducts(
+  apiOrigin: URL,
+  cookie: string,
+  organizationId: string,
+): Promise<Array<{ id: string } & Record<string, unknown>> | null> {
+  const firstPage = await fetchJson(
+    apiOrigin,
+    cookie,
+    "/api/v1/products?page=1&pageSize=100&sortBy=name",
+    organizationId,
+  );
+  if (!firstPage || !Array.isArray(firstPage.products)) return null;
+  const firstProducts = firstPage.products as Array<
+    { id: string } & Record<string, unknown>
+  >;
+  const pagination = firstPage.pagination as
+    { totalPages?: number } | undefined;
+  const products = [...firstProducts];
+  const reportedTotalPages = pagination?.totalPages ?? 1;
+  if (
+    !Number.isInteger(reportedTotalPages) ||
+    reportedTotalPages < 0 ||
+    reportedTotalPages > 100
+  ) {
+    return null;
+  }
+  const totalPages = reportedTotalPages;
+
+  for (
+    let firstPageNumber = 2;
+    firstPageNumber <= totalPages;
+    firstPageNumber += 10
+  ) {
+    const pageNumbers = Array.from(
+      { length: Math.min(10, totalPages - firstPageNumber + 1) },
+      (_, index) => firstPageNumber + index,
+    );
+    const pageResults = await Promise.all(
+      pageNumbers.map((page) =>
+        fetchJson(
+          apiOrigin,
+          cookie,
+          `/api/v1/products?page=${page}&pageSize=100&sortBy=name`,
+          organizationId,
+        ),
+      ),
+    );
+
+    for (const result of pageResults) {
+      if (!Array.isArray(result?.products)) return null;
+      products.push(
+        ...(result.products as Array<{ id: string } & Record<string, unknown>>),
+      );
+    }
+  }
+
+  return products;
+}
+
+async function loadPageData(
+  pathname: string,
+  apiOrigin: URL,
+  cookie: string,
+  organizationId: string,
+): Promise<Record<string, unknown>> {
+  const pageData: Record<string, unknown> = {};
+  if (pathname === "/dashboard") {
+    const result = await fetchJson(
+      apiOrigin,
+      cookie,
+      "/api/v1/dashboard",
+      organizationId,
+    );
+    if (result?.dashboard) pageData.dashboard = result.dashboard;
+  } else if (pathname === "/products") {
+    const [products, categories] = await Promise.all([
+      fetchJson(
+        apiOrigin,
+        cookie,
+        "/api/v1/products?page=1&pageSize=20&sortBy=name",
+        organizationId,
+      ),
+      fetchJson(apiOrigin, cookie, "/api/v1/categories", organizationId),
+    ]);
+    if (products?.products) {
+      pageData.productsPage = {
+        products: products.products,
+        pagination: products.pagination,
+      };
+    }
+    if (categories?.categories) {
+      pageData.categories = categories.categories;
+    }
+  } else if (pathname === "/inventory") {
+    const [products, history] = await Promise.all([
+      fetchAllProducts(apiOrigin, cookie, organizationId),
+      fetchJson(
+        apiOrigin,
+        cookie,
+        "/api/v1/products/movements?page=1&pageSize=25",
+        organizationId,
+      ),
+    ]);
+    if (products !== null) pageData.inventoryProducts = products;
+    if (history?.movements) {
+      pageData.inventoryHistory = {
+        movements: history.movements,
+        pagination: history.pagination,
+      };
+    }
+    const firstProductId = products?.[0]?.id;
+    if (firstProductId) {
+      const movement = await fetchJson(
+        apiOrigin,
+        cookie,
+        `/api/v1/products/${encodeURIComponent(firstProductId)}/movements`,
+        organizationId,
+      );
+      if (movement?.movements) {
+        pageData.inventorySelected = {
+          productId: firstProductId,
+          movements: movement.movements,
+        };
+      }
+    }
+  } else if (pathname === "/sales") {
+    const [products, sales] = await Promise.all([
+      fetchAllProducts(apiOrigin, cookie, organizationId),
+      fetchJson(apiOrigin, cookie, "/api/v1/sales", organizationId),
+    ]);
+    if (products !== null) pageData.salesProducts = products;
+    if (sales?.sales) pageData.sales = sales.sales;
+  } else if (pathname === "/reports") {
+    const endDate = new Date().toISOString().slice(0, 10);
+    const startDate = new Date(Date.now() - 29 * 86400000)
+      .toISOString()
+      .slice(0, 10);
+    const query = new URLSearchParams({ startDate, endDate });
+    const result = await fetchJson(
+      apiOrigin,
+      cookie,
+      `/api/v1/reports?${query.toString()}`,
+      organizationId,
+    );
+    if (result?.report) pageData.report = result.report;
+  } else if (pathname === "/settings") {
+    const [shop, members] = await Promise.all([
+      fetchJson(
+        apiOrigin,
+        cookie,
+        "/api/v1/organizations/current",
+        organizationId,
+      ),
+      fetchJson(
+        apiOrigin,
+        cookie,
+        "/api/v1/organizations/current/members",
+        organizationId,
+      ),
+    ]);
+    if (shop?.shop) pageData.settingsShop = shop.shop;
+    if (members?.members) {
+      pageData.settingsMembers = members.members;
+    }
+  }
+
+  return pageData;
+}
+
+async function loadRequestState(
+  request: Request,
+  apiOriginValue: string | undefined,
+  pathname: string,
+  allowInsecureLocalApi: boolean,
+): Promise<{ bootstrap: AppBootstrap; selectedCookie: string | null }> {
+  const empty: AppBootstrap = {
+    user: null,
+    authStatus: "unauthenticated",
+    authError: null,
+    organizations: [],
+    selectedOrganizationId: null,
+    organizationLoadComplete: true,
+  };
+
+  if (!apiOriginValue) {
+    return {
+      bootstrap: {
+        ...empty,
+        authStatus: "error",
+        authError: "The server authentication API is not configured.",
+      },
+      selectedCookie: null,
+    };
+  }
+
+  let apiOrigin: URL;
+  try {
+    apiOrigin = new URL(apiOriginValue);
+  } catch {
+    return {
+      bootstrap: {
+        ...empty,
+        authStatus: "error",
+        authError: "The server authentication API configuration is invalid.",
+      },
+      selectedCookie: null,
+    };
+  }
+
+  const isValidApiOrigin =
+    apiOrigin.protocol === "https:" ||
+    (allowInsecureLocalApi &&
+      apiOrigin.protocol === "http:" &&
+      ["localhost", "127.0.0.1"].includes(apiOrigin.hostname));
+  if (!isValidApiOrigin || apiOrigin.username || apiOrigin.password) {
+    return {
+      bootstrap: {
+        ...empty,
+        authStatus: "error",
+        authError: "The server authentication API configuration is invalid.",
+      },
+      selectedCookie: null,
+    };
+  }
+
+  const cookie = request.headers.get("Cookie") ?? "";
+  const headers = new Headers();
+  if (cookie) headers.set("Cookie", cookie);
+
+  try {
+    const authResponse = await fetch(new URL("/api/v1/auth/me", apiOrigin), {
+      headers,
+      redirect: "manual",
+      cache: "no-store",
+    });
+
+    if (authResponse.status === 401) {
+      return { bootstrap: empty, selectedCookie: null };
+    }
+
+    if (!authResponse.ok) {
+      throw new Error(`Authentication API returned ${authResponse.status}.`);
+    }
+
+    const authPayload = (await authResponse.json()) as {
+      user?: AppBootstrap["user"];
+    };
+    if (!authPayload.user) {
+      throw new Error("Authentication response was invalid.");
+    }
+
+    const organizationResponse = await fetch(
+      new URL("/api/v1/organizations/", apiOrigin),
+      { headers, redirect: "manual", cache: "no-store" },
+    );
+    if (!organizationResponse.ok) {
+      throw new Error(`Shop API returned ${organizationResponse.status}.`);
+    }
+
+    const organizationPayload = (await organizationResponse.json()) as {
+      organizations?: AppBootstrap["organizations"];
+    };
+    const organizations = organizationPayload.organizations ?? [];
+    const requestedId = cookieValue(cookie, "stockflow.active-organization");
+    const selectedOrganizationId = organizations.some(
+      (organization) => organization.id === requestedId,
+    )
+      ? requestedId
+      : (organizations[0]?.id ?? null);
+    const pageData = selectedOrganizationId
+      ? await loadPageData(pathname, apiOrigin, cookie, selectedOrganizationId)
+      : {};
+
+    return {
+      bootstrap: {
+        user: authPayload.user,
+        authStatus: "authenticated",
+        authError: null,
+        organizations,
+        selectedOrganizationId,
+        organizationLoadComplete: true,
+        pageData,
+      },
+      selectedCookie:
+        selectedOrganizationId && selectedOrganizationId !== requestedId
+          ? selectedOrganizationId
+          : null,
+    };
+  } catch {
+    return {
+      bootstrap: {
+        ...empty,
+        authStatus: "error",
+        authError: "Unable to verify your session with the server.",
+        organizationLoadComplete: false,
+      },
+      selectedCookie: null,
+    };
+  }
+}
+
+function redirect(location: string): Response {
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: location,
+      "Cache-Control": "private, no-store",
+      "X-StockFlow-Render": "server",
+    },
+  });
+}
+
+export async function onRequest(context: PagesContext): Promise<Response> {
+  const { request, env } = context;
+  const url = new URL(request.url);
+
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method not allowed", {
+      status: 405,
+      headers: { Allow: "GET, HEAD" },
+    });
+  }
+
+  if (url.pathname !== "/" && url.pathname.endsWith("/")) {
+    return redirect(url.pathname.slice(0, -1) + url.search);
+  }
+
+  // Static files are served by the Pages asset binding. All other paths,
+  // including unknown application routes, pass through SSR so React Router's
+  // not-found page is rendered on the server with an HTTP 404.
+  if (
+    url.pathname.startsWith("/assets/") ||
+    /\.[a-zA-Z0-9]{1,12}$/.test(url.pathname)
+  ) {
+    return env.ASSETS.fetch(request);
+  }
+
+  if (url.pathname === "/welcome") return redirect("/");
+  if (url.pathname === "/register") return redirect("/signup");
+
+  const { bootstrap, selectedCookie } = await loadRequestState(
+    request,
+    env.API_ORIGIN,
+    url.pathname,
+    env.ALLOW_INSECURE_LOCAL_API === "true",
+  );
+  bootstrap.pageData = {
+    ...(bootstrap.pageData ?? {}),
+    demoMode:
+      env.DEMO_MODE === "true" ||
+      env.VITE_DEMO_MODE === "true" ||
+      import.meta.env?.VITE_DEMO_MODE === "true",
+  };
+
+  if (
+    protectedRoutes.has(url.pathname) &&
+    bootstrap.authStatus === "unauthenticated"
+  ) {
+    const returnTo = encodeURIComponent(url.pathname + url.search);
+    return redirect(`/login?returnTo=${returnTo}`);
+  }
+
+  if (url.pathname === "/signup" && bootstrap.pageData?.demoMode === true) {
+    return redirect("/login");
+  }
+
+  if (
+    (url.pathname === "/login" || url.pathname === "/signup") &&
+    bootstrap.authStatus === "authenticated"
+  ) {
+    return redirect(
+      bootstrap.organizations.length > 0 ? "/dashboard" : "/onboarding",
+    );
+  }
+
+  if (
+    protectedRoutes.has(url.pathname) &&
+    url.pathname !== "/onboarding" &&
+    bootstrap.authStatus === "authenticated" &&
+    bootstrap.organizations.length === 0
+  ) {
+    return redirect("/onboarding");
+  }
+
+  if (
+    url.pathname === "/onboarding" &&
+    bootstrap.authStatus === "authenticated" &&
+    bootstrap.organizations.length > 0
+  ) {
+    return redirect("/dashboard");
+  }
+
+  const assetResponse = await env.ASSETS.fetch(
+    new Request(new URL("/index.html", url.origin)),
+  );
+  if (!assetResponse.ok) return assetResponse;
+
+  const template = await assetResponse.text();
+  let markup: string;
+
+  try {
+    markup = renderToString(
+      createElement(App, {
+        url: url.pathname + url.search,
+        bootstrap,
+      }),
+    );
+  } catch (error) {
+    console.error("StockFlow SSR render failed", {
+      pathname: url.pathname,
+      error: error instanceof Error ? error.message : "Unknown render error",
+    });
+    return new Response("Unable to render this page.", {
+      status: 500,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+
+  if (
+    !template.includes('<div id="root"></div>') ||
+    !template.includes("</head>")
+  ) {
+    return new Response("SSR app template is missing required elements.", {
+      status: 500,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+
+  const bootstrapScript = `<script>window.__STOCKFLOW_SSR__=${safeJson(bootstrap)};</script>`;
+  const withBootstrap = template.replace(
+    "</head>",
+    `${bootstrapScript}</head>`,
+  );
+  const html = withBootstrap.replace(
+    '<div id="root"></div>',
+    `<div id="root">${markup}</div>`,
+  );
+
+  const headers = new Headers(assetResponse.headers);
+  headers.delete("Content-Length");
+  headers.delete("Content-Encoding");
+  headers.delete("ETag");
+  headers.delete("Accept-Ranges");
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  headers.set("Cache-Control", "private, no-store");
+  headers.set("Vary", "Cookie");
+  headers.set("X-StockFlow-Render", "server");
+  if (selectedCookie) {
+    headers.append(
+      "Set-Cookie",
+      `stockflow.active-organization=${encodeURIComponent(selectedCookie)}; Path=/; Max-Age=31536000; SameSite=Lax${url.protocol === "https:" ? "; Secure" : ""}`,
+    );
+  }
+
+  return new Response(request.method === "HEAD" ? null : html, {
+    status: knownRoutes.has(url.pathname) ? 200 : 404,
+    headers,
+  });
+}

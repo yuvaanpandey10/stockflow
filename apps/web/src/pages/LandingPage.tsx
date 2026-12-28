@@ -1,6 +1,5 @@
 import { Link } from "react-router";
-
-const demoMode = import.meta.env.VITE_DEMO_MODE === "true";
+import { useSSRData } from "../ssr/SSRDataContext";
 
 const features = [
   {
@@ -61,6 +60,10 @@ const workspaceAreas = [
 ];
 
 function LandingPage() {
+  const demoMode =
+    useSSRData<boolean>("demoMode") ??
+    import.meta.env?.VITE_DEMO_MODE === "true";
+
   return (
     <div className="min-h-screen overflow-hidden bg-white text-slate-950">
       <header className="relative z-10 border-b border-slate-200/80 bg-white">

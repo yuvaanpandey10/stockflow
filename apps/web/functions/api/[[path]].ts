@@ -1,5 +1,6 @@
 interface Env {
   API_ORIGIN?: string;
+  ALLOW_INSECURE_LOCAL_API?: string;
 }
 
 export const onRequest = async (context: {
@@ -22,8 +23,13 @@ export const onRequest = async (context: {
     });
   }
 
+  const isValidApiOrigin =
+    apiOrigin.protocol === "https:" ||
+    (context.env.ALLOW_INSECURE_LOCAL_API === "true" &&
+      apiOrigin.protocol === "http:" &&
+      ["localhost", "127.0.0.1"].includes(apiOrigin.hostname));
   if (
-    apiOrigin.protocol !== "https:" ||
+    !isValidApiOrigin ||
     apiOrigin.username !== "" ||
     apiOrigin.password !== ""
   ) {

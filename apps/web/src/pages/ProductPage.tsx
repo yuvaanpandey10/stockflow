@@ -15,10 +15,11 @@ import {
   type ProductListPagination,
   type StockMovement,
 } from "../lib/product-api";
+import { useSSRData } from "../ssr/SSRDataContext";
 
 function formatMoney(minor: number, currencyCode: string) {
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: currencyCode,
     }).format(minor / 100);
@@ -29,10 +30,22 @@ function formatMoney(minor: number, currencyCode: string) {
 
 function ProductPage() {
   const { activeOrganization } = useActiveOrganization();
+  const initialPage = useSSRData<{
+    products: Product[];
+    pagination: ProductListPagination;
+  }>("productsPage");
+  const initialCategories = useSSRData<Category[]>("categories");
+  const hasInitialProducts = useRef(Boolean(initialPage));
+  const hasInitialCategories = useRef(Boolean(initialCategories));
+  const refreshSequence = useRef(0);
   const canManageCatalog = activeOrganization?.role === "owner";
   const formRef = useRef<HTMLElement | null>(null);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<Product[]>(
+    initialPage?.products ?? [],
+  );
+  const [categories, setCategories] = useState<Category[]>(
+    initialCategories ?? [],
+  );
   const [categoryFilter, setCategoryFilter] = useState("");
   const [categoryName, setCategoryName] = useState("");
   const [categoryDescription, setCategoryDescription] = useState("");
@@ -42,12 +55,14 @@ function ProductPage() {
   const [categoryId, setCategoryId] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [pagination, setPagination] = useState<ProductListPagination>({
-    page: 1,
-    pageSize: 20,
-    total: 0,
-    totalPages: 0,
-  });
+  const [pagination, setPagination] = useState<ProductListPagination>(
+    initialPage?.pagination ?? {
+      page: 1,
+      pageSize: 20,
+      total: 0,
+      totalPages: 0,
+    },
+  );
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
   const [movements, setMovements] = useState<StockMovement[]>([]);
@@ -60,7 +75,7 @@ function ProductPage() {
   const [stockFilter, setStockFilter] = useState<"all" | "low" | "in-stock">(
     "all",
   );
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialPage);
   const [submitting, setSubmitting] = useState(false);
   const [archivingProductId, setArchivingProductId] = useState<string | null>(
     null,
@@ -77,6 +92,7 @@ function ProductPage() {
   const [unit, setUnit] = useState("each");
 
   const refresh = useCallback(async () => {
+    const requestId = ++refreshSequence.current;
     if (!activeOrganization) {
       setProducts([]);
       setPagination({ page: 1, pageSize, total: 0, totalPages: 0 });
@@ -95,14 +111,18 @@ function ProductPage() {
         ...(categoryFilter ? { categoryId: categoryFilter } : {}),
         sortBy,
       });
-      setProducts(result.products);
-      setPagination(result.pagination);
+      if (requestId === refreshSequence.current) {
+        setProducts(result.products);
+        setPagination(result.pagination);
+      }
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Unable to load products.",
-      );
+      if (requestId === refreshSequence.current) {
+        setError(
+          caught instanceof Error ? caught.message : "Unable to load products.",
+        );
+      }
     } finally {
-      setLoading(false);
+      if (requestId === refreshSequence.current) setLoading(false);
     }
   }, [
     activeOrganization,
@@ -142,10 +162,18 @@ function ProductPage() {
   }, [activeOrganization]);
 
   useEffect(() => {
+    if (hasInitialCategories.current) {
+      hasInitialCategories.current = false;
+      return;
+    }
     void refreshCategories();
   }, [refreshCategories]);
 
   useEffect(() => {
+    if (hasInitialProducts.current) {
+      hasInitialProducts.current = false;
+      return;
+    }
     void refresh();
   }, [refresh]);
 
@@ -535,7 +563,7 @@ function ProductPage() {
             <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-4">
               <button
                 className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={submitting || !activeOrganization}
+                disabled={submitting || loading || !activeOrganization}
                 type="submit"
               >
                 {submitting
@@ -776,7 +804,13 @@ function ProductPage() {
             <div>
               <dt className="text-xs font-medium text-slate-500">Created</dt>
               <dd className="mt-1 text-sm font-semibold text-slate-900">
-                {new Date(viewingProduct.createdAt).toLocaleDateString()}
+                {new Date(viewingProduct.createdAt).toLocaleDateString(
+                  "en-US",
+                  {
+                    dateStyle: "medium",
+                    timeZone: "UTC",
+                  },
+                )}
               </dd>
             </div>
           </dl>
@@ -829,7 +863,14 @@ function ProductPage() {
                     {movements.map((movement) => (
                       <tr key={movement.id}>
                         <td className="px-3 py-3 text-slate-600">
-                          {new Date(movement.createdAt).toLocaleString()}
+                          {new Date(movement.createdAt).toLocaleString(
+                            "en-US",
+                            {
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                              timeZone: "UTC",
+                            },
+                          )}
                         </td>
                         <td className="px-3 py-3">
                           <span className="font-medium capitalize text-slate-800">
