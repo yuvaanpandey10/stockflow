@@ -104,6 +104,15 @@ Create body:
 
 `currencyCode` defaults to `USD`; `timezone` defaults to `UTC`. The slug is normalized to lowercase and must contain lowercase letters/numbers separated by single hyphens.
 
+Shop deletion requires the exact current shop name and an explicit confirmation:
+
+```json
+{
+  "shopName": "My Shop",
+  "confirmation": "DELETE"
+}
+```
+
 ### Profile and account deletion
 
 | Method | Path              | Authentication             | Description                                                                                                                                                                                                   |
