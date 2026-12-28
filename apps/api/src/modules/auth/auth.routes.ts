@@ -124,7 +124,7 @@ router.post("/register", authLimiter, async (req, res, next) => {
     const result = await registerUser(parsed.data);
     try {
       await sendVerificationForUser(result.user.id, result.user.email);
-    } catch {
+    } catch (error) {
       // The account is created but remains unverified; the verification screen
       // provides a rate-limited resend action if the provider is unavailable.
       console.error(
@@ -184,7 +184,7 @@ router.post(
       if (!env.DEMO_MODE) {
         try {
           await resendVerificationEmail(email);
-        } catch {
+        } catch (error) {
           // Keep the response account-neutral if the mail provider fails.
           console.error("Email verification resend could not be delivered.", {
             reason:
