@@ -61,6 +61,30 @@ const passwordResetLimiter = rateLimit({
   },
 });
 
+function isValidEmailAddress(email: string): boolean {
+  if (email.length === 0 || email.length > 320) return false;
+
+  const atIndex = email.indexOf("@");
+  if (atIndex <= 0 || atIndex !== email.lastIndexOf("@")) return false;
+
+  const domain = email.slice(atIndex + 1);
+  if (
+    domain.length < 3 ||
+    !domain.includes(".") ||
+    domain.startsWith(".") ||
+    domain.endsWith(".")
+  ) {
+    return false;
+  }
+
+  for (let index = 0; index < email.length; index += 1) {
+    const code = email.charCodeAt(index);
+    if (code <= 32 || code === 127) return false;
+  }
+
+  return true;
+}
+
 function setSessionCookie(
   res: import("express").Response,
   token: string,
@@ -145,7 +169,7 @@ router.post(
   async (req, res, next) => {
     const email =
       typeof req.body?.email === "string" ? req.body.email.trim() : "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) {
+    if (!isValidEmailAddress(email)) {
       res.status(400).json({
         success: false,
         message: "Enter a valid email address.",
