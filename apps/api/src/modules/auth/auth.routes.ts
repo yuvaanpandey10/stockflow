@@ -94,11 +94,17 @@ router.post("/register", authLimiter, async (req, res, next) => {
   }
   try {
     const result = await registerUser(parsed.data);
-    await sendVerificationForUser(result.user.id, result.user.email);
+    try {
+      await sendVerificationForUser(result.user.id, result.user.email);
+    } catch {
+      // The account is created but remains unverified; the verification screen
+      // provides a rate-limited resend action if the provider is unavailable.
+      console.error("Initial email verification message could not be delivered.");
+    }
     res.status(201).json({
       success: true,
       user: result.user,
-      message: "Account created. Check your inbox for a verification link before signing in.",
+      message: "Account created. Check your inbox for a verification link. If it does not arrive, request another from the verification screen.",
     });
   } catch (error) {
     next(error);
