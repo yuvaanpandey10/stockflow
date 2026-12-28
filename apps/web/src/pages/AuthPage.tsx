@@ -286,12 +286,18 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                     value={email}
                   />
                   {isRegister && emailHasValue && !emailIsValid && (
-                    <span className="mt-1 block text-xs font-medium text-rose-700" role="status">
+                    <span
+                      className="mt-1 block text-xs font-medium text-rose-700"
+                      role="status"
+                    >
                       Please enter a valid email address.
                     </span>
                   )}
                   {isRegister && emailHasValue && emailIsValid && (
-                    <span className="mt-1 block text-xs font-medium text-emerald-700" role="status">
+                    <span
+                      className="mt-1 block text-xs font-medium text-emerald-700"
+                      role="status"
+                    >
                       Valid email address.
                     </span>
                   )}
