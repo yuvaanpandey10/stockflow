@@ -10,7 +10,9 @@ import {
 } from "../../db/schema/email-verification-tokens.js";
 import { memberships } from "../../db/schema/memberships.js";
 import { passwordResetTokens } from "../../db/schema/password-reset-tokens.js";
+import { sales } from "../../db/schema/sales.js";
 import { sessions } from "../../db/schema/sessions.js";
+import { stockMovements } from "../../db/schema/stock-movements.js";
 import { users } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app-error.js";
 import { requireAuthentication } from "../auth/auth.middleware.js";
@@ -120,15 +122,25 @@ router.delete("/", async (req, res, next) => {
       );
     }
 
-    const replacementHash = await argon2.hash(
-      randomBytes(48).toString("hex"),
-      {
-        type: argon2.argon2id,
-        memoryCost: 19_456,
-        timeCost: 2,
-        parallelism: 1,
-      },
-    );
+    const [movementHistory] = await db
+      .select({ id: stockMovements.id })
+      .from(stockMovements)
+      .where(eq(stockMovements.actorUserId, user.id))
+      .limit(1);
+    const [salesHistory] = await db
+      .select({ id: sales.id })
+      .from(sales)
+      .where(eq(sales.createdByUserId, user.id))
+      .limit(1);
+    const hasBusinessHistory = Boolean(movementHistory || salesHistory);
+    const replacementHash = hasBusinessHistory
+      ? await argon2.hash(randomBytes(48).toString("hex"), {
+          type: argon2.argon2id,
+          memoryCost: 19_456,
+          timeCost: 2,
+          parallelism: 1,
+        })
+      : null;
     const now = new Date();
 
     await db.transaction(async (tx) => {
@@ -143,23 +155,31 @@ router.delete("/", async (req, res, next) => {
         .delete(emailVerificationTokens)
         .where(eq(emailVerificationTokens.userId, user.id));
 
-      // Keep anonymized membership references so retained shop ledgers\n      // remain valid.
-      await tx
-        .update(memberships)
-        .set({ status: "suspended", updatedAt: now })
-        .where(eq(memberships.userId, user.id));
-      await tx
-        .update(users)
-        .set({
-          emailNormalized: `deleted+${user.id}@accounts.stockflow.invalid`,
-          firstName: "Deleted",
-          lastName: "User",
-          passwordHash: replacementHash,
-          emailVerifiedAt: null,
-          isActive: false,
-          updatedAt: now,
-        })
-        .where(eq(users.id, user.id));
+      if (hasBusinessHistory) {
+        // Keep anonymized membership references so retained shop ledgers
+        // remain valid.
+        await tx
+          .update(memberships)
+          .set({ status: "suspended", updatedAt: now })
+          .where(eq(memberships.userId, user.id));
+        await tx
+          .update(users)
+          .set({
+            emailNormalized: `deleted+${user.id}@accounts.stockflow.invalid`,
+            firstName: "Deleted",
+            lastName: "User",
+            passwordHash: replacementHash!,
+            emailVerifiedAt: null,
+            isActive: false,
+            updatedAt: now,
+          })
+          .where(eq(users.id, user.id));
+      } else {
+        await tx
+          .delete(memberships)
+          .where(eq(memberships.userId, user.id));
+        await tx.delete(users).where(eq(users.id, user.id));
+      }
     });
 
     res.clearCookie(env.SESSION_COOKIE_NAME, {
@@ -170,8 +190,9 @@ router.delete("/", async (req, res, next) => {
     });
     res.status(200).json({
       success: true,
-      message:
-        "Your account has been deactivated and personal details anonymized. Shop records are retained where needed for business history.",
+      message: hasBusinessHistory
+        ? "Your account has been deleted and personal details anonymized to preserve existing shop records."
+        : "Your account and personal information have been permanently deleted.",
     });
   } catch (error) {
     next(error);
