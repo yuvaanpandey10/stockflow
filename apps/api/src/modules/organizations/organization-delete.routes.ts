@@ -62,7 +62,10 @@ router.delete("/:organizationId", async (req, res, next) => {
 
       if (!shop) throw new AppError("Shop not found.", 404);
       if (shop.name !== parsed.data.shopName) {
-        throw new AppError("The shop name does not match. Nothing was deleted.", 400);
+        throw new AppError(
+          "The shop name does not match. Nothing was deleted.",
+          400,
+        );
       }
 
       const [owner] = await tx
