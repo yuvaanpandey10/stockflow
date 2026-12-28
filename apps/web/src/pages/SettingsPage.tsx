@@ -632,7 +632,7 @@ function DangerZone() {
     setError(null);
     try {
       await organizationApi.deleteShop(activeOrganization.id);
-      window.location.assign("/onboarding");
+      window.location.assign("/settings");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to delete this shop.");
     } finally {
