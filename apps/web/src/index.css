@@ -894,7 +894,7 @@ textarea {
 :root[data-theme="dark"] :is(.text-rose-800, .text-rose-700, .text-red-700, .text-red-600) {
   color: var(--sf-danger) !important;
 }
-:root[data-theme="dark"] :is(.text-emerald-700, .text-green-700) {
+:root[data-theme="dark"] :is(.text-emerald-900, .text-emerald-800, .text-emerald-700, .text-green-900, .text-green-800, .text-green-700) {
   color: var(--sf-success) !important;
 }
 :root[data-theme="dark"] :is(.text-amber-700, .text-yellow-700) {
