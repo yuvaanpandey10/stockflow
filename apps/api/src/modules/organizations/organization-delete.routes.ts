@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { Router } from "express";
+import { env } from "../../config/env.js";
 import { db } from "../../db/client.js";
 import { categories } from "../../db/schema/categories.js";
 import { memberships } from "../../db/schema/memberships.js";
@@ -14,6 +15,14 @@ const router: ReturnType<typeof Router> = Router();
 router.use(requireAuthentication);
 
 router.delete("/:organizationId", async (req, res, next) => {
+  if (env.DEMO_MODE) {
+    res.status(403).json({
+      success: false,
+      message: "Shop deletion is disabled in the demo environment.",
+    });
+    return;
+  }
+
   const organizationId = req.params.organizationId;
 
   if (
