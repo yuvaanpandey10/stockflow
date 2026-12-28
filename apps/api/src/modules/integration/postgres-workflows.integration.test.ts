@@ -1123,7 +1123,24 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(registration.status).toBe(201);
 
     const userId = registration.body.user.id as string;
-    const duplicateRegistration = await request(app)
+    const resumedRegistration = await request(app)
+      .post("/api/v1/auth/register")
+      .set("Origin", origin)
+      .send({
+        email,
+        password,
+        firstName: "Updated",
+        lastName: "Account",
+      });
+    expect(resumedRegistration.status).toBe(201);
+    expect(resumedRegistration.body.user.id).toBe(userId);
+
+    await db
+      .update(users)
+      .set({ emailVerifiedAt: new Date() })
+      .where(eq(users.id, userId));
+
+    const duplicateVerifiedRegistration = await request(app)
       .post("/api/v1/auth/register")
       .set("Origin", origin)
       .send({
@@ -1132,7 +1149,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
         firstName: "Account",
         lastName: "Check",
       });
-    expect(duplicateRegistration.status).toBe(409);
+    expect(duplicateVerifiedRegistration.status).toBe(409);
 
     const wrongPassword = await request(app)
       .post("/api/v1/auth/login")
