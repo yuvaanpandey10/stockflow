@@ -57,7 +57,8 @@ const verificationResendCooldownLimiter = rateLimit({
   legacyHeaders: false,
   message: {
     success: false,
-    message: "Please wait 30 seconds before requesting another verification email.",
+    message:
+      "Please wait 30 seconds before requesting another verification email.",
   },
 });
 
