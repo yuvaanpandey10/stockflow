@@ -7,3 +7,4 @@ export * from "./stock-movements.js";
 export * from "./sales.js";
 export * from "./sessions.js";
 export * from "./password-reset-tokens.js";
+export * from "./email-verification-tokens.js";

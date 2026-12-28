@@ -13,6 +13,11 @@ import {
 } from "./password-reset.service.js";
 import { loginUser, registerUser, revokeSession } from "./auth.service.js";
 import { readSessionToken } from "./session-token.js";
+import {
+  resendVerificationEmail,
+  sendVerificationForUser,
+  verifyEmailAddress,
+} from "./email-verification.service.js";
 
 const router: ReturnType<typeof Router> = Router();
 
@@ -38,6 +43,13 @@ const passwordResetRequestLimiter = rateLimit({
   },
 });
 
+const verificationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+});
+
 const passwordResetLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
@@ -48,6 +60,30 @@ const passwordResetLimiter = rateLimit({
     message: "Too many password reset attempts. Try again later.",
   },
 });
+
+function isValidEmailAddress(email: string): boolean {
+  if (email.length === 0 || email.length > 320) return false;
+
+  const atIndex = email.indexOf("@");
+  if (atIndex <= 0 || atIndex !== email.lastIndexOf("@")) return false;
+
+  const domain = email.slice(atIndex + 1);
+  if (
+    domain.length < 3 ||
+    !domain.includes(".") ||
+    domain.startsWith(".") ||
+    domain.endsWith(".")
+  ) {
+    return false;
+  }
+
+  for (let index = 0; index < email.length; index += 1) {
+    const code = email.charCodeAt(index);
+    if (code <= 32 || code === 127) return false;
+  }
+
+  return true;
+}
 
 function setSessionCookie(
   res: import("express").Response,
@@ -86,12 +122,79 @@ router.post("/register", authLimiter, async (req, res, next) => {
   }
   try {
     const result = await registerUser(parsed.data);
-    setSessionCookie(res, result.token, result.expiresAt);
-    res.status(201).json({ success: true, user: result.user });
+    try {
+      await sendVerificationForUser(result.user.id, result.user.email);
+    } catch {
+      // The account is created but remains unverified; the verification screen
+      // provides a rate-limited resend action if the provider is unavailable.
+      console.error(
+        "Initial email verification message could not be delivered.",
+      );
+    }
+    res.status(201).json({
+      success: true,
+      user: result.user,
+      message:
+        "Account created. Check your inbox for a verification link. If it does not arrive, request another from the verification screen.",
+    });
   } catch (error) {
     next(error);
   }
 });
+
+router.post("/verify-email", verificationLimiter, async (req, res, next) => {
+  const token = typeof req.body?.token === "string" ? req.body.token : "";
+  if (!/^[a-f0-9]{64}$/i.test(token)) {
+    res.status(400).json({
+      success: false,
+      message:
+        "This verification link is invalid or expired. Request a new one.",
+    });
+    return;
+  }
+  try {
+    await verifyEmailAddress(token);
+    res.status(200).json({
+      success: true,
+      message: "Your email is verified. You can now sign in.",
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post(
+  "/verify-email/resend",
+  verificationLimiter,
+  async (req, res, next) => {
+    const email =
+      typeof req.body?.email === "string" ? req.body.email.trim() : "";
+    if (!isValidEmailAddress(email)) {
+      res.status(400).json({
+        success: false,
+        message: "Enter a valid email address.",
+      });
+      return;
+    }
+    try {
+      if (!env.DEMO_MODE) {
+        try {
+          await resendVerificationEmail(email);
+        } catch {
+          // Keep the response account-neutral if the mail provider fails.
+          console.error("Email verification resend could not be delivered.");
+        }
+      }
+      res.status(200).json({
+        success: true,
+        message:
+          "If the account needs verification, a new link will be sent shortly.",
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 router.post("/login", authLimiter, async (req, res, next) => {
   const parsed = loginSchema.safeParse(req.body);

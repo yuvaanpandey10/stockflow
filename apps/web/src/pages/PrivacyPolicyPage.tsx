@@ -65,9 +65,10 @@ function PrivacyPolicyPage() {
                 currency, and the account that recorded a sale.
               </li>
               <li>
-                When you request a password reset, the app stores a hash of a
-                one-time reset token, its expiry and use timestamps. The raw
-                token is included in the reset link sent to your account email.
+                Account email tokens: the app stores hashes of one-time email
+                verification and password-reset tokens, along with expiry and
+                use timestamps. Raw tokens are included only in the relevant
+                email links.
               </li>
             </ul>
           </section>
@@ -111,14 +112,15 @@ function PrivacyPolicyPage() {
 
           <section>
             <h2 className="text-lg font-semibold text-slate-900">
-              Password reset emails
+              Account emails
             </h2>
             <p className="mt-2">
-              If you request a password reset and email delivery is configured,
-              StockFlow sends your email address and a one-time reset link to
-              Resend for delivery. The link expires after 30 minutes. Resend
-              processes the message under its own terms and privacy policy.
-              StockFlow does not send routine marketing emails.
+              When you register, StockFlow sends an email verification link
+              through Resend. The link expires after 24 hours and must be used
+              before you can sign in. If you request a password reset, StockFlow
+              sends a separate one-time reset link that expires after 30
+              minutes. Resend processes these messages under its own terms and
+              privacy policy. StockFlow does not send routine marketing emails.
             </p>
           </section>
 
@@ -131,8 +133,9 @@ function PrivacyPolicyPage() {
               users, apply shop membership permissions, and provide product,
               inventory, sales, and reporting features. Session and operational
               records support account security, session expiry and revocation,
-              troubleshooting, and service operation. Password-reset information
-              is used only to process a reset request.
+              troubleshooting, and service operation. Verification tokens are
+              used to confirm control of an email address; password-reset tokens
+              are used only to process a reset request.
             </p>
           </section>
 
@@ -142,7 +145,7 @@ function PrivacyPolicyPage() {
             </h2>
             <p className="mt-2">
               The project uses external services for hosting, database
-              infrastructure, and (when configured) password-reset email and
+              infrastructure, account email delivery, and (when configured)
               error monitoring. Those providers may process information needed
               to deliver their services under their own privacy terms. Their
               handling and retention practices are governed by their current
@@ -157,12 +160,16 @@ function PrivacyPolicyPage() {
               Retention, deletion, and security
             </h2>
             <p className="mt-2">
-              Account, workspace, inventory, and sales records are retained in
-              the application database while present in the service. Sessions
-              expire or can be revoked, and password-reset tokens expire or are
-              marked used. The project does not currently publish a fixed
-              retention period or automated account-deletion process. Hosting
-              and monitoring providers may have separate log-retention periods.
+              You can permanently delete a shop from Settings. This removes its
+              products, categories, inventory movements, sales, sale items, and
+              memberships. You can also delete your account after deleting or
+              transferring ownership of every shop. Accounts without retained
+              business activity are permanently deleted; accounts referenced by
+              sales or stock history are disabled and personal details are
+              anonymized so those records remain valid. Sessions are revoked and
+              outstanding authentication tokens are removed. These actions
+              cannot be undone. Hosting and monitoring providers may have
+              separate log-retention periods.
             </p>
             <p className="mt-2">
               The app uses password hashing, server-side session validation,
@@ -202,8 +209,13 @@ function PrivacyPolicyPage() {
                 Contact page
               </Link>
               . Do not include passwords, reset links, customer records, or
-              other personal information in a public issue. The project does not
-              currently provide a self-service account or data deletion control.
+              other personal information in a public issue.\n You can delete a
+              shop from Settings; this permanently removes its products, stock
+              movements, sales, and related records. You can also delete your
+              account from Settings after deleting or transferring ownership of
+              shops. Account deletion revokes sessions and anonymizes personal
+              details. Historical shop records may be retained with anonymized
+              actor references where needed to preserve business records.
             </p>
           </section>
 

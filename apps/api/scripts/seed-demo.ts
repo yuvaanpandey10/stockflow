@@ -168,6 +168,12 @@ async function main(): Promise<void> {
       }
 
       await tx`
+        UPDATE users
+        SET email_verified_at = COALESCE(email_verified_at, now())
+        WHERE id = ${user.id}
+      `;
+
+      await tx`
         INSERT INTO organizations (name, slug, currency_code, timezone)
         VALUES (${organizationName}, ${organizationSlug}, 'USD', 'Asia/Kathmandu')
         ON CONFLICT (slug) DO NOTHING

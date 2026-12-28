@@ -1,3 +1,6 @@
+const { createHash, randomBytes } = require("node:crypto");
+const postgresModule = require("../apps/api/node_modules/postgres");
+const postgres = postgresModule.default ?? postgresModule;
 const { expect, test } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 
@@ -240,6 +243,7 @@ test("login and not-found pages fit common viewport widths", async ({
 
 test("an owner can onboard, create a product, receive stock, and complete a sale", async ({
   page,
+  request,
 }) => {
   const suffix = `${Date.now().toString(36)}-${Math.random()
     .toString(36)
@@ -276,6 +280,56 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await clickAndExpectServerNavigation(
     page,
     page.getByRole("button", { name: "Create account" }),
+    "/verify-email",
+    "Verify your email",
+  );
+
+  await expect(
+    page.getByRole("heading", { name: "Verify your email" }),
+  ).toBeVisible();
+
+  const sql = postgres(process.env.DATABASE_URL, { max: 1 });
+  const verificationToken = randomBytes(32).toString("hex");
+  try {
+    const [registeredUser] = await sql`
+      SELECT id FROM users WHERE email_normalized = ${email} LIMIT 1
+    `;
+    expect(registeredUser?.id).toBeTruthy();
+
+    const tokenHash = createHash("sha256")
+      .update(verificationToken)
+      .digest("hex");
+    await sql`
+      INSERT INTO email_verification_tokens (user_id, token_hash, expires_at)
+      VALUES (
+        ${registeredUser.id},
+        ${tokenHash},
+        ${new Date(Date.now() + 60 * 60 * 1000)}
+      )
+    `;
+  } finally {
+    await sql.end();
+  }
+
+  const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:4000";
+  const verificationResponse = await request.post(
+    new URL("/api/v1/auth/verify-email", apiOrigin).toString(),
+    {
+      headers: { Origin: process.env.CLIENT_URL ?? "http://localhost:5173" },
+      data: { token: verificationToken },
+    },
+  );
+  expect(verificationResponse.status()).toBe(200);
+  expect((await verificationResponse.json()).success).toBe(true);
+
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill(email);
+  await page
+    .locator('input[autocomplete="current-password"]')
+    .fill("StockFlow-E2E-Password-42!");
+  await clickAndExpectServerNavigation(
+    page,
+    page.getByRole("button", { name: "Sign in" }),
     "/onboarding",
     "Create your shop",
   );

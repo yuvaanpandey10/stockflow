@@ -10,7 +10,7 @@
 
 ### Session authentication
 
-Register or log in first. A successful response sets an HttpOnly session cookie:
+Verify your email after registering, then log in. Only a successful login sets an HttpOnly session cookie:
 
 - Local development: `stockflow_session`
 - Production: `__Host-stockflow_session` (Secure, host-only cookie)
@@ -54,8 +54,8 @@ POST, PATCH, and DELETE requests under `/api/v1` must include an `Origin` matchi
 
 | Method | Path                                  | Authentication       | Success                                                                             |
 | ------ | ------------------------------------- | -------------------- | ----------------------------------------------------------------------------------- |
-| POST   | `/api/v1/auth/register`               | Public, rate-limited | `201`; creates account and starts a session                                         |
-| POST   | `/api/v1/auth/login`                  | Public, rate-limited | `200`; starts/rotates a session                                                     |
+| POST   | `/api/v1/auth/register`               | Public, rate-limited | `201`; creates an unverified account and sends a verification link                  |
+| POST   | `/api/v1/auth/login`                  | Public, rate-limited | `200`; starts/rotates a session only after email verification                       |
 | GET    | `/api/v1/auth/me`                     | Session              | `200`; returns the current user                                                     |
 | POST   | `/api/v1/auth/logout`                 | Session optional     | `200`; revokes the current session when present and clears the cookie               |
 | POST   | `/api/v1/auth/password-reset/request` | Public, rate-limited | `200`; sends a reset link when the account exists, with an account-neutral response |
@@ -83,10 +83,10 @@ Login body:
 
 ### Organizations (shops)
 
-| Method | Path                    | Authentication | Description                                              |
-| ------ | ----------------------- | -------------- | -------------------------------------------------------- |
-| GET    | `/api/v1/organizations` | Session        | Lists organizations where the user has membership        |
-| POST   | `/api/v1/organizations` | Session        | Creates an organization and its initial owner membership |
+| Method | Path                    | Authentication   | Description                                              |
+| ------ | ----------------------- | ---------------- | -------------------------------------------------------- |
+| GET    | `/api/v1/organizations` | Session          | Lists organizations where the user has membership        |
+| POST   | `/api/v1/organizations` | Verified session | Creates an organization and its initial owner membership |
 
 Create body:
 
@@ -100,6 +100,39 @@ Create body:
 ```
 
 `currencyCode` defaults to `USD`; `timezone` defaults to `UTC`. The slug is normalized to lowercase and must contain lowercase letters/numbers separated by single hyphens.
+
+### Email verification and deletion
+
+- `POST /api/v1/auth/verify-email` — public and rate-limited; accepts a single-use verification token that expires after 24 hours.
+- `POST /api/v1/auth/verify-email/resend` — public and rate-limited; accepts an email address and returns an account-neutral response.
+- `DELETE /api/v1/organizations/:organizationId` — active shop owners only; permanently deletes the shop, its products, categories, stock movements, sales, sale items, and memberships. The request must include the exact shop name and `"confirmation": "DELETE"`.
+- `DELETE /api/v1/profile` — requires a session, current password, and `"confirmation": "DELETE"`. Accounts without retained business activity are physically deleted; accounts referenced by sales or stock history are disabled and anonymized to preserve those records. Sessions are revoked and outstanding authentication tokens are removed. Owners must delete or transfer all owned shops first.
+
+Verification request body:
+
+```json
+{
+  "token": "64-character-hex-token"
+}
+```
+
+Shop deletion request body:
+
+```json
+{
+  "shopName": "My Shop",
+  "confirmation": "DELETE"
+}
+```
+
+Account deletion request body:
+
+```json
+{
+  "password": "your-current-password",
+  "confirmation": "DELETE"
+}
+```
 
 ### Categories
 
@@ -284,4 +317,4 @@ For browser clients, use credentialed fetch requests and let the browser manage 
 
 ## Scope and omissions
 
-This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API does not expose member invitations/management, password reset, or email verification routes. An OpenAPI document and generated client types have not yet been added.
+This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API does not expose member invitations or member management. Password reset and email verification routes are implemented. An OpenAPI document and generated client types have not yet been added.

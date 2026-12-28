@@ -13,6 +13,7 @@ import organizationSettingsRouter from "./modules/organizations/organization-set
 import categoryRouter from "./modules/categories/category.routes.js";
 import dashboardRouter from "./modules/dashboard/dashboard.routes.js";
 import organizationRouter from "./modules/organizations/organization.routes.js";
+import organizationDeleteRouter from "./modules/organizations/organization-delete.routes.js";
 import productRouter from "./modules/products/product.routes.js";
 import salesRouter from "./modules/sales/sales.routes.js";
 import reportsRouter from "./modules/reports/reports.routes.js";
@@ -31,6 +32,7 @@ app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/profile", profileRouter);
 app.use("/api/v1/organizations/current", organizationSettingsRouter);
 app.use("/api/v1/organizations", organizationRouter);
+app.use("/api/v1/organizations", organizationDeleteRouter);
 app.use("/api/v1/categories", categoryRouter);
 app.use("/api/v1/products", productRouter);
 app.use("/api/v1/sales", salesRouter);

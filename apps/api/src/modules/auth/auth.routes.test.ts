@@ -20,6 +20,25 @@ describe("authentication routes", () => {
     expect(response.body.success).toBe(false);
   });
 
+  it("requires a session before account deletion", async () => {
+    const response = await request(app)
+      .delete("/api/v1/profile")
+      .set("Origin", "http://localhost:5173")
+      .send({ password: "not-a-password", confirmation: "DELETE" });
+
+    expect(response.status).toBe(401);
+    expect(response.body.success).toBe(false);
+  });
+
+  it("requires a session before shop deletion", async () => {
+    const response = await request(app)
+      .delete("/api/v1/organizations/11111111-1111-4111-8111-111111111111")
+      .set("Origin", "http://localhost:5173");
+
+    expect(response.status).toBe(401);
+    expect(response.body.success).toBe(false);
+  });
+
   it("does not authenticate a request without a session cookie", async () => {
     const response = await request(app).get("/api/v1/auth/me");
 
@@ -45,6 +64,26 @@ describe("authentication routes", () => {
   it("validates password reset request email addresses", async () => {
     const response = await request(app)
       .post("/api/v1/auth/password-reset/request")
+      .set("Origin", "http://localhost:5173")
+      .send({ email: "not-an-email" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.success).toBe(false);
+  });
+
+  it("rejects malformed email verification tokens before persistence is accessed", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/verify-email")
+      .set("Origin", "http://localhost:5173")
+      .send({ token: "invalid" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.success).toBe(false);
+  });
+
+  it("validates verification resend email addresses", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/verify-email/resend")
       .set("Origin", "http://localhost:5173")
       .send({ email: "not-an-email" });
 
