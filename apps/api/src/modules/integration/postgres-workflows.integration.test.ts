@@ -902,6 +902,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
         passwordHash: "integration-test-only",
         firstName: "Staff",
         lastName: "Tester",
+        emailVerifiedAt: new Date(),
       })
       .returning({ id: users.id });
 
@@ -1007,6 +1008,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
         passwordHash: "integration-test-only",
         firstName: "Inactive",
         lastName: "Account",
+        emailVerifiedAt: new Date(),
       })
       .returning({ id: users.id });
 
