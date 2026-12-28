@@ -2,12 +2,27 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ApiError, authApi } from "../lib/auth-api";
 
+const RESEND_COOLDOWN_SECONDS = 30;
+const RESEND_STATE_PREFIX = "stockflow:verification-resend:";
+
+type StoredResendState = {
+  successfulResends: number;
+  cooldownUntil: number;
+};
+
+function resendStorageKey(email: string): string {
+  return `${RESEND_STATE_PREFIX}${email.trim().toLowerCase()}`;
+}
+
 export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const email = searchParams.get("email") ?? "";
   const [message, setMessage] = useState("Checking your verification link…");
   const [error, setError] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
+  const [secondsRemaining, setSecondsRemaining] = useState(0);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [successfulResends, setSuccessfulResends] = useState(0);
 
   useEffect(() => {
     const token = new URLSearchParams(window.location.hash.slice(1)).get(
@@ -40,13 +55,77 @@ export default function VerifyEmailPage() {
       });
   }, []);
 
-  async function resend() {
+  useEffect(() => {
     if (!email) return;
+
+    const key = resendStorageKey(email);
+    let stored: StoredResendState = {
+      successfulResends: 0,
+      cooldownUntil: 0,
+    };
+
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          "successfulResends" in parsed &&
+          typeof parsed.successfulResends === "number" &&
+          "cooldownUntil" in parsed &&
+          typeof parsed.cooldownUntil === "number"
+        ) {
+          stored = {
+            successfulResends: parsed.successfulResends,
+            cooldownUntil: parsed.cooldownUntil,
+          };
+        }
+      }
+    } catch {
+      // The resend control still works if browser storage is unavailable.
+    }
+
+    setSuccessfulResends(stored.successfulResends);
+    setCooldownUntil(stored.cooldownUntil);
+  }, [email]);
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      setSecondsRemaining(
+        Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000)),
+      );
+    };
+    updateCountdown();
+    if (!cooldownUntil) return;
+    const interval = window.setInterval(updateCountdown, 1000);
+    return () => window.clearInterval(interval);
+  }, [cooldownUntil]);
+
+  async function resend() {
+    if (!email || resending || secondsRemaining > 0) return;
 
     setResending(true);
     setError(null);
     try {
       setMessage(await authApi.resendVerification(email));
+      const nextCount = successfulResends + 1;
+      const cooldownUntil =
+        nextCount >= 2 ? Date.now() + RESEND_COOLDOWN_SECONDS * 1000 : 0;
+      const nextState: StoredResendState = {
+        successfulResends: nextCount,
+        cooldownUntil,
+      };
+      setSuccessfulResends(nextCount);
+      setCooldownUntil(cooldownUntil);
+      try {
+        window.localStorage.setItem(
+          resendStorageKey(email),
+          JSON.stringify(nextState),
+        );
+      } catch {
+        // The server-side request limiter remains in place without storage.
+      }
     } catch (caught) {
       setError(
         caught instanceof ApiError
@@ -108,14 +187,29 @@ export default function VerifyEmailPage() {
           </p>
         )}
         {email && (
-          <button
-            type="button"
-            disabled={resending}
-            onClick={() => void resend()}
-            className="sf-btn sf-btn-secondary mt-5 flex min-h-12 w-full rounded-xl px-5 text-sm disabled:opacity-60"
-          >
-            {resending ? "Sending…" : "Resend verification email"}
-          </button>
+          <>
+            <button
+              type="button"
+              disabled={resending || secondsRemaining > 0}
+              onClick={() => void resend()}
+              className="sf-btn sf-btn-secondary mt-5 flex min-h-12 w-full rounded-xl px-5 text-sm disabled:opacity-60"
+            >
+              {resending
+                ? "Sending…"
+                : secondsRemaining > 0
+                  ? `Resend available in ${secondsRemaining}s`
+                  : "Resend verification email"}
+            </button>
+            {secondsRemaining > 0 && (
+              <p
+                className="mt-2 text-center text-xs text-slate-500"
+                role="status"
+              >
+                You can request another verification email in {secondsRemaining}{" "}
+                seconds.
+              </p>
+            )}
+          </>
         )}
         <p className="mt-7 text-center text-sm text-slate-500">
           <Link
