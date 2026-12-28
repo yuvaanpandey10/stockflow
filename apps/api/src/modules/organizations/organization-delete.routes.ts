@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { Router } from "express";
+import { z } from "zod";
 import { env } from "../../config/env.js";
 import { db } from "../../db/client.js";
 import { categories } from "../../db/schema/categories.js";
@@ -12,6 +13,12 @@ import { AppError } from "../../utils/app-error.js";
 import { requireAuthentication } from "../auth/auth.middleware.js";
 
 const router: ReturnType<typeof Router> = Router();
+const deleteShopSchema = z
+  .object({
+    confirmation: z.literal("DELETE"),
+    shopName: z.string().trim().min(1).max(160),
+  })
+  .strict();
 router.use(requireAuthentication);
 
 router.delete("/:organizationId", async (req, res, next) => {
@@ -19,6 +26,15 @@ router.delete("/:organizationId", async (req, res, next) => {
     res.status(403).json({
       success: false,
       message: "Shop deletion is disabled in the demo environment.",
+    });
+    return;
+  }
+
+  const parsed = deleteShopSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      success: false,
+      message: "Type the shop name and DELETE to confirm permanent deletion.",
     });
     return;
   }
@@ -38,13 +54,16 @@ router.delete("/:organizationId", async (req, res, next) => {
   try {
     await db.transaction(async (tx) => {
       const [shop] = await tx
-        .select({ id: organizations.id })
+        .select({ id: organizations.id, name: organizations.name })
         .from(organizations)
         .where(eq(organizations.id, organizationId))
         .limit(1)
         .for("update");
 
       if (!shop) throw new AppError("Shop not found.", 404);
+      if (shop.name !== parsed.data.shopName) {
+        throw new AppError("The shop name does not match. Nothing was deleted.", 400);
+      }
 
       const [owner] = await tx
         .select({ id: memberships.id })
