@@ -656,7 +656,7 @@ function DangerZone() {
     if (!password) return;
 
     const confirmation = window.prompt(
-      'Type DELETE to confirm permanent account deletion.',
+      "Type DELETE to confirm permanent account deletion.",
     );
     if (confirmation !== "DELETE") {
       setError("Confirmation did not match. Nothing was deleted.");
