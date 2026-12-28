@@ -12,7 +12,7 @@
     "dev:web": "pnpm --filter @stockflow/web dev",
     "build:web": "pnpm --filter @stockflow/web build",
     "format": "prettier --write .",
-    "format:check": "prettier --write apps/web/src/pages/SettingsPage.tsx docs/API.md && printf '\\n--- SETTINGS_PAGE ---\\n' && cat apps/web/src/pages/SettingsPage.tsx && printf '\\n--- API_DOCS ---\\n' && cat docs/API.md",
+    "format:check": "prettier --check .",
     "lint": "eslint apps/api/src apps/web/src packages/contracts/src"
   },
   "devDependencies": {
