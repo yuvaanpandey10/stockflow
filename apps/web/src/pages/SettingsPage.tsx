@@ -655,11 +655,11 @@ function DangerZone() {
     );
     if (!password) return;
 
-    if (
-      !window.confirm(
-        "Delete your StockFlow account? Your personal details will be anonymized, your sessions revoked, and your account disabled. You must delete or transfer ownership of shops first.",
-      )
-    ) {
+    const confirmation = window.prompt(
+      'Type DELETE to confirm permanent account deletion.',
+    );
+    if (confirmation !== "DELETE") {
+      setError("Confirmation did not match. Nothing was deleted.");
       return;
     }
 
