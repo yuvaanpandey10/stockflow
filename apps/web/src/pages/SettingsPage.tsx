@@ -695,8 +695,8 @@ function DangerZone() {
       </h2>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
         Shop deletion permanently removes its inventory and sales history.
-        Account deletion disables your login and anonymizes personal details;
-        retained shop records remain intact.
+        Account deletion removes your account, or anonymizes personal details
+        when needed to preserve business history.
       </p>
       {error && (
         <p
