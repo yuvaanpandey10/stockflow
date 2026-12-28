@@ -67,6 +67,14 @@ router.patch("/", async (req, res, next) => {
 });
 
 router.delete("/", async (req, res, next) => {
+  if (env.DEMO_MODE) {
+    res.status(403).json({
+      success: false,
+      message: "Account deletion is disabled in the demo environment.",
+    });
+    return;
+  }
+
   const parsed = deleteAccountSchema.safeParse(req.body);
 
   if (!parsed.success) {
