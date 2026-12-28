@@ -39,9 +39,26 @@ export async function sendEmailVerificationEmail(
   });
 
   if (!response.ok) {
+    let providerMessage = "No provider error message was returned.";
+    try {
+      const payload: unknown = await response.json();
+      if (
+        payload &&
+        typeof payload === "object" &&
+        "message" in payload &&
+        typeof payload.message === "string"
+      ) {
+        providerMessage = payload.message.slice(0, 300);
+      }
+    } catch {
+      // Keep the provider status even when the response body is not JSON.
+    }
     console.error("Email verification delivery failed.", {
       providerStatus: response.status,
+      providerMessage,
     });
-    throw new Error("Email verification delivery failed.");
+    throw new Error(
+      `Email verification delivery failed (provider HTTP ${response.status}).`,
+    );
   }
 }
