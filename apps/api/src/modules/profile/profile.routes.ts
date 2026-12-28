@@ -5,9 +5,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { env } from "../../config/env.js";
 import { db } from "../../db/client.js";
-import {
-  emailVerificationTokens,
-} from "../../db/schema/email-verification-tokens.js";
+import { emailVerificationTokens } from "../../db/schema/email-verification-tokens.js";
 import { memberships } from "../../db/schema/memberships.js";
 import { passwordResetTokens } from "../../db/schema/password-reset-tokens.js";
 import { sales } from "../../db/schema/sales.js";
