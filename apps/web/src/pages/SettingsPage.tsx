@@ -619,58 +619,110 @@ function DangerZone() {
 
   async function deleteShop() {
     if (!activeOrganization || activeOrganization.role !== "owner") return;
+
     const accepted = window.confirm(
       `Permanently delete "${activeOrganization.name}"? This removes every product, category, stock movement, sale, sale item, and team membership for this shop. This cannot be undone.`,
     );
     if (!accepted) return;
-    const typedName = window.prompt(`Type the exact shop name "${activeOrganization.name}" to continue.`);
+
+    const typedName = window.prompt(
+      `Type the exact shop name "${activeOrganization.name}" to continue.`,
+    );
     if (typedName !== activeOrganization.name) {
       setError("Shop name did not match. Nothing was deleted.");
       return;
     }
+
     setWorking(true);
     setError(null);
     try {
       await organizationApi.deleteShop(activeOrganization.id);
       window.location.assign("/settings");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Unable to delete this shop.");
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Unable to delete this shop.",
+      );
     } finally {
       setWorking(false);
     }
   }
 
   async function deleteAccount() {
-    const password = window.prompt("Enter your current password to permanently delete your account.");
+    const password = window.prompt(
+      "Enter your current password to permanently delete your account.",
+    );
     if (!password) return;
-    if (!window.confirm("Delete your StockFlow account? Your personal details will be anonymized, your sessions revoked, and your account disabled. You must delete or transfer ownership of shops first.")) return;
+
+    if (
+      !window.confirm(
+        "Delete your StockFlow account? Your personal details will be anonymized, your sessions revoked, and your account disabled. You must delete or transfer ownership of shops first.",
+      )
+    ) {
+      return;
+    }
+
     setWorking(true);
     setError(null);
     try {
       await authApi.deleteAccount(password);
       window.location.assign("/");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Unable to delete your account.");
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Unable to delete your account.",
+      );
     } finally {
       setWorking(false);
     }
   }
 
   return (
-    <section aria-labelledby="danger-zone-title" className="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm sm:p-7">
-      <p className="text-xs font-bold tracking-[0.16em] text-rose-700">DANGER ZONE</p>
-      <h2 id="danger-zone-title" className="mt-2 text-xl font-semibold text-slate-950">Permanent deletion</h2>
-      <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-        Shop deletion permanently removes its inventory and sales history. Account deletion disables your login and anonymizes personal details; retained shop records remain intact.
+    <section
+      aria-labelledby="danger-zone-title"
+      className="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm sm:p-7"
+    >
+      <p className="text-xs font-bold tracking-[0.16em] text-rose-700">
+        DANGER ZONE
       </p>
-      {error && <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
+      <h2
+        id="danger-zone-title"
+        className="mt-2 text-xl font-semibold text-slate-950"
+      >
+        Permanent deletion
+      </h2>
+      <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+        Shop deletion permanently removes its inventory and sales history.
+        Account deletion disables your login and anonymizes personal details;
+        retained shop records remain intact.
+      </p>
+      {error && (
+        <p
+          role="alert"
+          className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-800"
+        >
+          {error}
+        </p>
+      )}
       <div className="mt-5 flex flex-wrap gap-3">
         {activeOrganization?.role === "owner" && (
-          <button type="button" disabled={working} onClick={() => void deleteShop()} className="min-h-11 rounded-xl border border-rose-300 px-4 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50">
+          <button
+            type="button"
+            disabled={working}
+            onClick={() => void deleteShop()}
+            className="min-h-11 rounded-xl border border-rose-300 px-4 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+          >
             {working ? "Working…" : "Permanently delete this shop"}
           </button>
         )}
-        <button type="button" disabled={working} onClick={() => void deleteAccount()} className="min-h-11 rounded-xl bg-rose-700 px-4 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50">
+        <button
+          type="button"
+          disabled={working}
+          onClick={() => void deleteAccount()}
+          className="min-h-11 rounded-xl bg-rose-700 px-4 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+        >
           {working ? "Working…" : "Delete my account"}
         </button>
       </div>
