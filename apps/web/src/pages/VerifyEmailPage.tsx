@@ -201,8 +201,12 @@ export default function VerifyEmailPage() {
                   : "Resend verification email"}
             </button>
             {secondsRemaining > 0 && (
-              <p className="mt-2 text-center text-xs text-slate-500" role="status">
-                You can request another verification email in {secondsRemaining} seconds.
+              <p
+                className="mt-2 text-center text-xs text-slate-500"
+                role="status"
+              >
+                You can request another verification email in {secondsRemaining}{" "}
+                seconds.
               </p>
             )}
           </>
