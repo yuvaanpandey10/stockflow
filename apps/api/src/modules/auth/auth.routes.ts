@@ -153,7 +153,14 @@ router.post(
       return;
     }
     try {
-      if (!env.DEMO_MODE) await resendVerificationEmail(email);
+      if (!env.DEMO_MODE) {
+        try {
+          await resendVerificationEmail(email);
+        } catch {
+          // Keep the response account-neutral if the mail provider fails.
+          console.error("Email verification resend could not be delivered.");
+        }
+      }
       res.status(200).json({
         success: true,
         message:
