@@ -36,6 +36,8 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
+  const emailHasValue = email.trim().length > 0;
+  const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -63,6 +65,10 @@ function AuthPage({ mode }: { mode: AuthMode }) {
     event.preventDefault();
     setError(null);
     setFieldErrors({});
+    if (isRegister && !emailIsValid) {
+      setError("Please enter a valid email address.");
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -272,12 +278,23 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                     autoComplete="email"
                     className={inputClass}
                     maxLength={320}
+                    aria-invalid={isRegister && emailHasValue && !emailIsValid}
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder="you@company.com"
                     required
                     type="email"
                     value={email}
                   />
+                  {isRegister && emailHasValue && !emailIsValid && (
+                    <span className="mt-1 block text-xs font-medium text-rose-700" role="status">
+                      Please enter a valid email address.
+                    </span>
+                  )}
+                  {isRegister && emailHasValue && emailIsValid && (
+                    <span className="mt-1 block text-xs font-medium text-emerald-700" role="status">
+                      Valid email address.
+                    </span>
+                  )}
                   {fieldError("email") && (
                     <span className="mt-1 block text-xs font-medium text-rose-700">
                       {fieldError("email")}
