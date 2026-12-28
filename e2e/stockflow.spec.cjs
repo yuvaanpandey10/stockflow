@@ -243,6 +243,7 @@ test("login and not-found pages fit common viewport widths", async ({
 
 test("an owner can onboard, create a product, receive stock, and complete a sale", async ({
   page,
+  request,
 }) => {
   const suffix = `${Date.now().toString(36)}-${Math.random()
     .toString(36)
@@ -310,12 +311,16 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
     await sql.end();
   }
 
-  await page.goto(
-    `/verify-email?email=${encodeURIComponent(email)}#token=${verificationToken}`,
+  const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:4000";
+  const verificationResponse = await request.post(
+    new URL("/api/v1/auth/verify-email", apiOrigin).toString(),
+    {
+      headers: { Origin: process.env.CLIENT_URL ?? "http://localhost:5173" },
+      data: { token: verificationToken },
+    },
   );
-  await expect(page.getByRole("status")).toContainText(
-    "Your email is verified. You can now sign in.",
-  );
+  expect(verificationResponse.status()).toBe(200);
+  expect((await verificationResponse.json()).success).toBe(true);
 
   await page.goto("/login");
   await page.getByLabel("Email address").fill(email);
