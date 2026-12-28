@@ -81,7 +81,10 @@ export async function loginUser(
     throw new AppError("Invalid email or password.", 401);
   }
   if (!user.emailVerifiedAt) {
-    throw new AppError("Please verify your email address before signing in. Check your inbox or request a new verification email.", 403);
+    throw new AppError(
+      "Please verify your email address before signing in. Check your inbox or request a new verification email.",
+      403,
+    );
   }
 
   const token = createSessionToken();
