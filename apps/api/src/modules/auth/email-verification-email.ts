@@ -61,4 +61,22 @@ export async function sendEmailVerificationEmail(
       `Email verification delivery failed (provider HTTP ${response.status}).`,
     );
   }
+
+  let providerMessageId: string | undefined;
+  try {
+    const payload: unknown = await response.json();
+    if (
+      payload &&
+      typeof payload === "object" &&
+      "id" in payload &&
+      typeof payload.id === "string"
+    ) {
+      providerMessageId = payload.id;
+    }
+  } catch {
+    // A successful HTTP response still means the provider accepted the request.
+  }
+  console.info("Email verification request accepted by Resend.", {
+    providerMessageId: providerMessageId ?? "not-returned",
+  });
 }
