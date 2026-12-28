@@ -475,9 +475,12 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     );
   }
 
+  // Account settings must remain available even when the user has no shop.
+  // Shop-dependent routes still guide authenticated users through onboarding.
   if (
     protectedRoutes.has(url.pathname) &&
     url.pathname !== "/onboarding" &&
+    url.pathname !== "/settings" &&
     bootstrap.authStatus === "authenticated" &&
     bootstrap.organizations.length === 0
   ) {
