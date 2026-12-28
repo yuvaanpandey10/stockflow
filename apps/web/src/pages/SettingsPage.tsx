@@ -636,7 +636,7 @@ function DangerZone() {
     setWorking(true);
     setError(null);
     try {
-      await organizationApi.deleteShop(activeOrganization.id);
+      await organizationApi.deleteShop(activeOrganization.id, typedName);
       window.location.assign("/settings");
     } catch (caught) {
       setError(
