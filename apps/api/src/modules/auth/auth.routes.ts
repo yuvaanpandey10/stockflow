@@ -119,24 +119,24 @@ router.post("/register", authLimiter, async (req, res, next) => {
 });
 
 router.post("/verify-email", verificationLimiter, async (req, res, next) => {
-    const token = typeof req.body?.token === "string" ? req.body.token : "";
-    if (!/^[a-f0-9]{64}$/i.test(token)) {
-      res.status(400).json({
-        success: false,
-        message:
-          "This verification link is invalid or expired. Request a new one.",
-      });
-      return;
-    }
-    try {
-      await verifyEmailAddress(token);
-      res.status(200).json({
-        success: true,
-        message: "Your email is verified. You can now sign in.",
-      });
-    } catch (error) {
-      next(error);
-    }
+  const token = typeof req.body?.token === "string" ? req.body.token : "";
+  if (!/^[a-f0-9]{64}$/i.test(token)) {
+    res.status(400).json({
+      success: false,
+      message:
+        "This verification link is invalid or expired. Request a new one.",
+    });
+    return;
+  }
+  try {
+    await verifyEmailAddress(token);
+    res.status(200).json({
+      success: true,
+      message: "Your email is verified. You can now sign in.",
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.post(
