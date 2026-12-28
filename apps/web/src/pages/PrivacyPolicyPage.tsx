@@ -145,7 +145,7 @@ function PrivacyPolicyPage() {
             </h2>
             <p className="mt-2">
               The project uses external services for hosting, database
-              infrastructure, and (when configured) password-reset email and
+              infrastructure, account email delivery, and (when configured)
               error monitoring. Those providers may process information needed
               to deliver their services under their own privacy terms. Their
               handling and retention practices are governed by their current
