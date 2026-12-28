@@ -12,7 +12,7 @@
     "dev:web": "pnpm --filter @stockflow/web dev",
     "build:web": "pnpm --filter @stockflow/web build",
     "format": "prettier --write .",
-    "format:check": "prettier --write . && prettier --check . && printf '\\n--- EMAIL_VERIFICATION_SERVICE ---\\n' && cat apps/api/src/modules/auth/email-verification.service.ts && printf '\\n--- ORGANIZATION_DELETE_ROUTE ---\\n' && cat apps/api/src/modules/organizations/organization-delete.routes.ts && printf '\\n--- PROFILE_ROUTE ---\\n' && cat apps/api/src/modules/profile/profile.routes.ts && printf '\\n--- PRIVACY_PAGE ---\\n' && cat apps/web/src/pages/PrivacyPolicyPage.tsx && printf '\\n--- VERIFY_PAGE ---\\n' && cat apps/web/src/pages/VerifyEmailPage.tsx && printf '\\n--- API_DOCS ---\\n' && cat docs/API.md",
+    "format:check": "prettier --check .",
     "lint": "eslint apps/api/src apps/web/src packages/contracts/src"
   },
   "devDependencies": {
