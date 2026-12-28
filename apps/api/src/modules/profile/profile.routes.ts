@@ -106,10 +106,7 @@ router.delete("/", async (req, res, next) => {
       .select({ id: memberships.organizationId })
       .from(memberships)
       .where(
-        and(
-          eq(memberships.userId, user.id),
-          eq(memberships.role, "owner"),
-        ),
+        and(eq(memberships.userId, user.id), eq(memberships.role, "owner")),
       )
       .limit(1);
 
@@ -173,9 +170,7 @@ router.delete("/", async (req, res, next) => {
           })
           .where(eq(users.id, user.id));
       } else {
-        await tx
-          .delete(memberships)
-          .where(eq(memberships.userId, user.id));
+        await tx.delete(memberships).where(eq(memberships.userId, user.id));
         await tx.delete(users).where(eq(users.id, user.id));
       }
     });
