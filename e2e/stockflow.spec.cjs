@@ -1,5 +1,6 @@
 const { createHash, randomBytes } = require("node:crypto");
-const postgres = require("../apps/api/node_modules/postgres");
+const postgresModule = require("../apps/api/node_modules/postgres");
+const postgres = postgresModule.default ?? postgresModule;
 const { expect, test } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 
