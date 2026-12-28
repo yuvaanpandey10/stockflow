@@ -202,7 +202,7 @@ function PrivacyPolicyPage() {
                 Contact page
               </Link>
               . Do not include passwords, reset links, customer records, or
-              other personal information in a public issue. You can delete a shop
+              other personal information in a public issue.\n              You can delete a shop
               from Settings; this permanently removes its products, stock
               movements, sales, and related records. You can also delete your
               account from Settings after deleting or transferring ownership of
