@@ -52,6 +52,26 @@ describe("authentication routes", () => {
     expect(response.body.success).toBe(false);
   });
 
+  it("rejects malformed email verification tokens before persistence is accessed", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/verify-email")
+      .set("Origin", "http://localhost:5173")
+      .send({ token: "invalid" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.success).toBe(false);
+  });
+
+  it("validates verification resend email addresses", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/verify-email/resend")
+      .set("Origin", "http://localhost:5173")
+      .send({ email: "not-an-email" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.success).toBe(false);
+  });
+
   it("rejects malformed reset tokens before persistence is accessed", async () => {
     const response = await request(app)
       .post("/api/v1/auth/password-reset/confirm")
