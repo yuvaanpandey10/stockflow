@@ -105,7 +105,22 @@ export const authApi = {
     return result.user;
   },
 
-  async verifyEmail(token: string): Promise<string> {\n    const result = await request<{ success: boolean; message: string }>("/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) });\n    return result.message;\n  },\n\n  async resendVerification(email: string): Promise<string> {\n    const result = await request<{ success: boolean; message: string }>("/auth/verify-email/resend", { method: "POST", body: JSON.stringify({ email }) });\n    return result.message;\n  },\n\n  async deleteAccount(password: string): Promise<string> {\n    const result = await request<{ success: boolean; message: string }>("/profile", { method: "DELETE", body: JSON.stringify({ password, confirmation: "DELETE" }) });\n    return result.message;\n  },\n\n  async requestPasswordReset(email: string): Promise<string> {
+  async verifyEmail(token: string): Promise<string> {
+    const result = await request<{ success: boolean; message: string }>("/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) });
+    return result.message;
+  },
+
+  async resendVerification(email: string): Promise<string> {
+    const result = await request<{ success: boolean; message: string }>("/auth/verify-email/resend", { method: "POST", body: JSON.stringify({ email }) });
+    return result.message;
+  },
+
+  async deleteAccount(password: string): Promise<string> {
+    const result = await request<{ success: boolean; message: string }>("/profile", { method: "DELETE", body: JSON.stringify({ password, confirmation: "DELETE" }) });
+    return result.message;
+  },
+
+  async requestPasswordReset(email: string): Promise<string> {
     const result = await request<{ success: boolean; message: string }>(
       "/auth/password-reset/request",
       { method: "POST", body: JSON.stringify({ email }) },
