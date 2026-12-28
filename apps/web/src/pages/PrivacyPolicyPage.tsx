@@ -202,8 +202,13 @@ function PrivacyPolicyPage() {
                 Contact page
               </Link>
               . Do not include passwords, reset links, customer records, or
-              other personal information in a public issue. The project does not
-              currently provide a self-service account or data deletion control.
+              other personal information in a public issue. You can delete a shop
+              from Settings; this permanently removes its products, stock movements,
+              sales, and related records. You can also delete your account from
+              Settings after deleting or transferring ownership of shops. Account
+              deletion revokes sessions and anonymizes personal details. Historical
+              shop records may be retained with anonymized actor references where
+              needed to preserve business records.
             </p>
           </section>
 
