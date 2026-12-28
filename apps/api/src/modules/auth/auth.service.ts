@@ -50,6 +50,31 @@ export async function registerUser(input: RegisterInput) {
     return { user };
   } catch (error) {
     if (isUniqueConstraintViolation(error)) {
+      // Let an unverified registration be resumed with the same email.
+      // Verified accounts remain unique and cannot be overwritten.
+      const [pendingUser] = await db
+        .update(users)
+        .set({
+          passwordHash,
+          firstName: input.firstName.trim(),
+          lastName: input.lastName.trim(),
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(users.emailNormalized, emailNormalized),
+            isNull(users.emailVerifiedAt),
+            eq(users.isActive, true),
+          ),
+        )
+        .returning({
+          id: users.id,
+          email: users.emailNormalized,
+          firstName: users.firstName,
+          lastName: users.lastName,
+        });
+
+      if (pendingUser) return { user: pendingUser };
       throw new AppError("An account with this email already exists.", 409);
     }
     throw error;
