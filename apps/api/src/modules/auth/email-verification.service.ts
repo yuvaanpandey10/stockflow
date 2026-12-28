@@ -1,9 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { db } from "../../db/client.js";
-import {
-  emailVerificationTokens,
-} from "../../db/schema/email-verification-tokens.js";
+import { emailVerificationTokens } from "../../db/schema/email-verification-tokens.js";
 import { users } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app-error.js";
 import { sendEmailVerificationEmail } from "./email-verification-email.js";
