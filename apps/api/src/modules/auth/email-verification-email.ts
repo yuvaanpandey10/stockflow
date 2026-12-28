@@ -9,6 +9,7 @@ export async function sendEmailVerificationEmail(
   }
 
   const verifyUrl = new URL("/verify-email", env.CLIENT_URL);
+  verifyUrl.searchParams.set("email", recipient);
   verifyUrl.hash = new URLSearchParams({ token }).toString();
 
   const response = await fetch("https://api.resend.com/emails", {
