@@ -1,5 +1,5 @@
 import argon2 from "argon2";
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { sessions } from "../../db/schema/sessions.js";
 import { users } from "../../db/schema/users.js";
@@ -137,6 +137,7 @@ export async function getSessionUser(token: string) {
         gt(sessions.expiresAt, new Date()),
         isNull(sessions.revokedAt),
         eq(users.isActive, true),
+        isNotNull(users.emailVerifiedAt),
       ),
     )
     .limit(1);
