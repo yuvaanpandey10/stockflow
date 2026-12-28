@@ -89,16 +89,14 @@ export default function VerifyEmailPage() {
           Verify your email
         </h1>
         <p className="mt-3 text-sm leading-6 text-slate-600">
-          We sent a verification link
-          {email ? (
+          We sent a verification link.
+          {email && (
             <>
               {" "}
-              to <strong>{email}</strong>
+              It was sent to <strong>{email}</strong>.
             </>
-          ) : (
-            ""
-          )}
-          . You must verify this address before signing in or creating a shop.
+          )}{" "}
+          You must verify this address before signing in or creating a shop.
         </p>
         {message && (
           <p
