@@ -121,12 +121,7 @@ export async function resendVerificationEmail(email: string): Promise<void> {
       verifiedAt: users.emailVerifiedAt,
     })
     .from(users)
-    .where(
-      and(
-        eq(users.emailNormalized, normalized),
-        eq(users.isActive, true),
-      ),
-    )
+    .where(and(eq(users.emailNormalized, normalized), eq(users.isActive, true)))
     .limit(1);
 
   if (!user || user.verifiedAt) return;
