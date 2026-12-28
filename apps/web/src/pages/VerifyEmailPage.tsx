@@ -21,6 +21,7 @@ export default function VerifyEmailPage() {
   const [error, setError] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
   const [secondsRemaining, setSecondsRemaining] = useState(0);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
   const [successfulResends, setSuccessfulResends] = useState(0);
 
   useEffect(() => {
@@ -86,15 +87,20 @@ export default function VerifyEmailPage() {
     }
 
     setSuccessfulResends(stored.successfulResends);
+    setCooldownUntil(stored.cooldownUntil);
+  }, [email]);
+
+  useEffect(() => {
     const updateCountdown = () => {
       setSecondsRemaining(
-        Math.max(0, Math.ceil((stored.cooldownUntil - Date.now()) / 1000)),
+        Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000)),
       );
     };
     updateCountdown();
+    if (!cooldownUntil) return;
     const interval = window.setInterval(updateCountdown, 1000);
     return () => window.clearInterval(interval);
-  }, [email]);
+  }, [cooldownUntil]);
 
   async function resend() {
     if (!email || resending || secondsRemaining > 0) return;
@@ -111,9 +117,7 @@ export default function VerifyEmailPage() {
         cooldownUntil,
       };
       setSuccessfulResends(nextCount);
-      setSecondsRemaining(
-        cooldownUntil ? RESEND_COOLDOWN_SECONDS : 0,
-      );
+      setCooldownUntil(cooldownUntil);
       try {
         window.localStorage.setItem(
           resendStorageKey(email),
