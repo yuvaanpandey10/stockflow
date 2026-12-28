@@ -118,10 +118,7 @@ router.post("/register", authLimiter, async (req, res, next) => {
   }
 });
 
-router.post(
-  "/verify-email",
-  verificationLimiter,
-  async (req, res, next) => {
+router.post("/verify-email", verificationLimiter, async (req, res, next) => {
     const token = typeof req.body?.token === "string" ? req.body.token : "";
     if (!/^[a-f0-9]{64}$/i.test(token)) {
       res.status(400).json({
@@ -140,8 +137,7 @@ router.post(
     } catch (error) {
       next(error);
     }
-  },
-);
+});
 
 router.post(
   "/verify-email/resend",
