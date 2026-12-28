@@ -13,7 +13,11 @@ import {
 } from "./password-reset.service.js";
 import { loginUser, registerUser, revokeSession } from "./auth.service.js";
 import { readSessionToken } from "./session-token.js";
-import { sendVerificationForUser, verifyEmailAddress, resendVerificationEmail } from "./email-verification.service.js";
+import {
+  resendVerificationEmail,
+  sendVerificationForUser,
+  verifyEmailAddress,
+} from "./email-verification.service.js";
 
 const router: ReturnType<typeof Router> = Router();
 
@@ -99,45 +103,71 @@ router.post("/register", authLimiter, async (req, res, next) => {
     } catch {
       // The account is created but remains unverified; the verification screen
       // provides a rate-limited resend action if the provider is unavailable.
-      console.error("Initial email verification message could not be delivered.");
+      console.error(
+        "Initial email verification message could not be delivered.",
+      );
     }
     res.status(201).json({
       success: true,
       user: result.user,
-      message: "Account created. Check your inbox for a verification link. If it does not arrive, request another from the verification screen.",
+      message:
+        "Account created. Check your inbox for a verification link. If it does not arrive, request another from the verification screen.",
     });
   } catch (error) {
     next(error);
   }
 });
 
-router.post("/verify-email", verificationLimiter, async (req, res, next) => {
-  const token = typeof req.body?.token === "string" ? req.body.token : "";
-  if (!/^[a-f0-9]{64}$/i.test(token)) {
-    res.status(400).json({ success: false, message: "This verification link is invalid or expired. Request a new one." });
-    return;
-  }
-  try {
-    await verifyEmailAddress(token);
-    res.status(200).json({ success: true, message: "Your email is verified. You can now sign in." });
-  } catch (error) {
-    next(error);
-  }
-});
+router.post(
+  "/verify-email",
+  verificationLimiter,
+  async (req, res, next) => {
+    const token = typeof req.body?.token === "string" ? req.body.token : "";
+    if (!/^[a-f0-9]{64}$/i.test(token)) {
+      res.status(400).json({
+        success: false,
+        message:
+          "This verification link is invalid or expired. Request a new one.",
+      });
+      return;
+    }
+    try {
+      await verifyEmailAddress(token);
+      res.status(200).json({
+        success: true,
+        message: "Your email is verified. You can now sign in.",
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
-router.post("/verify-email/resend", verificationLimiter, async (req, res, next) => {
-  const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) {
-    res.status(400).json({ success: false, message: "Enter a valid email address." });
-    return;
-  }
-  try {
-    if (!env.DEMO_MODE) await resendVerificationEmail(email);
-    res.status(200).json({ success: true, message: "If the account needs verification, a new link will be sent shortly." });
-  } catch (error) {
-    next(error);
-  }
-});
+router.post(
+  "/verify-email/resend",
+  verificationLimiter,
+  async (req, res, next) => {
+    const email =
+      typeof req.body?.email === "string" ? req.body.email.trim() : "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) {
+      res.status(400).json({
+        success: false,
+        message: "Enter a valid email address.",
+      });
+      return;
+    }
+    try {
+      if (!env.DEMO_MODE) await resendVerificationEmail(email);
+      res.status(200).json({
+        success: true,
+        message:
+          "If the account needs verification, a new link will be sent shortly.",
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 router.post("/login", authLimiter, async (req, res, next) => {
   const parsed = loginSchema.safeParse(req.body);
