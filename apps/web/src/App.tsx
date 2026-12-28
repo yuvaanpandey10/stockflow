@@ -34,6 +34,7 @@ import ReportsPage from "./pages/ReportsPage";
 import SettingsPage from "./pages/SettingsPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import VerifyEmailPage from "./pages/VerifyEmailPage";
 import { SSRDataProvider } from "./ssr/SSRDataContext";
 
 const navigationItems = [
@@ -494,6 +495,7 @@ function AppRoutes() {
         <Route element={<ServerRedirect to="/signup" />} path="/register" />
         <Route element={<ForgotPasswordPage />} path="/forgot-password" />
         <Route element={<ResetPasswordPage />} path="/reset-password" />
+        <Route element={<VerifyEmailPage />} path="/verify-email" />
         <Route
           element={
             <ProtectedRoute>
