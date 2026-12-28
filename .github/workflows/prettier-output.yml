@@ -1,0 +1,45 @@
+name: Temporary Prettier output
+
+on:
+  push:
+    branches: [feat/account-security-and-deletion]
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.30.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Format changed files
+        run: |
+          pnpm exec prettier --write \
+            apps/api/src/modules/auth/auth.routes.ts \
+            apps/api/src/modules/auth/email-verification.service.ts \
+            apps/api/src/modules/profile/profile.routes.ts \
+            apps/web/src/pages/PrivacyPolicyPage.tsx \
+            apps/web/src/pages/VerifyEmailPage.tsx \
+            docs/API.md
+      - name: Package formatted files
+        run: |
+          mkdir -p /tmp/prettier-output
+          cp apps/api/src/modules/auth/auth.routes.ts /tmp/prettier-output/
+          cp apps/api/src/modules/auth/email-verification.service.ts /tmp/prettier-output/
+          cp apps/api/src/modules/profile/profile.routes.ts /tmp/prettier-output/
+          cp apps/web/src/pages/PrivacyPolicyPage.tsx /tmp/prettier-output/
+          cp apps/web/src/pages/VerifyEmailPage.tsx /tmp/prettier-output/
+          cp docs/API.md /tmp/prettier-output/
+          cd /tmp && zip -r prettier-output.zip prettier-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prettier-output
+          path: /tmp/prettier-output.zip
