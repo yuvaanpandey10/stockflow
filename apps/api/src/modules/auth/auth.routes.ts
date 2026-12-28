@@ -61,6 +61,10 @@ const passwordResetLimiter = rateLimit({
   },
 });
 
+function getDeliveryErrorReason(error: unknown): string {
+  return error instanceof Error ? error.message : "Unknown delivery error.";
+}
+
 function isValidEmailAddress(email: string): boolean {
   if (email.length === 0 || email.length > 320) return false;
 
@@ -127,13 +131,9 @@ router.post("/register", authLimiter, async (req, res, next) => {
     } catch (error) {
       // The account is created but remains unverified; the verification screen
       // provides a rate-limited resend action if the provider is unavailable.
-      console.error(
-        "Initial email verification message could not be delivered.",
-        {
-          reason:
-            error instanceof Error ? error.message : "Unknown delivery error.",
-        },
-      );
+      console.error("Initial email verification message could not be delivered.", {
+        reason: getDeliveryErrorReason(error),
+      });
     }
     res.status(201).json({
       success: true,
@@ -187,8 +187,7 @@ router.post(
         } catch (error) {
           // Keep the response account-neutral if the mail provider fails.
           console.error("Email verification resend could not be delivered.", {
-            reason:
-              error instanceof Error ? error.message : "Unknown delivery error.",
+            reason: getDeliveryErrorReason(error),
           });
         }
       }
