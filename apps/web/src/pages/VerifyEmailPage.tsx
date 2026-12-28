@@ -38,7 +38,9 @@ export default function VerifyEmailPage() {
     }
 
     if (!token) {
-      setMessage("Check your inbox for the verification email.");
+      setMessage(
+        "Your account is waiting for email verification. If the link has not arrived, use the button below to request another one.",
+      );
       return;
     }
 
@@ -166,7 +168,7 @@ export default function VerifyEmailPage() {
           Verify your email
         </h1>
         <p className="mt-3 text-sm leading-6 text-slate-600">
-          We sent a verification link to{" "}
+          Verification is required for{" "}
           <strong>{email || "your email address"}</strong>. Verify it before
           signing in or creating a shop.
         </p>

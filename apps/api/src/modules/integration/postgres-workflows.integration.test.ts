@@ -1111,9 +1111,12 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     const email = `account-check-${randomUUID()}@example.test`;
     const password = "Strong-Integration-Password-42!";
     const origin = env.CLIENT_URL;
+    // Keep this test independent from other auth requests sharing the test runner IP.
+    const testClientIp = "198.51.100.163";
     const registration = await request(app)
       .post("/api/v1/auth/register")
       .set("Origin", origin)
+      .set("X-Forwarded-For", testClientIp)
       .send({
         email,
         password,
@@ -1123,24 +1126,45 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     expect(registration.status).toBe(201);
 
     const userId = registration.body.user.id as string;
-    const duplicateRegistration = await request(app)
+    const resumedRegistration = await request(app)
       .post("/api/v1/auth/register")
       .set("Origin", origin)
+      .set("X-Forwarded-For", testClientIp)
+      .send({
+        email,
+        password,
+        firstName: "Updated",
+        lastName: "Account",
+      });
+    expect(resumedRegistration.status).toBe(201);
+    expect(resumedRegistration.body.user.id).toBe(userId);
+
+    await db
+      .update(users)
+      .set({ emailVerifiedAt: new Date() })
+      .where(eq(users.id, userId));
+
+    const duplicateVerifiedRegistration = await request(app)
+      .post("/api/v1/auth/register")
+      .set("Origin", origin)
+      .set("X-Forwarded-For", testClientIp)
       .send({
         email,
         password,
         firstName: "Account",
         lastName: "Check",
       });
-    expect(duplicateRegistration.status).toBe(409);
+    expect(duplicateVerifiedRegistration.status).toBe(409);
 
     const wrongPassword = await request(app)
       .post("/api/v1/auth/login")
       .set("Origin", origin)
+      .set("X-Forwarded-For", testClientIp)
       .send({ email, password: "Wrong-Integration-Password-42!" });
     const unknownAccount = await request(app)
       .post("/api/v1/auth/login")
       .set("Origin", origin)
+      .set("X-Forwarded-For", testClientIp)
       .send({ email: `missing-${randomUUID()}@example.test`, password });
 
     expect(wrongPassword.status).toBe(401);
@@ -1153,6 +1177,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     const inactiveAccount = await request(app)
       .post("/api/v1/auth/login")
       .set("Origin", origin)
+      .set("X-Forwarded-For", testClientIp)
       .send({ email, password });
     expect(inactiveAccount.status).toBe(401);
     expect(inactiveAccount.body.message).toBe(wrongPassword.body.message);

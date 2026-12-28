@@ -138,11 +138,11 @@ router.post("/register", authLimiter, async (req, res, next) => {
   }
   try {
     const result = await registerUser(parsed.data);
+    let deliveryFailed = false;
     try {
       await sendVerificationForUser(result.user.id, result.user.email);
     } catch (error) {
-      // The account is created but remains unverified; the verification screen
-      // provides a rate-limited resend action if the provider is unavailable.
+      deliveryFailed = true;
       console.error(
         "Initial email verification message could not be delivered.",
         {
@@ -153,8 +153,9 @@ router.post("/register", authLimiter, async (req, res, next) => {
     res.status(201).json({
       success: true,
       user: result.user,
-      message:
-        "Account created. Check your inbox for a verification link. If it does not arrive, request another from the verification screen.",
+      message: deliveryFailed
+        ? "Your registration is saved but your email is not verified. We could not send the verification email. Use Resend verification email after the sender domain is configured."
+        : "Account created. Check your inbox for a verification link. If it does not arrive, request another from the verification screen.",
     });
   } catch (error) {
     next(error);
@@ -201,10 +202,15 @@ router.post(
         try {
           await resendVerificationEmail(email);
         } catch (error) {
-          // Keep the response account-neutral if the mail provider fails.
           console.error("Email verification resend could not be delivered.", {
             reason: getDeliveryErrorReason(error),
           });
+          res.status(502).json({
+            success: false,
+            message:
+              "StockFlow could not send the verification email. The email provider rejected the sender or recipient. Please try again after the sender domain is configured.",
+          });
+          return;
         }
       }
       res.status(200).json({
