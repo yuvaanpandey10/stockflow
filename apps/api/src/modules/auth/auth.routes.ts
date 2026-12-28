@@ -50,6 +50,17 @@ const verificationLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+const verificationResendCooldownLimiter = rateLimit({
+  windowMs: 30 * 1000,
+  limit: 2,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Please wait 30 seconds before requesting another verification email.",
+  },
+});
+
 const passwordResetLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
@@ -173,6 +184,7 @@ router.post("/verify-email", verificationLimiter, async (req, res, next) => {
 router.post(
   "/verify-email/resend",
   verificationLimiter,
+  verificationResendCooldownLimiter,
   async (req, res, next) => {
     const email =
       typeof req.body?.email === "string" ? req.body.email.trim() : "";
