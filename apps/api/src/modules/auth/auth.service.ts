@@ -31,33 +31,23 @@ export async function registerUser(input: RegisterInput) {
   const passwordHash = await argon2.hash(input.password, passwordHashOptions);
 
   try {
-    return await db.transaction(async (tx) => {
-      const [user] = await tx
-        .insert(users)
-        .values({
-          emailNormalized,
-          passwordHash,
-          firstName: input.firstName.trim(),
-          lastName: input.lastName.trim(),
-        })
-        .returning({
-          id: users.id,
-          email: users.emailNormalized,
-          firstName: users.firstName,
-          lastName: users.lastName,
-        });
-
-      if (!user) throw new Error("User insert did not return a row.");
-
-      const token = createSessionToken();
-      const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
-      await tx.insert(sessions).values({
-        userId: user.id,
-        tokenHash: hashSessionToken(token),
-        expiresAt,
+    const [user] = await db
+      .insert(users)
+      .values({
+        emailNormalized,
+        passwordHash,
+        firstName: input.firstName.trim(),
+        lastName: input.lastName.trim(),
+        emailVerifiedAt: null,
+      })
+      .returning({
+        id: users.id,
+        email: users.emailNormalized,
+        firstName: users.firstName,
+        lastName: users.lastName,
       });
-      return { user, token, expiresAt };
-    });
+    if (!user) throw new Error("User insert did not return a row.");
+    return { user };
   } catch (error) {
     if (isUniqueConstraintViolation(error)) {
       throw new AppError("An account with this email already exists.", 409);
@@ -89,6 +79,9 @@ export async function loginUser(
 
   if (!user || !validPassword) {
     throw new AppError("Invalid email or password.", 401);
+  }
+  if (!user.emailVerifiedAt) {
+    throw new AppError("Please verify your email address before signing in. Check your inbox or request a new verification email.", 403);
   }
 
   const token = createSessionToken();
