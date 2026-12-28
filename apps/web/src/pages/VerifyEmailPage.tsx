@@ -10,7 +10,9 @@ export default function VerifyEmailPage() {
   const [resending, setResending] = useState(false);
 
   useEffect(() => {
-    const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
+    const token = new URLSearchParams(window.location.hash.slice(1)).get(
+      "token",
+    );
 
     if (window.location.hash) {
       window.history.replaceState(
