@@ -85,11 +85,11 @@ Login body:
 
 ### Organizations (shops)
 
-| Method | Path                    | Authentication | Description                                              |
-| ------ | ----------------------- | -------------- | -------------------------------------------------------- |
-| GET    | `/api/v1/organizations` | Session        | Lists organizations where the user has membership        |
-| POST   | `/api/v1/organizations` | Verified session | Creates an organization and its initial owner membership |
-| DELETE | `/api/v1/organizations/:organizationId` | Active owner | Permanently deletes that shop, its products, stock ledger, sales, and memberships |
+| Method | Path                                      | Authentication   | Description                                                                     |
+| ------ | ----------------------------------------- | ---------------- | ------------------------------------------------------------------------------- |
+| GET    | `/api/v1/organizations`                    | Session          | Lists organizations where the user has membership                              |
+| POST   | `/api/v1/organizations`                    | Verified session | Creates an organization and its initial owner membership                       |
+| DELETE | `/api/v1/organizations/:organizationId` | Active owner     | Permanently deletes that shop, its products, stock ledger, sales, and memberships |
 
 Create body:
 
@@ -114,9 +114,10 @@ Create body:
 Account deletion request body:
 
 ```json
-
-{ "password": "your-current-password", "confirmation": "DELETE" }
-
+{
+  "password": "your-current-password",
+  "confirmation": "DELETE"
+}
 ```
 
 ### Categories
