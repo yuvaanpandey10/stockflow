@@ -1,3 +1,5 @@
+const { createHash, randomBytes } = require("node:crypto");
+const postgres = require("../apps/api/node_modules/postgres");
 const { expect, test } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 
@@ -276,6 +278,52 @@ test("an owner can onboard, create a product, receive stock, and complete a sale
   await clickAndExpectServerNavigation(
     page,
     page.getByRole("button", { name: "Create account" }),
+    "/verify-email",
+    "Verify your email",
+  );
+
+  await expect(
+    page.getByRole("heading", { name: "Verify your email" }),
+  ).toBeVisible();
+
+  const sql = postgres(process.env.DATABASE_URL, { max: 1 });
+  const verificationToken = randomBytes(32).toString("hex");
+  try {
+    const [registeredUser] = await sql`
+      SELECT id FROM users WHERE email_normalized = ${email} LIMIT 1
+    `;
+    expect(registeredUser?.id).toBeTruthy();
+
+    const tokenHash = createHash("sha256")
+      .update(verificationToken)
+      .digest("hex");
+    await sql`
+      INSERT INTO email_verification_tokens (user_id, token_hash, expires_at)
+      VALUES (
+        ${registeredUser.id},
+        ${tokenHash},
+        ${new Date(Date.now() + 60 * 60 * 1000)}
+      )
+    `;
+  } finally {
+    await sql.end();
+  }
+
+  await page.goto(
+    `/verify-email?email=${encodeURIComponent(email)}#token=${verificationToken}`,
+  );
+  await expect(page.getByRole("status")).toContainText(
+    "Your email is verified. You can now sign in.",
+  );
+
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill(email);
+  await page
+    .locator('input[autocomplete="current-password"]')
+    .fill("StockFlow-E2E-Password-42!");
+  await clickAndExpectServerNavigation(
+    page,
+    page.getByRole("button", { name: "Sign in" }),
     "/onboarding",
     "Create your shop",
   );
