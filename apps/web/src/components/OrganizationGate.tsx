@@ -46,10 +46,6 @@ function OrganizationGate({ children, mode }: OrganizationGateProps) {
 
   const hasOrganization = organizations.length > 0;
 
-  if (mode === "dashboard" && !hasOrganization) {
-    return <ServerRedirect to="/onboarding" />;
-  }
-
   if (mode === "onboarding" && hasOrganization) {
     return <ServerRedirect to="/dashboard" />;
   }

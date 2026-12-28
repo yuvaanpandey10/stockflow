@@ -51,6 +51,7 @@ describeWithDatabase("Category API integration", () => {
         passwordHash: "integration-test-only",
         firstName: "Category",
         lastName: "Owner",
+        emailVerifiedAt: new Date(),
       })
       .returning({ id: users.id });
     const [staff] = await db
@@ -60,6 +61,7 @@ describeWithDatabase("Category API integration", () => {
         passwordHash: "integration-test-only",
         firstName: "Category",
         lastName: "Staff",
+        emailVerifiedAt: new Date(),
       })
       .returning({ id: users.id });
 

@@ -364,7 +364,37 @@ function DashboardLayout() {
           id="main-content"
           tabIndex={-1}
         >
-          {location.pathname === "/products" ? (
+          {!activeOrganization && location.pathname !== "/settings" ? (
+            <section className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm sm:px-10">
+              <div
+                aria-hidden="true"
+                className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-2xl text-indigo-700"
+              >
+                ＋
+              </div>
+              <p className="mt-6 text-xs font-bold tracking-[0.18em] text-indigo-700">
+                YOUR WORKSPACE IS READY
+              </p>
+              <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
+                Create your first shop
+              </h1>
+              <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600">
+                You’re signed in, but you haven’t created a shop yet. Create one
+                to start adding products, recording stock, tracking sales, and
+                viewing reports. Your account and profile are ready; shop data
+                will appear here after setup.
+              </p>
+              <Link
+                className="sf-btn sf-btn-primary mt-7 inline-flex min-h-12 items-center justify-center rounded-xl px-6 text-sm font-semibold"
+                to="/onboarding"
+              >
+                Create shop
+              </Link>
+              <p className="mt-4 text-xs text-slate-500">
+                You can explore your account settings without creating a shop.
+              </p>
+            </section>
+          ) : location.pathname === "/products" ? (
             <ProductPage />
           ) : location.pathname === "/inventory" ? (
             <InventoryPage />
