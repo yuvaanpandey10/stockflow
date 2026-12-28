@@ -83,9 +83,9 @@ Login body:
 
 ### Organizations (shops)
 
-| Method | Path                    | Authentication | Description                                              |
-| ------ | ----------------------- | -------------- | -------------------------------------------------------- |
-| GET    | `/api/v1/organizations` | Session        | Lists organizations where the user has membership        |
+| Method | Path                    | Authentication   | Description                                              |
+| ------ | ----------------------- | ---------------- | -------------------------------------------------------- |
+| GET    | `/api/v1/organizations` | Session          | Lists organizations where the user has membership        |
 | POST   | `/api/v1/organizations` | Verified session | Creates an organization and its initial owner membership |
 
 Create body:
