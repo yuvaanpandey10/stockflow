@@ -109,7 +109,7 @@ Create body:
 | Method | Path              | Authentication             | Description                                                                                                                                                                                                   |
 | ------ | ----------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PATCH  | `/api/v1/profile` | Session                    | Updates the current user's name                                                                                                                                                                               |
-| DELETE | `/api/v1/profile` | Session + current password | Disables and anonymizes the account, revokes sessions, and suspends memberships. Owners must delete or transfer all owned shops first. Historical shop records are retained with anonymized actor references. |
+| DELETE | `/api/v1/profile` | Session + current password | Permanently deletes accounts without retained business activity; otherwise disables and anonymizes the account to preserve sales and stock history. Revokes sessions and removes outstanding auth tokens. Owners must delete or transfer all owned shops first. |
 
 Account deletion request body:
 
