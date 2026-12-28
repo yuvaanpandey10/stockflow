@@ -157,8 +157,11 @@ export const organizationApi = {
     });
   },
 
-  async deleteShop(organizationId: string): Promise<void> {
-    await request(`/${organizationId}`, { method: "DELETE" });
+  async deleteShop(organizationId: string, shopName: string): Promise<void> {
+    await request(`/${organizationId}`, {
+      method: "DELETE",
+      body: JSON.stringify({ confirmation: "DELETE", shopName }),
+    });
   },
 
   async create(input: CreateOrganizationInput): Promise<Organization> {
