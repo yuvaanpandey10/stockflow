@@ -106,17 +106,35 @@ export const authApi = {
   },
 
   async verifyEmail(token: string): Promise<string> {
-    const result = await request<{ success: boolean; message: string }>("/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) });
+    const result = await request<{ success: boolean; message: string }>(
+      "/auth/verify-email",
+      {
+        method: "POST",
+        body: JSON.stringify({ token }),
+      },
+    );
     return result.message;
   },
 
   async resendVerification(email: string): Promise<string> {
-    const result = await request<{ success: boolean; message: string }>("/auth/verify-email/resend", { method: "POST", body: JSON.stringify({ email }) });
+    const result = await request<{ success: boolean; message: string }>(
+      "/auth/verify-email/resend",
+      {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      },
+    );
     return result.message;
   },
 
   async deleteAccount(password: string): Promise<string> {
-    const result = await request<{ success: boolean; message: string }>("/profile", { method: "DELETE", body: JSON.stringify({ password, confirmation: "DELETE" }) });
+    const result = await request<{ success: boolean; message: string }>(
+      "/profile",
+      {
+        method: "DELETE",
+        body: JSON.stringify({ password, confirmation: "DELETE" }),
+      },
+    );
     return result.message;
   },
 
