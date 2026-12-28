@@ -5,16 +5,12 @@ import { ApiError, authApi } from "../lib/auth-api";
 export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const email = searchParams.get("email") ?? "";
-  const [message, setMessage] = useState(
-    "Checking your verification link…",
-  );
+  const [message, setMessage] = useState("Checking your verification link…");
   const [error, setError] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
 
   useEffect(() => {
-    const token = new URLSearchParams(window.location.hash.slice(1)).get(
-      "token",
-    );
+    const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
 
     if (window.location.hash) {
       window.history.replaceState(
@@ -89,14 +85,9 @@ export default function VerifyEmailPage() {
           Verify your email
         </h1>
         <p className="mt-3 text-sm leading-6 text-slate-600">
-          We sent a verification link.
-          {email && (
-            <>
-              {" "}
-              It was sent to <strong>{email}</strong>.
-            </>
-          )}{" "}
-          You must verify this address before signing in or creating a shop.
+          We sent a verification link to{" "}
+          <strong>{email || "your email address"}</strong>. Verify it before
+          signing in or creating a shop.
         </p>
         {message && (
           <p
