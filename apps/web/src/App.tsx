@@ -549,9 +549,7 @@ function AppRoutes() {
         <Route
           element={
             <ProtectedRoute>
-              <OrganizationGate mode="dashboard">
-                <DashboardLayout />
-              </OrganizationGate>
+              <DashboardLayout />
             </ProtectedRoute>
           }
           path="/settings"
