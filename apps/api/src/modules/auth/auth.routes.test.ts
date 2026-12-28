@@ -20,6 +20,25 @@ describe("authentication routes", () => {
     expect(response.body.success).toBe(false);
   });
 
+  it("requires a session before account deletion", async () => {
+    const response = await request(app)
+      .delete("/api/v1/profile")
+      .set("Origin", "http://localhost:5173")
+      .send({ password: "not-a-password", confirmation: "DELETE" });
+
+    expect(response.status).toBe(401);
+    expect(response.body.success).toBe(false);
+  });
+
+  it("requires a session before shop deletion", async () => {
+    const response = await request(app)
+      .delete("/api/v1/organizations/11111111-1111-4111-8111-111111111111")
+      .set("Origin", "http://localhost:5173");
+
+    expect(response.status).toBe(401);
+    expect(response.body.success).toBe(false);
+  });
+
   it("does not authenticate a request without a session cookie", async () => {
     const response = await request(app).get("/api/v1/auth/me");
 
