@@ -5,7 +5,9 @@ import { Router } from "express";
 import { z } from "zod";
 import { env } from "../../config/env.js";
 import { db } from "../../db/client.js";
-import { emailVerificationTokens } from "../../db/schema/email-verification-tokens.js";
+import {
+  emailVerificationTokens,
+} from "../../db/schema/email-verification-tokens.js";
 import { memberships } from "../../db/schema/memberships.js";
 import { passwordResetTokens } from "../../db/schema/password-reset-tokens.js";
 import { sessions } from "../../db/schema/sessions.js";
@@ -93,7 +95,10 @@ router.delete("/", async (req, res, next) => {
       .where(and(eq(users.id, req.authUser!.id), eq(users.isActive, true)))
       .limit(1);
 
-    if (!user || !(await argon2.verify(user.passwordHash, parsed.data.password))) {
+    if (
+      !user ||
+      !(await argon2.verify(user.passwordHash, parsed.data.password))
+    ) {
       throw new AppError("Your password is incorrect.", 401);
     }
 
@@ -138,7 +143,7 @@ router.delete("/", async (req, res, next) => {
         .delete(emailVerificationTokens)
         .where(eq(emailVerificationTokens.userId, user.id));
 
-      // Keep anonymized membership references so retained shop ledgers remain valid.
+      // Keep anonymized membership references so retained shop ledgers\n      // remain valid.
       await tx
         .update(memberships)
         .set({ status: "suspended", updatedAt: now })
