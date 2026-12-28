@@ -85,10 +85,7 @@ export function AuthProvider({
   }, []);
 
   const register = useCallback(async (input: RegisterInput) => {
-    const authenticatedUser = await authApi.register(input);
-    setUser(authenticatedUser);
-    setAuthError(null);
-    setStatus("authenticated");
+    await authApi.register(input);
   }, []);
 
   const updateProfile = useCallback(
