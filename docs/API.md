@@ -303,4 +303,4 @@ For browser clients, use credentialed fetch requests and let the browser manage 
 
 ## Scope and omissions
 
-This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API does not expose member invitations/management, password reset, or email verification routes. An OpenAPI document and generated client types have not yet been added.
+This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API does not expose member invitations or member management. Password reset and email verification routes are implemented. An OpenAPI document and generated client types have not yet been added.
