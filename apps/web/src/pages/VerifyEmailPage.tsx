@@ -38,7 +38,9 @@ export default function VerifyEmailPage() {
     }
 
     if (!token) {
-      setMessage("Your account is waiting for email verification. If the link has not arrived, use the button below to request another one.");
+      setMessage(
+        "Your account is waiting for email verification. If the link has not arrived, use the button below to request another one.",
+      );
       return;
     }
 
