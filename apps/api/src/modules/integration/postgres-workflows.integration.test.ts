@@ -53,6 +53,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
         passwordHash: await argon2.hash("Integration-Password-42!"),
         firstName: "Integration",
         lastName: "Tester",
+        emailVerifiedAt: new Date(),
       })
       .returning({ id: users.id });
 
@@ -1039,7 +1040,7 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     await db.delete(users).where(eq(users.id, inactiveUser.id));
   });
 
-  it("rotates the existing session during login and rejects the previous token", async () => {
+  it("requires email verification before login and rotates an existing session", async () => {
     const email = `rotation-${randomUUID()}@example.test`;
     const password = "Strong-Integration-Password-42!";
     const origin = env.CLIENT_URL;
@@ -1054,13 +1055,28 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
         lastName: "Rotation",
       });
     expect(registration.status).toBe(201);
+    expect(registration.headers["set-cookie"]).toBeUndefined();
 
     const userId = registration.body.user.id as string;
-    const originalCookie =
-      registration.headers["set-cookie"]?.[0]?.split(";")[0];
-    if (!originalCookie) {
-      throw new Error("Registration did not issue a session cookie.");
-    }
+    const unverifiedLogin = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Origin", origin)
+      .send({ email, password });
+    expect(unverifiedLogin.status).toBe(403);
+    expect(unverifiedLogin.body.message).toContain("verify your email");
+
+    await db
+      .update(users)
+      .set({ emailVerifiedAt: new Date() })
+      .where(eq(users.id, userId));
+
+    const originalToken = createSessionToken();
+    await db.insert(sessions).values({
+      userId,
+      tokenHash: hashSessionToken(originalToken),
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+    const originalCookie = `${env.SESSION_COOKIE_NAME}=${originalToken}`;
 
     const login = await request(app)
       .post("/api/v1/auth/login")
