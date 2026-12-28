@@ -68,10 +68,10 @@ function AuthPage({ mode }: { mode: AuthMode }) {
     try {
       if (isRegister) {
         await register({ firstName, lastName, email, password });
-      } else {
-        await login({ email, password });
+        window.location.assign(`/verify-email?email=${encodeURIComponent(email)}`);
+        return;
       }
-
+      await login({ email, password });
       window.location.assign(destination);
     } catch (caught) {
       if (caught instanceof ApiError) {
