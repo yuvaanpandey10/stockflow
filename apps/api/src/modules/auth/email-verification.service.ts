@@ -80,6 +80,7 @@ export async function resendVerificationEmail(email: string): Promise<void> {
     .where(and(
       eq(emailVerificationTokens.userId, user.id),
       gt(emailVerificationTokens.createdAt, new Date(Date.now() - RESEND_COOLDOWN_MS)),
+      isNull(emailVerificationTokens.usedAt),
     )).limit(1);
   if (recent) return;
 
