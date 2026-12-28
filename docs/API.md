@@ -57,7 +57,7 @@ POST, PATCH, and DELETE requests under `/api/v1` must include an `Origin` matchi
 | POST   | `/api/v1/auth/register`               | Public, rate-limited | `201`; creates an unverified account and sends a verification link                  |
 | POST   | `/api/v1/auth/login`                  | Public, rate-limited | `200`; starts/rotates a session only after email verification                       |
 | POST   | `/api/v1/auth/verify-email`           | Public, rate-limited | `200`; consumes a single-use 24-hour verification token                             |
-| POST   | `/api/v1/auth/verify-email/resend`    | Public, rate-limited | `200`; requests a new verification email with an account-neutral response          |
+| POST   | `/api/v1/auth/verify-email/resend`    | Public, rate-limited | `200`; requests a new verification email with an account-neutral response           |
 | GET    | `/api/v1/auth/me`                     | Session              | `200`; returns the current user                                                     |
 | POST   | `/api/v1/auth/logout`                 | Session optional     | `200`; revokes the current session when present and clears the cookie               |
 | POST   | `/api/v1/auth/password-reset/request` | Public, rate-limited | `200`; sends a reset link when the account exists, with an account-neutral response |
@@ -85,10 +85,10 @@ Login body:
 
 ### Organizations (shops)
 
-| Method | Path                                      | Authentication   | Description                                                                     |
-| ------ | ----------------------------------------- | ---------------- | ------------------------------------------------------------------------------- |
-| GET    | `/api/v1/organizations`                    | Session          | Lists organizations where the user has membership                              |
-| POST   | `/api/v1/organizations`                    | Verified session | Creates an organization and its initial owner membership                       |
+| Method | Path                                    | Authentication   | Description                                                                       |
+| ------ | --------------------------------------- | ---------------- | --------------------------------------------------------------------------------- |
+| GET    | `/api/v1/organizations`                 | Session          | Lists organizations where the user has membership                                 |
+| POST   | `/api/v1/organizations`                 | Verified session | Creates an organization and its initial owner membership                          |
 | DELETE | `/api/v1/organizations/:organizationId` | Active owner     | Permanently deletes that shop, its products, stock ledger, sales, and memberships |
 
 Create body:
@@ -106,9 +106,9 @@ Create body:
 
 ### Profile and account deletion
 
-| Method | Path | Authentication | Description |
-| ------ | ---- | -------------- | ----------- |
-| PATCH | `/api/v1/profile` | Session | Updates the current user's name |
+| Method | Path              | Authentication             | Description                                                                                                                                                                                                   |
+| ------ | ----------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PATCH  | `/api/v1/profile` | Session                    | Updates the current user's name                                                                                                                                                                               |
 | DELETE | `/api/v1/profile` | Session + current password | Disables and anonymizes the account, revokes sessions, and suspends memberships. Owners must delete or transfer all owned shops first. Historical shop records are retained with anonymized actor references. |
 
 Account deletion request body:
