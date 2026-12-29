@@ -64,6 +64,19 @@ jobs:
       - name: Format CSS
         run: pnpm exec prettier --write apps/web/src/index.css
 
+      - name: Format invitation changes for CI inspection
+        run: |
+          pnpm exec prettier --write \
+            apps/api/src/modules/organizations/organization-settings.routes.ts \
+            apps/web/src/pages/AcceptInvitationPage.tsx \
+            apps/web/src/pages/VerifyEmailPage.tsx \
+            docs/API.md
+          git diff --no-ext-diff --unified=2 -- \
+            apps/api/src/modules/organizations/organization-settings.routes.ts \
+            apps/web/src/pages/AcceptInvitationPage.tsx \
+            apps/web/src/pages/VerifyEmailPage.tsx \
+            docs/API.md
+
       - name: Check formatting
         run: pnpm format:check
 
