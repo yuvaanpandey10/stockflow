@@ -340,6 +340,7 @@ router.post("/invitations/accept", requireAuthentication, async (req, res, next)
       }
       await tx.update(organizationInvitations).set({ acceptedAt: new Date(), updatedAt: new Date() }).where(eq(organizationInvitations.id, invitation.id));
       const [shop] = await tx.select({ id: organizations.id, name: organizations.name }).from(organizations).where(eq(organizations.id, invitation.organizationId)).limit(1);
+      if (!shop) throw new AppError("Shop not found.", 404);
       return shop;
     });
     res.status(200).json({ success: true, organization: result });
