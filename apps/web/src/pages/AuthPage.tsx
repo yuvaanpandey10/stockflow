@@ -400,7 +400,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                     : "New to StockFlow?"}{" "}
                   <Link
                     className="font-semibold text-indigo-700 transition hover:text-indigo-800"
-                    to={isRegister ? "/login" : "/signup"}
+                    to={isRegister ? "/login" : safeReturnTo ? `/signup?returnTo=${encodeURIComponent(safeReturnTo)}` : "/signup"}
                   >
                     {isRegister ? "Sign in" : "Create an account"}
                   </Link>
