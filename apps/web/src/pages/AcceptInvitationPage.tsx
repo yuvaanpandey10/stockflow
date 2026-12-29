@@ -26,7 +26,7 @@ function AcceptInvitationPage() {
       if (active) setError(caught instanceof Error ? caught.message : "Unable to accept this invitation.");
     });
     return () => { active = false; };
-  }, [location.search, refreshOrganizations, selectOrganization]);
+  }, [location.search, refreshOrganizations]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-12">
