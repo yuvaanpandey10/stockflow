@@ -127,6 +127,14 @@ export const authApi = {
     return result.message;
   },
 
+  async acceptInvitation(token: string): Promise<{ id: string; name: string }> {
+    const result = await request<{ success: boolean; organization: { id: string; name: string } }>(
+      "/auth/invitations/accept",
+      { method: "POST", body: JSON.stringify({ token }) },
+    );
+    return result.organization;
+  },
+
   async deleteAccount(password: string): Promise<string> {
     const result = await request<{ success: boolean; message: string }>(
       "/profile",
