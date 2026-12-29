@@ -51,6 +51,19 @@ const invitationSchema = z
   .strict();
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"\']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "\'": "&#39;",
+    };
+    return entities[character] ?? character;
+  });
+}
+
 function hashInvitationToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
@@ -64,6 +77,7 @@ async function sendOrganizationInvitation(
     throw new Error("Invitation email delivery is not configured.");
   }
 
+  const safeShopName = escapeHtml(shopName);
   const inviteUrl = new URL("/accept-invitation", env.CLIENT_URL);
   inviteUrl.searchParams.set("token", token);
 
@@ -85,7 +99,7 @@ async function sendOrganizationInvitation(
         "If you were not expecting this invitation, you can ignore this email.",
       ].join("\n"),
       html: [
-        `<p>You have been invited to join <strong>${shopName}</strong> on StockFlow as a staff member.</p>`,
+        `<p>You have been invited to join <strong>${safeShopName}</strong> on StockFlow as a staff member.</p>`,
         `<p><a href="${inviteUrl.toString()}">Accept invitation</a></p>`,
         "<p>This link expires in 7 days. If you were not expecting this invitation, you can ignore this email.</p>",
       ].join(""),
