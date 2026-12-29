@@ -9,6 +9,30 @@ export type Organization = {
   createdAt: string;
 };
 
+export type ShopSettings = Organization & {
+  businessEmail: string | null;
+  businessPhone: string | null;
+  website: string | null;
+  logoUrl: string | null;
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  region: string | null;
+  postalCode: string | null;
+  countryCode: string | null;
+  taxRegistrationNumber: string | null;
+  taxRateBasisPoints: number;
+  taxInclusive: boolean;
+  invoicePrefix: string;
+  receiptFooter: string | null;
+  invoiceFooter: string | null;
+};
+
+export type UpdateShopSettingsInput = Omit<
+  ShopSettings,
+  "id" | "slug" | "role" | "createdAt"
+>;
+
 export type TeamMember = {
   id: string;
   userId: string;
@@ -103,8 +127,8 @@ export const organizationApi = {
     return result.organizations;
   },
 
-  async getSettings(organizationId: string): Promise<Organization> {
-    const result = await request<{ success: boolean; shop: Organization }>(
+  async getSettings(organizationId: string): Promise<ShopSettings> {
+    const result = await request<{ success: boolean; shop: ShopSettings }>(
       "/current",
       {
         headers: { "X-Organization-Id": organizationId },
@@ -115,9 +139,9 @@ export const organizationApi = {
 
   async updateSettings(
     organizationId: string,
-    input: Pick<Organization, "name" | "currencyCode" | "timezone">,
-  ): Promise<Organization> {
-    const result = await request<{ success: boolean; shop: Organization }>(
+    input: UpdateShopSettingsInput,
+  ): Promise<ShopSettings> {
+    const result = await request<{ success: boolean; shop: ShopSettings }>(
       "/current",
       {
         method: "PATCH",
