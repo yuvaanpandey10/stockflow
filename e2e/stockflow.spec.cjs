@@ -19,6 +19,28 @@ async function clickAndExpectServerNavigation(page, locator, pathname, marker) {
   return response;
 }
 
+test("privacy page metadata and policy content are present in the initial HTML response", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const response = await page.request.get(
+    new URL("/privacy", page.url()).toString(),
+  );
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["x-stockflow-render"]).toBe("server");
+
+  const html = await response.text();
+  expect(html).toContain("<title>Privacy Policy | StockFlow</title>");
+  expect(html).toContain(
+    'name="description" content="Learn what information StockFlow handles, how account and business data is used, and the choices available to you."',
+  );
+  expect(html).toContain("<h1");
+  expect(html).toContain(">Privacy Policy</h1>");
+  expect(html).toContain("About this policy");
+  expect(html).toContain("Information stored in your account");
+});
+
 async function expectAccessiblePage(page, name) {
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations, `Accessibility violations on ${name}`).toEqual([]);
