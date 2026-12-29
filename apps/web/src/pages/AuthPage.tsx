@@ -79,15 +79,17 @@ function AuthPage({ mode }: { mode: AuthMode }) {
     try {
       if (isRegister) {
         await register({ firstName, lastName, email, password });
-        if (safeReturnTo) {
-          try {
+        try {
+          if (safeReturnTo) {
             window.localStorage.setItem(
               "stockflow.pending-return-to",
               safeReturnTo,
             );
-          } catch {
-            // The invite can be reopened from email if browser storage is unavailable.
+          } else {
+            window.localStorage.removeItem("stockflow.pending-return-to");
           }
+        } catch {
+          // The invite can be reopened from email if browser storage is unavailable.
         }
         window.location.assign(verificationPath);
         return;
