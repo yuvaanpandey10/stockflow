@@ -133,8 +133,10 @@ function SettingsPage() {
   }
 
   async function refreshTeam() {
-    if (activeOrganization)
+    if (activeOrganization) {
       setMembers(await organizationApi.listMembers(activeOrganization.id));
+      if (isOwner) setInvitations(await organizationApi.listInvitations(activeOrganization.id));
+    }
   }
 
   async function addMember(event: FormEvent<HTMLFormElement>) {
