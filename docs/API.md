@@ -60,7 +60,7 @@ POST, PATCH, and DELETE requests under `/api/v1` must include an `Origin` matchi
 | POST   | `/api/v1/auth/logout`                 | Session optional     | `200`; revokes the current session when present and clears the cookie               |
 | POST   | `/api/v1/auth/password-reset/request` | Public, rate-limited | `200`; sends a reset link when the account exists, with an account-neutral response |
 | POST   | `/api/v1/auth/password-reset/confirm` | Public, rate-limited | `200`; consumes a single-use token, changes the password, and revokes all sessions  |
-| POST   | `/api/v1/auth/invitations/accept` | Verified session | `200`; consumes a single-use shop invitation for the signed-in email address |
+| POST   | `/api/v1/auth/invitations/accept`     | Verified session     | `200`; consumes a single-use shop invitation for the signed-in email address        |
 
 Register body:
 
@@ -334,4 +334,4 @@ For browser clients, use credentialed fetch requests and let the browser manage 
 
 ## Scope and omissions
 
-This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API does not expose member invitations or member management. Password reset and email verification routes are implemented. An OpenAPI document and generated client types have not yet been added.
+This reference covers the routes currently mounted by `apps/api/src/app.ts`. It is not a promise of endpoints that are only described in product or architecture plans. The current API includes owner-managed member invitations and existing member management. Password reset and email verification routes are implemented. An OpenAPI document and generated client types have not yet been added.
