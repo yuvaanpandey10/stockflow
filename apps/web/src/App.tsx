@@ -527,7 +527,14 @@ function AppRoutes() {
         <Route element={<ForgotPasswordPage />} path="/forgot-password" />
         <Route element={<ResetPasswordPage />} path="/reset-password" />
         <Route element={<VerifyEmailPage />} path="/verify-email" />
-        <Route element={<ProtectedRoute><AcceptInvitationPage /></ProtectedRoute>} path="/accept-invitation" />
+        <Route
+          element={
+            <ProtectedRoute>
+              <AcceptInvitationPage />
+            </ProtectedRoute>
+          }
+          path="/accept-invitation"
+        />
         <Route
           element={
             <ProtectedRoute>
