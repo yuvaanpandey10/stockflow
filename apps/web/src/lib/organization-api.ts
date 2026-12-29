@@ -138,7 +138,6 @@ export const organizationApi = {
     return result.members;
   },
 
-
   async listInvitations(organizationId: string): Promise<TeamInvitation[]> {
     const result = await request<{
       success: boolean;
