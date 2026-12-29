@@ -14,7 +14,9 @@ import { useSSRData } from "../ssr/SSRDataContext";
 
 type Tab = "profile" | "shop" | "team";
 
-function shopFormFromSettings(shop?: ShopSettings): UpdateShopSettingsInput {
+function shopFormFromSettings(
+  shop?: ShopSettings | null,
+): UpdateShopSettingsInput {
   return {
     name: shop?.name ?? "",
     currencyCode: shop?.currencyCode ?? "USD",
