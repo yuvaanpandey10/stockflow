@@ -6,13 +6,11 @@ import { authApi } from "../lib/auth-api";
 function AcceptInvitationPage() {
   const location = useLocation();
   const { refreshOrganizations } = useActiveOrganization();
-  const started = useRef(false);
+  const acceptanceRequest = useRef<ReturnType<typeof authApi.acceptInvitation> | null>(null);
   const [message, setMessage] = useState("Accepting your invitation…");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
     const token = new URLSearchParams(location.search).get("token") ?? "";
     if (!token) {
       setError("This invitation link is missing its token.");
@@ -20,9 +18,10 @@ function AcceptInvitationPage() {
     }
 
     let active = true;
-    void authApi
-      .acceptInvitation(token)
-      .then(async (organization) => {
+    const request =
+      acceptanceRequest.current ??
+      (acceptanceRequest.current = authApi.acceptInvitation(token));
+    void request.then(async (organization) => {
         await refreshOrganizations();
         try {
           window.localStorage.setItem(
@@ -43,8 +42,7 @@ function AcceptInvitationPage() {
           );
         }
         window.location.replace("/dashboard");
-      })
-      .catch((caught: unknown) => {
+      }).catch((caught: unknown) => {
         if (active) {
           setError(
             caught instanceof Error
