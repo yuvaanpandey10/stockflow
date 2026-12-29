@@ -4,13 +4,17 @@ import { Router } from "express";
 import { z } from "zod";
 import { db } from "../../db/client.js";
 import { env } from "../../config/env.js";
-import { organizationInvitations } from "../../db/schema/organization-invitations.js";
+import {
+  organizationInvitations,
+} from "../../db/schema/organization-invitations.js";
 import { memberships } from "../../db/schema/memberships.js";
 import { organizations } from "../../db/schema/organizations.js";
 import { users } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app-error.js";
 import { requireAuthentication } from "../auth/auth.middleware.js";
-import { requireOrganizationMembership } from "./organization-context.middleware.js";
+import {
+  requireOrganizationMembership,
+} from "./organization-context.middleware.js";
 import { requireOrganizationRole } from "./organization-role.middleware.js";
 
 const router: ReturnType<typeof Router> = Router();
@@ -91,16 +95,19 @@ async function sendOrganizationInvitation(
       to: [email],
       subject: `You’re invited to join ${shopName} on StockFlow`,
       text: [
-        `You have been invited to join ${shopName} on StockFlow as a staff member.`,
+        `You have been invited to join ${shopName} on StockFlow`,
+        "as a staff member.",
         "",
         `Accept your invitation within 7 days: ${inviteUrl.toString()}`,
         "",
         "If you were not expecting this invitation, you can ignore this email.",
       ].join("\n"),
       html: [
-        `<p>You have been invited to join <strong>${safeShopName}</strong> on StockFlow as a staff member.</p>`,
+        `<p>You have been invited to join <strong>${safeShopName}</strong></p>`,
+        "<p>on StockFlow as a staff member.</p>",
         `<p><a href="${inviteUrl.toString()}">Accept invitation</a></p>`,
-        "<p>This link expires in 7 days. If you were not expecting this invitation, you can ignore this email.</p>",
+        "<p>This link expires in 7 days. If you were not expecting this",
+        "invitation, you can ignore this email.</p>",
       ].join(""),
     }),
     signal: AbortSignal.timeout(10_000),
@@ -323,7 +330,10 @@ router.get(
         .from(organizationInvitations)
         .where(
           and(
-            eq(organizationInvitations.organizationId, req.activeOrganization!.id),
+            eq(
+              organizationInvitations.organizationId,
+              req.activeOrganization!.id,
+            ),
             isNull(organizationInvitations.acceptedAt),
             isNull(organizationInvitations.revokedAt),
             gt(organizationInvitations.expiresAt, new Date()),
