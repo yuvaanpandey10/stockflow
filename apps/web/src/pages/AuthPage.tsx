@@ -55,6 +55,24 @@ function AuthPage({ mode }: { mode: AuthMode }) {
       ? requestedReturnTo
       : null;
   const destination = safeReturnTo ?? "/dashboard";
+  const verificationPath = `/verify-email?email=${encodeURIComponent(email)}${
+    safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""
+  }`;
+
+  useEffect(() => {
+    try {
+      if (safeReturnTo) {
+        window.localStorage.setItem(
+          "stockflow.pending-return-to",
+          safeReturnTo,
+        );
+      } else {
+        window.localStorage.removeItem("stockflow.pending-return-to");
+      }
+    } catch {
+      // The invitation can be reopened from email if browser storage is unavailable.
+    }
+  }, [safeReturnTo]);
 
   useEffect(() => {
     if (demoMode && mode === "register") {
@@ -76,9 +94,19 @@ function AuthPage({ mode }: { mode: AuthMode }) {
     try {
       if (isRegister) {
         await register({ firstName, lastName, email, password });
-        window.location.assign(
-          `/verify-email?email=${encodeURIComponent(email)}`,
-        );
+        try {
+          if (safeReturnTo) {
+            window.localStorage.setItem(
+              "stockflow.pending-return-to",
+              safeReturnTo,
+            );
+          } else {
+            window.localStorage.removeItem("stockflow.pending-return-to");
+          }
+        } catch {
+          // The invite can be reopened from email if browser storage is unavailable.
+        }
+        window.location.assign(verificationPath);
         return;
       }
       await login({ email, password });
@@ -400,7 +428,13 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                     : "New to StockFlow?"}{" "}
                   <Link
                     className="font-semibold text-indigo-700 transition hover:text-indigo-800"
-                    to={isRegister ? "/login" : "/signup"}
+                    to={
+                      isRegister
+                        ? "/login"
+                        : safeReturnTo
+                          ? `/signup?returnTo=${encodeURIComponent(safeReturnTo)}`
+                          : "/signup"
+                    }
                   >
                     {isRegister ? "Sign in" : "Create an account"}
                   </Link>

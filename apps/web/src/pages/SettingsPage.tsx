@@ -7,6 +7,7 @@ import {
   organizationApi,
   type Organization,
   type TeamMember,
+  type TeamInvitation,
 } from "../lib/organization-api";
 import { useSSRData } from "../ssr/SSRDataContext";
 
@@ -38,6 +39,7 @@ function SettingsPage() {
   });
   const [members, setMembers] = useState<TeamMember[]>(initialMembers ?? []);
   const [memberEmail, setMemberEmail] = useState("");
+  const [invitations, setInvitations] = useState<TeamInvitation[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +91,33 @@ function SettingsPage() {
     };
   }, [activeOrganization?.id]);
 
+  useEffect(() => {
+    if (!activeOrganization || !isOwner) {
+      setInvitations([]);
+      return;
+    }
+
+    let cancelled = false;
+    organizationApi
+      .listInvitations(activeOrganization.id)
+      .then((pending) => {
+        if (!cancelled) setInvitations(pending);
+      })
+      .catch((caught: unknown) => {
+        if (!cancelled) {
+          setError(
+            caught instanceof Error
+              ? caught.message
+              : "Unable to load invitations.",
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeOrganization?.id, isOwner]);
+
   async function submitProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
@@ -130,8 +159,14 @@ function SettingsPage() {
   }
 
   async function refreshTeam() {
-    if (activeOrganization)
+    if (activeOrganization) {
       setMembers(await organizationApi.listMembers(activeOrganization.id));
+      if (isOwner) {
+        setInvitations(
+          await organizationApi.listInvitations(activeOrganization.id),
+        );
+      }
+    }
   }
 
   async function addMember(event: FormEvent<HTMLFormElement>) {
@@ -141,10 +176,10 @@ function SettingsPage() {
     setError(null);
     setNotice(null);
     try {
-      await organizationApi.addMember(activeOrganization.id, memberEmail);
+      await organizationApi.inviteMember(activeOrganization.id, memberEmail);
       setMemberEmail("");
       await refreshTeam();
-      setNotice("Team member added.");
+      setNotice("Invitation email sent. The link expires in 7 days.");
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "Unable to add team member.",
@@ -507,7 +542,7 @@ function SettingsPage() {
                       className="mt-6 flex flex-col gap-3 sm:flex-row"
                     >
                       <label className="min-w-0 flex-1 text-sm font-medium text-slate-700">
-                        Add an existing StockFlow account
+                        Invite by email (new or existing account)
                         <input
                           type="email"
                           required
@@ -523,9 +558,107 @@ function SettingsPage() {
                         disabled={saving}
                         className="min-h-11 self-end rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
                       >
-                        {saving ? "Working…" : "Add member"}
+                        {saving ? "Sending…" : "Send invitation"}
                       </button>
                     </form>
+                  )}
+                  {isOwner && (
+                    <div className="mt-7">
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        Pending invitations
+                      </h3>
+                      {invitations.length === 0 ? (
+                        <p className="mt-2 text-sm text-slate-500">
+                          No pending invitations.
+                        </p>
+                      ) : (
+                        <div className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
+                          {invitations.map((invitation) => (
+                            <div
+                              key={invitation.id}
+                              className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-medium text-slate-800">
+                                  {invitation.email}
+                                </p>
+                                <p className="text-xs text-slate-500">
+                                  Expires{" "}
+                                  {new Date(
+                                    invitation.expiresAt,
+                                  ).toLocaleDateString()}
+                                </p>
+                              </div>
+                              <div className="flex gap-2">
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={async () => {
+                                    if (!activeOrganization) return;
+                                    setSaving(true);
+                                    setError(null);
+                                    try {
+                                      await organizationApi.resendInvitation(
+                                        activeOrganization.id,
+                                        invitation.id,
+                                      );
+                                      await refreshTeam();
+                                      setNotice("Invitation email resent.");
+                                    } catch (caught) {
+                                      setError(
+                                        caught instanceof Error
+                                          ? caught.message
+                                          : "Unable to resend invitation.",
+                                      );
+                                    } finally {
+                                      setSaving(false);
+                                    }
+                                  }}
+                                  className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                                >
+                                  Resend
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={async () => {
+                                    if (
+                                      !activeOrganization ||
+                                      !window.confirm(
+                                        `Revoke the invitation for ${invitation.email}?`,
+                                      )
+                                    ) {
+                                      return;
+                                    }
+                                    setSaving(true);
+                                    setError(null);
+                                    try {
+                                      await organizationApi.revokeInvitation(
+                                        activeOrganization.id,
+                                        invitation.id,
+                                      );
+                                      await refreshTeam();
+                                      setNotice("Invitation revoked.");
+                                    } catch (caught) {
+                                      setError(
+                                        caught instanceof Error
+                                          ? caught.message
+                                          : "Unable to revoke invitation.",
+                                      );
+                                    } finally {
+                                      setSaving(false);
+                                    }
+                                  }}
+                                  className="min-h-9 rounded-lg px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                                >
+                                  Revoke
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   )}
                   <div className="mt-6 divide-y divide-slate-100">
                     {members.map((member) => (
@@ -597,10 +730,10 @@ function SettingsPage() {
                     )}
                   </div>
                   <p className="mt-4 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">
-                    Members must already have a StockFlow account. New
-                    invitations by email are not available yet. Owners can
-                    manage roles and remove access; each shop must retain at
-                    least one owner.
+                    Invitation links are single-use and expire after 7 days.
+                    Recipients can create an account or sign in with the invited
+                    email address. Owners can manage roles and remove access;
+                    each shop must retain at least one owner.
                   </p>
                 </>
               )}

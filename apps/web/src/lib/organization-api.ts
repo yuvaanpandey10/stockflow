@@ -20,6 +20,14 @@ export type TeamMember = {
   createdAt: string;
 };
 
+export type TeamInvitation = {
+  id: string;
+  email: string;
+  role: "staff";
+  expiresAt: string;
+  createdAt: string;
+};
+
 export type CreateOrganizationInput = {
   name: string;
   slug: string;
@@ -130,11 +138,41 @@ export const organizationApi = {
     return result.members;
   },
 
-  async addMember(organizationId: string, email: string): Promise<void> {
-    await request("/current/members", {
+  async listInvitations(organizationId: string): Promise<TeamInvitation[]> {
+    const result = await request<{
+      success: boolean;
+      invitations: TeamInvitation[];
+    }>("/current/invitations", {
+      headers: { "X-Organization-Id": organizationId },
+    });
+    return result.invitations;
+  },
+
+  async inviteMember(organizationId: string, email: string): Promise<void> {
+    await request("/current/invitations", {
       method: "POST",
       headers: { "X-Organization-Id": organizationId },
       body: JSON.stringify({ email }),
+    });
+  },
+
+  async resendInvitation(
+    organizationId: string,
+    invitationId: string,
+  ): Promise<void> {
+    await request(`/current/invitations/${invitationId}/resend`, {
+      method: "POST",
+      headers: { "X-Organization-Id": organizationId },
+    });
+  },
+
+  async revokeInvitation(
+    organizationId: string,
+    invitationId: string,
+  ): Promise<void> {
+    await request(`/current/invitations/${invitationId}`, {
+      method: "DELETE",
+      headers: { "X-Organization-Id": organizationId },
     });
   },
 

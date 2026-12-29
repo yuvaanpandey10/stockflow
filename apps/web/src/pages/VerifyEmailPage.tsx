@@ -17,12 +17,35 @@ function resendStorageKey(email: string): string {
 export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const email = searchParams.get("email") ?? "";
+  const [storedReturnTo, setStoredReturnTo] = useState<string | null>(null);
+  const returnTo = searchParams.get("returnTo") ?? storedReturnTo;
+  const signInPath =
+    returnTo?.startsWith("/") &&
+    !returnTo.startsWith("//") &&
+    !returnTo.includes("\\")
+      ? `/login?returnTo=${encodeURIComponent(returnTo)}`
+      : "/login";
   const [message, setMessage] = useState("Checking your verification link…");
   const [error, setError] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
   const [secondsRemaining, setSecondsRemaining] = useState(0);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [successfulResends, setSuccessfulResends] = useState(0);
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("stockflow.pending-return-to");
+      if (
+        stored?.startsWith("/") &&
+        !stored.startsWith("//") &&
+        !stored.includes("\\")
+      ) {
+        setStoredReturnTo(stored);
+      }
+    } catch {
+      // The invitation can be reopened from email if storage is unavailable.
+    }
+  }, []);
 
   useEffect(() => {
     const token = new URLSearchParams(window.location.hash.slice(1)).get(
@@ -215,7 +238,7 @@ export default function VerifyEmailPage() {
         )}
         <p className="mt-7 text-center text-sm text-slate-500">
           <Link
-            to="/login"
+            to={signInPath}
             className="font-semibold text-indigo-700 hover:text-indigo-800"
           >
             Back to sign in
