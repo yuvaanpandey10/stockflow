@@ -319,8 +319,6 @@ describeWithDatabase("Organization invitation API integration", () => {
     expect(rejected.status).toBe(400);
   });
 
-
-
   it("requires the invited verified account and consumes the token once", async () => {
     const [invitee] = await db
       .select({ email: users.emailNormalized })
@@ -357,6 +355,7 @@ describeWithDatabase("Organization invitation API integration", () => {
     const replay = await accept(token, inviteeToken);
     expect(replay.status).toBe(400);
   });
+
   it("allows an owner to delete a shop without deleting their account", async () => {
     const denied = await request(app)
       .delete(`/api/v1/organizations/${organizationId}`)
@@ -385,5 +384,4 @@ describeWithDatabase("Organization invitation API integration", () => {
     expect(account.body.user.id).toBe(ownerId);
     organizationId = "";
   });
-
 });
