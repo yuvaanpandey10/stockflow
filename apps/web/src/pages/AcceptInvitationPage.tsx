@@ -47,6 +47,11 @@ function AcceptInvitationPage() {
         setMessage(
           `You’ve joined ${organization.name}. Redirecting to your shop…`,
         );
+        try {
+          window.localStorage.removeItem("stockflow.pending-return-to");
+        } catch {
+          // Clearing the optional redirect is best-effort.
+        }
         window.location.replace("/dashboard");
       })
       .catch((caught: unknown) => {
