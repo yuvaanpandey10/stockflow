@@ -79,9 +79,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
     try {
       if (isRegister) {
         await register({ firstName, lastName, email, password });
-        window.location.assign(
-          verificationPath,
-        );
+        window.location.assign(verificationPath);
         return;
       }
       await login({ email, password });
@@ -404,12 +402,12 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                   <Link
                     className="font-semibold text-indigo-700 transition hover:text-indigo-800"
                     to={
-                    isRegister
-                      ? "/login"
-                      : safeReturnTo
-                        ? `/signup?returnTo=${encodeURIComponent(safeReturnTo)}`
-                        : "/signup"
-                  }
+                      isRegister
+                        ? "/login"
+                        : safeReturnTo
+                          ? `/signup?returnTo=${encodeURIComponent(safeReturnTo)}`
+                          : "/signup"
+                    }
                   >
                     {isRegister ? "Sign in" : "Create an account"}
                   </Link>
