@@ -311,6 +311,7 @@ router.post("/invitations", requireOrganizationRole("owner"), async (req, res, n
       tokenHash: hashInvitationToken(token),
       expiresAt: new Date(Date.now() + INVITATION_TTL_MS),
     }).returning({ id: organizationInvitations.id, email: organizationInvitations.email, expiresAt: organizationInvitations.expiresAt, createdAt: organizationInvitations.createdAt });
+    if (!invitation) throw new AppError("Unable to create invitation.", 500);
     const [shop] = await db.select({ name: organizations.name }).from(organizations).where(eq(organizations.id, req.activeOrganization!.id)).limit(1);
     try {
       await sendOrganizationInvitation(email, shop?.name ?? "a StockFlow shop", token);
