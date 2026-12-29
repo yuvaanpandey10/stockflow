@@ -55,6 +55,9 @@ function AuthPage({ mode }: { mode: AuthMode }) {
       ? requestedReturnTo
       : null;
   const destination = safeReturnTo ?? "/dashboard";
+  const verificationPath = `/verify-email?email=${encodeURIComponent(email)}${
+    safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""
+  }`;
 
   useEffect(() => {
     if (demoMode && mode === "register") {
@@ -77,7 +80,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
       if (isRegister) {
         await register({ firstName, lastName, email, password });
         window.location.assign(
-          `/verify-email?email=${encodeURIComponent(email)}${safeReturnTo ? `&returnTo=${encodeURIComponent(safeReturnTo)}` : ""}`,
+          verificationPath,
         );
         return;
       }
