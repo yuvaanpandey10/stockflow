@@ -38,7 +38,7 @@ export default function VerifyEmailPage() {
       if (
         stored?.startsWith("/") &&
         !stored.startsWith("//") &&
-        !stored.includes("\\\\")
+        !stored.includes("\\")
       ) {
         setStoredReturnTo(stored);
       }
