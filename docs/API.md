@@ -60,6 +60,7 @@ POST, PATCH, and DELETE requests under `/api/v1` must include an `Origin` matchi
 | POST   | `/api/v1/auth/logout`                 | Session optional     | `200`; revokes the current session when present and clears the cookie               |
 | POST   | `/api/v1/auth/password-reset/request` | Public, rate-limited | `200`; sends a reset link when the account exists, with an account-neutral response |
 | POST   | `/api/v1/auth/password-reset/confirm` | Public, rate-limited | `200`; consumes a single-use token, changes the password, and revokes all sessions  |
+| POST   | `/api/v1/auth/invitations/accept` | Verified session | `200`; consumes a single-use shop invitation for the signed-in email address |
 
 Register body:
 
@@ -100,6 +101,22 @@ Create body:
 ```
 
 `currencyCode` defaults to `USD`; `timezone` defaults to `UTC`. The slug is normalized to lowercase and must contain lowercase letters/numbers separated by single hyphens.
+
+### Shop settings and team access
+
+All \`/api/v1/organizations/current/*\` endpoints require a session and the active shop's \`X-Organization-Id\` header. Reading members is available to active members; invitation creation, listing, resending, revocation, role changes, and removal are owner-only.
+
+| Method | Path | Role | Description |
+| ------ | ---- | ---- | ----------- |
+| GET | \`/api/v1/organizations/current/members\` | Owner or staff | Lists current shop members |
+| POST | \`/api/v1/organizations/current/invitations\` | Owner | Sends a staff invitation email |
+| GET | \`/api/v1/organizations/current/invitations\` | Owner | Lists unexpired pending invitations |
+| POST | \`/api/v1/organizations/current/invitations/:invitationId/resend\` | Owner | Rotates the token and resends the invitation |
+| DELETE | \`/api/v1/organizations/current/invitations/:invitationId\` | Owner | Revokes a pending invitation |
+| PATCH | \`/api/v1/organizations/current/members/:memberId\` | Owner | Changes an active member's role |
+| DELETE | \`/api/v1/organizations/current/members/:memberId\` | Owner | Suspends a member's shop access |
+
+Invitation creation accepts \`{ "email": "staff@example.com" }\`. Invitations are always issued with the staff role, expire after seven days, and store only a SHA-256 token hash. The emailed link is single-use. The recipient must create or sign in to a StockFlow account with the exact invited email address and verify that address before accepting. Acceptance creates or reactivates the shop membership. Owners can promote a member after acceptance using the existing role-management endpoint. A recipient cannot accept an invitation addressed to another email account.
 
 ### Email verification and deletion
 
