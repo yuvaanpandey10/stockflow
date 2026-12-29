@@ -106,21 +106,22 @@ Create body:
 
 All `/api/v1/organizations/current/*` endpoints require a session and the active shop's `X-Organization-Id` header. Active members can read shop settings and members. Only owners can change shop settings or manage team membership and invitations.
 
-| Method | Path                                                             | Role           | Description                         |
-| ------ | ---------------------------------------------------------------- | -------------- | ----------------------------------- |
-| GET    | `/api/v1/organizations/current`                                 | Owner or staff | Reads the complete business profile and shop preferences |
-| PATCH  | `/api/v1/organizations/current`                                 | Owner          | Updates business identity, contact/address, tax and document defaults |
-| GET    | `/api/v1/organizations/current/members`                          | Owner or staff | Lists current shop members          |
-| POST   | `/api/v1/organizations/current/invitations`                      | Owner          | Sends a staff invitation email      |
-| GET    | `/api/v1/organizations/current/invitations`                      | Owner          | Lists unexpired pending invitations |
-| POST   | `/api/v1/organizations/current/invitations/:invitationId/resend` | Owner          | Rotates the token and resends       |
-| DELETE | `/api/v1/organizations/current/invitations/:invitationId`        | Owner          | Revokes a pending invitation        |
-| PATCH  | `/api/v1/organizations/current/members/:memberId`                | Owner          | Changes an active member's role     |
-| DELETE | `/api/v1/organizations/current/members/:memberId`                | Owner          | Suspends a member's shop access     |
+| Method | Path                                                             | Role           | Description                                                           |
+| ------ | ---------------------------------------------------------------- | -------------- | --------------------------------------------------------------------- |
+| GET    | `/api/v1/organizations/current`                                  | Owner or staff | Reads the complete business profile and shop preferences              |
+| PATCH  | `/api/v1/organizations/current`                                  | Owner          | Updates business identity, contact/address, tax and document defaults |
+| GET    | `/api/v1/organizations/current/members`                          | Owner or staff | Lists current shop members                                            |
+| POST   | `/api/v1/organizations/current/invitations`                      | Owner          | Sends a staff invitation email                                        |
+| GET    | `/api/v1/organizations/current/invitations`                      | Owner          | Lists unexpired pending invitations                                   |
+| POST   | `/api/v1/organizations/current/invitations/:invitationId/resend` | Owner          | Rotates the token and resends                                         |
+| DELETE | `/api/v1/organizations/current/invitations/:invitationId`        | Owner          | Revokes a pending invitation                                          |
+| PATCH  | `/api/v1/organizations/current/members/:memberId`                | Owner          | Changes an active member's role                                       |
+| DELETE | `/api/v1/organizations/current/members/:memberId`                | Owner          | Suspends a member's shop access                                       |
 
 Invitation creation accepts `{ "email": "staff@example.com" }`. Invitations are always issued with the staff role, expire after seven days, and store only a SHA-256 token hash. The emailed link is single-use. The recipient must create or sign in to a StockFlow account with the exact invited email address and verify that address before accepting. Acceptance creates or reactivates the shop membership. Owners can promote a member after acceptance using the existing role-management endpoint. A recipient cannot accept an invitation addressed to another email account.
 
 Shop settings update accepts the required `name`, `currencyCode`, and `timezone` fields plus:
+
 - Business identity/contact: `businessEmail`, `businessPhone`, `website`, and `logoUrl`.
 - Address: `addressLine1`, `addressLine2`, `city`, `region`, `postalCode`, and two-letter ISO `countryCode`.
 - Tax profile: `taxRegistrationNumber`, `taxRateBasisPoints` (0–10000; 100 basis points = 1%), and `taxInclusive`.
@@ -130,10 +131,10 @@ Optional text fields accept empty strings, which are stored as null. Website and
 
 ### Shop and account deletion
 
-| Method | Path | Role | Description |
-| ------ | ---- | ---- | ----------- |
-| DELETE | `/api/v1/organizations/:organizationId` | Active shop owner | Permanently deletes one shop and its shop-scoped inventory, sales, movements, memberships, and pending invitations |
-| DELETE | `/api/v1/profile` | Signed-in account owner | Deletes the account after password and `DELETE` confirmation |
+| Method | Path                                    | Role                    | Description                                                                                                        |
+| ------ | --------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| DELETE | `/api/v1/organizations/:organizationId` | Active shop owner       | Permanently deletes one shop and its shop-scoped inventory, sales, movements, memberships, and pending invitations |
+| DELETE | `/api/v1/profile`                       | Signed-in account owner | Deletes the account after password and `DELETE` confirmation                                                       |
 
 Shop deletion requires `{ "shopName": "Exact shop name", "confirmation": "DELETE" }`. The signed-in user must be an active owner of that shop. It does not delete the user's StockFlow account or their other shops. After deleting a shop, the web app returns to the dashboard; if no shops remain, the dashboard displays a non-blocking setup notification with a **Create your shop** action. It does not automatically open the shop creation form.
 

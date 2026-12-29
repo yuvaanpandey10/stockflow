@@ -435,13 +435,18 @@ function SettingsPage() {
                   Shop settings
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  Manage business identity, contact details, tax defaults, and customer-facing documents.
+                  Manage business identity, contact details, tax defaults, and
+                  customer-facing documents.
                 </p>
               </div>
               {organizationsLoading || loading ? (
-                <p className="py-8 text-sm text-slate-500">Loading shop settings…</p>
+                <p className="py-8 text-sm text-slate-500">
+                  Loading shop settings…
+                </p>
               ) : !activeOrganization ? (
-                <p className="py-8 text-sm text-slate-500">No shop is connected to this account.</p>
+                <p className="py-8 text-sm text-slate-500">
+                  No shop is connected to this account.
+                </p>
               ) : (
                 <form className="mt-6 space-y-8" onSubmit={submitShop}>
                   {organizations.length > 1 && (
@@ -449,11 +454,15 @@ function SettingsPage() {
                       Active shop
                       <select
                         value={activeOrganization.id}
-                        onChange={(event) => selectOrganization(event.target.value)}
+                        onChange={(event) =>
+                          selectOrganization(event.target.value)
+                        }
                         className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
                       >
                         {organizations.map((org) => (
-                          <option key={org.id} value={org.id}>{org.name}</option>
+                          <option key={org.id} value={org.id}>
+                            {org.name}
+                          </option>
                         ))}
                       </select>
                     </label>
@@ -461,175 +470,401 @@ function SettingsPage() {
 
                   <section className="space-y-4">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900">Business identity</h3>
-                      <p className="mt-1 text-xs text-slate-500">The details used to identify your shop in StockFlow and on documents.</p>
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        Business identity
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500">
+                        The details used to identify your shop in StockFlow and
+                        on documents.
+                      </p>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <label className="block text-sm font-medium text-slate-700">
                         Shop / legal business name
-                        <input required minLength={2} maxLength={160} disabled={!isOwner} value={shop.name}
-                          onChange={(event) => setShop((value) => ({ ...value, name: event.target.value }))}
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
+                        <input
+                          required
+                          minLength={2}
+                          maxLength={160}
+                          disabled={!isOwner}
+                          value={shop.name}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              name: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
                       </label>
                       <label className="block text-sm font-medium text-slate-700">
                         Logo image URL
-                        <input type="url" maxLength={2048} disabled={!isOwner} value={shop.logoUrl ?? ""}
-                          onChange={(event) => setShop((value) => ({ ...value, logoUrl: event.target.value }))}
+                        <input
+                          type="url"
+                          maxLength={2048}
+                          disabled={!isOwner}
+                          value={shop.logoUrl ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              logoUrl: event.target.value,
+                            }))
+                          }
                           placeholder="https://example.com/logo.png"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
-                        <span className="mt-1 block text-xs font-normal text-slate-500">Use a publicly accessible HTTPS image URL.</span>
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                        <span className="mt-1 block text-xs font-normal text-slate-500">
+                          Use a publicly accessible HTTPS image URL.
+                        </span>
                       </label>
                     </div>
                     {shop.logoUrl && (
                       <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
-                        <img src={shop.logoUrl} alt="Shop logo preview" className="size-14 rounded-md object-contain" />
-                        <span className="text-xs text-slate-500">Logo preview</span>
+                        <img
+                          src={shop.logoUrl}
+                          alt="Shop logo preview"
+                          className="size-14 rounded-md object-contain"
+                        />
+                        <span className="text-xs text-slate-500">
+                          Logo preview
+                        </span>
                       </div>
                     )}
                   </section>
 
                   <section className="space-y-4 border-t border-slate-100 pt-6">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900">Contact and address</h3>
-                      <p className="mt-1 text-xs text-slate-500">Saved as your shop's business contact details for document layouts.</p>
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        Contact and address
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Saved as your shop's business contact details for
+                        document layouts.
+                      </p>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <label className="block text-sm font-medium text-slate-700">
                         Business email
-                        <input type="email" maxLength={320} disabled={!isOwner} value={shop.businessEmail ?? ""}
-                          onChange={(event) => setShop((value) => ({ ...value, businessEmail: event.target.value }))}
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
+                        <input
+                          type="email"
+                          maxLength={320}
+                          disabled={!isOwner}
+                          value={shop.businessEmail ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              businessEmail: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
                       </label>
                       <label className="block text-sm font-medium text-slate-700">
                         Business phone
-                        <input type="tel" maxLength={40} disabled={!isOwner} value={shop.businessPhone ?? ""}
-                          onChange={(event) => setShop((value) => ({ ...value, businessPhone: event.target.value }))}
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
+                        <input
+                          type="tel"
+                          maxLength={40}
+                          disabled={!isOwner}
+                          value={shop.businessPhone ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              businessPhone: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
                       </label>
                       <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
                         Website
-                        <input type="url" maxLength={2048} disabled={!isOwner} value={shop.website ?? ""}
-                          onChange={(event) => setShop((value) => ({ ...value, website: event.target.value }))}
+                        <input
+                          type="url"
+                          maxLength={2048}
+                          disabled={!isOwner}
+                          value={shop.website ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              website: event.target.value,
+                            }))
+                          }
                           placeholder="https://yourshop.example"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
                       </label>
                       <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
                         Address line 1
-                        <input maxLength={200} disabled={!isOwner} value={shop.addressLine1 ?? ""}
-                          onChange={(event) => setShop((value) => ({ ...value, addressLine1: event.target.value }))}
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
+                        <input
+                          maxLength={200}
+                          disabled={!isOwner}
+                          value={shop.addressLine1 ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              addressLine1: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
                       </label>
                       <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
                         Address line 2
-                        <input maxLength={200} disabled={!isOwner} value={shop.addressLine2 ?? ""}
-                          onChange={(event) => setShop((value) => ({ ...value, addressLine2: event.target.value }))}
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
+                        <input
+                          maxLength={200}
+                          disabled={!isOwner}
+                          value={shop.addressLine2 ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              addressLine2: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
                       </label>
                       <label className="block text-sm font-medium text-slate-700">
                         City / town
-                        <input maxLength={120} disabled={!isOwner} value={shop.city ?? ""}
-                          onChange={(event) => setShop((value) => ({ ...value, city: event.target.value }))}
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
+                        <input
+                          maxLength={120}
+                          disabled={!isOwner}
+                          value={shop.city ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              city: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
                       </label>
                       <label className="block text-sm font-medium text-slate-700">
                         State / province
-                        <input maxLength={120} disabled={!isOwner} value={shop.region ?? ""}
-                          onChange={(event) => setShop((value) => ({ ...value, region: event.target.value }))}
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
+                        <input
+                          maxLength={120}
+                          disabled={!isOwner}
+                          value={shop.region ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              region: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
                       </label>
                       <label className="block text-sm font-medium text-slate-700">
                         Postal code
-                        <input maxLength={24} disabled={!isOwner} value={shop.postalCode ?? ""}
-                          onChange={(event) => setShop((value) => ({ ...value, postalCode: event.target.value }))}
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
+                        <input
+                          maxLength={24}
+                          disabled={!isOwner}
+                          value={shop.postalCode ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              postalCode: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
                       </label>
                       <label className="block text-sm font-medium text-slate-700">
                         Country code (2 letters)
-                        <input maxLength={2} disabled={!isOwner} value={shop.countryCode ?? ""}
-                          onChange={(event) => setShop((value) => ({ ...value, countryCode: event.target.value.toUpperCase() }))}
+                        <input
+                          maxLength={2}
+                          disabled={!isOwner}
+                          value={shop.countryCode ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              countryCode: event.target.value.toUpperCase(),
+                            }))
+                          }
                           placeholder="NP"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50" />
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50"
+                        />
                       </label>
                     </div>
                   </section>
 
                   <section className="space-y-4 border-t border-slate-100 pt-6">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900">Regional and tax settings</h3>
-                      <p className="mt-1 text-xs text-slate-500">These defaults describe how prices and tax should be represented. Confirm tax rules with your local tax authority.</p>
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        Regional and tax settings
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500">
+                        These defaults describe how prices and tax should be
+                        represented. Confirm tax rules with your local tax
+                        authority.
+                      </p>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <label className="block text-sm font-medium text-slate-700">
                         Currency code
-                        <input required minLength={3} maxLength={3} disabled={!isOwner} value={shop.currencyCode}
-                          onChange={(event) => setShop((value) => ({ ...value, currencyCode: event.target.value.toUpperCase() }))}
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50" />
+                        <input
+                          required
+                          minLength={3}
+                          maxLength={3}
+                          disabled={!isOwner}
+                          value={shop.currencyCode}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              currencyCode: event.target.value.toUpperCase(),
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50"
+                        />
                       </label>
                       <label className="block text-sm font-medium text-slate-700">
                         Reporting timezone
-                        <input required disabled={!isOwner} value={shop.timezone}
-                          onChange={(event) => setShop((value) => ({ ...value, timezone: event.target.value }))}
+                        <input
+                          required
+                          disabled={!isOwner}
+                          value={shop.timezone}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              timezone: event.target.value,
+                            }))
+                          }
                           placeholder="Asia/Kathmandu"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
                       </label>
                       <label className="block text-sm font-medium text-slate-700">
                         Tax registration number
-                        <input maxLength={80} disabled={!isOwner} value={shop.taxRegistrationNumber ?? ""}
-                          onChange={(event) => setShop((value) => ({ ...value, taxRegistrationNumber: event.target.value }))}
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
+                        <input
+                          maxLength={80}
+                          disabled={!isOwner}
+                          value={shop.taxRegistrationNumber ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              taxRegistrationNumber: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
                       </label>
                       <label className="block text-sm font-medium text-slate-700">
                         Default tax rate (%)
-                        <input type="number" min="0" max="100" step="0.01" disabled={!isOwner}
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="0.01"
+                          disabled={!isOwner}
                           value={(shop.taxRateBasisPoints / 100).toFixed(2)}
-                          onChange={(event) => setShop((value) => ({ ...value, taxRateBasisPoints: Math.round(Number(event.target.value || 0) * 100) }))}
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50" />
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              taxRateBasisPoints: Math.round(
+                                Number(event.target.value || 0) * 100,
+                              ),
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
                       </label>
                     </div>
                     <label className="flex items-start gap-3 text-sm text-slate-700">
-                      <input type="checkbox" disabled={!isOwner} checked={shop.taxInclusive}
-                        onChange={(event) => setShop((value) => ({ ...value, taxInclusive: event.target.checked }))}
-                        className="mt-0.5 size-4 rounded border-slate-300" />
-                      <span><span className="font-medium">Prices include tax</span><span className="mt-1 block text-xs text-slate-500">A display preference for tax-inclusive pricing. This setting does not yet change sale calculations.</span></span>
+                      <input
+                        type="checkbox"
+                        disabled={!isOwner}
+                        checked={shop.taxInclusive}
+                        onChange={(event) =>
+                          setShop((value) => ({
+                            ...value,
+                            taxInclusive: event.target.checked,
+                          }))
+                        }
+                        className="mt-0.5 size-4 rounded border-slate-300"
+                      />
+                      <span>
+                        <span className="font-medium">Prices include tax</span>
+                        <span className="mt-1 block text-xs text-slate-500">
+                          A display preference for tax-inclusive pricing. This
+                          setting does not yet change sale calculations.
+                        </span>
+                      </span>
                     </label>
                   </section>
 
                   <section className="space-y-4 border-t border-slate-100 pt-6">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900">Invoice and receipt defaults</h3>
-                      <p className="mt-1 text-xs text-slate-500">Save numbering and footer defaults for future invoice and receipt layouts.</p>
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        Invoice and receipt defaults
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Save numbering and footer defaults for future invoice
+                        and receipt layouts.
+                      </p>
                     </div>
                     <label className="block max-w-sm text-sm font-medium text-slate-700">
                       Invoice number prefix
-                      <input required maxLength={12} disabled={!isOwner} value={shop.invoicePrefix}
-                        onChange={(event) => setShop((value) => ({ ...value, invoicePrefix: event.target.value }))}
+                      <input
+                        required
+                        maxLength={12}
+                        disabled={!isOwner}
+                        value={shop.invoicePrefix}
+                        onChange={(event) =>
+                          setShop((value) => ({
+                            ...value,
+                            invoicePrefix: event.target.value,
+                          }))
+                        }
                         placeholder="INV"
-                        className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50" />
+                        className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50"
+                      />
                     </label>
                     <label className="block text-sm font-medium text-slate-700">
                       Receipt footer
-                      <textarea rows={3} maxLength={500} disabled={!isOwner} value={shop.receiptFooter ?? ""}
-                        onChange={(event) => setShop((value) => ({ ...value, receiptFooter: event.target.value }))}
+                      <textarea
+                        rows={3}
+                        maxLength={500}
+                        disabled={!isOwner}
+                        value={shop.receiptFooter ?? ""}
+                        onChange={(event) =>
+                          setShop((value) => ({
+                            ...value,
+                            receiptFooter: event.target.value,
+                          }))
+                        }
                         placeholder="Thank you for shopping with us."
-                        className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50" />
+                        className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+                      />
                     </label>
                     <label className="block text-sm font-medium text-slate-700">
                       Invoice footer / terms
-                      <textarea rows={3} maxLength={1000} disabled={!isOwner} value={shop.invoiceFooter ?? ""}
-                        onChange={(event) => setShop((value) => ({ ...value, invoiceFooter: event.target.value }))}
+                      <textarea
+                        rows={3}
+                        maxLength={1000}
+                        disabled={!isOwner}
+                        value={shop.invoiceFooter ?? ""}
+                        onChange={(event) =>
+                          setShop((value) => ({
+                            ...value,
+                            invoiceFooter: event.target.value,
+                          }))
+                        }
                         placeholder="Payment terms, returns policy, or other notes."
-                        className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50" />
+                        className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+                      />
                     </label>
                   </section>
 
                   {isOwner ? (
                     <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
-                      <button disabled={saving} className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
+                      <button
+                        disabled={saving}
+                        className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                      >
                         {saving ? "Saving…" : "Save shop settings"}
                       </button>
                     </div>
                   ) : (
-                    <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">Only shop owners can edit shop settings.</p>
+                    <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">
+                      Only shop owners can edit shop settings.
+                    </p>
                   )}
                 </form>
               )}
@@ -943,11 +1178,11 @@ function DangerZone() {
         Permanent deletion
       </h2>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-        Deleting a shop permanently removes that shop’s inventory, sales history,
-        and team access, but keeps your StockFlow account and any other shops.
-        Deleting your account is separate. You must delete or transfer every
-        shop you own first; personal details are anonymized only when required
-        to preserve existing shop records.
+        Deleting a shop permanently removes that shop’s inventory, sales
+        history, and team access, but keeps your StockFlow account and any other
+        shops. Deleting your account is separate. You must delete or transfer
+        every shop you own first; personal details are anonymized only when
+        required to preserve existing shop records.
       </p>
       {error && (
         <p
