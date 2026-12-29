@@ -79,6 +79,16 @@ function AuthPage({ mode }: { mode: AuthMode }) {
     try {
       if (isRegister) {
         await register({ firstName, lastName, email, password });
+        if (safeReturnTo) {
+          try {
+            window.localStorage.setItem(
+              "stockflow.pending-return-to",
+              safeReturnTo,
+            );
+          } catch {
+            // The invite can be reopened from email if browser storage is unavailable.
+          }
+        }
         window.location.assign(verificationPath);
         return;
       }
