@@ -64,6 +64,13 @@
       "when": 1798540000000,
       "tag": "0008_organization_invitations",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1799000000000,
+      "tag": "0009_complete_shop_settings",
+      "breakpoints": true
     }
   ]
 }
