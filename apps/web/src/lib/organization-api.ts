@@ -20,7 +20,15 @@ export type TeamMember = {
   createdAt: string;
 };
 
-export type TeamInvitation = {\n  id: string;\n  email: string;\n  role: "staff";\n  expiresAt: string;\n  createdAt: string;\n};\n\nexport type CreateOrganizationInput = {
+export type TeamInvitation = {
+  id: string;
+  email: string;
+  role: "staff";
+  expiresAt: string;
+  createdAt: string;
+};
+
+export type CreateOrganizationInput = {
   name: string;
   slug: string;
   currencyCode: string;
