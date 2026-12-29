@@ -140,7 +140,10 @@ export const organizationApi = {
 
 
   async listInvitations(organizationId: string): Promise<TeamInvitation[]> {
-    const result = await request<{ success: boolean; invitations: TeamInvitation[] }>("/current/invitations", {
+    const result = await request<{
+      success: boolean;
+      invitations: TeamInvitation[];
+    }>("/current/invitations", {
       headers: { "X-Organization-Id": organizationId },
     });
     return result.invitations;
@@ -154,25 +157,23 @@ export const organizationApi = {
     });
   },
 
-  async resendInvitation(organizationId: string, invitationId: string): Promise<void> {
+  async resendInvitation(
+    organizationId: string,
+    invitationId: string,
+  ): Promise<void> {
     await request(`/current/invitations/${invitationId}/resend`, {
       method: "POST",
       headers: { "X-Organization-Id": organizationId },
     });
   },
 
-  async revokeInvitation(organizationId: string, invitationId: string): Promise<void> {
+  async revokeInvitation(
+    organizationId: string,
+    invitationId: string,
+  ): Promise<void> {
     await request(`/current/invitations/${invitationId}`, {
       method: "DELETE",
       headers: { "X-Organization-Id": organizationId },
-    });
-  },
-
-  async addMember(organizationId: string, email: string): Promise<void> {
-    await request("/current/members", {
-      method: "POST",
-      headers: { "X-Organization-Id": organizationId },
-      body: JSON.stringify({ email }),
     });
   },
 
