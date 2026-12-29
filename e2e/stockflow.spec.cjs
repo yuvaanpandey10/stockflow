@@ -23,7 +23,9 @@ test("privacy page metadata and policy content are present in the initial HTML r
   page,
 }) => {
   await page.goto("/");
-  const response = await page.request.get(new URL("/privacy", page.url()).toString());
+  const response = await page.request.get(
+    new URL("/privacy", page.url()).toString(),
+  );
 
   expect(response.status()).toBe(200);
   expect(response.headers()["x-stockflow-render"]).toBe("server");
