@@ -128,10 +128,13 @@ export const authApi = {
   },
 
   async acceptInvitation(token: string): Promise<{ id: string; name: string }> {
-    const result = await request<{ success: boolean; organization: { id: string; name: string } }>(
-      "/auth/invitations/accept",
-      { method: "POST", body: JSON.stringify({ token }) },
-    );
+    const result = await request<{
+      success: boolean;
+      organization: { id: string; name: string };
+    }>("/auth/invitations/accept", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    });
     return result.organization;
   },
 
