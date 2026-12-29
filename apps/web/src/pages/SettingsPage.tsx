@@ -162,7 +162,11 @@ function SettingsPage() {
     setError(null);
     setNotice(null);
     try {
-      await organizationApi.updateSettings(activeOrganization.id, shop);
+      const savedShop = await organizationApi.updateSettings(
+        activeOrganization.id,
+        shop,
+      );
+      setShop(shopFormFromSettings(savedShop));
       await refreshOrganizations();
       setNotice("Shop details have been saved.");
     } catch (caught) {
@@ -623,10 +627,6 @@ function SettingsPage() {
                     <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
                       <button disabled={saving} className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
                         {saving ? "Saving…" : "Save shop settings"}
-                      </button>
-                      <button type="button" disabled={saving} onClick={() => setShop(shopFormFromSettings(initialShop))}
-                        className="min-h-11 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-600 disabled:opacity-60">
-                        Reset form
                       </button>
                     </div>
                   ) : (
