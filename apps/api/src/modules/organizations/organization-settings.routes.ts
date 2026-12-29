@@ -479,7 +479,10 @@ router.post(
         .where(
           and(
             eq(organizationInvitations.id, id.data),
-            eq(organizationInvitations.organizationId, req.activeOrganization!.id),
+            eq(
+              organizationInvitations.organizationId,
+              req.activeOrganization!.id,
+            ),
             isNull(organizationInvitations.acceptedAt),
             isNull(organizationInvitations.revokedAt),
           ),
@@ -536,7 +539,10 @@ router.delete(
         .where(
           and(
             eq(organizationInvitations.id, id.data),
-            eq(organizationInvitations.organizationId, req.activeOrganization!.id),
+            eq(
+              organizationInvitations.organizationId,
+              req.activeOrganization!.id,
+            ),
             isNull(organizationInvitations.acceptedAt),
             isNull(organizationInvitations.revokedAt),
           ),
