@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { authApi } from "../lib/auth-api";
@@ -6,10 +6,13 @@ import { authApi } from "../lib/auth-api";
 function AcceptInvitationPage() {
   const location = useLocation();
   const { refreshOrganizations } = useActiveOrganization();
+  const started = useRef(false);
   const [message, setMessage] = useState("Accepting your invitation…");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     const token = new URLSearchParams(location.search).get("token") ?? "";
     if (!token) {
       setError("This invitation link is missing its token.");
