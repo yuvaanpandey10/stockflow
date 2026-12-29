@@ -5,7 +5,6 @@ import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { SuccessState, StateMessage } from "../components/PageStates";
 import {
   organizationApi,
-  type Organization,
   type ShopSettings,
   type UpdateShopSettingsInput,
   type TeamMember,
@@ -492,7 +491,7 @@ function SettingsPage() {
                   <section className="space-y-4 border-t border-slate-100 pt-6">
                     <div>
                       <h3 className="text-sm font-semibold text-slate-900">Contact and address</h3>
-                      <p className="mt-1 text-xs text-slate-500">Shown on invoices and receipts when provided.</p>
+                      <p className="mt-1 text-xs text-slate-500">Saved as your shop's business contact details for document layouts.</p>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <label className="block text-sm font-medium text-slate-700">
@@ -598,7 +597,7 @@ function SettingsPage() {
                   <section className="space-y-4 border-t border-slate-100 pt-6">
                     <div>
                       <h3 className="text-sm font-semibold text-slate-900">Invoice and receipt defaults</h3>
-                      <p className="mt-1 text-xs text-slate-500">Configure document numbering and optional customer-facing footer messages.</p>
+                      <p className="mt-1 text-xs text-slate-500">Save numbering and footer defaults for future invoice and receipt layouts.</p>
                     </div>
                     <label className="block max-w-sm text-sm font-medium text-slate-700">
                       Invoice number prefix
