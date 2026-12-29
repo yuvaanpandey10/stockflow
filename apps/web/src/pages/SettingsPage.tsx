@@ -547,32 +547,95 @@ function SettingsPage() {
                   )}
                   {isOwner && (
                     <div className="mt-7">
-                      <h3 className="text-sm font-semibold text-slate-900">Pending invitations</h3>
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        Pending invitations
+                      </h3>
                       {invitations.length === 0 ? (
-                        <p className="mt-2 text-sm text-slate-500">No pending invitations.</p>
+                        <p className="mt-2 text-sm text-slate-500">
+                          No pending invitations.
+                        </p>
                       ) : (
                         <div className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
                           {invitations.map((invitation) => (
-                            <div key={invitation.id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div
+                              key={invitation.id}
+                              className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
+                            >
                               <div className="min-w-0">
-                                <p className="truncate text-sm font-medium text-slate-800">{invitation.email}</p>
-                                <p className="text-xs text-slate-500">Expires {new Date(invitation.expiresAt).toLocaleDateString()}</p>
+                                <p className="truncate text-sm font-medium text-slate-800">
+                                  {invitation.email}
+                                </p>
+                                <p className="text-xs text-slate-500">
+                                  Expires{" "}
+                                  {new Date(
+                                    invitation.expiresAt,
+                                  ).toLocaleDateString()}
+                                </p>
                               </div>
                               <div className="flex gap-2">
-                                <button type="button" disabled={saving} onClick={async () => {
-                                  if (!activeOrganization) return;
-                                  setSaving(true); setError(null);
-                                  try { await organizationApi.resendInvitation(activeOrganization.id, invitation.id); await refreshTeam(); setNotice("Invitation email resent."); }
-                                  catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to resend invitation."); }
-                                  finally { setSaving(false); }
-                                }} className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 disabled:opacity-50">Resend</button>
-                                <button type="button" disabled={saving} onClick={async () => {
-                                  if (!activeOrganization || !window.confirm(`Revoke the invitation for ${invitation.email}?`)) return;
-                                  setSaving(true); setError(null);
-                                  try { await organizationApi.revokeInvitation(activeOrganization.id, invitation.id); await refreshTeam(); setNotice("Invitation revoked."); }
-                                  catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to revoke invitation."); }
-                                  finally { setSaving(false); }
-                                }} className="min-h-9 rounded-lg px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50">Revoke</button>
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={async () => {
+                                    if (!activeOrganization) return;
+                                    setSaving(true);
+                                    setError(null);
+                                    try {
+                                      await organizationApi.resendInvitation(
+                                        activeOrganization.id,
+                                        invitation.id,
+                                      );
+                                      await refreshTeam();
+                                      setNotice("Invitation email resent.");
+                                    } catch (caught) {
+                                      setError(
+                                        caught instanceof Error
+                                          ? caught.message
+                                          : "Unable to resend invitation.",
+                                      );
+                                    } finally {
+                                      setSaving(false);
+                                    }
+                                  }}
+                                  className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                                >
+                                  Resend
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={async () => {
+                                    if (
+                                      !activeOrganization ||
+                                      !window.confirm(
+                                        `Revoke the invitation for ${invitation.email}?`,
+                                      )
+                                    ) {
+                                      return;
+                                    }
+                                    setSaving(true);
+                                    setError(null);
+                                    try {
+                                      await organizationApi.revokeInvitation(
+                                        activeOrganization.id,
+                                        invitation.id,
+                                      );
+                                      await refreshTeam();
+                                      setNotice("Invitation revoked.");
+                                    } catch (caught) {
+                                      setError(
+                                        caught instanceof Error
+                                          ? caught.message
+                                          : "Unable to revoke invitation.",
+                                      );
+                                    } finally {
+                                      setSaving(false);
+                                    }
+                                  }}
+                                  className="min-h-9 rounded-lg px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                                >
+                                  Revoke
+                                </button>
                               </div>
                             </div>
                           ))}
