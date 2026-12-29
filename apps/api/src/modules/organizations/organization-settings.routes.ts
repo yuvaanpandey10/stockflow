@@ -41,33 +41,34 @@ const updateShopSchema = z
     businessEmail: nullableText(320).refine(
       (value) => value === null || z.email().safeParse(value).success,
       "Enter a valid business email address.",
-    ),
-    businessPhone: nullableText(40),
+    ).optional(),
+    businessPhone: nullableText(40).optional(),
     website: nullableText(2048).refine(
       (value) => value === null || z.url().safeParse(value).success,
       "Enter a valid website URL including https://.",
-    ),
+    ).optional(),
     logoUrl: nullableText(2048).refine(
       (value) => value === null || z.url().safeParse(value).success,
       "Enter a valid logo URL including https://.",
-    ),
-    addressLine1: nullableText(200),
-    addressLine2: nullableText(200),
-    city: nullableText(120),
-    region: nullableText(120),
-    postalCode: nullableText(24),
+    ).optional(),
+    addressLine1: nullableText(200).optional(),
+    addressLine2: nullableText(200).optional(),
+    city: nullableText(120).optional(),
+    region: nullableText(120).optional(),
+    postalCode: nullableText(24).optional(),
     countryCode: z
       .string()
       .trim()
       .toUpperCase()
       .transform((value) => value || null)
-      .refine((value) => value === null || /^[A-Z]{2}$/.test(value)),
-    taxRegistrationNumber: nullableText(80),
-    taxRateBasisPoints: z.number().int().min(0).max(10000),
-    taxInclusive: z.boolean(),
-    invoicePrefix: z.string().trim().min(1).max(12).regex(/^[A-Za-z0-9-]+$/),
-    receiptFooter: nullableText(500),
-    invoiceFooter: nullableText(1000),
+      .refine((value) => value === null || /^[A-Z]{2}$/.test(value))
+      .optional(),
+    taxRegistrationNumber: nullableText(80).optional(),
+    taxRateBasisPoints: z.number().int().min(0).max(10000).optional(),
+    taxInclusive: z.boolean().optional(),
+    invoicePrefix: z.string().trim().min(1).max(12).regex(/^[A-Za-z0-9-]+$/).optional(),
+    receiptFooter: nullableText(500).optional(),
+    invoiceFooter: nullableText(1000).optional(),
   })
   .strict();
 const roleSchema = z
