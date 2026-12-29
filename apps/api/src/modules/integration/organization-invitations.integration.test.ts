@@ -319,6 +319,35 @@ describeWithDatabase("Organization invitation API integration", () => {
     expect(rejected.status).toBe(400);
   });
 
+  it("allows an owner to delete a shop without deleting their account", async () => {
+    const denied = await request(app)
+      .delete(`/api/v1/organizations/${organizationId}`)
+      .set("Cookie", cookie(staffToken))
+      .set("Origin", env.CLIENT_URL)
+      .send({ shopName: "Invitation Test Shop", confirmation: "DELETE" });
+    expect(denied.status).toBe(403);
+
+    const deleted = await request(app)
+      .delete(`/api/v1/organizations/${organizationId}`)
+      .set("Cookie", cookie(ownerToken))
+      .set("Origin", env.CLIENT_URL)
+      .send({ shopName: "Invitation Test Shop", confirmation: "DELETE" });
+    expect(deleted.status).toBe(200);
+
+    const shops = await request(app)
+      .get("/api/v1/organizations")
+      .set("Cookie", cookie(ownerToken));
+    expect(shops.status).toBe(200);
+    expect(shops.body.organizations).toEqual([]);
+
+    const account = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Cookie", cookie(ownerToken));
+    expect(account.status).toBe(200);
+    expect(account.body.user.id).toBe(ownerId);
+    organizationId = "";
+  });
+
   it("requires the invited verified account and consumes the token once", async () => {
     const [invitee] = await db
       .select({ email: users.emailNormalized })
