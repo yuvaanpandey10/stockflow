@@ -128,6 +128,19 @@ Shop settings update accepts the required `name`, `currencyCode`, and `timezone`
 
 Optional text fields accept empty strings, which are stored as null. Website and logo values must be valid URLs. The logo setting stores a hosted image URL; it does not upload or store image files. Tax and document fields are configuration metadata and do not alter existing sale totals or generate invoices/receipts until those workflows are separately connected to these settings.
 
+### Shop and account deletion
+
+| Method | Path | Role | Description |
+| ------ | ---- | ---- | ----------- |
+| DELETE | `/api/v1/organizations/:organizationId` | Active shop owner | Permanently deletes one shop and its shop-scoped inventory, sales, movements, memberships, and pending invitations |
+| DELETE | `/api/v1/profile` | Signed-in account owner | Deletes the account after password and `DELETE` confirmation |
+
+Shop deletion requires `{ "shopName": "Exact shop name", "confirmation": "DELETE" }`. The signed-in user must be an active owner of that shop. It does not delete the user's StockFlow account or their other shops. After deleting a shop, the web app returns to the dashboard; if no shops remain, the dashboard displays a non-blocking setup notification with a **Create your shop** action. It does not automatically open the shop creation form.
+
+Account deletion requires `{ "password": "current password", "confirmation": "DELETE" }`. Users must first delete or transfer every shop they own. When the account has authored stock or sales history, the personal account fields are anonymized and memberships suspended so retained business records remain referentially valid; otherwise the user and memberships are deleted. Active sessions and password-reset/email-verification tokens are revoked or removed. Account deletion is disabled in demo mode.
+
+Users can register and sign in without creating a shop. The dashboard and account settings remain accessible until the user explicitly chooses **Create your shop**. The onboarding route is an opt-in action, not a required post-registration step.
+
 ### Email verification and deletion
 
 - `POST /api/v1/auth/verify-email` — public and rate-limited; accepts a single-use verification token that expires after 24 hours.
