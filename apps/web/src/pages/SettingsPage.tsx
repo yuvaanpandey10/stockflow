@@ -861,7 +861,7 @@ function SettingsPage() {
 }
 
 function DangerZone() {
-  const { activeOrganization } = useActiveOrganization();
+  const { activeOrganization, refreshOrganizations } = useActiveOrganization();
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -885,7 +885,8 @@ function DangerZone() {
     setError(null);
     try {
       await organizationApi.deleteShop(activeOrganization.id, typedName);
-      window.location.assign("/settings");
+      await refreshOrganizations();
+      window.location.assign("/dashboard");
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -942,9 +943,11 @@ function DangerZone() {
         Permanent deletion
       </h2>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-        Shop deletion permanently removes its inventory and sales history.
-        Account deletion removes your account, or anonymizes personal details
-        when needed to preserve business history.
+        Deleting a shop permanently removes that shop’s inventory, sales history,
+        and team access, but keeps your StockFlow account and any other shops.
+        Deleting your account is separate. You must delete or transfer every
+        shop you own first; personal details are anonymized only when required
+        to preserve existing shop records.
       </p>
       {error && (
         <p
