@@ -60,6 +60,21 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   }`;
 
   useEffect(() => {
+    try {
+      if (safeReturnTo) {
+        window.localStorage.setItem(
+          "stockflow.pending-return-to",
+          safeReturnTo,
+        );
+      } else {
+        window.localStorage.removeItem("stockflow.pending-return-to");
+      }
+    } catch {
+      // The invitation can be reopened from email if browser storage is unavailable.
+    }
+  }, [safeReturnTo]);
+
+  useEffect(() => {
     if (demoMode && mode === "register") {
       window.location.replace("/login");
     }
