@@ -6,7 +6,9 @@ import { authApi } from "../lib/auth-api";
 function AcceptInvitationPage() {
   const location = useLocation();
   const { refreshOrganizations } = useActiveOrganization();
-  const acceptanceRequest = useRef<ReturnType<typeof authApi.acceptInvitation> | null>(null);
+  const acceptanceRequest = useRef<
+    ReturnType<typeof authApi.acceptInvitation> | null
+  >(null);
   const [message, setMessage] = useState("Accepting your invitation…");
   const [error, setError] = useState<string | null>(null);
 
@@ -21,8 +23,13 @@ function AcceptInvitationPage() {
     const request =
       acceptanceRequest.current ??
       (acceptanceRequest.current = authApi.acceptInvitation(token));
-    void request.then(async (organization) => {
+
+    void request
+      .then(async (organization) => {
+        if (!active) return;
         await refreshOrganizations();
+        if (!active) return;
+
         try {
           window.localStorage.setItem(
             "stockflow.active-organization",
@@ -31,18 +38,18 @@ function AcceptInvitationPage() {
         } catch {
           // The active shop cookie below is sufficient for the next request.
         }
+
         document.cookie = `stockflow.active-organization=${encodeURIComponent(
           organization.id,
         )}; Path=/; Max-Age=31536000; SameSite=Lax${
           window.location.protocol === "https:" ? "; Secure" : ""
         }`;
-        if (active) {
-          setMessage(
-            `You’ve joined ${organization.name}. Redirecting to your shop…`,
-          );
-        }
+        setMessage(
+          `You’ve joined ${organization.name}. Redirecting to your shop…`,
+        );
         window.location.replace("/dashboard");
-      }).catch((caught: unknown) => {
+      })
+      .catch((caught: unknown) => {
         if (active) {
           setError(
             caught instanceof Error
