@@ -17,7 +17,8 @@ function resendStorageKey(email: string): string {
 export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const email = searchParams.get("email") ?? "";
-  const returnTo = searchParams.get("returnTo");
+  const [storedReturnTo, setStoredReturnTo] = useState<string | null>(null);
+  const returnTo = searchParams.get("returnTo") ?? storedReturnTo;
   const signInPath =
     returnTo?.startsWith("/") &&
     !returnTo.startsWith("//") &&
@@ -30,6 +31,21 @@ export default function VerifyEmailPage() {
   const [secondsRemaining, setSecondsRemaining] = useState(0);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [successfulResends, setSuccessfulResends] = useState(0);
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("stockflow.pending-return-to");
+      if (
+        stored?.startsWith("/") &&
+        !stored.startsWith("//") &&
+        !stored.includes("\\\\")
+      ) {
+        setStoredReturnTo(stored);
+      }
+    } catch {
+      // The invitation can be reopened from email if storage is unavailable.
+    }
+  }, []);
 
   useEffect(() => {
     const token = new URLSearchParams(window.location.hash.slice(1)).get(
