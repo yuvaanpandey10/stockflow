@@ -307,7 +307,6 @@ router.delete(
   },
 );
 
-
 router.get(
   "/invitations",
   requireOrganizationRole("owner"),
