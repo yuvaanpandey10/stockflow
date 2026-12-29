@@ -56,7 +56,7 @@ const updateShopSchema = z
       "Enter a valid website URL including https://.",
     ).optional(),
     logoUrl: nullableText(2048).refine(
-      (value) => value === null || z.url().safeParse(value).success,
+      (value) => value === null || isHttpUrl(value),
       "Enter a valid logo URL including https://.",
     ).optional(),
     addressLine1: nullableText(200).optional(),
