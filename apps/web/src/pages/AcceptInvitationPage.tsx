@@ -5,7 +5,7 @@ import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 
 function AcceptInvitationPage() {
   const location = useLocation();
-  const { selectOrganization, refreshOrganizations } = useActiveOrganization();
+  const { refreshOrganizations } = useActiveOrganization();
   const [message, setMessage] = useState("Accepting your invitation…");
   const [error, setError] = useState<string | null>(null);
 
@@ -18,7 +18,8 @@ function AcceptInvitationPage() {
     let active = true;
     authApi.acceptInvitation(token).then(async (organization) => {
       await refreshOrganizations();
-      await selectOrganization(organization.id);
+      window.localStorage.setItem("stockflow.active-organization", organization.id);
+      document.cookie = `stockflow.active-organization=${encodeURIComponent(organization.id)}; Path=/; Max-Age=31536000; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
       if (active) setMessage(`You’ve joined ${organization.name}. Redirecting to your shop…`);
       window.location.replace("/dashboard");
     }).catch((caught: unknown) => {
