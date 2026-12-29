@@ -6,9 +6,9 @@ import { authApi } from "../lib/auth-api";
 function AcceptInvitationPage() {
   const location = useLocation();
   const { refreshOrganizations } = useActiveOrganization();
-  const acceptanceRequest = useRef<
-    ReturnType<typeof authApi.acceptInvitation> | null
-  >(null);
+  const acceptanceRequest = useRef<ReturnType<
+    typeof authApi.acceptInvitation
+  > | null>(null);
   const [message, setMessage] = useState("Accepting your invitation…");
   const [error, setError] = useState<string | null>(null);
 
