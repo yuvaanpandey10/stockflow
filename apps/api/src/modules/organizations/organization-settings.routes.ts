@@ -16,6 +16,14 @@ import { requireOrganizationRole } from "./organization-role.middleware.js";
 const router: ReturnType<typeof Router> = Router();
 const nullableText = (max: number) =>
   z.string().trim().max(max).transform((value) => value || null);
+const isHttpUrl = (value: string): boolean => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+};
 const updateShopSchema = z
   .object({
     name: z.string().trim().min(2).max(160),
@@ -44,7 +52,7 @@ const updateShopSchema = z
     ).optional(),
     businessPhone: nullableText(40).optional(),
     website: nullableText(2048).refine(
-      (value) => value === null || z.url().safeParse(value).success,
+      (value) => value === null || isHttpUrl(value),
       "Enter a valid website URL including https://.",
     ).optional(),
     logoUrl: nullableText(2048).refine(
