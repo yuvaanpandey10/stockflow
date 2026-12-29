@@ -14,6 +14,8 @@ import { requireOrganizationMembership } from "./organization-context.middleware
 import { requireOrganizationRole } from "./organization-role.middleware.js";
 
 const router: ReturnType<typeof Router> = Router();
+const nullableText = (max: number) =>
+  z.string().trim().max(max).transform((value) => value || null);
 const updateShopSchema = z
   .object({
     name: z.string().trim().min(2).max(160),
@@ -36,6 +38,36 @@ const updateShopSchema = z
           return false;
         }
       }, "Enter a valid IANA timezone."),
+    businessEmail: nullableText(320).refine(
+      (value) => value === null || z.email().safeParse(value).success,
+      "Enter a valid business email address.",
+    ),
+    businessPhone: nullableText(40),
+    website: nullableText(2048).refine(
+      (value) => value === null || z.url().safeParse(value).success,
+      "Enter a valid website URL including https://.",
+    ),
+    logoUrl: nullableText(2048).refine(
+      (value) => value === null || z.url().safeParse(value).success,
+      "Enter a valid logo URL including https://.",
+    ),
+    addressLine1: nullableText(200),
+    addressLine2: nullableText(200),
+    city: nullableText(120),
+    region: nullableText(120),
+    postalCode: nullableText(24),
+    countryCode: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .transform((value) => value || null)
+      .refine((value) => value === null || /^[A-Z]{2}$/.test(value)),
+    taxRegistrationNumber: nullableText(80),
+    taxRateBasisPoints: z.number().int().min(0).max(10000),
+    taxInclusive: z.boolean(),
+    invoicePrefix: z.string().trim().min(1).max(12).regex(/^[A-Za-z0-9-]+$/),
+    receiptFooter: nullableText(500),
+    invoiceFooter: nullableText(1000),
   })
   .strict();
 const roleSchema = z
@@ -121,14 +153,7 @@ router.use(requireAuthentication, requireOrganizationMembership);
 router.get("/", async (req, res, next) => {
   try {
     const [shop] = await db
-      .select({
-        id: organizations.id,
-        name: organizations.name,
-        slug: organizations.slug,
-        currencyCode: organizations.currencyCode,
-        timezone: organizations.timezone,
-        createdAt: organizations.createdAt,
-      })
+      .select()
       .from(organizations)
       .where(eq(organizations.id, req.activeOrganization!.id))
       .limit(1);
@@ -153,14 +178,7 @@ router.patch("/", requireOrganizationRole("owner"), async (req, res, next) => {
       .update(organizations)
       .set({ ...parsed.data, updatedAt: new Date() })
       .where(eq(organizations.id, req.activeOrganization!.id))
-      .returning({
-        id: organizations.id,
-        name: organizations.name,
-        slug: organizations.slug,
-        currencyCode: organizations.currencyCode,
-        timezone: organizations.timezone,
-        createdAt: organizations.createdAt,
-      });
+      .returning();
     if (!shop) throw new AppError("Shop not found.", 404);
     res.status(200).json({ success: true, shop });
   } catch (error) {
