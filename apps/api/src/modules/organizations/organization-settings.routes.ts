@@ -52,18 +52,17 @@ const invitationSchema = z
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>"\']/g, (character) => {
+  return value.replace(/[&<>"']/g, (character) => {
     const entities: Record<string, string> = {
       "&": "&amp;",
       "<": "&lt;",
       ">": "&gt;",
       '"': "&quot;",
-      "\'": "&#39;",
+      "'": "&#39;",
     };
     return entities[character] ?? character;
   });
 }
-
 function hashInvitationToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
