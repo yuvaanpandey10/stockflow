@@ -18,9 +18,12 @@ export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const email = searchParams.get("email") ?? "";
   const returnTo = searchParams.get("returnTo");
-  const signInPath = returnTo?.startsWith("/") && !returnTo.startsWith("//") && !returnTo.includes("\\")
-    ? `/login?returnTo=${encodeURIComponent(returnTo)}`
-    : "/login";
+  const signInPath =
+    returnTo?.startsWith("/") &&
+    !returnTo.startsWith("//") &&
+    !returnTo.includes("\\")
+      ? `/login?returnTo=${encodeURIComponent(returnTo)}`
+      : "/login";
   const [message, setMessage] = useState("Checking your verification link…");
   const [error, setError] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
