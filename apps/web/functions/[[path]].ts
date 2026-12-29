@@ -37,6 +37,31 @@ const knownRoutes = new Set([
   "/onboarding",
 ]);
 
+const publicPageMetadata: Record<string, { title: string; description: string }> = {
+  "/privacy": {
+    title: "Privacy Policy | StockFlow",
+    description:
+      "Learn what information StockFlow handles, how account and business data is used, and the choices available to you.",
+  },
+};
+
+function applyPageMetadata(template: string, pathname: string): string {
+  const metadata = publicPageMetadata[pathname];
+  if (!metadata) return template;
+
+  const escapedDescription = metadata.description
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  return template
+    .replace(/<title>[^<]*<\/title>/i, `<title>${metadata.title}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="description" content="${escapedDescription}" />`,
+    );
+}
+
 const protectedRoutes = new Set([
   "/dashboard",
   "/products",
@@ -532,7 +557,8 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   }
 
   const bootstrapScript = `<script>window.__STOCKFLOW_SSR__=${safeJson(bootstrap)};</script>`;
-  const withBootstrap = template.replace(
+  const pageTemplate = applyPageMetadata(template, url.pathname);
+  const withBootstrap = pageTemplate.replace(
     "</head>",
     `${bootstrapScript}</head>`,
   );
