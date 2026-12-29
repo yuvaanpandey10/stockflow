@@ -96,19 +96,26 @@ function SettingsPage() {
       setInvitations([]);
       return;
     }
+
     let cancelled = false;
-    organizationApi.listInvitations(activeOrganization.id).then((pending) => {
-      if (!cancelled) setInvitations(pending);
-    }).catch((caught: unknown) => {
-      if (!cancelled) {
-        setError(
-          caught instanceof Error
-            ? caught.message
-            : "Unable to load invitations.",
-        );
-      }
-    });
-    return () => { cancelled = true; };
+    organizationApi
+      .listInvitations(activeOrganization.id)
+      .then((pending) => {
+        if (!cancelled) setInvitations(pending);
+      })
+      .catch((caught: unknown) => {
+        if (!cancelled) {
+          setError(
+            caught instanceof Error
+              ? caught.message
+              : "Unable to load invitations.",
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [activeOrganization?.id, isOwner]);
 
   async function submitProfile(event: FormEvent<HTMLFormElement>) {
@@ -723,7 +730,10 @@ function SettingsPage() {
                     )}
                   </div>
                   <p className="mt-4 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">
-                    Invitation links are single-use and expire after 7 days. Recipients can create an account or sign in with the invited email address. Owners can manage roles and remove access; each shop must retain at least one owner.
+                    Invitation links are single-use and expire after 7 days.
+                    Recipients can create an account or sign in with the invited
+                    email address. Owners can manage roles and remove access;
+                    each shop must retain at least one owner.
                   </p>
                 </>
               )}
