@@ -44,27 +44,60 @@ const roleSchema = z
   })
   .strict();
 const memberIdSchema = z.string().uuid();
-const invitationSchema = z.object({ email: z.string().trim().email().max(320) }).strict();
+const invitationSchema = z
+  .object({
+    email: z.string().trim().email().max(320),
+  })
+  .strict();
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const hashInvitationToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
-async function sendOrganizationInvitation(email: string, shopName: string, token: string): Promise<void> {
-  if (!env.RESEND_API_KEY || !env.AUTH_EMAIL_FROM) throw new Error("Invitation email delivery is not configured.");
+function hashInvitationToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+async function sendOrganizationInvitation(
+  email: string,
+  shopName: string,
+  token: string,
+): Promise<void> {
+  if (!env.RESEND_API_KEY || !env.AUTH_EMAIL_FROM) {
+    throw new Error("Invitation email delivery is not configured.");
+  }
+
   const inviteUrl = new URL("/accept-invitation", env.CLIENT_URL);
   inviteUrl.searchParams.set("token", token);
+
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify({
       from: env.AUTH_EMAIL_FROM,
       to: [email],
       subject: `You’re invited to join ${shopName} on StockFlow`,
-      text: `You have been invited to join ${shopName} on StockFlow as a staff member. Accept your invitation within 7 days: ${inviteUrl.toString()}\n\nIf you were not expecting this invitation, you can ignore this email.`,
-      html: `<p>You have been invited to join <strong>${shopName}</strong> on StockFlow as a staff member.</p><p><a href="${inviteUrl.toString()}">Accept invitation</a></p><p>This link expires in 7 days. If you were not expecting this invitation, you can ignore this email.</p>`,
+      text: [
+        `You have been invited to join ${shopName} on StockFlow as a staff member.`,
+        "",
+        `Accept your invitation within 7 days: ${inviteUrl.toString()}`,
+        "",
+        "If you were not expecting this invitation, you can ignore this email.",
+      ].join("\n"),
+      html: [
+        `<p>You have been invited to join <strong>${shopName}</strong> on StockFlow as a staff member.</p>`,
+        `<p><a href="${inviteUrl.toString()}">Accept invitation</a></p>`,
+        "<p>This link expires in 7 days. If you were not expecting this invitation, you can ignore this email.</p>",
+      ].join(""),
     }),
     signal: AbortSignal.timeout(10_000),
   });
-  if (!response.ok) throw new Error(`Invitation email delivery failed (provider HTTP ${response.status}).`);
+
+  if (!response.ok) {
+    throw new Error(
+      `Invitation email delivery failed (provider HTTP ${response.status}).`,
+    );
+  }
 }
 
 router.use(requireAuthentication, requireOrganizationMembership);
