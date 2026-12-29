@@ -38,11 +38,6 @@ const updateShopSchema = z
       }, "Enter a valid IANA timezone."),
   })
   .strict();
-const addMemberSchema = z
-  .object({
-    email: z.string().trim().email().max(320),
-  })
-  .strict();
 const roleSchema = z
   .object({
     role: z.enum(["owner", "staff"]),
@@ -267,88 +262,241 @@ router.delete(
 );
 
 
-router.get("/invitations", requireOrganizationRole("owner"), async (req, res, next) => {
-  try {
-    const invitations = await db.select({
-      id: organizationInvitations.id,
-      email: organizationInvitations.email,
-      role: organizationInvitations.role,
-      expiresAt: organizationInvitations.expiresAt,
-      createdAt: organizationInvitations.createdAt,
-    }).from(organizationInvitations).where(and(
-      eq(organizationInvitations.organizationId, req.activeOrganization!.id),
-      isNull(organizationInvitations.acceptedAt),
-      isNull(organizationInvitations.revokedAt),
-      gt(organizationInvitations.expiresAt, new Date()),
-    )).orderBy(organizationInvitations.createdAt);
-    res.status(200).json({ success: true, invitations });
-  } catch (error) { next(error); }
-});
-
-router.post("/invitations", requireOrganizationRole("owner"), async (req, res, next) => {
-  const parsed = invitationSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ success: false, message: "Enter a valid email address.", errors: parsed.error.flatten().fieldErrors });
-    return;
-  }
-  const email = parsed.data.email.toLowerCase();
-  try {
-    const [existingUser] = await db.select({ id: users.id }).from(users)
-      .where(and(eq(users.emailNormalized, email), eq(users.isActive, true))).limit(1);
-    if (existingUser) {
-      const [membership] = await db.select({ id: memberships.id, status: memberships.status }).from(memberships)
-        .where(and(eq(memberships.organizationId, req.activeOrganization!.id), eq(memberships.userId, existingUser.id))).limit(1);
-      if (membership?.status === "active") throw new AppError("That person is already on this team.", 409);
-    }
-    const [pending] = await db.select({ id: organizationInvitations.id }).from(organizationInvitations)
-      .where(and(eq(organizationInvitations.organizationId, req.activeOrganization!.id), eq(organizationInvitations.email, email), isNull(organizationInvitations.acceptedAt), isNull(organizationInvitations.revokedAt), gt(organizationInvitations.expiresAt, new Date()))).limit(1);
-    if (pending) throw new AppError("An active invitation already exists for that email.", 409);
-    const token = randomBytes(32).toString("hex");
-    const [invitation] = await db.insert(organizationInvitations).values({
-      organizationId: req.activeOrganization!.id,
-      invitedByUserId: req.authUser!.id,
-      email,
-      tokenHash: hashInvitationToken(token),
-      expiresAt: new Date(Date.now() + INVITATION_TTL_MS),
-    }).returning({ id: organizationInvitations.id, email: organizationInvitations.email, expiresAt: organizationInvitations.expiresAt, createdAt: organizationInvitations.createdAt });
-    if (!invitation) throw new AppError("Unable to create invitation.", 500);
-    const [shop] = await db.select({ name: organizations.name }).from(organizations).where(eq(organizations.id, req.activeOrganization!.id)).limit(1);
+router.get(
+  "/invitations",
+  requireOrganizationRole("owner"),
+  async (req, res, next) => {
     try {
-      await sendOrganizationInvitation(email, shop?.name ?? "a StockFlow shop", token);
+      const invitations = await db
+        .select({
+          id: organizationInvitations.id,
+          email: organizationInvitations.email,
+          role: organizationInvitations.role,
+          expiresAt: organizationInvitations.expiresAt,
+          createdAt: organizationInvitations.createdAt,
+        })
+        .from(organizationInvitations)
+        .where(
+          and(
+            eq(organizationInvitations.organizationId, req.activeOrganization!.id),
+            isNull(organizationInvitations.acceptedAt),
+            isNull(organizationInvitations.revokedAt),
+            gt(organizationInvitations.expiresAt, new Date()),
+          ),
+        )
+        .orderBy(organizationInvitations.createdAt);
+
+      res.status(200).json({ success: true, invitations });
     } catch (error) {
-      await db.update(organizationInvitations).set({ revokedAt: new Date(), updatedAt: new Date() }).where(eq(organizationInvitations.id, invitation.id));
-      throw error;
+      next(error);
     }
-    res.status(201).json({ success: true, invitation });
-  } catch (error) { next(error); }
-});
+  },
+);
 
-router.post("/invitations/:invitationId/resend", requireOrganizationRole("owner"), async (req, res, next) => {
-  const id = memberIdSchema.safeParse(req.params.invitationId);
-  if (!id.success) { res.status(400).json({ success: false, message: "Invalid invitation." }); return; }
-  try {
-    const [invitation] = await db.select({ id: organizationInvitations.id, email: organizationInvitations.email })
-      .from(organizationInvitations).where(and(eq(organizationInvitations.id, id.data), eq(organizationInvitations.organizationId, req.activeOrganization!.id), isNull(organizationInvitations.acceptedAt), isNull(organizationInvitations.revokedAt))).limit(1);
-    if (!invitation) throw new AppError("Invitation not found.", 404);
-    const token = randomBytes(32).toString("hex");
-    const now = new Date();
-    await db.update(organizationInvitations).set({ tokenHash: hashInvitationToken(token), expiresAt: new Date(now.getTime() + INVITATION_TTL_MS), updatedAt: now }).where(eq(organizationInvitations.id, invitation.id));
-    const [shop] = await db.select({ name: organizations.name }).from(organizations).where(eq(organizations.id, req.activeOrganization!.id)).limit(1);
-    await sendOrganizationInvitation(invitation.email, shop?.name ?? "a StockFlow shop", token);
-    res.status(200).json({ success: true });
-  } catch (error) { next(error); }
-});
+router.post(
+  "/invitations",
+  requireOrganizationRole("owner"),
+  async (req, res, next) => {
+    const parsed = invitationSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        success: false,
+        message: "Enter a valid email address.",
+        errors: parsed.error.flatten().fieldErrors,
+      });
+      return;
+    }
 
-router.delete("/invitations/:invitationId", requireOrganizationRole("owner"), async (req, res, next) => {
-  const id = memberIdSchema.safeParse(req.params.invitationId);
-  if (!id.success) { res.status(400).json({ success: false, message: "Invalid invitation." }); return; }
-  try {
-    const [invitation] = await db.update(organizationInvitations).set({ revokedAt: new Date(), updatedAt: new Date() })
-      .where(and(eq(organizationInvitations.id, id.data), eq(organizationInvitations.organizationId, req.activeOrganization!.id), isNull(organizationInvitations.acceptedAt), isNull(organizationInvitations.revokedAt)))
-      .returning({ id: organizationInvitations.id });
-    if (!invitation) throw new AppError("Invitation not found.", 404);
-    res.status(200).json({ success: true });
-  } catch (error) { next(error); }
-});
+    const email = parsed.data.email.toLowerCase();
+    try {
+      const [existingUser] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.emailNormalized, email), eq(users.isActive, true)))
+        .limit(1);
+
+      if (existingUser) {
+        const [membership] = await db
+          .select({ id: memberships.id, status: memberships.status })
+          .from(memberships)
+          .where(
+            and(
+              eq(memberships.organizationId, req.activeOrganization!.id),
+              eq(memberships.userId, existingUser.id),
+            ),
+          )
+          .limit(1);
+
+        if (membership?.status === "active") {
+          throw new AppError("That person is already on this team.", 409);
+        }
+      }
+
+      const [pending] = await db
+        .select({ id: organizationInvitations.id })
+        .from(organizationInvitations)
+        .where(
+          and(
+            eq(
+              organizationInvitations.organizationId,
+              req.activeOrganization!.id,
+            ),
+            eq(organizationInvitations.email, email),
+            isNull(organizationInvitations.acceptedAt),
+            isNull(organizationInvitations.revokedAt),
+            gt(organizationInvitations.expiresAt, new Date()),
+          ),
+        )
+        .limit(1);
+
+      if (pending) {
+        throw new AppError(
+          "An active invitation already exists for that email.",
+          409,
+        );
+      }
+
+      const token = randomBytes(32).toString("hex");
+      const [invitation] = await db
+        .insert(organizationInvitations)
+        .values({
+          organizationId: req.activeOrganization!.id,
+          invitedByUserId: req.authUser!.id,
+          email,
+          tokenHash: hashInvitationToken(token),
+          expiresAt: new Date(Date.now() + INVITATION_TTL_MS),
+        })
+        .returning({
+          id: organizationInvitations.id,
+          email: organizationInvitations.email,
+          expiresAt: organizationInvitations.expiresAt,
+          createdAt: organizationInvitations.createdAt,
+        });
+
+      if (!invitation) {
+        throw new AppError("Unable to create invitation.", 500);
+      }
+
+      const [shop] = await db
+        .select({ name: organizations.name })
+        .from(organizations)
+        .where(eq(organizations.id, req.activeOrganization!.id))
+        .limit(1);
+
+      try {
+        await sendOrganizationInvitation(
+          email,
+          shop?.name ?? "a StockFlow shop",
+          token,
+        );
+      } catch (error) {
+        await db
+          .update(organizationInvitations)
+          .set({ revokedAt: new Date(), updatedAt: new Date() })
+          .where(eq(organizationInvitations.id, invitation.id));
+        throw error;
+      }
+
+      res.status(201).json({ success: true, invitation });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+router.post(
+  "/invitations/:invitationId/resend",
+  requireOrganizationRole("owner"),
+  async (req, res, next) => {
+    const id = memberIdSchema.safeParse(req.params.invitationId);
+    if (!id.success) {
+      res.status(400).json({ success: false, message: "Invalid invitation." });
+      return;
+    }
+
+    try {
+      const [invitation] = await db
+        .select({
+          id: organizationInvitations.id,
+          email: organizationInvitations.email,
+        })
+        .from(organizationInvitations)
+        .where(
+          and(
+            eq(organizationInvitations.id, id.data),
+            eq(organizationInvitations.organizationId, req.activeOrganization!.id),
+            isNull(organizationInvitations.acceptedAt),
+            isNull(organizationInvitations.revokedAt),
+          ),
+        )
+        .limit(1);
+
+      if (!invitation) {
+        throw new AppError("Invitation not found.", 404);
+      }
+
+      const token = randomBytes(32).toString("hex");
+      const now = new Date();
+      await db
+        .update(organizationInvitations)
+        .set({
+          tokenHash: hashInvitationToken(token),
+          expiresAt: new Date(now.getTime() + INVITATION_TTL_MS),
+          updatedAt: now,
+        })
+        .where(eq(organizationInvitations.id, invitation.id));
+
+      const [shop] = await db
+        .select({ name: organizations.name })
+        .from(organizations)
+        .where(eq(organizations.id, req.activeOrganization!.id))
+        .limit(1);
+
+      await sendOrganizationInvitation(
+        invitation.email,
+        shop?.name ?? "a StockFlow shop",
+        token,
+      );
+      res.status(200).json({ success: true });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+router.delete(
+  "/invitations/:invitationId",
+  requireOrganizationRole("owner"),
+  async (req, res, next) => {
+    const id = memberIdSchema.safeParse(req.params.invitationId);
+    if (!id.success) {
+      res.status(400).json({ success: false, message: "Invalid invitation." });
+      return;
+    }
+
+    try {
+      const [invitation] = await db
+        .update(organizationInvitations)
+        .set({ revokedAt: new Date(), updatedAt: new Date() })
+        .where(
+          and(
+            eq(organizationInvitations.id, id.data),
+            eq(organizationInvitations.organizationId, req.activeOrganization!.id),
+            isNull(organizationInvitations.acceptedAt),
+            isNull(organizationInvitations.revokedAt),
+          ),
+        )
+        .returning({ id: organizationInvitations.id });
+
+      if (!invitation) {
+        throw new AppError("Invitation not found.", 404);
+      }
+
+      res.status(200).json({ success: true });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 export default router;
