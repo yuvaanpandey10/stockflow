@@ -37,7 +37,10 @@ const knownRoutes = new Set([
   "/onboarding",
 ]);
 
-const publicPageMetadata: Record<string, { title: string; description: string }> = {
+const publicPageMetadata: Record<
+  string,
+  { title: string; description: string }
+> = {
   "/privacy": {
     title: "Privacy Policy | StockFlow",
     description:
