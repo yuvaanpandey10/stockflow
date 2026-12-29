@@ -9,7 +9,7 @@ export type Organization = {
   createdAt: string;
 };
 
-export type ShopSettings = Organization & {
+export type ShopSettings = Omit<Organization, "role"> & {
   businessEmail: string | null;
   businessPhone: string | null;
   website: string | null;
