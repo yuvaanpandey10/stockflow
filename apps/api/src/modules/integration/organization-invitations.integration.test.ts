@@ -362,14 +362,14 @@ describeWithDatabase("Organization invitation API integration", () => {
       .delete(`/api/v1/organizations/${organizationId}`)
       .set("Cookie", cookie(staffToken))
       .set("Origin", env.CLIENT_URL)
-      .send({ shopName: "Invitation Test Shop", confirmation: "DELETE" });
+      .send({ shopName: "Configured Shop", confirmation: "DELETE" });
     expect(denied.status).toBe(403);
 
     const deleted = await request(app)
       .delete(`/api/v1/organizations/${organizationId}`)
       .set("Cookie", cookie(ownerToken))
       .set("Origin", env.CLIENT_URL)
-      .send({ shopName: "Invitation Test Shop", confirmation: "DELETE" });
+      .send({ shopName: "Configured Shop", confirmation: "DELETE" });
     expect(deleted.status).toBe(200);
 
     const shops = await request(app)
