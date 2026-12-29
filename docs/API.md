@@ -104,10 +104,12 @@ Create body:
 
 ### Shop settings and team access
 
-All `/api/v1/organizations/current/*` endpoints require a session and the active shop's `X-Organization-Id` header. Reading members is available to active members; invitation creation, listing, resending, revocation, role changes, and removal are owner-only.
+All `/api/v1/organizations/current/*` endpoints require a session and the active shop's `X-Organization-Id` header. Active members can read shop settings and members. Only owners can change shop settings or manage team membership and invitations.
 
 | Method | Path                                                             | Role           | Description                         |
 | ------ | ---------------------------------------------------------------- | -------------- | ----------------------------------- |
+| GET    | `/api/v1/organizations/current`                                 | Owner or staff | Reads the complete business profile and shop preferences |
+| PATCH  | `/api/v1/organizations/current`                                 | Owner          | Updates business identity, contact/address, tax and document defaults |
 | GET    | `/api/v1/organizations/current/members`                          | Owner or staff | Lists current shop members          |
 | POST   | `/api/v1/organizations/current/invitations`                      | Owner          | Sends a staff invitation email      |
 | GET    | `/api/v1/organizations/current/invitations`                      | Owner          | Lists unexpired pending invitations |
@@ -117,6 +119,14 @@ All `/api/v1/organizations/current/*` endpoints require a session and the active
 | DELETE | `/api/v1/organizations/current/members/:memberId`                | Owner          | Suspends a member's shop access     |
 
 Invitation creation accepts `{ "email": "staff@example.com" }`. Invitations are always issued with the staff role, expire after seven days, and store only a SHA-256 token hash. The emailed link is single-use. The recipient must create or sign in to a StockFlow account with the exact invited email address and verify that address before accepting. Acceptance creates or reactivates the shop membership. Owners can promote a member after acceptance using the existing role-management endpoint. A recipient cannot accept an invitation addressed to another email account.
+
+Shop settings update accepts the required `name`, `currencyCode`, and `timezone` fields plus:
+- Business identity/contact: `businessEmail`, `businessPhone`, `website`, and `logoUrl`.
+- Address: `addressLine1`, `addressLine2`, `city`, `region`, `postalCode`, and two-letter ISO `countryCode`.
+- Tax profile: `taxRegistrationNumber`, `taxRateBasisPoints` (0–10000; 100 basis points = 1%), and `taxInclusive`.
+- Document defaults: `invoicePrefix`, `receiptFooter`, and `invoiceFooter`.
+
+Optional text fields accept empty strings, which are stored as null. Website and logo values must be valid URLs. The logo setting stores a hosted image URL; it does not upload or store image files. Tax and document fields are configuration metadata and do not alter existing sale totals or generate invoices/receipts until those workflows are separately connected to these settings.
 
 ### Email verification and deletion
 
