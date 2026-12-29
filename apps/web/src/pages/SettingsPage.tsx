@@ -74,7 +74,6 @@ function SettingsPage() {
           timezone: currentShop.timezone,
         });
         setMembers(team);
-        if (activeOrganization.role === "owner") setInvitations(await organizationApi.listInvitations(activeOrganization.id));
       })
       .catch((caught: unknown) => {
         if (!cancelled)
@@ -91,6 +90,20 @@ function SettingsPage() {
       cancelled = true;
     };
   }, [activeOrganization?.id]);
+
+  useEffect(() => {
+    if (!activeOrganization || !isOwner) {
+      setInvitations([]);
+      return;
+    }
+    let cancelled = false;
+    organizationApi.listInvitations(activeOrganization.id).then((pending) => {
+      if (!cancelled) setInvitations(pending);
+    }).catch((caught: unknown) => {
+      if (!cancelled) setError(caught instanceof Error ? caught.message : "Unable to load invitations.");
+    });
+    return () => { cancelled = true; };
+  }, [activeOrganization?.id, isOwner]);
 
   async function submitProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
