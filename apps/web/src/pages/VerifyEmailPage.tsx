@@ -34,9 +34,7 @@ export default function VerifyEmailPage() {
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem(
-        "stockflow.pending-return-to",
-      );
+      const stored = window.localStorage.getItem("stockflow.pending-return-to");
       if (
         stored?.startsWith("/") &&
         !stored.startsWith("//") &&
