@@ -100,7 +100,13 @@ function SettingsPage() {
     organizationApi.listInvitations(activeOrganization.id).then((pending) => {
       if (!cancelled) setInvitations(pending);
     }).catch((caught: unknown) => {
-      if (!cancelled) setError(caught instanceof Error ? caught.message : "Unable to load invitations.");
+      if (!cancelled) {
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "Unable to load invitations.",
+        );
+      }
     });
     return () => { cancelled = true; };
   }, [activeOrganization?.id, isOwner]);
