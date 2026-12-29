@@ -306,7 +306,6 @@ router.post(
   },
 );
 
-
 router.post(
   "/invitations/accept",
   requireAuthentication,
