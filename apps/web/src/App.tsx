@@ -377,8 +377,6 @@ function DashboardLayout() {
 
         <main
           className="sf-workspace mx-auto min-w-0 w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 sm:py-9"
-          id="main-content"
-          tabIndex={-1}
         >
           {!activeOrganization && location.pathname !== "/settings" ? (
             <NoShopWorkspace />
@@ -504,11 +502,14 @@ function AppRoutes() {
       <aside aria-label="Display preferences">
         <ThemeControl />
       </aside>
-      <a className="sf-skip-link" href="#main-content">
-        Skip to main content
-      </a>
-      <Suspense
-        fallback={
+      <header>
+        <a className="sf-skip-link" href="#main-content">
+          Skip to main content
+        </a>
+      </header>
+      <div id="main-content" tabIndex={-1}>
+        <Suspense
+          fallback={
           <PageLoading
             title="Loading page"
             description="Preparing the next part of your workspace."
@@ -582,7 +583,8 @@ function AppRoutes() {
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-      </Suspense>
+        </Suspense>
+      </div>
     </>
   );
 }
