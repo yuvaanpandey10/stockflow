@@ -36,7 +36,7 @@ Production API configuration validates that the Admin credential exists. The Fir
 - Firebase UIDs are stored in a unique nullable `users.firebase_uid` column.
 - An email collision with a user not already linked to that Firebase UID is rejected. The API never silently links accounts by email.
 - PostgreSQL remains the source of truth for StockFlow profile and business data.
-- Protected API routes continue to use the existing HTTP-only StockFlow session cookie.
+- Protected API routes continue to use the existing HTTP-only StockFlow session cookie. Firebase Admin checks account status and token-revocation time when validating Firebase-backed sessions, so password resets and disabled/deleted Firebase accounts invalidate previously exchanged StockFlow sessions.
 - The migration is additive: it adds the Firebase UID and makes the local password hash nullable. It does not delete or rewrite existing rows.
 - Legacy public password registration, sign-in, verification-token, and password-reset API routes are disabled outside demo mode. Demo-mode password sign-in remains available for the existing demo account.
 - Account deletion requires recent Firebase password reauthentication and retains the existing shop ownership and business-history safeguards.

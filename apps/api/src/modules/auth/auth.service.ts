@@ -4,6 +4,7 @@ import { db } from "../../db/client.js";
 import { sessions } from "../../db/schema/sessions.js";
 import { users } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app-error.js";
+import { getFirebaseAdminAuth } from "./firebase-admin.js";
 import { createSessionToken, hashSessionToken } from "./session-token.js";
 import type { LoginInput, RegisterInput } from "./auth.schemas.js";
 
@@ -153,6 +154,8 @@ export async function getSessionUser(token: string) {
       email: users.emailNormalized,
       firstName: users.firstName,
       lastName: users.lastName,
+      firebaseUid: users.firebaseUid,
+      sessionCreatedAt: sessions.createdAt,
     })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))
@@ -166,6 +169,38 @@ export async function getSessionUser(token: string) {
       ),
     )
     .limit(1);
+
+  if (result?.firebaseUid) {
+    try {
+      // Firebase password resets revoke refresh tokens. Compare the DB
+      // session creation time with Firebase's revocation timestamp so a
+      // previously exchanged StockFlow cookie cannot outlive that reset.
+      const firebaseUser = await getFirebaseAdminAuth().getUser(result.firebaseUid);
+      const tokensRevokedAfter = firebaseUser.tokensValidAfterTime
+        ? new Date(firebaseUser.tokensValidAfterTime)
+        : null;
+      const sessionWasRevoked = tokensRevokedAfter
+        ? result.sessionCreatedAt <= tokensRevokedAfter
+        : false;
+      if (
+        firebaseUser.disabled ||
+        firebaseUser.emailVerified !== true ||
+        firebaseUser.email?.trim().toLowerCase() !== result.email ||
+        sessionWasRevoked
+      ) {
+        await db.update(sessions).set({ revokedAt: new Date() })
+          .where(eq(sessions.id, result.sessionId));
+        return null;
+      }
+    } catch (error) {
+      if (typeof error === "object" && error !== null && "code" in error && error.code === "auth/user-not-found") {
+        await db.update(sessions).set({ revokedAt: new Date() })
+          .where(eq(sessions.id, result.sessionId));
+        return null;
+      }
+      throw new AppError("Unable to verify your Firebase account status. Please try again.", 503);
+    }
+  }
 
   if (result) {
     await db
