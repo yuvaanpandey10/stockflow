@@ -7,10 +7,7 @@ import type {
 export type AuthUser = AuthUserDto;
 export type RegisterInput = RegisterRequest;
 export type LoginInput = LoginRequest;
-type ApiErrorPayload = {
-  message?: unknown;
-  errors?: unknown;
-};
+type ApiErrorPayload = { message?: unknown; errors?: unknown };
 export class ApiError extends Error {
   readonly status: number;
   readonly fieldErrors: Record<string, string[]>;
