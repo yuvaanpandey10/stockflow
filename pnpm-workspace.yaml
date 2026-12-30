@@ -2,7 +2,9 @@ packages:
   - "apps/*"
   - "packages/*"
 allowBuilds:
+  "@firebase/util": false
   argon2: true
   esbuild: true
+  protobufjs: false
 overrides:
   "@esbuild-kit/core-utils>esbuild": 0.28.2
