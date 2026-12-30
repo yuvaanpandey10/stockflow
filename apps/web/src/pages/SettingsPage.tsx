@@ -1191,7 +1191,11 @@ function DangerZone() {
     try {
       const idToken = await firebaseAuthApi.reauthenticate(password);
       await authApi.deleteAccount(idToken);
-      try { await firebaseAuthApi.deleteFirebaseAccount(); } catch { /* Server-side cleanup may already have removed the Firebase user. */ }
+      try {
+        await firebaseAuthApi.deleteFirebaseAccount();
+      } catch {
+        /* Server-side cleanup may already have removed the Firebase user. */
+      }
       window.location.assign("/");
     } catch (caught) {
       setError(

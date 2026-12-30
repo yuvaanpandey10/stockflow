@@ -8,3 +8,4 @@ allowBuilds:
   protobufjs: false
 overrides:
   "@esbuild-kit/core-utils>esbuild": 0.28.2
+  "@grpc/grpc-js": 1.14.7

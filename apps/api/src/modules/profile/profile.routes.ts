@@ -23,7 +23,9 @@ const updateProfileSchema = z
   })
   .strict();
 
-const deleteAccountSchema = z.object({ confirmation: z.literal("DELETE") }).strict();
+const deleteAccountSchema = z
+  .object({ confirmation: z.literal("DELETE") })
+  .strict();
 
 router.use(requireAuthentication);
 
@@ -74,20 +76,28 @@ router.delete("/", async (req, res, next) => {
   const parsed = deleteAccountSchema.safeParse(req.body);
 
   if (!parsed.success) {
-    res.status(400).json({ success: false, message: "Type DELETE to confirm account deletion." });
+    res.status(400).json({
+      success: false,
+      message: "Type DELETE to confirm account deletion.",
+    });
     return;
   }
 
   try {
     const authorization = req.header("authorization") ?? "";
     const bearer = /^Bearer ([A-Za-z0-9._-]+)$/.exec(authorization);
-    if (!bearer) throw new AppError("Recent Firebase reauthentication is required.", 401);
+    if (!bearer)
+      throw new AppError("Recent Firebase reauthentication is required.", 401);
     const adminAuth = getFirebaseAdminAuth();
     const decoded = await adminAuth.verifyIdToken(bearer[1], true).catch(() => {
-      throw new AppError("Your reauthentication token is invalid or expired.", 401);
+      throw new AppError(
+        "Your reauthentication token is invalid or expired.",
+        401,
+      );
     });
     const authenticationAge = Date.now() / 1000 - decoded.auth_time;
-    if (authenticationAge < 0 || authenticationAge > 5 * 60) throw new AppError("Please re-enter your password and try again.", 401);
+    if (authenticationAge < 0 || authenticationAge > 5 * 60)
+      throw new AppError("Please re-enter your password and try again.", 401);
 
     const [user] = await db
       .select({ id: users.id, firebaseUid: users.firebaseUid })
@@ -96,7 +106,10 @@ router.delete("/", async (req, res, next) => {
       .limit(1);
 
     if (!user || !user.firebaseUid || user.firebaseUid !== decoded.uid) {
-      throw new AppError("Your Firebase identity could not be confirmed for this account.", 401);
+      throw new AppError(
+        "Your Firebase identity could not be confirmed for this account.",
+        401,
+      );
     }
 
     const [ownedShop] = await db
@@ -165,7 +178,14 @@ router.delete("/", async (req, res, next) => {
       }
     });
 
-    try { await getFirebaseAdminAuth().deleteUser(decoded.uid); } catch (error) { console.error("Firebase identity cleanup after account deletion failed.", error); }
+    try {
+      await getFirebaseAdminAuth().deleteUser(decoded.uid);
+    } catch (error) {
+      console.error(
+        "Firebase identity cleanup after account deletion failed.",
+        error,
+      );
+    }
 
     res.clearCookie(env.SESSION_COOKIE_NAME, {
       httpOnly: true,

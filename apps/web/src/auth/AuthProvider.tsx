@@ -1,5 +1,18 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { ApiError, authApi, type AuthUser, type LoginInput, type RegisterInput } from "../lib/auth-api";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  ApiError,
+  authApi,
+  type AuthUser,
+  type LoginInput,
+  type RegisterInput,
+} from "../lib/auth-api";
 import { firebaseAuthApi, getFirebaseAuth } from "../lib/firebase";
 import { useSSRData } from "../ssr/SSRDataContext";
 
@@ -10,7 +23,10 @@ type AuthContextValue = {
   authError: string | null;
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
-  updateProfile: (input: { firstName: string; lastName: string }) => Promise<void>;
+  updateProfile: (input: {
+    firstName: string;
+    lastName: string;
+  }) => Promise<void>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
 };
@@ -21,7 +37,10 @@ function firebaseNames(displayName: string | null | undefined) {
 }
 
 export function AuthProvider({
-  children, initialUser = null, initialStatus = "loading", initialError = null,
+  children,
+  initialUser = null,
+  initialStatus = "loading",
+  initialError = null,
 }: {
   children: ReactNode;
   initialUser?: AuthUser | null;
@@ -31,7 +50,9 @@ export function AuthProvider({
   const [user, setUser] = useState<AuthUser | null>(initialUser);
   const [status, setStatus] = useState<AuthStatus>(initialStatus);
   const [authError, setAuthError] = useState<string | null>(initialError);
-  const demoMode = useSSRData<boolean>("demoMode") ?? (import.meta.env?.VITE_DEMO_MODE === "true");
+  const demoMode =
+    useSSRData<boolean>("demoMode") ??
+    import.meta.env?.VITE_DEMO_MODE === "true";
 
   const refreshSession = useCallback(async () => {
     setStatus("loading");
@@ -45,7 +66,11 @@ export function AuthProvider({
       if (!(error instanceof ApiError) || error.status !== 401) {
         setUser(null);
         setStatus("error");
-        setAuthError(error instanceof Error ? error.message : "Unable to restore your session.");
+        setAuthError(
+          error instanceof Error
+            ? error.message
+            : "Unable to restore your session.",
+        );
         return;
       }
     }
@@ -60,7 +85,10 @@ export function AuthProvider({
       const firebaseUser = firebaseAuth.currentUser;
       if (firebaseUser?.emailVerified) {
         const names = firebaseNames(firebaseUser.displayName);
-        if (!names.firstName || !names.lastName) throw new Error("Your Firebase profile is incomplete. Add your first and last name before continuing.");
+        if (!names.firstName || !names.lastName)
+          throw new Error(
+            "Your Firebase profile is incomplete. Add your first and last name before continuing.",
+          );
         await firebaseAuthApi.exchangeSession(names.firstName, names.lastName);
         const currentUser = await authApi.me();
         setUser(currentUser);
@@ -72,7 +100,11 @@ export function AuthProvider({
     } catch (error) {
       setUser(null);
       setStatus("error");
-      setAuthError(error instanceof Error ? error.message : "Unable to restore your session.");
+      setAuthError(
+        error instanceof Error
+          ? error.message
+          : "Unable to restore your session.",
+      );
     }
   }, [demoMode]);
 
@@ -80,39 +112,56 @@ export function AuthProvider({
     void refreshSession();
   }, [refreshSession]);
 
-  const login = useCallback(async (input: LoginInput) => {
-    if (demoMode) {
-      const authenticatedUser = await authApi.login(input);
+  const login = useCallback(
+    async (input: LoginInput) => {
+      if (demoMode) {
+        const authenticatedUser = await authApi.login(input);
+        setUser(authenticatedUser);
+        setAuthError(null);
+        setStatus("authenticated");
+        return;
+      }
+      const credential = await firebaseAuthApi.login(
+        input.email,
+        input.password,
+      );
+      if (!credential.user.emailVerified) {
+        throw new ApiError(
+          "Please verify your email address before signing in. Check your inbox for the Firebase verification link.",
+          403,
+        );
+      }
+      const names = firebaseNames(credential.user.displayName);
+      if (!names.firstName || !names.lastName)
+        throw new ApiError(
+          "Your account profile is incomplete. Contact support before continuing.",
+          400,
+        );
+      await firebaseAuthApi.exchangeSession(names.firstName, names.lastName);
+      const authenticatedUser = await authApi.me();
       setUser(authenticatedUser);
       setAuthError(null);
       setStatus("authenticated");
-      return;
-    }
-    const credential = await firebaseAuthApi.login(input.email, input.password);
-    if (!credential.user.emailVerified) {
-      throw new ApiError("Please verify your email address before signing in. Check your inbox for the Firebase verification link.", 403);
-    }
-    const names = firebaseNames(credential.user.displayName);
-    if (!names.firstName || !names.lastName) throw new ApiError("Your account profile is incomplete. Contact support before continuing.", 400);
-    await firebaseAuthApi.exchangeSession(names.firstName, names.lastName);
-    const authenticatedUser = await authApi.me();
-    setUser(authenticatedUser);
-    setAuthError(null);
-    setStatus("authenticated");
-  }, [demoMode]);
+    },
+    [demoMode],
+  );
 
   const register = useCallback(async (input: RegisterInput) => {
     await firebaseAuthApi.register(input);
   }, []);
 
-  const updateProfile = useCallback(async (input: { firstName: string; lastName: string }) => {
-    const updatedUser = await authApi.updateProfile(input);
-    setUser(updatedUser);
-  }, []);
+  const updateProfile = useCallback(
+    async (input: { firstName: string; lastName: string }) => {
+      const updatedUser = await authApi.updateProfile(input);
+      setUser(updatedUser);
+    },
+    [],
+  );
 
   const logout = useCallback(async () => {
-    try { await authApi.logout(); }
-    finally {
+    try {
+      await authApi.logout();
+    } finally {
       if (!demoMode) await firebaseAuthApi.signOut();
       setUser(null);
       setAuthError(null);
@@ -120,7 +169,22 @@ export function AuthProvider({
     }
   }, [demoMode]);
 
-  return <AuthContext.Provider value={{ user, status, authError, login, register, updateProfile, logout, refreshSession }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        status,
+        authError,
+        login,
+        register,
+        updateProfile,
+        logout,
+        refreshSession,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthContextValue {

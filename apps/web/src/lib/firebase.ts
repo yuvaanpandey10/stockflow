@@ -21,19 +21,38 @@ export function getFirebaseAuth() {
     projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
     appId: import.meta.env.VITE_FIREBASE_APP_ID,
   };
-  if (!config.apiKey || !config.authDomain || !config.projectId || !config.appId) {
-    throw new Error("Firebase is not configured. Add the StockFlow Firebase web settings to the VITE_FIREBASE_* environment variables.");
+  if (
+    !config.apiKey ||
+    !config.authDomain ||
+    !config.projectId ||
+    !config.appId
+  ) {
+    throw new Error(
+      "Firebase is not configured. Add the StockFlow Firebase web settings to the VITE_FIREBASE_* environment variables.",
+    );
   }
-  const app = getApps().find((candidate) => candidate.name === "stockflow-web")
-    ?? initializeApp(config, "stockflow-web");
+  const app =
+    getApps().find((candidate) => candidate.name === "stockflow-web") ??
+    initializeApp(config, "stockflow-web");
   return getAuth(app);
 }
 
 export const firebaseAuthApi = {
-  async register(input: { firstName: string; lastName: string; email: string; password: string }) {
+  async register(input: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+  }) {
     const auth = getFirebaseAuth();
-    const credential = await createUserWithEmailAndPassword(auth, input.email.trim(), input.password);
-    await updateProfile(credential.user, { displayName: `${input.firstName.trim()} ${input.lastName.trim()}` });
+    const credential = await createUserWithEmailAndPassword(
+      auth,
+      input.email.trim(),
+      input.password,
+    );
+    await updateProfile(credential.user, {
+      displayName: `${input.firstName.trim()} ${input.lastName.trim()}`,
+    });
     try {
       await sendEmailVerification(credential.user, {
         url: `${window.location.origin}/verify-email?email=${encodeURIComponent(input.email.trim())}`,
@@ -43,11 +62,16 @@ export const firebaseAuthApi = {
     }
   },
   async login(email: string, password: string) {
-    return signInWithEmailAndPassword(getFirebaseAuth(), email.trim(), password);
+    return signInWithEmailAndPassword(
+      getFirebaseAuth(),
+      email.trim(),
+      password,
+    );
   },
   async sendVerificationEmail() {
     const user = getFirebaseAuth().currentUser;
-    if (!user) throw new Error("Sign in again to resend the verification email.");
+    if (!user)
+      throw new Error("Sign in again to resend the verification email.");
     await sendEmailVerification(user, {
       url: `${window.location.origin}/verify-email?email=${encodeURIComponent(user.email ?? "")}`,
     });
@@ -58,7 +82,13 @@ export const firebaseAuthApi = {
         url: `${window.location.origin}/login`,
       });
     } catch (error) {
-      if (error && typeof error === "object" && "code" in error && error.code === "auth/user-not-found") return;
+      if (
+        error &&
+        typeof error === "object" &&
+        "code" in error &&
+        error.code === "auth/user-not-found"
+      )
+        return;
       throw error;
     }
   },
@@ -75,11 +105,19 @@ export const firebaseAuthApi = {
     const response = await fetch(apiUrl("/api/v1/firebase-auth/session"), {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
+      },
       body: JSON.stringify({ firstName, lastName }),
     });
-    const payload = (await response.json().catch(() => null)) as { message?: string } | null;
-    if (!response.ok) throw new Error(payload?.message ?? "Unable to create your StockFlow session.");
+    const payload = (await response.json().catch(() => null)) as {
+      message?: string;
+    } | null;
+    if (!response.ok)
+      throw new Error(
+        payload?.message ?? "Unable to create your StockFlow session.",
+      );
     return payload;
   },
   async signOut() {
@@ -87,7 +125,8 @@ export const firebaseAuthApi = {
   },
   async reauthenticate(password: string) {
     const user = getFirebaseAuth().currentUser;
-    if (!user?.email) throw new Error("Sign in again before deleting your account.");
+    if (!user?.email)
+      throw new Error("Sign in again before deleting your account.");
     const credential = EmailAuthProvider.credential(user.email, password);
     await reauthenticateWithCredential(user, credential);
     return user.getIdToken(true);
@@ -95,9 +134,16 @@ export const firebaseAuthApi = {
   async deleteFirebaseAccount() {
     const user = getFirebaseAuth().currentUser;
     if (user) {
-      try { await user.delete(); }
-      catch (error) {
-        if (!(error && typeof error === "object" && "code" in error && error.code === "auth/user-not-found")) throw error;
+      try {
+        await user.delete();
+      } catch (error) {
+        if (!(
+          error &&
+          typeof error === "object" &&
+          "code" in error &&
+          error.code === "auth/user-not-found"
+        ))
+          throw error;
       }
     }
   },

@@ -175,7 +175,9 @@ export async function getSessionUser(token: string) {
       // Firebase password resets revoke refresh tokens. Compare the DB
       // session creation time with Firebase's revocation timestamp so a
       // previously exchanged StockFlow cookie cannot outlive that reset.
-      const firebaseUser = await getFirebaseAdminAuth().getUser(result.firebaseUid);
+      const firebaseUser = await getFirebaseAdminAuth().getUser(
+        result.firebaseUid,
+      );
       const tokensRevokedAfter = firebaseUser.tokensValidAfterTime
         ? new Date(firebaseUser.tokensValidAfterTime)
         : null;
@@ -189,17 +191,29 @@ export async function getSessionUser(token: string) {
         firebaseUser.email?.trim().toLowerCase() !== result.email ||
         sessionWasRevoked
       ) {
-        await db.update(sessions).set({ revokedAt: new Date() })
+        await db
+          .update(sessions)
+          .set({ revokedAt: new Date() })
           .where(eq(sessions.id, result.sessionId));
         return null;
       }
     } catch (error) {
-      if (typeof error === "object" && error !== null && "code" in error && error.code === "auth/user-not-found") {
-        await db.update(sessions).set({ revokedAt: new Date() })
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "auth/user-not-found"
+      ) {
+        await db
+          .update(sessions)
+          .set({ revokedAt: new Date() })
           .where(eq(sessions.id, result.sessionId));
         return null;
       }
-      throw new AppError("Unable to verify your Firebase account status. Please try again.", 503);
+      throw new AppError(
+        "Unable to verify your Firebase account status. Please try again.",
+        503,
+      );
     }
   }
 

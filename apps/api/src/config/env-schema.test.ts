@@ -8,7 +8,8 @@ const productionEnvironment = {
   SESSION_SECRET: "x".repeat(64),
   RESEND_API_KEY: "re_test_key",
   AUTH_EMAIL_FROM: "StockFlow <accounts@example.com>",
-  FIREBASE_SERVICE_ACCOUNT_JSON: '{"project_id":"stockflow-test","client_email":"firebase-admin@example.com","private_key":"test"}',
+  FIREBASE_SERVICE_ACCOUNT_JSON:
+    '{"project_id":"stockflow-test","client_email":"firebase-admin@example.com","private_key":"test"}',
 };
 
 describe("production environment validation", () => {
@@ -58,7 +59,9 @@ describe("production environment validation", () => {
     });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.flatten().fieldErrors.FIREBASE_SERVICE_ACCOUNT_JSON).toBeDefined();
+      expect(
+        result.error.flatten().fieldErrors.FIREBASE_SERVICE_ACCOUNT_JSON,
+      ).toBeDefined();
     }
   });
 

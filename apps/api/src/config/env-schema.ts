@@ -50,7 +50,11 @@ export const envSchema = z
     if (value.NODE_ENV !== "production") return;
 
     if (!value.DEMO_MODE && !value.FIREBASE_SERVICE_ACCOUNT_JSON) {
-      context.addIssue({ code: "custom", path: ["FIREBASE_SERVICE_ACCOUNT_JSON"], message: "FIREBASE_SERVICE_ACCOUNT_JSON is required in production." });
+      context.addIssue({
+        code: "custom",
+        path: ["FIREBASE_SERVICE_ACCOUNT_JSON"],
+        message: "FIREBASE_SERVICE_ACCOUNT_JSON is required in production.",
+      });
     }
 
     if (value.SESSION_SECRET.length < 64) {
