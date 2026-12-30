@@ -44,13 +44,6 @@ export function createCloudinaryUpload(
     public_id: publicId,
     timestamp: String(timestamp),
   };
-  const signatureBase = Object.entries(parameters)
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([key, value]) => `${key}=${value}`)
-    .join("&");
-  // Cloudinary documents SHA-256 over the canonical parameters plus API secret
-  // as a supported signed-upload scheme; SHA-2 is a strong algorithm here.
-  // codeql[js/weak-cryptographic-algorithm]
   cloudinary.config({ signature_algorithm: "sha256" });
   const signature = cloudinary.utils.api_sign_request(
     parameters,
