@@ -40,6 +40,7 @@ vi.mock("./product.service.js", () => ({
   archiveProduct: vi.fn(),
   createProduct: vi.fn(),
   listProducts: vi.fn(),
+  getProduct: vi.fn(),
 }));
 
 import app from "../../app.js";
@@ -47,6 +48,7 @@ import {
   archiveProduct,
   createProduct,
   listProducts,
+  getProduct,
 } from "./product.service.js";
 
 const post = (path: string) =>
@@ -114,6 +116,34 @@ describe("product routes", () => {
     });
     expect(response.body.products).toEqual([]);
     expect(response.body.pagination.total).toBe(0);
+  });
+
+  it("allows shop members to view a product from the active shop", async () => {
+    const productId = "00000000-0000-4000-8000-000000000001";
+    const product = {
+      id: productId,
+      name: "Green Tea",
+      sku: "GT-01",
+      sellingPriceMinor: 12500,
+      onHandQuantity: 8,
+      reorderLevel: 2,
+      isActive: true,
+    };
+    authState.role = "staff";
+    vi.mocked(getProduct).mockResolvedValue(product as any);
+
+    const response = await request(app).get(`/api/v1/products/${productId}`);
+
+    expect(response.status).toBe(200);
+    expect(getProduct).toHaveBeenCalledWith("organization-1", productId);
+    expect(response.body.product).toEqual(product);
+  });
+
+  it("rejects invalid product identifiers before looking up a product", async () => {
+    const response = await request(app).get("/api/v1/products/not-a-uuid");
+
+    expect(response.status).toBe(400);
+    expect(getProduct).not.toHaveBeenCalled();
   });
 
   it("validates product listing filters before querying", async () => {
