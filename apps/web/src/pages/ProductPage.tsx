@@ -480,9 +480,7 @@ function ProductPage() {
                   const file = event.target.files?.[0] ?? null;
                   setImageFile(file);
                   setImagePreview(
-                    file
-                      ? URL.createObjectURL(file)
-                      : (editingProduct?.imageUrl ?? null),
+                    file ? URL.createObjectURL(file) : (editingProduct?.imageUrl ?? null),
                   );
                 }}
                 type="file"
