@@ -176,7 +176,7 @@ export default function SalesPage() {
   }
 
   async function checkout() {
-    if (!activeOrganization || cart.length === 0) return;
+    if (!activeOrganization || !shopSettingsReady || cart.length === 0) return;
     setCheckingOut(true);
     setError(null);
     setSuccess(null);
@@ -604,10 +604,10 @@ export default function SalesPage() {
             <button
               type="button"
               onClick={() => void checkout()}
-              disabled={checkingOut || cartLines.length === 0 || !totalIsSafe}
+              disabled={checkingOut || !shopSettingsReady || cartLines.length === 0 || !totalIsSafe}
               className="mt-4 min-h-12 w-full rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600"
             >
-              {checkingOut ? "Processing sale…" : "Complete sale"}
+              {checkingOut ? "Processing sale…" : !shopSettingsReady ? "Loading shop settings…" : "Complete sale"}
             </button>
             <p className="mt-2 text-center text-xs text-slate-600">
               Prices and stock are verified again on the server.
