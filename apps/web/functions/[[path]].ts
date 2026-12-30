@@ -239,21 +239,8 @@ async function loadPageData(
         pagination: history.pagination,
       };
     }
-    const firstProductId = products?.[0]?.id;
-    if (firstProductId) {
-      const movement = await fetchJson(
-        apiOrigin,
-        cookie,
-        `/api/v1/products/${encodeURIComponent(firstProductId)}/movements`,
-        organizationId,
-      );
-      if (movement?.movements) {
-        pageData.inventorySelected = {
-          productId: firstProductId,
-          movements: movement.movements,
-        };
-      }
-    }
+    // Product-specific movement details load after the inventory shell renders.
+    // They are not needed to show the initial product list or movement history.
   } else if (pathname === "/sales") {
     const [products, sales] = await Promise.all([
       fetchAllProducts(apiOrigin, cookie, organizationId),
