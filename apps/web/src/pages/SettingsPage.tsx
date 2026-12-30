@@ -5,7 +5,8 @@ import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { SuccessState, StateMessage } from "../components/PageStates";
 import {
   organizationApi,
-  type Organization,
+  type ShopSettings,
+  type UpdateShopSettingsInput,
   type TeamMember,
   type TeamInvitation,
 } from "../lib/organization-api";
@@ -13,9 +14,35 @@ import { useSSRData } from "../ssr/SSRDataContext";
 
 type Tab = "profile" | "shop" | "team";
 
+function shopFormFromSettings(
+  shop?: ShopSettings | null,
+): UpdateShopSettingsInput {
+  return {
+    name: shop?.name ?? "",
+    currencyCode: shop?.currencyCode ?? "USD",
+    timezone: shop?.timezone ?? "UTC",
+    businessEmail: shop?.businessEmail ?? "",
+    businessPhone: shop?.businessPhone ?? "",
+    website: shop?.website ?? "",
+    logoUrl: shop?.logoUrl ?? "",
+    addressLine1: shop?.addressLine1 ?? "",
+    addressLine2: shop?.addressLine2 ?? "",
+    city: shop?.city ?? "",
+    region: shop?.region ?? "",
+    postalCode: shop?.postalCode ?? "",
+    countryCode: shop?.countryCode ?? "",
+    taxRegistrationNumber: shop?.taxRegistrationNumber ?? "",
+    taxRateBasisPoints: shop?.taxRateBasisPoints ?? 0,
+    taxInclusive: shop?.taxInclusive ?? false,
+    invoicePrefix: shop?.invoicePrefix ?? "INV",
+    receiptFooter: shop?.receiptFooter ?? "",
+    invoiceFooter: shop?.invoiceFooter ?? "",
+  };
+}
+
 function SettingsPage() {
   const { user, updateProfile } = useAuth();
-  const initialShop = useSSRData<Organization>("settingsShop");
+  const initialShop = useSSRData<ShopSettings>("settingsShop");
   const initialMembers = useSSRData<TeamMember[]>("settingsMembers");
   const skipInitialLoad = useRef(Boolean(initialShop && initialMembers));
   const {
@@ -30,13 +57,9 @@ function SettingsPage() {
     firstName: user?.firstName ?? "",
     lastName: user?.lastName ?? "",
   });
-  const [shop, setShop] = useState<
-    Pick<Organization, "name" | "currencyCode" | "timezone">
-  >({
-    name: initialShop?.name ?? "",
-    currencyCode: initialShop?.currencyCode ?? "USD",
-    timezone: initialShop?.timezone ?? "UTC",
-  });
+  const [shop, setShop] = useState<UpdateShopSettingsInput>(
+    shopFormFromSettings(initialShop),
+  );
   const [members, setMembers] = useState<TeamMember[]>(initialMembers ?? []);
   const [memberEmail, setMemberEmail] = useState("");
   const [invitations, setInvitations] = useState<TeamInvitation[]>([]);
@@ -68,11 +91,7 @@ function SettingsPage() {
     ])
       .then(([currentShop, team]) => {
         if (cancelled) return;
-        setShop({
-          name: currentShop.name,
-          currencyCode: currentShop.currencyCode,
-          timezone: currentShop.timezone,
-        });
+        setShop(shopFormFromSettings(currentShop));
         setMembers(team);
       })
       .catch((caught: unknown) => {
@@ -144,7 +163,11 @@ function SettingsPage() {
     setError(null);
     setNotice(null);
     try {
-      await organizationApi.updateSettings(activeOrganization.id, shop);
+      const savedShop = await organizationApi.updateSettings(
+        activeOrganization.id,
+        shop,
+      );
+      setShop(shopFormFromSettings(savedShop));
       await refreshOrganizations();
       setNotice("Shop details have been saved.");
     } catch (caught) {
@@ -409,20 +432,14 @@ function SettingsPage() {
 
           {tab === "shop" && (
             <>
-              <div className="flex flex-col gap-3 border-b border-slate-100 pb-5 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h2 className="text-lg font-semibold text-slate-950">
-                    Shop details
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Set the business name, currency, and reporting timezone.
-                  </p>
-                </div>
-                <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                  {activeOrganization?.role === "owner"
-                    ? "Owner access"
-                    : "Staff access"}
-                </span>
+              <div className="border-b border-slate-100 pb-5">
+                <h2 className="text-lg font-semibold text-slate-950">
+                  Shop settings
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Manage business identity, contact details, tax defaults, and
+                  customer-facing documents.
+                </p>
               </div>
               {organizationsLoading || loading ? (
                 <p className="py-8 text-sm text-slate-500">
@@ -433,9 +450,9 @@ function SettingsPage() {
                   No shop is connected to this account.
                 </p>
               ) : (
-                <form className="mt-6 max-w-xl space-y-5" onSubmit={submitShop}>
+                <form className="mt-6 space-y-8" onSubmit={submitShop}>
                   {organizations.length > 1 && (
-                    <label className="block text-sm font-medium text-slate-700">
+                    <label className="block max-w-xl text-sm font-medium text-slate-700">
                       Active shop
                       <select
                         value={activeOrganization.id}
@@ -452,68 +469,439 @@ function SettingsPage() {
                       </select>
                     </label>
                   )}
-                  <label className="block text-sm font-medium text-slate-700">
-                    Shop name
-                    <input
-                      required
-                      minLength={2}
-                      maxLength={160}
-                      disabled={!isOwner}
-                      value={shop.name}
-                      onChange={(event) =>
-                        setShop((value) => ({
-                          ...value,
-                          name: event.target.value,
-                        }))
-                      }
-                      className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
-                    />
-                  </label>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="block text-sm font-medium text-slate-700">
-                      Currency code
+
+                  <section className="space-y-4">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        Business identity
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500">
+                        The details used to identify your shop in StockFlow and
+                        on documents.
+                      </p>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="block text-sm font-medium text-slate-700">
+                        Shop / legal business name
+                        <input
+                          required
+                          minLength={2}
+                          maxLength={160}
+                          disabled={!isOwner}
+                          value={shop.name}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              name: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700">
+                        Logo image URL
+                        <input
+                          type="url"
+                          maxLength={2048}
+                          disabled={!isOwner}
+                          value={shop.logoUrl ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              logoUrl: event.target.value,
+                            }))
+                          }
+                          placeholder="https://example.com/logo.png"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                        <span className="mt-1 block text-xs font-normal text-slate-500">
+                          Or upload a PNG, JPEG, or WebP image (maximum 5 MB).
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          disabled={!isOwner || saving}
+                          aria-label="Upload shop logo"
+                          className="mt-3 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-semibold file:text-indigo-700 disabled:opacity-50"
+                          onChange={async (event) => {
+                            const file = event.target.files?.[0];
+                            if (!file || !activeOrganization) return;
+                            setSaving(true);
+                            setError(null);
+                            setNotice(null);
+                            try {
+                              const logoUrl = await organizationApi.uploadLogo(
+                                activeOrganization.id,
+                                file,
+                              );
+                              const savedShop =
+                                await organizationApi.updateSettings(
+                                  activeOrganization.id,
+                                  { ...shop, logoUrl },
+                                );
+                              setShop(shopFormFromSettings(savedShop));
+                              setNotice("Shop logo uploaded and saved.");
+                            } catch (caught) {
+                              setError(
+                                caught instanceof Error
+                                  ? caught.message
+                                  : "Unable to upload the shop logo.",
+                              );
+                            } finally {
+                              setSaving(false);
+                              event.target.value = "";
+                            }
+                          }}
+                        />
+                      </label>
+                    </div>
+                    {shop.logoUrl && (
+                      <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
+                        <img
+                          src={shop.logoUrl}
+                          alt="Shop logo preview"
+                          className="size-14 rounded-md object-contain"
+                        />
+                        <span className="text-xs text-slate-500">
+                          Logo preview
+                        </span>
+                      </div>
+                    )}
+                  </section>
+
+                  <section className="space-y-4 border-t border-slate-100 pt-6">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        Contact and address
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Saved as your shop's business contact details for
+                        document layouts.
+                      </p>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="block text-sm font-medium text-slate-700">
+                        Business email
+                        <input
+                          type="email"
+                          maxLength={320}
+                          disabled={!isOwner}
+                          value={shop.businessEmail ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              businessEmail: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700">
+                        Business phone
+                        <input
+                          type="tel"
+                          maxLength={40}
+                          disabled={!isOwner}
+                          value={shop.businessPhone ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              businessPhone: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
+                        Website
+                        <input
+                          type="url"
+                          maxLength={2048}
+                          disabled={!isOwner}
+                          value={shop.website ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              website: event.target.value,
+                            }))
+                          }
+                          placeholder="https://yourshop.example"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
+                        Address line 1
+                        <input
+                          maxLength={200}
+                          disabled={!isOwner}
+                          value={shop.addressLine1 ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              addressLine1: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
+                        Address line 2
+                        <input
+                          maxLength={200}
+                          disabled={!isOwner}
+                          value={shop.addressLine2 ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              addressLine2: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700">
+                        City / town
+                        <input
+                          maxLength={120}
+                          disabled={!isOwner}
+                          value={shop.city ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              city: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700">
+                        State / province
+                        <input
+                          maxLength={120}
+                          disabled={!isOwner}
+                          value={shop.region ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              region: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700">
+                        Postal code
+                        <input
+                          maxLength={24}
+                          disabled={!isOwner}
+                          value={shop.postalCode ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              postalCode: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700">
+                        Country code (2 letters)
+                        <input
+                          maxLength={2}
+                          disabled={!isOwner}
+                          value={shop.countryCode ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              countryCode: event.target.value.toUpperCase(),
+                            }))
+                          }
+                          placeholder="NP"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50"
+                        />
+                      </label>
+                    </div>
+                  </section>
+
+                  <section className="space-y-4 border-t border-slate-100 pt-6">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        Regional and tax settings
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500">
+                        These defaults describe how prices and tax should be
+                        represented. Confirm tax rules with your local tax
+                        authority.
+                      </p>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="block text-sm font-medium text-slate-700">
+                        Currency code
+                        <input
+                          required
+                          minLength={3}
+                          maxLength={3}
+                          disabled={!isOwner}
+                          value={shop.currencyCode}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              currencyCode: event.target.value.toUpperCase(),
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50"
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700">
+                        Reporting timezone
+                        <input
+                          required
+                          disabled={!isOwner}
+                          value={shop.timezone}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              timezone: event.target.value,
+                            }))
+                          }
+                          placeholder="Asia/Kathmandu"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700">
+                        Tax registration number
+                        <input
+                          maxLength={80}
+                          disabled={!isOwner}
+                          value={shop.taxRegistrationNumber ?? ""}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              taxRegistrationNumber: event.target.value,
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700">
+                        Default tax rate (%)
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="0.01"
+                          disabled={!isOwner}
+                          value={(shop.taxRateBasisPoints / 100).toFixed(2)}
+                          onChange={(event) =>
+                            setShop((value) => ({
+                              ...value,
+                              taxRateBasisPoints: Math.round(
+                                Number(event.target.value || 0) * 100,
+                              ),
+                            }))
+                          }
+                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        />
+                      </label>
+                    </div>
+                    <label className="flex items-start gap-3 text-sm text-slate-700">
                       <input
-                        required
-                        minLength={3}
-                        maxLength={3}
+                        type="checkbox"
                         disabled={!isOwner}
-                        value={shop.currencyCode}
+                        checked={shop.taxInclusive}
                         onChange={(event) =>
                           setShop((value) => ({
                             ...value,
-                            currencyCode: event.target.value.toUpperCase(),
+                            taxInclusive: event.target.checked,
                           }))
                         }
+                        className="mt-0.5 size-4 rounded border-slate-300"
+                      />
+                      <span>
+                        <span className="font-medium">Prices include tax</span>
+                        <span className="mt-1 block text-xs text-slate-500">
+                          A display preference for tax-inclusive pricing. This
+                          setting does not yet change sale calculations.
+                        </span>
+                      </span>
+                    </label>
+                  </section>
+
+                  <section className="space-y-4 border-t border-slate-100 pt-6">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        Invoice and receipt defaults
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Save numbering and footer defaults for future invoice
+                        and receipt layouts.
+                      </p>
+                    </div>
+                    <label className="block max-w-sm text-sm font-medium text-slate-700">
+                      Invoice number prefix
+                      <input
+                        required
+                        maxLength={12}
+                        disabled={!isOwner}
+                        value={shop.invoicePrefix}
+                        onChange={(event) =>
+                          setShop((value) => ({
+                            ...value,
+                            invoicePrefix: event.target.value,
+                          }))
+                        }
+                        placeholder="INV"
                         className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50"
                       />
                     </label>
                     <label className="block text-sm font-medium text-slate-700">
-                      Timezone
-                      <input
-                        required
+                      Receipt footer
+                      <textarea
+                        rows={3}
+                        maxLength={500}
                         disabled={!isOwner}
-                        value={shop.timezone}
+                        value={shop.receiptFooter ?? ""}
                         onChange={(event) =>
                           setShop((value) => ({
                             ...value,
-                            timezone: event.target.value,
+                            receiptFooter: event.target.value,
                           }))
                         }
-                        placeholder="Asia/Kathmandu"
-                        className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                        placeholder="Thank you for shopping with us."
+                        className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
                       />
                     </label>
-                  </div>
+                    <label className="block text-sm font-medium text-slate-700">
+                      Invoice footer / terms
+                      <textarea
+                        rows={3}
+                        maxLength={1000}
+                        disabled={!isOwner}
+                        value={shop.invoiceFooter ?? ""}
+                        onChange={(event) =>
+                          setShop((value) => ({
+                            ...value,
+                            invoiceFooter: event.target.value,
+                          }))
+                        }
+                        placeholder="Payment terms, returns policy, or other notes."
+                        className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+                      />
+                    </label>
+                  </section>
+
                   {isOwner ? (
-                    <button
-                      disabled={saving}
-                      className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-                    >
-                      {saving ? "Saving…" : "Save shop details"}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
+                      <button
+                        disabled={saving}
+                        className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                      >
+                        {saving ? "Saving…" : "Save shop settings"}
+                      </button>
+                    </div>
                   ) : (
-                    <p className="text-sm text-slate-500">
-                      Only shop owners can edit shop details.
+                    <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">
+                      Only shop owners can edit shop settings.
                     </p>
                   )}
                 </form>
@@ -746,7 +1134,7 @@ function SettingsPage() {
 }
 
 function DangerZone() {
-  const { activeOrganization } = useActiveOrganization();
+  const { activeOrganization, refreshOrganizations } = useActiveOrganization();
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -770,7 +1158,8 @@ function DangerZone() {
     setError(null);
     try {
       await organizationApi.deleteShop(activeOrganization.id, typedName);
-      window.location.assign("/settings");
+      await refreshOrganizations();
+      window.location.assign("/dashboard");
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -827,9 +1216,11 @@ function DangerZone() {
         Permanent deletion
       </h2>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-        Shop deletion permanently removes its inventory and sales history.
-        Account deletion removes your account, or anonymizes personal details
-        when needed to preserve business history.
+        Deleting a shop permanently removes that shop’s inventory, sales
+        history, and team access, but keeps your StockFlow account and any other
+        shops. Deleting your account is separate. You must delete or transfer
+        every shop you own first; personal details are anonymized only when
+        required to preserve existing shop records.
       </p>
       {error && (
         <p

@@ -10,6 +10,7 @@ import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { EmptyState } from "../components/PageStates";
 import { productApi, type Product } from "../lib/product-api";
 import { salesApi, type Sale } from "../lib/sales-api";
+import { organizationApi, type ShopSettings } from "../lib/organization-api";
 import { useSSRData } from "../ssr/SSRDataContext";
 
 type CartLine = { productId: string; quantity: number };
@@ -41,7 +42,39 @@ export default function SalesPage() {
   const [expandedSaleId, setExpandedSaleId] = useState<string | null>(null);
   const [cancellingSaleId, setCancellingSaleId] = useState<string | null>(null);
   const [selectedInvoice, setSelectedInvoice] = useState<Sale | null>(null);
+  const [documentType, setDocumentType] = useState<"invoice" | "receipt">(
+    "invoice",
+  );
+  const [shopSettings, setShopSettings] = useState<ShopSettings | null>(null);
+  const [shopSettingsReady, setShopSettingsReady] = useState(false);
   const checkoutKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!activeOrganization) {
+      setShopSettings(null);
+      setShopSettingsReady(false);
+      return;
+    }
+    setShopSettingsReady(false);
+    let cancelled = false;
+    organizationApi
+      .getSettings(activeOrganization.id)
+      .then((settings) => {
+        if (!cancelled) {
+          setShopSettings(settings);
+          setShopSettingsReady(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setShopSettings(null);
+          setShopSettingsReady(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeOrganization?.id]);
 
   const refresh = useCallback(async () => {
     if (!activeOrganization) return;
@@ -94,11 +127,22 @@ export default function SalesPage() {
       product: products.find((product) => product.id === line.productId)!,
     }))
     .filter((line) => line.product);
-  const totalMinor = cartLines.reduce(
+  const cartBaseMinor = cartLines.reduce(
     (sum, line) => sum + line.product.sellingPriceMinor * line.quantity,
     0,
   );
-  const totalIsSafe = Number.isSafeInteger(totalMinor);
+  const taxRateBasisPoints = shopSettings?.taxRateBasisPoints ?? 0;
+  const taxInclusive = shopSettings?.taxInclusive ?? false;
+  const cartTaxMinor = taxInclusive
+    ? Math.round(
+        (cartBaseMinor * taxRateBasisPoints) / (10000 + taxRateBasisPoints),
+      )
+    : Math.round((cartBaseMinor * taxRateBasisPoints) / 10000);
+  const totalMinor = taxInclusive
+    ? cartBaseMinor
+    : cartBaseMinor + cartTaxMinor;
+  const totalIsSafe =
+    Number.isSafeInteger(totalMinor) && Number.isSafeInteger(cartTaxMinor);
   const currency = activeOrganization?.currencyCode ?? "USD";
 
   function add(product: Product) {
@@ -145,7 +189,7 @@ export default function SalesPage() {
   }
 
   async function checkout() {
-    if (!activeOrganization || cart.length === 0) return;
+    if (!activeOrganization || !shopSettingsReady || cart.length === 0) return;
     setCheckingOut(true);
     setError(null);
     setSuccess(null);
@@ -249,7 +293,7 @@ export default function SalesPage() {
           <div className="sf-no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <p className="text-sm font-semibold text-slate-900">
-                Invoice ready
+                {documentType === "invoice" ? "Invoice ready" : "Receipt ready"}
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 Print this invoice or save it as a PDF from your browser.
@@ -258,10 +302,21 @@ export default function SalesPage() {
             <div className="flex gap-2">
               <button
                 type="button"
+                onClick={() =>
+                  setDocumentType((current) =>
+                    current === "invoice" ? "receipt" : "invoice",
+                  )
+                }
+                className="min-h-10 rounded-lg border border-indigo-200 px-3 text-xs font-semibold text-indigo-700"
+              >
+                Switch to {documentType === "invoice" ? "receipt" : "invoice"}
+              </button>
+              <button
+                type="button"
                 onClick={() => window.print()}
                 className="min-h-10 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
               >
-                Print invoice
+                Print {documentType}
               </button>
               <button
                 type="button"
@@ -276,18 +331,54 @@ export default function SalesPage() {
             <div className="flex flex-wrap items-start justify-between gap-6 border-b border-slate-200 pb-6">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-700">
-                  Invoice
+                  {documentType === "invoice" ? "Invoice" : "Receipt"}
                 </p>
+                {shopSettings?.logoUrl && (
+                  <img
+                    src={shopSettings.logoUrl}
+                    alt=""
+                    className="mb-3 max-h-16 max-w-40 object-contain"
+                  />
+                )}
                 <h2 className="mt-2 text-2xl font-bold text-slate-950">
-                  {activeOrganization.name}
+                  {shopSettings?.name ?? activeOrganization.name}
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  {activeOrganization.slug}
-                </p>
+                {[
+                  shopSettings?.addressLine1,
+                  shopSettings?.addressLine2,
+                  [
+                    shopSettings?.city,
+                    shopSettings?.region,
+                    shopSettings?.postalCode,
+                  ]
+                    .filter(Boolean)
+                    .join(", "),
+                  shopSettings?.countryCode,
+                ]
+                  .filter(Boolean)
+                  .map((line, index) => (
+                    <p key={index} className="mt-1 text-sm text-slate-600">
+                      {line}
+                    </p>
+                  ))}
+                {[
+                  shopSettings?.businessEmail,
+                  shopSettings?.businessPhone,
+                  shopSettings?.website,
+                ]
+                  .filter(Boolean)
+                  .map((line, index) => (
+                    <p key={index} className="mt-1 text-xs text-slate-500">
+                      {line}
+                    </p>
+                  ))}
               </div>
               <div className="text-left sm:text-right">
                 <p className="font-mono text-sm font-semibold text-slate-900">
-                  INV-{selectedInvoice.id.slice(0, 8).toUpperCase()}
+                  {documentType === "invoice"
+                    ? (shopSettings?.invoicePrefix ?? "INV")
+                    : "RCT"}
+                  -{selectedInvoice.id.slice(0, 8).toUpperCase()}
                 </p>
                 <p className="mt-2 text-sm text-slate-600">
                   {new Date(selectedInvoice.createdAt).toLocaleString("en-US", {
@@ -360,7 +451,28 @@ export default function SalesPage() {
               </table>
             </div>
             <div className="ml-auto mt-5 max-w-xs border-t border-slate-200 pt-4">
-              <div className="flex items-center justify-between gap-4 text-base font-bold text-slate-950">
+              <div className="flex items-center justify-between gap-4 text-sm text-slate-700">
+                <span>Subtotal</span>
+                <span className="tabular-nums">
+                  {money(
+                    selectedInvoice.subtotalMinor,
+                    selectedInvoice.currencyCode,
+                  )}
+                </span>
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-4 text-sm text-slate-700">
+                <span>
+                  Tax ({(selectedInvoice.taxRateBasisPoints / 100).toFixed(2)}%){" "}
+                  {selectedInvoice.taxInclusive ? "included" : ""}
+                </span>
+                <span className="tabular-nums">
+                  {money(
+                    selectedInvoice.taxMinor,
+                    selectedInvoice.currencyCode,
+                  )}
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-4 border-t border-slate-200 pt-3 text-base font-bold text-slate-950">
                 <span>Total</span>
                 <span className="tabular-nums">
                   {money(
@@ -370,13 +482,22 @@ export default function SalesPage() {
                 </span>
               </div>
               <p className="mt-2 text-xs leading-5 text-slate-500">
-                Amounts are shown in {selectedInvoice.currencyCode}. Tax is not
-                included because tax calculation is not configured for this
-                shop.
+                {selectedInvoice.taxInclusive
+                  ? "Tax is included in item prices."
+                  : "Tax is added to the subtotal."}{" "}
+                Amounts are shown in {selectedInvoice.currencyCode}.
+                {shopSettings?.taxRegistrationNumber
+                  ? " Tax registration: " +
+                    shopSettings.taxRegistrationNumber +
+                    "."
+                  : ""}
               </p>
             </div>
             <p className="mt-10 border-t border-slate-100 pt-4 text-center text-xs text-slate-600">
-              Thank you for your business · {activeOrganization.name}
+              {(documentType === "invoice"
+                ? shopSettings?.invoiceFooter
+                : shopSettings?.receiptFooter) ||
+                "Thank you for your business · " + activeOrganization.name}
             </p>
           </div>
         </section>
@@ -547,7 +668,22 @@ export default function SalesPage() {
             </div>
           )}
           <div className="mt-4 border-t border-slate-200 pt-4">
-            <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center justify-between text-sm text-slate-600">
+              <span>Subtotal</span>
+              <span className="tabular-nums">
+                {money(
+                  taxInclusive ? cartBaseMinor - cartTaxMinor : cartBaseMinor,
+                  currency,
+                )}
+              </span>
+            </div>
+            <div className="mt-2 flex items-center justify-between text-sm text-slate-600">
+              <span>Tax ({(taxRateBasisPoints / 100).toFixed(2)}%)</span>
+              <span className="tabular-nums">
+                {money(cartTaxMinor, currency)}
+              </span>
+            </div>
+            <div className="mt-2 flex items-center justify-between text-sm">
               <span className="font-medium text-slate-600">Total</span>
               <span className="text-xl font-semibold tabular-nums text-slate-950">
                 {money(totalMinor, currency)}
@@ -556,10 +692,19 @@ export default function SalesPage() {
             <button
               type="button"
               onClick={() => void checkout()}
-              disabled={checkingOut || cartLines.length === 0 || !totalIsSafe}
+              disabled={
+                checkingOut ||
+                !shopSettingsReady ||
+                cartLines.length === 0 ||
+                !totalIsSafe
+              }
               className="mt-4 min-h-12 w-full rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600"
             >
-              {checkingOut ? "Processing sale…" : "Complete sale"}
+              {checkingOut
+                ? "Processing sale…"
+                : !shopSettingsReady
+                  ? "Loading shop settings…"
+                  : "Complete sale"}
             </button>
             <p className="mt-2 text-center text-xs text-slate-600">
               Prices and stock are verified again on the server.
