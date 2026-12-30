@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
 import { and, count, eq, gt, isNull } from "drizzle-orm";
 import { Router } from "express";
