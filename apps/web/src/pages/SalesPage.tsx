@@ -50,15 +50,17 @@ export default function SalesPage() {
   useEffect(() => {
     if (!activeOrganization) {
       setShopSettings(null);
+      setShopSettingsReady(false);
       return;
     }
+    setShopSettingsReady(false);
     let cancelled = false;
     organizationApi.getSettings(activeOrganization.id)
       .then((settings) => {
-        if (!cancelled) setShopSettings(settings);
+        if (!cancelled) { setShopSettings(settings); setShopSettingsReady(true); }
       })
       .catch(() => {
-        if (!cancelled) setShopSettings(null);
+        if (!cancelled) { setShopSettings(null); setShopSettingsReady(false); }
       });
     return () => {
       cancelled = true;
