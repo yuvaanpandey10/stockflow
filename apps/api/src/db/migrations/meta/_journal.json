@@ -2,17 +2,89 @@
   "version": "7",
   "dialect": "postgresql",
   "entries": [
-    { "idx": 0, "version": "7", "when": 1797869237472, "tag": "0000_long_bug", "breakpoints": true },
-    { "idx": 1, "version": "7", "when": 1797917219555, "tag": "0001_amused_zuras", "breakpoints": true },
-    { "idx": 2, "version": "7", "when": 1797960000000, "tag": "0002_sales_ledger", "breakpoints": true },
-    { "idx": 3, "version": "7", "when": 1797963600000, "tag": "0003_sale_checkout_idempotency", "breakpoints": true },
-    { "idx": 4, "version": "7", "when": 1797967200000, "tag": "0004_password_reset", "breakpoints": true },
-    { "idx": 5, "version": "7", "when": 1798300000000, "tag": "0005_owner_staff_roles", "breakpoints": true },
-    { "idx": 6, "version": "7", "when": 1798303600000, "tag": "0006_stock_out_movement", "breakpoints": true },
-    { "idx": 7, "version": "7", "when": 1798390000000, "tag": "0007_email_verification", "breakpoints": true },
-    { "idx": 8, "version": "7", "when": 1798540000000, "tag": "0008_organization_invitations", "breakpoints": true },
-    { "idx": 9, "version": "7", "when": 1799000000000, "tag": "0009_complete_shop_settings", "breakpoints": true },
-    { "idx": 10, "version": "7", "when": 1799100000000, "tag": "0010_sale_tax_breakdown", "breakpoints": true },
-    { "idx": 11, "version": "7", "when": 1799200000000, "tag": "0011_firebase_authentication", "breakpoints": true }
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797869237472,
+      "tag": "0000_long_bug",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797917219555,
+      "tag": "0001_amused_zuras",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797960000000,
+      "tag": "0002_sales_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797963600000,
+      "tag": "0003_sale_checkout_idempotency",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797967200000,
+      "tag": "0004_password_reset",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798300000000,
+      "tag": "0005_owner_staff_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798303600000,
+      "tag": "0006_stock_out_movement",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798390000000,
+      "tag": "0007_email_verification",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798540000000,
+      "tag": "0008_organization_invitations",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1799000000000,
+      "tag": "0009_complete_shop_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1799100000000,
+      "tag": "0010_sale_tax_breakdown",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1799103600000,
+      "tag": "0011_product_images",
+      "breakpoints": true
+    }
   ]
 }

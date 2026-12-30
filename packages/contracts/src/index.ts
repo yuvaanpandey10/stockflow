@@ -75,6 +75,7 @@ export const createProductSchema = z
     name: z.string().trim().min(2).max(180),
     sku: optionalText(80).transform((value) => value?.toUpperCase() ?? null),
     description: optionalText(1000),
+    imageUrl: z.string().url().max(2048).nullable().optional(),
     categoryId: z.string().uuid().nullable().optional(),
     sellingPriceMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
     costPriceMinor: z
@@ -108,6 +109,7 @@ export const updateProductSchema = z
       .max(1000)
       .transform((value) => value || null)
       .optional(),
+    imageUrl: z.string().url().max(2048).nullable().optional(),
     categoryId: z.string().uuid().nullable().optional(),
     sellingPriceMinor: z
       .number()
@@ -195,6 +197,7 @@ export type ProductDto = {
   name: string;
   sku: string | null;
   description: string | null;
+  imageUrl: string | null;
   categoryId: string | null;
   sellingPriceMinor: number;
   costPriceMinor: number | null;

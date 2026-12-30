@@ -90,6 +90,8 @@ function ProductPage() {
   const [openingQuantity, setOpeningQuantity] = useState("0");
   const [reorderLevel, setReorderLevel] = useState("0");
   const [unit, setUnit] = useState("each");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const requestId = ++refreshSequence.current;
@@ -200,6 +202,8 @@ function ProductPage() {
     setOpeningQuantity("0");
     setReorderLevel(String(product.reorderLevel));
     setUnit(product.unit);
+    setImageFile(null);
+    setImagePreview(product.imageUrl);
     setFormError(null);
     formRef.current?.scrollIntoView({
       behavior: "smooth",
@@ -218,6 +222,8 @@ function ProductPage() {
     setOpeningQuantity("0");
     setReorderLevel("0");
     setUnit("each");
+    setImageFile(null);
+    setImagePreview(null);
     setFormError(null);
   }
 
@@ -260,17 +266,22 @@ function ProductPage() {
         unit: unit.trim() || "each",
       };
 
+      let savedProduct: Product;
       if (editingProduct) {
-        await productApi.update(
+        savedProduct = await productApi.update(
           activeOrganization.id,
           editingProduct.id,
           input,
         );
       } else {
-        await productApi.create(activeOrganization.id, {
+        savedProduct = await productApi.create(activeOrganization.id, {
           ...input,
           openingQuantity: opening,
         });
+      }
+      if (imageFile) {
+        const imageUrl = await productApi.uploadImage(activeOrganization.id, savedProduct.id, imageFile);
+        await productApi.update(activeOrganization.id, savedProduct.id, { imageUrl });
       }
 
       cancelEditing();
@@ -449,6 +460,15 @@ function ProductPage() {
             className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
             onSubmit={handleSubmit}
           >
+            <label className="text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-4">
+              Product image <span className="font-normal text-slate-500">(optional, PNG/JPEG/WebP up to 5 MB)</span>
+              <input accept="image/png,image/jpeg,image/webp" className={inputClass} onChange={(event) => {
+                const file = event.target.files?.[0] ?? null;
+                setImageFile(file);
+                setImagePreview(file ? URL.createObjectURL(file) : editingProduct?.imageUrl ?? null);
+              }} type="file" />
+              {imagePreview && <img alt="Product image preview" className="mt-3 h-24 w-24 rounded-xl border border-slate-200 object-cover" src={imagePreview} />}
+            </label>
             <label className="text-sm font-medium text-slate-700 sm:col-span-2">
               Product name
               <input
@@ -1052,12 +1072,10 @@ function ProductPage() {
                   return (
                     <tr className="hover:bg-slate-50/70" key={product.id}>
                       <td className="px-5 py-4">
-                        <p className="font-semibold text-slate-900">
-                          {product.name}
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-600">
-                          per {product.unit}
-                        </p>
+                        <div className="flex items-center gap-3">
+                          {product.imageUrl ? <img alt="" className="h-10 w-10 rounded-lg object-cover" src={product.imageUrl} /> : <div aria-hidden="true" className="h-10 w-10 rounded-lg bg-slate-100" />}
+                          <div><p className="font-semibold text-slate-900">{product.name}</p><p className="mt-0.5 text-xs text-slate-600">per {product.unit}</p></div>
+                        </div>
                       </td>
                       <td className="px-5 py-4 text-slate-600">
                         {product.sku ?? "—"}
