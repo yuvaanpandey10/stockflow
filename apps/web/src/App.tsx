@@ -8,13 +8,18 @@ import {
   Route,
   Routes,
   useLocation,
+  useParams,
 } from "react-router";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
 import {
   ActiveOrganizationProvider,
   useActiveOrganization,
 } from "./auth/ActiveOrganizationProvider";
-import { GuestRoute, ProtectedRoute } from "./components/AuthStatus";
+import {
+  GuestRoute,
+  OrganizationRoleRoute,
+  ProtectedRoute,
+} from "./components/AuthStatus";
 import AppErrorBoundary from "./components/AppErrorBoundary";
 import ServerRedirect from "./components/ServerRedirect";
 import OrganizationGate from "./components/OrganizationGate";
@@ -70,7 +75,7 @@ function DashboardLayout() {
             ? "Reports"
             : location.pathname === "/activity"
               ? "Activity log"
-              : location.pathname === "/settings"
+              : location.pathname.startsWith("/settings")
                 ? "Settings"
                 : "Dashboard";
   const {
@@ -479,6 +484,21 @@ function DashboardRouteLayout() {
   );
 }
 
+function SettingsSectionRoute() {
+  const { section } = useParams<{ section: string }>();
+
+  if (section === "profile") return <SettingsPage />;
+  if (section === "shop" || section === "team") {
+    return (
+      <OrganizationRoleRoute allowedRoles={["owner"]}>
+        <SettingsPage />
+      </OrganizationRoleRoute>
+    );
+  }
+
+  return <NotFoundPage />;
+}
+
 function AppRoutes() {
   return (
     <>
@@ -543,6 +563,10 @@ function AppRoutes() {
 
             <Route element={<DashboardLayout />}>
               <Route path="/settings" element={<SettingsPage />} />
+              <Route
+                path="/settings/:section"
+                element={<SettingsSectionRoute />}
+              />
             </Route>
 
             <Route
