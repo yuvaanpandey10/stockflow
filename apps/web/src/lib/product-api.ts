@@ -104,6 +104,26 @@ export type AdjustedProduct = Pick<
   "id" | "name" | "onHandQuantity" | "reorderLevel"
 >;
 
+function getCloudinaryUploadUrl(cloudName: string): URL {
+  if (!/^[a-z0-9_-]+$/i.test(cloudName)) {
+    throw new ProductApiError(
+      "Cloudinary returned an invalid upload configuration.",
+      502,
+    );
+  }
+  const url = new URL(
+    `/v1_1/${cloudName}/image/upload`,
+    "https://api.cloudinary.com",
+  );
+  if (url.origin !== "https://api.cloudinary.com") {
+    throw new ProductApiError(
+      "Cloudinary returned an invalid upload configuration.",
+      502,
+    );
+  }
+  return url;
+}
+
 export const productApi = {
   async list(
     organizationId: string,
@@ -185,12 +205,10 @@ export const productApi = {
     form.append("signature", result.upload.signature);
     let response: Response;
     try {
-      response = await fetch(
-        `https://api.cloudinary.com/v1_1/${encodeURIComponent(
-          result.upload.cloudName,
-        )}/image/upload`,
-        { method: "POST", body: form },
-      );
+      response = await fetch(getCloudinaryUploadUrl(result.upload.cloudName), {
+        method: "POST",
+        body: form,
+      });
     } catch {
       throw new ProductApiError(
         "Unable to reach Cloudinary. Check your connection and try again.",
