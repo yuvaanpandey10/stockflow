@@ -71,6 +71,13 @@
       "when": 1799000000000,
       "tag": "0009_complete_shop_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1799100000000,
+      "tag": "0010_sale_tax_breakdown",
+      "breakpoints": true
     }
   ]
 }
