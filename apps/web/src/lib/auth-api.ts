@@ -69,8 +69,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     );
   }
   const payload = (await response.json().catch(() => null)) as
-    | (ApiErrorPayload & { user?: AuthUser })
-    | null;
+    (ApiErrorPayload & { user?: AuthUser }) | null;
   if (!response.ok) {
     const fieldErrors =
       payload?.errors &&
