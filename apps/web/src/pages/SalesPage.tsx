@@ -284,6 +284,9 @@ export default function SalesPage() {
               </p>
             </div>
             <div className="flex gap-2">
+              <button type="button" onClick={() => setDocumentType((current) => current === "invoice" ? "receipt" : "invoice")} className="min-h-10 rounded-lg border border-indigo-200 px-3 text-xs font-semibold text-indigo-700">
+                Switch to {documentType === "invoice" ? "receipt" : "invoice"}
+              </button>
               <button
                 type="button"
                 onClick={() => window.print()}
