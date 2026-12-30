@@ -58,9 +58,11 @@ function DashboardLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const pageTitle =
-    location.pathname === "/products"
-      ? "Products"
-      : location.pathname === "/inventory"
+    location.pathname.startsWith("/products/")
+      ? "Product details"
+      : location.pathname === "/products"
+        ? "Products"
+        : location.pathname === "/inventory"
         ? "Inventory"
         : location.pathname === "/sales"
           ? "Sales"
