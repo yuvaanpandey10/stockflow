@@ -41,7 +41,9 @@ export function PageLoading({
             </p>
             <p className="text-xs text-slate-500">Your business, in view</p>
           </div>
-          <span className="sf-loading-orbit ml-auto" aria-hidden="true"><span /></span>
+          <span className="sf-loading-orbit ml-auto" aria-hidden="true">
+            <span />
+          </span>
         </div>
         <div className="sf-loading-panel rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/[0.04] sm:p-8">
           <p className="text-sm font-semibold text-indigo-700">
@@ -49,7 +51,7 @@ export function PageLoading({
           </p>
           <p className="mt-1 text-sm text-slate-500">
             {slowStart
-              ? "The server may be waking after inactivity. On free hosting, this can take up to a minute. Please keep this page open."
+              ? "StockFlow's API is hosted on a free plan and may sleep after inactivity. Waking it can take up to a minute. Please keep this page open."
               : description}
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
