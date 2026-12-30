@@ -269,12 +269,10 @@ router.post(
       .strict()
       .safeParse(req.body);
     if (!parsed.success) {
-      res
-        .status(400)
-        .json({
-          success: false,
-          message: "Choose a PNG, JPEG, or WebP image.",
-        });
+      res.status(400).json({
+        success: false,
+        message: "Choose a PNG, JPEG, or WebP image.",
+      });
       return;
     }
     try {
