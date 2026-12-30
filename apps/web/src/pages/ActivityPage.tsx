@@ -62,9 +62,7 @@ function ActivityPage() {
   const visibleItems = items.filter(
     (item) =>
       filter === "all" ||
-      (filter === "sales"
-        ? item.kind === "sale"
-        : item.kind === "inventory"),
+      (filter === "sales" ? item.kind === "sale" : item.kind === "inventory"),
   );
 
   return (
@@ -157,9 +155,7 @@ function ActivityPage() {
                   <p className="mt-1 text-sm text-slate-600">
                     {item.description}
                   </p>
-                  <p className="mt-2 text-xs text-slate-500">
-                    By {item.actor}
-                  </p>
+                  <p className="mt-2 text-xs text-slate-500">By {item.actor}</p>
                 </div>
                 {item.amountMinor !== undefined && item.currencyCode && (
                   <p className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">
