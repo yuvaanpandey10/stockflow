@@ -42,6 +42,10 @@ function isProductDetailPath(pathname: string): boolean {
   return /^\/products\/[0-9a-f-]{36}$/i.test(pathname);
 }
 
+function isSettingsSectionPath(pathname: string): boolean {
+  return /^\/settings\/(profile|shop|team)$/.test(pathname);
+}
+
 const publicPageMetadata: Record<
   string,
   { title: string; description: string }
@@ -276,7 +280,7 @@ async function loadPageData(
       organizationId,
     );
     if (result?.report) pageData.report = result.report;
-  } else if (pathname === "/settings") {
+  } else if (pathname === "/settings" || isSettingsSectionPath(pathname)) {
     const [shop, members] = await Promise.all([
       fetchJson(
         apiOrigin,
@@ -496,7 +500,9 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   };
 
   if (
-    (protectedRoutes.has(url.pathname) || isProductDetailPath(url.pathname)) &&
+    (protectedRoutes.has(url.pathname) ||
+      isProductDetailPath(url.pathname) ||
+      isSettingsSectionPath(url.pathname)) &&
     bootstrap.authStatus === "unauthenticated"
   ) {
     const returnTo = encodeURIComponent(url.pathname + url.search);
@@ -590,7 +596,12 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   }
 
   return new Response(request.method === "HEAD" ? null : html, {
-    status: knownRoutes.has(url.pathname) || isProductDetailPath(url.pathname) ? 200 : 404,
+    status:
+      knownRoutes.has(url.pathname) ||
+      isProductDetailPath(url.pathname) ||
+      isSettingsSectionPath(url.pathname)
+        ? 200
+        : 404,
     headers,
   });
 }
