@@ -17,6 +17,18 @@ import {
 } from "../lib/product-api";
 import { useSSRData } from "../ssr/SSRDataContext";
 
+function getSafeProductImageUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "res.cloudinary.com"
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function formatMoney(minor: number, currencyCode: string) {
   try {
     return new Intl.NumberFormat("en-US", {
@@ -203,7 +215,7 @@ function ProductPage() {
     setReorderLevel(String(product.reorderLevel));
     setUnit(product.unit);
     setImageFile(null);
-    setImagePreview(product.imageUrl);
+    setImagePreview(getSafeProductImageUrl(product.imageUrl));
     setFormError(null);
     formRef.current?.scrollIntoView({
       behavior: "smooth",
@@ -480,7 +492,7 @@ function ProductPage() {
                   setImagePreview(
                     file
                       ? URL.createObjectURL(file)
-                      : (editingProduct?.imageUrl ?? null),
+                      : getSafeProductImageUrl(editingProduct?.imageUrl),
                   );
                 }}
                 type="file"
@@ -1093,15 +1105,16 @@ function ProductPage() {
               <tbody className="divide-y divide-slate-100">
                 {filteredProducts.map((product) => {
                   const low = product.onHandQuantity <= product.reorderLevel;
+                  const imageUrl = getSafeProductImageUrl(product.imageUrl);
                   return (
                     <tr className="hover:bg-slate-50/70" key={product.id}>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          {product.imageUrl ? (
+                          {imageUrl ? (
                             <img
                               alt=""
                               className="h-10 w-10 rounded-lg object-cover"
-                              src={product.imageUrl}
+                              src={imageUrl}
                             />
                           ) : (
                             <div
