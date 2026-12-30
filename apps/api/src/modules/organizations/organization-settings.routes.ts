@@ -13,6 +13,7 @@ import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "./organization-context.middleware.js";
 import { requireOrganizationRole } from "./organization-role.middleware.js";
 
+// Organization settings and owner-managed logo uploads.
 const router: ReturnType<typeof Router> = Router();
 
 const supportedLogoTypes = {
