@@ -10,6 +10,7 @@ import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { EmptyState } from "../components/PageStates";
 import { productApi, type Product } from "../lib/product-api";
 import { salesApi, type Sale } from "../lib/sales-api";
+import { organizationApi, type ShopSettings } from "../lib/organization-api";
 import { useSSRData } from "../ssr/SSRDataContext";
 
 type CartLine = { productId: string; quantity: number };
@@ -41,7 +42,27 @@ export default function SalesPage() {
   const [expandedSaleId, setExpandedSaleId] = useState<string | null>(null);
   const [cancellingSaleId, setCancellingSaleId] = useState<string | null>(null);
   const [selectedInvoice, setSelectedInvoice] = useState<Sale | null>(null);
+  const [shopSettings, setShopSettings] = useState<ShopSettings | null>(null);
   const checkoutKey = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!activeOrganization) {
+      setShopSettings(null);
+      return;
+    }
+    let cancelled = false;
+    organizationApi.getSettings(activeOrganization.id)
+      .then((settings) => {
+        if (!cancelled) setShopSettings(settings);
+      })
+      .catch(() => {
+        if (!cancelled) setShopSettings(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeOrganization?.id]);
+
 
   const refresh = useCallback(async () => {
     if (!activeOrganization) return;
@@ -278,16 +299,22 @@ export default function SalesPage() {
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-700">
                   Invoice
                 </p>
+                {shopSettings?.logoUrl && (
+                  <img src={shopSettings.logoUrl} alt="" className="mb-3 max-h-16 max-w-40 object-contain" />
+                )}
                 <h2 className="mt-2 text-2xl font-bold text-slate-950">
-                  {activeOrganization.name}
+                  {shopSettings?.name ?? activeOrganization.name}
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  {activeOrganization.slug}
-                </p>
+                {[shopSettings?.addressLine1, shopSettings?.addressLine2, [shopSettings?.city, shopSettings?.region, shopSettings?.postalCode].filter(Boolean).join(", "), shopSettings?.countryCode].filter(Boolean).map((line, index) => (
+                  <p key={index} className="mt-1 text-sm text-slate-600">{line}</p>
+                ))}
+                {[shopSettings?.businessEmail, shopSettings?.businessPhone, shopSettings?.website].filter(Boolean).map((line, index) => (
+                  <p key={index} className="mt-1 text-xs text-slate-500">{line}</p>
+                ))}
               </div>
               <div className="text-left sm:text-right">
                 <p className="font-mono text-sm font-semibold text-slate-900">
-                  INV-{selectedInvoice.id.slice(0, 8).toUpperCase()}
+                  {shopSettings?.invoicePrefix ?? "INV"}-{selectedInvoice.id.slice(0, 8).toUpperCase()}
                 </p>
                 <p className="mt-2 text-sm text-slate-600">
                   {new Date(selectedInvoice.createdAt).toLocaleString("en-US", {
@@ -360,23 +387,25 @@ export default function SalesPage() {
               </table>
             </div>
             <div className="ml-auto mt-5 max-w-xs border-t border-slate-200 pt-4">
-              <div className="flex items-center justify-between gap-4 text-base font-bold text-slate-950">
+              <div className="flex items-center justify-between gap-4 text-sm text-slate-700">
+                <span>Subtotal</span>
+                <span className="tabular-nums">{money(selectedInvoice.subtotalMinor, selectedInvoice.currencyCode)}</span>
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-4 text-sm text-slate-700">
+                <span>Tax ({(selectedInvoice.taxRateBasisPoints / 100).toFixed(2)}%) {selectedInvoice.taxInclusive ? "included" : ""}</span>
+                <span className="tabular-nums">{money(selectedInvoice.taxMinor, selectedInvoice.currencyCode)}</span>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-4 border-t border-slate-200 pt-3 text-base font-bold text-slate-950">
                 <span>Total</span>
-                <span className="tabular-nums">
-                  {money(
-                    selectedInvoice.totalMinor,
-                    selectedInvoice.currencyCode,
-                  )}
-                </span>
+                <span className="tabular-nums">{money(selectedInvoice.totalMinor, selectedInvoice.currencyCode)}</span>
               </div>
               <p className="mt-2 text-xs leading-5 text-slate-500">
-                Amounts are shown in {selectedInvoice.currencyCode}. Tax is not
-                included because tax calculation is not configured for this
-                shop.
+                {selectedInvoice.taxInclusive ? "Tax is included in item prices." : "Tax is added to the subtotal."} Amounts are shown in {selectedInvoice.currencyCode}.
+                {shopSettings?.taxRegistrationNumber ? " Tax registration: " + shopSettings.taxRegistrationNumber + "." : ""}
               </p>
             </div>
             <p className="mt-10 border-t border-slate-100 pt-4 text-center text-xs text-slate-600">
-              Thank you for your business · {activeOrganization.name}
+              {shopSettings?.invoiceFooter || shopSettings?.receiptFooter || ("Thank you for your business · " + activeOrganization.name)}
             </p>
           </div>
         </section>
