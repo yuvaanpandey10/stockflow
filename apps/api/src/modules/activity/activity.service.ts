@@ -62,7 +62,9 @@ export async function listOrganizationActivity(organizationId: string) {
       sale_reversal: "Sale stock restored",
     };
     const delta =
-      item.quantityDelta > 0 ? `+${item.quantityDelta}` : String(item.quantityDelta);
+      item.quantityDelta > 0
+        ? `+${item.quantityDelta}`
+        : String(item.quantityDelta);
     return {
       id: `movement-${item.id}`,
       kind: "inventory",
