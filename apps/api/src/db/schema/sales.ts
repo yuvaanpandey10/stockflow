@@ -27,11 +27,15 @@ export const sales = pgTable(
     createdByUserId: uuid("created_by_user_id").notNull(),
     currencyCode: varchar("currency_code", { length: 3 }).notNull(),
     totalMinor: bigint("total_minor", { mode: "number" }).notNull(),
-    subtotalMinor: bigint("subtotal_minor", { mode: "number" }).notNull().default(0),
+    subtotalMinor: bigint("subtotal_minor", { mode: "number" })
+      .notNull()
+      .default(0),
     taxMinor: bigint("tax_minor", { mode: "number" }).notNull().default(0),
     taxRateBasisPoints: integer("tax_rate_basis_points").notNull().default(0),
     taxInclusive: boolean("tax_inclusive").notNull().default(false),
-    subtotalMinor: bigint("subtotal_minor", { mode: "number" }).notNull().default(0),
+    subtotalMinor: bigint("subtotal_minor", { mode: "number" })
+      .notNull()
+      .default(0),
     taxMinor: bigint("tax_minor", { mode: "number" }).notNull().default(0),
     taxRateBasisPoints: integer("tax_rate_basis_points").notNull().default(0),
     taxInclusive: boolean("tax_inclusive").notNull().default(false),
@@ -60,8 +64,14 @@ export const sales = pgTable(
       "sales_total_range_chk",
       sql`${table.totalMinor} >= 0 AND ${table.totalMinor} <= 9007199254740991`,
     ),
-    check("sales_tax_rate_range_chk", sql`${table.taxRateBasisPoints} >= 0 AND ${table.taxRateBasisPoints} <= 10000`),
-    check("sales_tax_amount_range_chk", sql`${table.subtotalMinor} >= 0 AND ${table.taxMinor} >= 0 AND ${table.subtotalMinor} <= 9007199254740991 AND ${table.taxMinor} <= 9007199254740991`),
+    check(
+      "sales_tax_rate_range_chk",
+      sql`${table.taxRateBasisPoints} >= 0 AND ${table.taxRateBasisPoints} <= 10000`,
+    ),
+    check(
+      "sales_tax_amount_range_chk",
+      sql`${table.subtotalMinor} >= 0 AND ${table.taxMinor} >= 0 AND ${table.subtotalMinor} <= 9007199254740991 AND ${table.taxMinor} <= 9007199254740991`,
+    ),
     check(
       "sales_currency_format_chk",
       sql`char_length(${table.currencyCode}) = 3 AND ${table.currencyCode} = upper(${table.currencyCode})`,

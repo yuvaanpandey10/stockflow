@@ -179,7 +179,10 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
   });
 
   it("applies and snapshots exclusive and inclusive shop tax at checkout", async () => {
-    await db.update(organizations).set({ taxRateBasisPoints: 1300, taxInclusive: false }).where(eq(organizations.id, organizationAId));
+    await db
+      .update(organizations)
+      .set({ taxRateBasisPoints: 1300, taxInclusive: false })
+      .where(eq(organizations.id, organizationAId));
     const exclusive = await createSale(organizationAId, userId, {
       items: [{ productId: productAId, quantity: 1 }],
     });
@@ -188,7 +191,10 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     expect(exclusive.totalMinor).toBe(1356);
     expect(exclusive.taxInclusive).toBe(false);
 
-    await db.update(organizations).set({ taxInclusive: true }).where(eq(organizations.id, organizationAId));
+    await db
+      .update(organizations)
+      .set({ taxInclusive: true })
+      .where(eq(organizations.id, organizationAId));
     const inclusive = await createSale(organizationAId, userId, {
       items: [{ productId: productAId, quantity: 1 }],
     });
@@ -197,7 +203,10 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     expect(inclusive.totalMinor).toBe(1200);
     expect(inclusive.taxInclusive).toBe(true);
 
-    await db.update(organizations).set({ taxRateBasisPoints: 0, taxInclusive: false }).where(eq(organizations.id, organizationAId));
+    await db
+      .update(organizations)
+      .set({ taxRateBasisPoints: 0, taxInclusive: false })
+      .where(eq(organizations.id, organizationAId));
   });
 
   it("cancels a sale once and restores stock with an immutable reversal movement", async () => {

@@ -23,10 +23,28 @@ const supportedLogoTypes = {
 function hmac(key: Buffer | string, value: string): Buffer {
   return createHmac("sha256", key).update(value).digest();
 }
-function createR2UploadUrl(organizationId: string, contentType: keyof typeof supportedLogoTypes) {
-  const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME, R2_PUBLIC_BASE_URL } = env;
-  if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME || !R2_PUBLIC_BASE_URL) {
-    throw new AppError("Logo uploads are not configured. Set the Cloudflare R2 environment variables.", 503);
+function createR2UploadUrl(
+  organizationId: string,
+  contentType: keyof typeof supportedLogoTypes,
+) {
+  const {
+    R2_ACCOUNT_ID,
+    R2_ACCESS_KEY_ID,
+    R2_SECRET_ACCESS_KEY,
+    R2_BUCKET_NAME,
+    R2_PUBLIC_BASE_URL,
+  } = env;
+  if (
+    !R2_ACCOUNT_ID ||
+    !R2_ACCESS_KEY_ID ||
+    !R2_SECRET_ACCESS_KEY ||
+    !R2_BUCKET_NAME ||
+    !R2_PUBLIC_BASE_URL
+  ) {
+    throw new AppError(
+      "Logo uploads are not configured. Set the Cloudflare R2 environment variables.",
+      503,
+    );
   }
   const key = `shops/${organizationId}/logo-${randomUUID()}.${supportedLogoTypes[contentType]}`;
   const host = `${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
@@ -42,18 +60,40 @@ function createR2UploadUrl(organizationId: string, contentType: keyof typeof sup
     "X-Amz-Expires": "600",
     "X-Amz-SignedHeaders": "content-type;host",
   });
-  const canonicalQuery = [...query.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
+  const canonicalQuery = [...query.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+    .join("&");
   const canonicalHeaders = `content-type:${contentType}\nhost:${host}\n`;
-  const canonicalRequest = ["PUT", canonicalUri, canonicalQuery, canonicalHeaders, "content-type;host", "UNSIGNED-PAYLOAD"].join("\n");
-  const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, createHash("sha256").update(canonicalRequest).digest("hex")].join("\n");
+  const canonicalRequest = [
+    "PUT",
+    canonicalUri,
+    canonicalQuery,
+    canonicalHeaders,
+    "content-type;host",
+    "UNSIGNED-PAYLOAD",
+  ].join("\n");
+  const stringToSign = [
+    "AWS4-HMAC-SHA256",
+    amzDate,
+    scope,
+    createHash("sha256").update(canonicalRequest).digest("hex"),
+  ].join("\n");
   const dateKey = hmac(`AWS4${R2_SECRET_ACCESS_KEY}`, dateStamp);
   const regionKey = hmac(dateKey, "auto");
   const serviceKey = hmac(regionKey, "s3");
   const signingKey = hmac(serviceKey, "aws4_request");
-  const signature = createHmac("sha256", signingKey).update(stringToSign).digest("hex");
+  const signature = createHmac("sha256", signingKey)
+    .update(stringToSign)
+    .digest("hex");
   const uploadUrl = `https://${host}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
   const publicBase = R2_PUBLIC_BASE_URL.replace(/\/$/, "");
-  return { uploadUrl, publicUrl: `${publicBase}/${key}`, contentType, expiresIn: 600 };
+  return {
+    uploadUrl,
+    publicUrl: `${publicBase}/${key}`,
+    contentType,
+    expiresIn: 600,
+  };
 }
 
 const nullableText = (max: number) =>
@@ -217,20 +257,36 @@ async function sendOrganizationInvitation(
 
 router.use(requireAuthentication, requireOrganizationMembership);
 
-
-router.post("/logo-upload", requireOrganizationRole("owner"), async (req, res, next) => {
-  const parsed = z.object({ contentType: z.enum(["image/png", "image/jpeg", "image/webp"]) }).strict().safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ success: false, message: "Choose a PNG, JPEG, or WebP image." });
-    return;
-  }
-  try {
-    const upload = createR2UploadUrl(req.activeOrganization!.id, parsed.data.contentType);
-    res.status(200).json({ success: true, upload });
-  } catch (error) {
-    next(error);
-  }
-});
+router.post(
+  "/logo-upload",
+  requireOrganizationRole("owner"),
+  async (req, res, next) => {
+    const parsed = z
+      .object({
+        contentType: z.enum(["image/png", "image/jpeg", "image/webp"]),
+      })
+      .strict()
+      .safeParse(req.body);
+    if (!parsed.success) {
+      res
+        .status(400)
+        .json({
+          success: false,
+          message: "Choose a PNG, JPEG, or WebP image.",
+        });
+      return;
+    }
+    try {
+      const upload = createR2UploadUrl(
+        req.activeOrganization!.id,
+        parsed.data.contentType,
+      );
+      res.status(200).json({ success: true, upload });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 router.get("/", async (req, res, next) => {
   try {

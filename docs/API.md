@@ -110,7 +110,7 @@ All `/api/v1/organizations/current/*` endpoints require a session and the active
 | ------ | ---------------------------------------------------------------- | -------------- | --------------------------------------------------------------------- |
 | GET    | `/api/v1/organizations/current`                                  | Owner or staff | Reads the complete business profile and shop preferences              |
 | PATCH  | `/api/v1/organizations/current`                                  | Owner          | Updates business identity, contact/address, tax and document defaults |
-| POST   | `/api/v1/organizations/current/logo-upload`                      | Owner          | Returns a short-lived, content-type-bound Cloudflare R2 upload URL |
+| POST   | `/api/v1/organizations/current/logo-upload`                      | Owner          | Returns a short-lived, content-type-bound Cloudflare R2 upload URL    |
 | GET    | `/api/v1/organizations/current/members`                          | Owner or staff | Lists current shop members                                            |
 | POST   | `/api/v1/organizations/current/invitations`                      | Owner          | Sends a staff invitation email                                        |
 | GET    | `/api/v1/organizations/current/invitations`                      | Owner          | Lists unexpired pending invitations                                   |

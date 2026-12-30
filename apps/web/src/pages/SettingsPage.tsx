@@ -530,12 +530,23 @@ function SettingsPage() {
                             setError(null);
                             setNotice(null);
                             try {
-                              const logoUrl = await organizationApi.uploadLogo(activeOrganization.id, file);
-                              const savedShop = await organizationApi.updateSettings(activeOrganization.id, { ...shop, logoUrl });
+                              const logoUrl = await organizationApi.uploadLogo(
+                                activeOrganization.id,
+                                file,
+                              );
+                              const savedShop =
+                                await organizationApi.updateSettings(
+                                  activeOrganization.id,
+                                  { ...shop, logoUrl },
+                                );
                               setShop(shopFormFromSettings(savedShop));
                               setNotice("Shop logo uploaded and saved.");
                             } catch (caught) {
-                              setError(caught instanceof Error ? caught.message : "Unable to upload the shop logo.");
+                              setError(
+                                caught instanceof Error
+                                  ? caught.message
+                                  : "Unable to upload the shop logo.",
+                              );
                             } finally {
                               setSaving(false);
                               event.target.value = "";

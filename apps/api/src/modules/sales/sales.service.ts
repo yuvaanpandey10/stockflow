@@ -25,7 +25,11 @@ export async function createSale(
 
   const result = await db.transaction(async (tx) => {
     const [organization] = await tx
-      .select({ currencyCode: organizations.currencyCode, taxRateBasisPoints: organizations.taxRateBasisPoints, taxInclusive: organizations.taxInclusive })
+      .select({
+        currencyCode: organizations.currencyCode,
+        taxRateBasisPoints: organizations.taxRateBasisPoints,
+        taxInclusive: organizations.taxInclusive,
+      })
       .from(organizations)
       .where(eq(organizations.id, organizationId))
       .limit(1);
@@ -133,10 +137,19 @@ export async function createSale(
       0,
     );
     const taxMinor = organization.taxInclusive
-      ? Math.round(subtotalBeforeTaxMinor * organization.taxRateBasisPoints / (10000 + organization.taxRateBasisPoints))
-      : Math.round(subtotalBeforeTaxMinor * organization.taxRateBasisPoints / 10000);
-    const subtotalMinor = organization.taxInclusive ? subtotalBeforeTaxMinor - taxMinor : subtotalBeforeTaxMinor;
-    const totalMinor = organization.taxInclusive ? subtotalBeforeTaxMinor : subtotalBeforeTaxMinor + taxMinor;
+      ? Math.round(
+          (subtotalBeforeTaxMinor * organization.taxRateBasisPoints) /
+            (10000 + organization.taxRateBasisPoints),
+        )
+      : Math.round(
+          (subtotalBeforeTaxMinor * organization.taxRateBasisPoints) / 10000,
+        );
+    const subtotalMinor = organization.taxInclusive
+      ? subtotalBeforeTaxMinor - taxMinor
+      : subtotalBeforeTaxMinor;
+    const totalMinor = organization.taxInclusive
+      ? subtotalBeforeTaxMinor
+      : subtotalBeforeTaxMinor + taxMinor;
     if (!Number.isSafeInteger(totalMinor) || !Number.isSafeInteger(taxMinor)) {
       throw new AppError("Sale total exceeds the supported amount.", 400);
     }
@@ -145,7 +158,13 @@ export async function createSale(
     if (saleId) {
       await tx
         .update(sales)
-        .set({ totalMinor, subtotalMinor, taxMinor, taxRateBasisPoints: organization.taxRateBasisPoints, taxInclusive: organization.taxInclusive })
+        .set({
+          totalMinor,
+          subtotalMinor,
+          taxMinor,
+          taxRateBasisPoints: organization.taxRateBasisPoints,
+          taxInclusive: organization.taxInclusive,
+        })
         .where(
           and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)),
         );
