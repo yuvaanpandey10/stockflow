@@ -160,10 +160,7 @@ export const productApi = {
       throw new ProductApiError("Choose a PNG, JPEG, or WebP image.", 400);
     }
     if (file.size > 5 * 1024 * 1024) {
-      throw new ProductApiError(
-        "Product images must be 5 MB or smaller.",
-        400,
-      );
+      throw new ProductApiError("Product images must be 5 MB or smaller.", 400);
     }
     const result = await request<{
       success: boolean;
