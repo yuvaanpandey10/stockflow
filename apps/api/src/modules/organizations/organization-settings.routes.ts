@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { and, count, eq, gt, isNull } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
@@ -16,84 +16,48 @@ import { requireOrganizationRole } from "./organization-role.middleware.js";
 // Organization settings and owner-managed logo uploads.
 const router: ReturnType<typeof Router> = Router();
 
-const supportedLogoTypes = {
-  "image/png": "png",
-  "image/jpeg": "jpg",
-  "image/webp": "webp",
-} as const;
-function hmac(key: Buffer | string, value: string): Buffer {
-  return createHmac("sha256", key).update(value).digest();
-}
-function createR2UploadUrl(
+type SupportedLogoContentType = "image/png" | "image/jpeg" | "image/webp";
+
+function createCloudinaryUpload(
   organizationId: string,
-  contentType: keyof typeof supportedLogoTypes,
+  contentType: SupportedLogoContentType,
 ) {
   const {
-    R2_ACCOUNT_ID,
-    R2_ACCESS_KEY_ID,
-    R2_SECRET_ACCESS_KEY,
-    R2_BUCKET_NAME,
-    R2_PUBLIC_BASE_URL,
+    CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET,
   } = env;
-  if (
-    !R2_ACCOUNT_ID ||
-    !R2_ACCESS_KEY_ID ||
-    !R2_SECRET_ACCESS_KEY ||
-    !R2_BUCKET_NAME ||
-    !R2_PUBLIC_BASE_URL
-  ) {
+  if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
     throw new AppError(
-      "Logo uploads are not configured. Set the Cloudflare R2 environment variables.",
+      "Logo uploads are not configured. Set the Cloudinary environment variables.",
       503,
     );
   }
-  const key = `shops/${organizationId}/logo-${randomUUID()}.${supportedLogoTypes[contentType]}`;
-  const host = `${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
-  const canonicalUri = `/${R2_BUCKET_NAME}/${key.split("/").map(encodeURIComponent).join("/")}`;
-  const now = new Date();
-  const amzDate = now.toISOString().replace(/[:-]|\\.\\d{3}/g, "");
-  const dateStamp = amzDate.slice(0, 8);
-  const scope = `${dateStamp}/auto/s3/aws4_request`;
-  const query = new URLSearchParams({
-    "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
-    "X-Amz-Credential": `${R2_ACCESS_KEY_ID}/${scope}`,
-    "X-Amz-Date": amzDate,
-    "X-Amz-Expires": "600",
-    "X-Amz-SignedHeaders": "content-type;host",
-  });
-  const canonicalQuery = [...query.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const assetFolder = `stockflow/shops/${organizationId}`;
+  const publicId = `logo-${randomUUID()}`;
+  const parameters = {
+    asset_folder: assetFolder,
+    public_id: publicId,
+    timestamp: String(timestamp),
+  };
+  const signatureBase = Object.entries(parameters)
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([key, value]) => `${key}=${value}`)
     .join("&");
-  const canonicalHeaders = `content-type:${contentType}\nhost:${host}\n`;
-  const canonicalRequest = [
-    "PUT",
-    canonicalUri,
-    canonicalQuery,
-    canonicalHeaders,
-    "content-type;host",
-    "UNSIGNED-PAYLOAD",
-  ].join("\n");
-  const stringToSign = [
-    "AWS4-HMAC-SHA256",
-    amzDate,
-    scope,
-    createHash("sha256").update(canonicalRequest).digest("hex"),
-  ].join("\n");
-  const dateKey = hmac(`AWS4${R2_SECRET_ACCESS_KEY}`, dateStamp);
-  const regionKey = hmac(dateKey, "auto");
-  const serviceKey = hmac(regionKey, "s3");
-  const signingKey = hmac(serviceKey, "aws4_request");
-  const signature = createHmac("sha256", signingKey)
-    .update(stringToSign)
+  const signature = createHash("sha256")
+    .update(`${signatureBase}${CLOUDINARY_API_SECRET}`)
     .digest("hex");
-  const uploadUrl = `https://${host}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
-  const publicBase = R2_PUBLIC_BASE_URL.replace(/\/$/, "");
+
   return {
-    uploadUrl,
-    publicUrl: `${publicBase}/${key}`,
+    cloudName: CLOUDINARY_CLOUD_NAME,
+    apiKey: CLOUDINARY_API_KEY,
+    timestamp,
+    assetFolder,
+    publicId,
+    signature,
     contentType,
-    expiresIn: 600,
   };
 }
 
@@ -103,6 +67,7 @@ const nullableText = (max: number) =>
     .trim()
     .max(max)
     .transform((value) => value || null);
+
 const isHttpUrl = (value: string): boolean => {
   try {
     const url = new URL(value);
@@ -276,7 +241,7 @@ router.post(
       return;
     }
     try {
-      const upload = createR2UploadUrl(
+      const upload = createCloudinaryUpload(
         req.activeOrganization!.id,
         parsed.data.contentType,
       );

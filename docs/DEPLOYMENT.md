@@ -26,17 +26,15 @@ The current Neon project allows public network connections and has no IP allowli
 
 The Render service's environment-variable **names** were checked without retrieving their values. The API service has `CLIENT_URL`, `DATABASE_URL`, `NODE_ENV`, `SENTRY_DSN`, and `SESSION_SECRET`. The staging service also has `SENTRY_ENVIRONMENT`. Keep all values in provider secret stores and never copy them into this document.
 
-## Shop logo object storage
+## Shop logo image hosting
 
-Configure these API environment variables to enable owner-only shop logo uploads:
+Shop logo uploads use Cloudinary signed browser uploads. Configure these API environment variables on the API service:
 
-- `R2_ACCOUNT_ID`
-- `R2_ACCESS_KEY_ID`
-- `R2_SECRET_ACCESS_KEY`
-- `R2_BUCKET_NAME`
-- `R2_PUBLIC_BASE_URL` — the public HTTPS base URL for the bucket (custom domain or R2.dev URL).
+- `CLOUDINARY_CLOUD_NAME` — the Cloudinary product environment cloud name.
+- `CLOUDINARY_API_KEY` — the StockFlow API key created in Cloudinary.
+- `CLOUDINARY_API_SECRET` — the matching API secret; store it only in the hosting provider's secret environment settings.
 
-Create a dedicated R2 bucket and an API token scoped to that bucket with Object Read & Write permissions. Configure bucket CORS to allow the deployed frontend origin(s), method `PUT`, and request header `Content-Type`; expose no secret key to the browser. The API issues a 10-minute presigned PUT URL; the browser uploads the file directly to R2 and saves the returned public URL in the shop settings. PNG, JPEG, and WebP files up to 5 MB are accepted. Add the five values to the Render API service environment settings; do not commit credentials or enable public bucket listing.
+The API verifies the authenticated shop owner and generates a short-lived upload signature using the API secret. The browser sends the image and signature to Cloudinary; the API secret is never sent to the browser. Dynamic folder mode stores logos under `stockflow/shops/<shop-id>` using the `asset_folder` upload parameter. PNG, JPEG, and WebP files up to 5 MB are accepted. Add all three values to the Render API service environment settings, then redeploy the API. Do not commit credentials or add them to frontend `VITE_*` variables.
 
 ## Separate Sentry verification environment
 

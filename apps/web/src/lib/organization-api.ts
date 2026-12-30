@@ -1,4 +1,5 @@
-﻿import { apiUrl } from "./api-url";
+import { apiUrl } from "./api-url";
+
 export type Organization = {
   id: string;
   name: string;
@@ -155,7 +156,10 @@ export const organizationApi = {
   async uploadLogo(organizationId: string, file: File): Promise<string> {
     const contentType = file.type as "image/png" | "image/jpeg" | "image/webp";
     if (!["image/png", "image/jpeg", "image/webp"].includes(contentType)) {
-      throw new OrganizationApiError("Choose a PNG, JPEG, or WebP image.", 400);
+      throw new OrganizationApiError(
+        "Choose a PNG, JPEG, or WebP image.",
+        400,
+      );
     }
     if (file.size > 5 * 1024 * 1024) {
       throw new OrganizationApiError(
@@ -163,34 +167,61 @@ export const organizationApi = {
         400,
       );
     }
+
     const result = await request<{
       success: boolean;
-      upload: { uploadUrl: string; publicUrl: string; contentType: string };
+      upload: {
+        cloudName: string;
+        apiKey: string;
+        timestamp: number;
+        assetFolder: string;
+        publicId: string;
+        signature: string;
+      };
     }>("/current/logo-upload", {
       method: "POST",
       headers: { "X-Organization-Id": organizationId },
       body: JSON.stringify({ contentType }),
     });
+
+    const form = new FormData();
+    form.append("file", file);
+    form.append("api_key", result.upload.apiKey);
+    form.append("timestamp", String(result.upload.timestamp));
+    form.append("asset_folder", result.upload.assetFolder);
+    form.append("public_id", result.upload.publicId);
+    form.append("signature", result.upload.signature);
+
     let response: Response;
     try {
-      response = await fetch(result.upload.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": result.upload.contentType },
-        body: file,
+      const uploadUrl = new URL(
+        `/v1_1/${encodeURIComponent(result.upload.cloudName)}/image/upload`,
+        "https://api.cloudinary.com",
+      );
+      response = await fetch(uploadUrl, {
+        method: "POST",
+        body: form,
       });
     } catch {
       throw new OrganizationApiError(
-        "Unable to upload the logo to storage.",
+        "Unable to reach Cloudinary. Check your connection and try again.",
         0,
       );
     }
-    if (!response.ok) {
+
+    const payload = (await response.json().catch(() => null)) as
+      | {
+          secure_url?: string;
+          error?: { message?: string };
+        }
+      | null;
+    if (!response.ok || typeof payload?.secure_url !== "string") {
       throw new OrganizationApiError(
-        "Logo upload failed. Check the R2 bucket CORS configuration.",
+        payload?.error?.message ?? "Cloudinary could not upload this logo.",
         response.status,
       );
     }
-    return result.upload.publicUrl;
+    return payload.secure_url;
   },
 
   async listMembers(organizationId: string): Promise<TeamMember[]> {
