@@ -186,6 +186,7 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     const exclusive = await createSale(organizationAId, userId, {
       items: [{ productId: productAId, quantity: 1 }],
     });
+    if (!exclusive) throw new Error("Exclusive-tax sale creation failed.");
     expect(exclusive.subtotalMinor).toBe(1200);
     expect(exclusive.taxMinor).toBe(156);
     expect(exclusive.totalMinor).toBe(1356);
@@ -198,6 +199,7 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     const inclusive = await createSale(organizationAId, userId, {
       items: [{ productId: productAId, quantity: 1 }],
     });
+    if (!inclusive) throw new Error("Inclusive-tax sale creation failed.");
     expect(inclusive.subtotalMinor).toBe(1062);
     expect(inclusive.taxMinor).toBe(138);
     expect(inclusive.totalMinor).toBe(1200);
