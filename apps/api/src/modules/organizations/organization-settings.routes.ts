@@ -47,6 +47,9 @@ export function createCloudinaryUpload(
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([key, value]) => `${key}=${value}`)
     .join("&");
+  // Cloudinary documents SHA-256 over the canonical parameters plus API secret
+  // as a supported signed-upload scheme; this is not a password-hashing use.
+  // codeql[js/weak-cryptographic-algorithm]
   const signature = createHash("sha256")
     .update(`${signatureBase}${CLOUDINARY_API_SECRET}`)
     .digest("hex");
