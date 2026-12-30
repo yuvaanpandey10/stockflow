@@ -90,8 +90,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 export const authApi = {
   async me(): Promise<AuthUser> {
-    return (await request<{ success: boolean; user: AuthUser }>("/auth/me"))
-      .user;
+    return (
+      await request<{ success: boolean; user: AuthUser }>("/auth/me")
+    ).user;
   },
   async login(input: LoginInput): Promise<AuthUser> {
     const result = await request<{ success: boolean; user: AuthUser }>(
