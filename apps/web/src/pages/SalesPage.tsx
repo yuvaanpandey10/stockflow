@@ -44,6 +44,7 @@ export default function SalesPage() {
   const [selectedInvoice, setSelectedInvoice] = useState<Sale | null>(null);
   const [documentType, setDocumentType] = useState<"invoice" | "receipt">("invoice");
   const [shopSettings, setShopSettings] = useState<ShopSettings | null>(null);
+  const [shopSettingsReady, setShopSettingsReady] = useState(false);
   const checkoutKey = useRef<string | null>(null);
 
   useEffect(() => {
