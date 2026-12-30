@@ -1108,3 +1108,57 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Full-page startup state: visible only while session/workspace data is pending. */
+.sf-loading-panel {
+  animation: sf-loading-panel-in 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.sf-loading-orbit {
+  position: relative;
+  display: inline-grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 2px solid #e0e7ff;
+  border-radius: 9999px;
+  animation: sf-loading-orbit 2.8s linear infinite;
+}
+.sf-loading-orbit::before,
+.sf-loading-orbit::after {
+  position: absolute;
+  content: "";
+  border-radius: 9999px;
+}
+.sf-loading-orbit::before {
+  inset: 0.3rem;
+  border: 2px dashed #a5b4fc;
+}
+.sf-loading-orbit::after {
+  top: -0.2rem;
+  left: 50%;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: #4f46e5;
+  box-shadow: 0 0 0 4px #eef2ff;
+}
+.sf-loading-orbit > span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: #818cf8;
+  box-shadow: 0 0 0 5px #eef2ff;
+}
+@keyframes sf-loading-orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes sf-loading-panel-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-loading-panel,
+  .sf-loading-orbit {
+    animation: none;
+  }
+}

@@ -1,6 +1,10 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 type StateTone = "info" | "success" | "warning" | "error";
+
+const wakeUpDescription =
+  "StockFlow's API is hosted on a free plan and may sleep after inactivity. " +
+  "Waking it can take up to a minute. Please keep this page open.";
 
 const toneClasses: Record<StateTone, string> = {
   info: "border-blue-200 bg-blue-50 text-blue-900",
@@ -16,11 +20,18 @@ export function PageLoading({
   title?: string;
   description?: string;
 }) {
+  const [slowStart, setSlowStart] = useState(false);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setSlowStart(true), 6000);
+    return () => window.clearTimeout(timeout);
+  }, []);
+
   return (
     <main
       aria-busy="true"
       aria-live="polite"
-      className="sf-page-loading flex min-h-[70vh] items-center justify-center px-5 py-12"
+      className="sf-page-loading flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-5 py-10 sm:py-14"
       role="status"
     >
       <div className="w-full max-w-3xl">
@@ -34,14 +45,17 @@ export function PageLoading({
             </p>
             <p className="text-xs text-slate-500">Your business, in view</p>
           </div>
-          <span
-            className="ml-auto size-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent"
-            aria-hidden="true"
-          />
+          <span className="sf-loading-orbit ml-auto" aria-hidden="true">
+            <span />
+          </span>
         </div>
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/[0.04] sm:p-8">
-          <p className="text-sm font-semibold text-indigo-700">{title}</p>
-          <p className="mt-1 text-sm text-slate-500">{description}</p>
+        <div className="sf-loading-panel rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/[0.04] sm:p-8">
+          <p className="text-sm font-semibold text-indigo-700">
+            {slowStart ? "Waking up StockFlow…" : title}
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            {slowStart ? wakeUpDescription : description}
+          </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {[0, 1, 2].map((item) => (
               <div
@@ -70,7 +84,8 @@ export function PageLoading({
             ))}
           </div>
           <p className="mt-6 text-center text-xs text-slate-400">
-            Securely loading your shop data
+            Securely connecting to your workspace · Your account and data remain
+            protected
           </p>
         </div>
       </div>

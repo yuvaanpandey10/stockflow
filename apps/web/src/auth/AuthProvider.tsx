@@ -109,8 +109,12 @@ export function AuthProvider({
   }, [demoMode]);
 
   useEffect(() => {
+    // The server already verified this session and supplied the user. Avoid
+    // repeating /auth/me during hydration; refresh only when SSR could not
+    // establish an authenticated session.
+    if (initialStatus === "authenticated") return;
     void refreshSession();
-  }, [refreshSession]);
+  }, [refreshSession, initialStatus]);
 
   const login = useCallback(
     async (input: LoginInput) => {
