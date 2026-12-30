@@ -36,9 +36,13 @@ async function fetchWithTransientRetry(
         !retryableMethod ||
         ![502, 503, 504].includes(response.status) ||
         attempt >= transientRetryDelays.length
-      ) return response;
+      ) {
+        return response;
+      }
     } catch (error) {
-      if (!retryableMethod || attempt >= transientRetryDelays.length) throw error;
+      if (!retryableMethod || attempt >= transientRetryDelays.length) {
+        throw error;
+      }
     }
     await new Promise((resolve) =>
       setTimeout(resolve, transientRetryDelays[attempt]),
@@ -48,8 +52,9 @@ async function fetchWithTransientRetry(
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has("Content-Type"))
+  if (init.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
+  }
   let response: Response;
   try {
     response = await fetchWithTransientRetry(apiUrl(`/api/v1${path}`), {
@@ -64,7 +69,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     );
   }
   const payload = (await response.json().catch(() => null)) as
-    (ApiErrorPayload & { user?: AuthUser }) | null;
+    | (ApiErrorPayload & { user?: AuthUser })
+    | null;
   if (!response.ok) {
     const fieldErrors =
       payload?.errors &&
