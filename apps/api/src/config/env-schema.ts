@@ -32,7 +32,7 @@ export const envSchema = z
     R2_ACCESS_KEY_ID: z.string().min(1).optional(),
     R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
     R2_BUCKET_NAME: z.string().min(1).optional(),
-    R2_PUBLIC_BASE_URL: z.string().url().optional(),
+    R2_PUBLIC_BASE_URL: z.string().url().refine((value) => value.startsWith("https://"), "R2_PUBLIC_BASE_URL must use HTTPS.").optional(),
   })
   .superRefine((value, context) => {
     if (value.NODE_ENV !== "production") return;
