@@ -173,6 +173,121 @@ describeWithDatabase("Organization invitation API integration", () => {
     }
   }, 15000);
 
+  it("allows owners to manage complete shop settings and keeps staff read-only", async () => {
+    const updated = await request(app)
+      .patch("/api/v1/organizations/current")
+      .set("Cookie", cookie(ownerToken))
+      .set("X-Organization-Id", organizationId)
+      .set("Origin", env.CLIENT_URL)
+      .send({
+        name: "Configured Shop",
+        currencyCode: "NPR",
+        timezone: "Asia/Kathmandu",
+        businessEmail: "hello@example.test",
+        businessPhone: "+977-1-555-0100",
+        website: "https://example.test",
+        logoUrl: "https://example.test/logo.png",
+        addressLine1: "123 Market Road",
+        addressLine2: "Floor 2",
+        city: "Kathmandu",
+        region: "Bagmati",
+        postalCode: "44600",
+        countryCode: "NP",
+        taxRegistrationNumber: "PAN-123456",
+        taxRateBasisPoints: 1300,
+        taxInclusive: true,
+        invoicePrefix: "KTM",
+        receiptFooter: "Thank you.",
+        invoiceFooter: "Payment due on receipt.",
+      });
+
+    expect(updated.status).toBe(200);
+    expect(updated.body.shop).toMatchObject({
+      name: "Configured Shop",
+      businessEmail: "hello@example.test",
+      businessPhone: "+977-1-555-0100",
+      website: "https://example.test",
+      logoUrl: "https://example.test/logo.png",
+      addressLine1: "123 Market Road",
+      city: "Kathmandu",
+      region: "Bagmati",
+      countryCode: "NP",
+      taxRegistrationNumber: "PAN-123456",
+      taxRateBasisPoints: 1300,
+      taxInclusive: true,
+      invoicePrefix: "KTM",
+      receiptFooter: "Thank you.",
+      invoiceFooter: "Payment due on receipt.",
+    });
+
+    const readBack = await request(app)
+      .get("/api/v1/organizations/current")
+      .set("Cookie", cookie(staffToken))
+      .set("X-Organization-Id", organizationId);
+    expect(readBack.status).toBe(200);
+    expect(readBack.body.shop.businessEmail).toBe("hello@example.test");
+    expect(readBack.body.shop.taxRateBasisPoints).toBe(1300);
+
+    const staffWrite = await request(app)
+      .patch("/api/v1/organizations/current")
+      .set("Cookie", cookie(staffToken))
+      .set("X-Organization-Id", organizationId)
+      .set("Origin", env.CLIENT_URL)
+      .send({
+        name: "Unauthorized Change",
+        currencyCode: "NPR",
+        timezone: "Asia/Kathmandu",
+        businessEmail: "",
+        businessPhone: "",
+        website: "",
+        logoUrl: "",
+        addressLine1: "",
+        addressLine2: "",
+        city: "",
+        region: "",
+        postalCode: "",
+        countryCode: "",
+        taxRegistrationNumber: "",
+        taxRateBasisPoints: 0,
+        taxInclusive: false,
+        invoicePrefix: "INV",
+        receiptFooter: "",
+        invoiceFooter: "",
+      });
+    expect(staffWrite.status).toBe(403);
+  });
+
+  it("rejects invalid shop tax rates and unsafe settings URLs", async () => {
+    const response = await request(app)
+      .patch("/api/v1/organizations/current")
+      .set("Cookie", cookie(ownerToken))
+      .set("X-Organization-Id", organizationId)
+      .set("Origin", env.CLIENT_URL)
+      .send({
+        name: "Configured Shop",
+        currencyCode: "NPR",
+        timezone: "Asia/Kathmandu",
+        businessEmail: "",
+        businessPhone: "",
+        website: "javascript:alert(1)",
+        logoUrl: "",
+        addressLine1: "",
+        addressLine2: "",
+        city: "",
+        region: "",
+        postalCode: "",
+        countryCode: "",
+        taxRegistrationNumber: "",
+        taxRateBasisPoints: 10001,
+        taxInclusive: false,
+        invoicePrefix: "INV",
+        receiptFooter: "",
+        invoiceFooter: "",
+      });
+
+    expect(response.status).toBe(400);
+  });
+
   it("restricts invitation management to owners and revokes pending invitations", async () => {
     const token = invitationToken();
     const invitationId = await createInvitation(
@@ -239,5 +354,34 @@ describeWithDatabase("Organization invitation API integration", () => {
 
     const replay = await accept(token, inviteeToken);
     expect(replay.status).toBe(400);
+  });
+
+  it("allows an owner to delete a shop without deleting their account", async () => {
+    const denied = await request(app)
+      .delete(`/api/v1/organizations/${organizationId}`)
+      .set("Cookie", cookie(staffToken))
+      .set("Origin", env.CLIENT_URL)
+      .send({ shopName: "Configured Shop", confirmation: "DELETE" });
+    expect(denied.status).toBe(403);
+
+    const deleted = await request(app)
+      .delete(`/api/v1/organizations/${organizationId}`)
+      .set("Cookie", cookie(ownerToken))
+      .set("Origin", env.CLIENT_URL)
+      .send({ shopName: "Configured Shop", confirmation: "DELETE" });
+    expect(deleted.status).toBe(200);
+
+    const shops = await request(app)
+      .get("/api/v1/organizations")
+      .set("Cookie", cookie(ownerToken));
+    expect(shops.status).toBe(200);
+    expect(shops.body.organizations).toEqual([]);
+
+    const account = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Cookie", cookie(ownerToken));
+    expect(account.status).toBe(200);
+    expect(account.body.user.id).toBe(ownerId);
+    organizationId = "";
   });
 });
