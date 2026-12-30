@@ -180,7 +180,8 @@ export async function getSessionUser(token: string) {
         ? new Date(firebaseUser.tokensValidAfterTime)
         : null;
       const sessionWasRevoked = tokensRevokedAfter
-        ? result.sessionCreatedAt <= tokensRevokedAfter
+        ? Math.floor(result.sessionCreatedAt.getTime() / 1000) <=
+          Math.floor(tokensRevokedAfter.getTime() / 1000)
         : false;
       if (
         firebaseUser.disabled ||
