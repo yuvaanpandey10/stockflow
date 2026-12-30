@@ -53,7 +53,7 @@ function createCloudinaryUpload(
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([key, value]) => `${key}=${value}`)
     .join("&");
-  const signature = createHash("sha1")
+  const signature = createHash("sha256")
     .update(`${signatureBase}${CLOUDINARY_API_SECRET}`)
     .digest("hex");
 
