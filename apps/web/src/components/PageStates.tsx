@@ -2,6 +2,10 @@ import { useEffect, useState, type ReactNode } from "react";
 
 type StateTone = "info" | "success" | "warning" | "error";
 
+const wakeUpDescription =
+  "StockFlow's API is hosted on a free plan and may sleep after inactivity. " +
+  "Waking it can take up to a minute. Please keep this page open.";
+
 const toneClasses: Record<StateTone, string> = {
   info: "border-blue-200 bg-blue-50 text-blue-900",
   success: "border-emerald-200 bg-emerald-50 text-emerald-900",
@@ -51,7 +55,7 @@ export function PageLoading({
           </p>
           <p className="mt-1 text-sm text-slate-500">
             {slowStart
-              ? "StockFlow's API is hosted on a free plan and may sleep after inactivity. Waking it can take up to a minute. Please keep this page open."
+              ? wakeUpDescription
               : description}
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
