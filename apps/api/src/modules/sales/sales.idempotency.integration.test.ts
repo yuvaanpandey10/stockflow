@@ -317,12 +317,10 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     const movementsA = await listProductMovements(organizationAId, productAId);
     const movementsB = await listProductMovements(organizationBId, productBId);
     const saleMovementsA = movementsA.filter(
-      (movement) =>
-        movement.type === "sale" && movement.sourceId === firstA.id,
+      (movement) => movement.type === "sale" && movement.sourceId === firstA.id,
     );
     const saleMovementsB = movementsB.filter(
-      (movement) =>
-        movement.type === "sale" && movement.sourceId === firstB.id,
+      (movement) => movement.type === "sale" && movement.sourceId === firstB.id,
     );
     expect(saleMovementsA).toHaveLength(1);
     expect(saleMovementsB).toHaveLength(1);
