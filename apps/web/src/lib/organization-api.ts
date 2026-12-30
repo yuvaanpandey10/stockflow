@@ -152,10 +152,19 @@ export const organizationApi = {
     return result.shop;
   },
 
-  async uploadLogo(organizationId: string, file: File): Promise<string> {
-    const contentType = file.type as "image/png" | "image/jpeg" | "image/webp";
+  async uploadLogo(
+    organizationId: string,
+    file: File,
+  ): Promise<string> {
+    const contentType = file.type as
+      | "image/png"
+      | "image/jpeg"
+      | "image/webp";
     if (!["image/png", "image/jpeg", "image/webp"].includes(contentType)) {
-      throw new OrganizationApiError("Choose a PNG, JPEG, or WebP image.", 400);
+      throw new OrganizationApiError(
+        "Choose a PNG, JPEG, or WebP image.",
+        400,
+      );
     }
     if (file.size > 5 * 1024 * 1024) {
       throw new OrganizationApiError(
