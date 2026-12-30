@@ -90,7 +90,12 @@ function ActivityPage() {
                 type="button"
                 aria-pressed={filter === value}
                 onClick={() => setFilter(value)}
-                className={`min-h-9 rounded-lg px-3 text-xs font-semibold capitalize transition ${filter === value ? "bg-white text-indigo-700 shadow-sm" : "text-slate-600 hover:text-slate-950"}`}
+                className={[
+                  "min-h-9 rounded-lg px-3 text-xs font-semibold capitalize transition",
+                  filter === value
+                    ? "bg-white text-indigo-700 shadow-sm"
+                    : "text-slate-600 hover:text-slate-950",
+                ].join(" ")}
               >
                 {value}
               </button>
@@ -120,7 +125,12 @@ function ActivityPage() {
               <li key={item.id} className="flex gap-3 py-4 first:pt-2">
                 <span
                   aria-hidden="true"
-                  className={`mt-1 flex size-9 shrink-0 items-center justify-center rounded-xl text-sm ${item.kind === "sale" ? "bg-emerald-50 text-emerald-700" : "bg-indigo-50 text-indigo-700"}`}
+                  className={[
+                    "mt-1 flex size-9 shrink-0 items-center justify-center rounded-xl text-sm",
+                    item.kind === "sale"
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-indigo-50 text-indigo-700",
+                  ].join(" ")}
                 >
                   {item.kind === "sale" ? "↗" : "▤"}
                 </span>
