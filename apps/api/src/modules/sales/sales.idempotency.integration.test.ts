@@ -178,6 +178,28 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     ).toBe(true);
   });
 
+  it("applies and snapshots exclusive and inclusive shop tax at checkout", async () => {
+    await db.update(organizations).set({ taxRateBasisPoints: 1300, taxInclusive: false }).where(eq(organizations.id, organizationAId));
+    const exclusive = await createSale(organizationAId, userId, {
+      items: [{ productId: productAId, quantity: 1 }],
+    });
+    expect(exclusive.subtotalMinor).toBe(1200);
+    expect(exclusive.taxMinor).toBe(156);
+    expect(exclusive.totalMinor).toBe(1356);
+    expect(exclusive.taxInclusive).toBe(false);
+
+    await db.update(organizations).set({ taxInclusive: true }).where(eq(organizations.id, organizationAId));
+    const inclusive = await createSale(organizationAId, userId, {
+      items: [{ productId: productAId, quantity: 1 }],
+    });
+    expect(inclusive.subtotalMinor).toBe(1062);
+    expect(inclusive.taxMinor).toBe(138);
+    expect(inclusive.totalMinor).toBe(1200);
+    expect(inclusive.taxInclusive).toBe(true);
+
+    await db.update(organizations).set({ taxRateBasisPoints: 0, taxInclusive: false }).where(eq(organizations.id, organizationAId));
+  });
+
   it("cancels a sale once and restores stock with an immutable reversal movement", async () => {
     const sale = await createSale(organizationAId, userId, {
       items: [{ productId: cancellationProductId, quantity: 2 }],
