@@ -60,7 +60,9 @@ export default function ProductDetailPage() {
         </Link>
         <StateMessage
           title="Product unavailable"
-          description={error ?? "This product could not be found in the active shop."}
+          description={
+            error ?? "This product could not be found in the active shop."
+          }
           tone="error"
           action={
             <button
@@ -80,7 +82,10 @@ export default function ProductDetailPage() {
   const currencyCode = activeOrganization?.currencyCode ?? "USD";
 
   return (
-    <article aria-labelledby={headingId} className="mx-auto max-w-4xl space-y-7">
+    <article
+      aria-labelledby={headingId}
+      className="mx-auto max-w-4xl space-y-7"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           className="text-sm font-semibold text-indigo-700 hover:text-indigo-900"
@@ -111,7 +116,10 @@ export default function ProductDetailPage() {
             <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
               Product details
             </p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950" id={headingId}>
+            <h1
+              className="mt-2 text-2xl font-bold tracking-tight text-slate-950"
+              id={headingId}
+            >
               {product.name}
             </h1>
             <p className="mt-1 text-sm text-slate-500">
@@ -127,7 +135,9 @@ export default function ProductDetailPage() {
 
           <dl className="grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-slate-50 p-4">
-              <dt className="text-xs font-medium text-slate-500">Selling price</dt>
+              <dt className="text-xs font-medium text-slate-500">
+                Selling price
+              </dt>
               <dd className="mt-1 text-lg font-semibold text-slate-950">
                 {formatMoney(product.sellingPriceMinor, currencyCode)}
               </dd>
@@ -139,7 +149,9 @@ export default function ProductDetailPage() {
               </dd>
             </div>
             <div className="rounded-xl bg-slate-50 p-4">
-              <dt className="text-xs font-medium text-slate-500">Reorder level</dt>
+              <dt className="text-xs font-medium text-slate-500">
+                Reorder level
+              </dt>
               <dd className="mt-1 text-lg font-semibold text-slate-950">
                 {product.reorderLevel} {product.unit}
               </dd>

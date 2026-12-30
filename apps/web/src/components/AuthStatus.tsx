@@ -67,10 +67,7 @@ export function OrganizationRoleRoute({
 
   if (loading) return <LoadingScreen />;
 
-  if (
-    !activeOrganization ||
-    !allowedRoles.includes(activeOrganization.role)
-  ) {
+  if (!activeOrganization || !allowedRoles.includes(activeOrganization.role)) {
     return (
       <main className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12">
         <div className="w-full">

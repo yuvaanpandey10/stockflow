@@ -62,12 +62,11 @@ const navigationItems = [
 function DashboardLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const pageTitle =
-    location.pathname.startsWith("/products/")
-      ? "Product details"
-      : location.pathname === "/products"
-        ? "Products"
-        : location.pathname === "/inventory"
+  const pageTitle = location.pathname.startsWith("/products/")
+    ? "Product details"
+    : location.pathname === "/products"
+      ? "Products"
+      : location.pathname === "/inventory"
         ? "Inventory"
         : location.pathname === "/sales"
           ? "Sales"
@@ -546,7 +545,10 @@ function AppRoutes() {
           <Route element={<VerifyEmailPage />} path="/verify-email" />
 
           <Route element={<ProtectedOutlet />}>
-            <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
+            <Route
+              path="/accept-invitation"
+              element={<AcceptInvitationPage />}
+            />
 
             <Route element={<DashboardRouteLayout />}>
               <Route path="/dashboard" element={<OverviewPage />} />
