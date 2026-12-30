@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { rateLimit } from "express-rate-limit";
 import { Router } from "express";
 import { z } from "zod";
@@ -107,7 +107,7 @@ router.post("/session", exchangeLimiter, async (req, res, next) => {
     await db.transaction(async (tx) => {
       if (previousToken) {
         await tx.update(sessions).set({ revokedAt: new Date() })
-          .where(and(eq(sessions.tokenHash, hashSessionToken(previousToken)), eq(sessions.userId, user.id)));
+          .where(eq(sessions.tokenHash, hashSessionToken(previousToken)));
       }
       await tx.insert(sessions).values({
         userId: user.id,
