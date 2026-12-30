@@ -41,9 +41,12 @@ function ActivityPage() {
     void refresh();
   }, [refresh]);
 
-  const visibleItems = items.filter((item) =>
-    filter === "all" ||
-    (filter === "sales" ? item.kind === "sale" : item.kind === "inventory"),
+  const visibleItems = items.filter(
+    (item) =>
+      filter === "all" ||
+      (filter === "sales"
+        ? item.kind === "sale"
+        : item.kind === "inventory"),
   );
 
   return (
