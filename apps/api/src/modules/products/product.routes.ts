@@ -1,4 +1,8 @@
+import { and, eq } from "drizzle-orm";
 import { Router } from "express";
+import { db } from "../../db/client.js";
+import { products } from "../../db/schema/products.js";
+import { AppError } from "../../utils/app-error.js";
 import { z } from "zod";
 import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
