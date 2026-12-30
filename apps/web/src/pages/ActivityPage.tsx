@@ -55,7 +55,8 @@ function ActivityPage() {
             Activity log
           </h1>
           <p className="mt-2 text-sm leading-6 text-slate-500">
-            Recent sales and inventory changes across {activeOrganization?.name ?? "your shop"}.
+            Recent sales and inventory changes across{" "}
+            {activeOrganization?.name ?? "your shop"}.
           </p>
         </div>
         <button
@@ -72,9 +73,14 @@ function ActivityPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-slate-950">Recent activity</h2>
-            <p className="mt-1 text-xs text-slate-500">Latest 100 recorded events, newest first.</p>
+            <p className="mt-1 text-xs text-slate-500">
+              Latest 100 recorded events, newest first.
+            </p>
           </div>
-          <div className="flex gap-1 rounded-xl bg-slate-100 p-1" aria-label="Filter activity">
+          <div
+            className="flex gap-1 rounded-xl bg-slate-100 p-1"
+            aria-label="Filter activity"
+          >
             {(["all", "sales", "inventory"] as const).map((value) => (
               <button
                 key={value}
@@ -98,9 +104,13 @@ function ActivityPage() {
           </p>
         )}
         {loading && !items.length ? (
-          <p className="py-12 text-center text-sm text-slate-500">Loading activity…</p>
+          <p className="py-12 text-center text-sm text-slate-500">
+            Loading activity…
+          </p>
         ) : visibleItems.length === 0 ? (
-          <p className="py-12 text-center text-sm text-slate-500">No activity recorded for this filter yet.</p>
+          <p className="py-12 text-center text-sm text-slate-500">
+            No activity recorded for this filter yet.
+          </p>
         ) : (
           <ol className="mt-5 divide-y divide-slate-100">
             {visibleItems.map((item) => (
@@ -114,9 +124,12 @@ function ActivityPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-start">
                     <p className="text-sm font-semibold text-slate-900">
-                    {item.action}
-                  </p>
-                    <time className="shrink-0 text-xs text-slate-500" dateTime={item.createdAt}>
+                      {item.action}
+                    </p>
+                    <time
+                      className="shrink-0 text-xs text-slate-500"
+                      dateTime={item.createdAt}
+                    >
                       {new Date(item.createdAt).toLocaleString()}
                     </time>
                   </div>
