@@ -55,7 +55,9 @@ export function AuthProvider({
       return;
     }
     try {
-      const firebaseUser = getFirebaseAuth().currentUser;
+      const firebaseAuth = getFirebaseAuth();
+      await firebaseAuth.authStateReady();
+      const firebaseUser = firebaseAuth.currentUser;
       if (firebaseUser?.emailVerified) {
         const names = firebaseNames(firebaseUser.displayName);
         if (!names.firstName || !names.lastName) throw new Error("Your Firebase profile is incomplete. Add your first and last name before continuing.");
@@ -75,8 +77,8 @@ export function AuthProvider({
   }, [demoMode]);
 
   useEffect(() => {
-    if (initialStatus === "loading") void refreshSession();
-  }, [initialStatus, refreshSession]);
+    void refreshSession();
+  }, [refreshSession]);
 
   const login = useCallback(async (input: LoginInput) => {
     if (demoMode) {

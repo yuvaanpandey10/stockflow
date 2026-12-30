@@ -34,9 +34,13 @@ export const firebaseAuthApi = {
     const auth = getFirebaseAuth();
     const credential = await createUserWithEmailAndPassword(auth, input.email.trim(), input.password);
     await updateProfile(credential.user, { displayName: `${input.firstName.trim()} ${input.lastName.trim()}` });
-    await sendEmailVerification(credential.user, {
-      url: `${window.location.origin}/verify-email?email=${encodeURIComponent(input.email.trim())}`,
-    });
+    try {
+      await sendEmailVerification(credential.user, {
+        url: `${window.location.origin}/verify-email?email=${encodeURIComponent(input.email.trim())}`,
+      });
+    } catch {
+      // The account is created; the verification screen lets the signed-in user retry delivery.
+    }
   },
   async login(email: string, password: string) {
     return signInWithEmailAndPassword(getFirebaseAuth(), email.trim(), password);

@@ -288,7 +288,7 @@ router.post(
   },
 );
 
-router.post("/login", authLimiter, async (req, res, next) => {
+router.post("/login", async (req, res, next) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({
