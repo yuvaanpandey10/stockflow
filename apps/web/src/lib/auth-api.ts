@@ -22,7 +22,7 @@ export class ApiError extends Error {
     this.fieldErrors = fieldErrors;
   }
 }
-const transientRetryDelays = [1200, 2500, 5000, 8000];
+const transientRetryDelays = [1500, 3000, 6000, 10000, 15000, 15000];
 
 async function fetchWithTransientRetry(
   url: string,
@@ -40,7 +40,9 @@ async function fetchWithTransientRetry(
     } catch (error) {
       if (!retryableMethod || attempt >= transientRetryDelays.length) throw error;
     }
-    await new Promise((resolve) => setTimeout(resolve, transientRetryDelays[attempt]));
+    await new Promise((resolve) =>
+      setTimeout(resolve, transientRetryDelays[attempt]),
+    );
   }
 }
 
