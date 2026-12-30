@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useNavigate, useParams } from "react-router";
 import { useAuth } from "../auth/AuthProvider";
 import { authApi } from "../lib/auth-api";
 import { firebaseAuthApi } from "../lib/firebase";
@@ -43,6 +44,10 @@ function shopFormFromSettings(
 
 function SettingsPage() {
   const { user, updateProfile } = useAuth();
+  const navigate = useNavigate();
+  const { section } = useParams<{ section?: string }>();
+  const tab: Tab =
+    section === "shop" || section === "team" ? section : "profile";
   const initialShop = useSSRData<ShopSettings>("settingsShop");
   const initialMembers = useSSRData<TeamMember[]>("settingsMembers");
   const skipInitialLoad = useRef(Boolean(initialShop && initialMembers));
@@ -53,7 +58,6 @@ function SettingsPage() {
     selectOrganization,
     refreshOrganizations,
   } = useActiveOrganization();
-  const [tab, setTab] = useState<Tab>("profile");
   const [profile, setProfile] = useState({
     firstName: user?.firstName ?? "",
     lastName: user?.lastName ?? "",
@@ -319,7 +323,7 @@ function SettingsPage() {
               aria-selected={tab === item.id}
               aria-controls="settings-panel"
               tabIndex={tab === item.id ? 0 : -1}
-              onClick={() => setTab(item.id)}
+              onClick={() => navigate(`/settings/${item.id}`)}
               onKeyDown={(event) => {
                 if (
                   !["ArrowRight", "ArrowLeft", "Home", "End"].includes(
