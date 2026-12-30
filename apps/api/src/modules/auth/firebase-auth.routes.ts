@@ -49,7 +49,10 @@ router.post("/session", exchangeLimiter, async (req, res, next) => {
   }
 
   try {
-    const decoded = await getFirebaseAdminAuth().verifyIdToken(match[1], true);
+    const adminAuth = getFirebaseAdminAuth();
+    const decoded = await adminAuth.verifyIdToken(match[1], true).catch(() => {
+      throw new AppError("Your sign-in token is invalid or expired. Please sign in again.", 401);
+    });
     if (!decoded.uid || decoded.email_verified !== true || typeof decoded.email !== "string") {
       throw new AppError("Verify your email address before signing in.", 403);
     }

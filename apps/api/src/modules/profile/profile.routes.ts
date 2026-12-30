@@ -82,7 +82,10 @@ router.delete("/", async (req, res, next) => {
     const authorization = req.header("authorization") ?? "";
     const bearer = /^Bearer ([A-Za-z0-9._-]+)$/.exec(authorization);
     if (!bearer) throw new AppError("Recent Firebase reauthentication is required.", 401);
-    const decoded = await getFirebaseAdminAuth().verifyIdToken(bearer[1], true);
+    const adminAuth = getFirebaseAdminAuth();
+    const decoded = await adminAuth.verifyIdToken(bearer[1], true).catch(() => {
+      throw new AppError("Your reauthentication token is invalid or expired.", 401);
+    });
     const authenticationAge = Date.now() / 1000 - decoded.auth_time;
     if (authenticationAge < 0 || authenticationAge > 5 * 60) throw new AppError("Please re-enter your password and try again.", 401);
 
