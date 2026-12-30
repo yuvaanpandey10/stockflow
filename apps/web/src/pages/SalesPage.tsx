@@ -115,11 +115,17 @@ export default function SalesPage() {
       product: products.find((product) => product.id === line.productId)!,
     }))
     .filter((line) => line.product);
-  const totalMinor = cartLines.reduce(
+  const cartBaseMinor = cartLines.reduce(
     (sum, line) => sum + line.product.sellingPriceMinor * line.quantity,
     0,
   );
-  const totalIsSafe = Number.isSafeInteger(totalMinor);
+  const taxRateBasisPoints = shopSettings?.taxRateBasisPoints ?? 0;
+  const taxInclusive = shopSettings?.taxInclusive ?? false;
+  const cartTaxMinor = taxInclusive
+    ? Math.round(cartBaseMinor * taxRateBasisPoints / (10000 + taxRateBasisPoints))
+    : Math.round(cartBaseMinor * taxRateBasisPoints / 10000);
+  const totalMinor = taxInclusive ? cartBaseMinor : cartBaseMinor + cartTaxMinor;
+  const totalIsSafe = Number.isSafeInteger(totalMinor) && Number.isSafeInteger(cartTaxMinor);
   const currency = activeOrganization?.currencyCode ?? "USD";
 
   function add(product: Product) {
@@ -576,7 +582,13 @@ export default function SalesPage() {
             </div>
           )}
           <div className="mt-4 border-t border-slate-200 pt-4">
-            <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center justify-between text-sm text-slate-600">
+              <span>Subtotal</span><span className="tabular-nums">{money(taxInclusive ? cartBaseMinor - cartTaxMinor : cartBaseMinor, currency)}</span>
+            </div>
+            <div className="mt-2 flex items-center justify-between text-sm text-slate-600">
+              <span>Tax ({(taxRateBasisPoints / 100).toFixed(2)}%)</span><span className="tabular-nums">{money(cartTaxMinor, currency)}</span>
+            </div>
+            <div className="mt-2 flex items-center justify-between text-sm">
               <span className="font-medium text-slate-600">Total</span>
               <span className="text-xl font-semibold tabular-nums text-slate-950">
                 {money(totalMinor, currency)}
