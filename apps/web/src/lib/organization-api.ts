@@ -196,10 +196,14 @@ export const organizationApi = {
 
     let response: Response;
     try {
-      response = await fetch(
-        `https://api.cloudinary.com/v1_1/${encodeURIComponent(result.upload.cloudName)}/image/upload`,
-        { method: "POST", body: form },
+      const uploadUrl = new URL(
+        `/v1_1/${encodeURIComponent(result.upload.cloudName)}/image/upload`,
+        "https://api.cloudinary.com",
       );
+      response = await fetch(uploadUrl, {
+        method: "POST",
+        body: form,
+      });
     } catch {
       throw new OrganizationApiError(
         "Unable to reach Cloudinary. Check your connection and try again.",
