@@ -52,7 +52,7 @@ function createR2UploadUrl(organizationId: string, contentType: keyof typeof sup
   const signingKey = hmac(serviceKey, "aws4_request");
   const signature = createHmac("sha256", signingKey).update(stringToSign).digest("hex");
   const uploadUrl = `https://${host}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
-  const publicBase = R2_PUBLIC_BASE_URL.replace(/\\/$/, "");
+  const publicBase = R2_PUBLIC_BASE_URL.replace(/\/$/, "");
   return { uploadUrl, publicUrl: `${publicBase}/${key}`, contentType, expiresIn: 600 };
 }
 
