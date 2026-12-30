@@ -32,7 +32,9 @@ export const activityApi = {
     } | null;
     if (!response.ok || !payload?.activities) {
       throw new ProductApiError(
-        typeof payload?.message === "string" ? payload.message : "Unable to load activity.",
+        typeof payload?.message === "string"
+          ? payload.message
+          : "Unable to load activity.",
         response.status,
       );
     }
