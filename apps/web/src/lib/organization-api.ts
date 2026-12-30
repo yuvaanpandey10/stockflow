@@ -154,10 +154,7 @@ export const organizationApi = {
   },
 
   async uploadLogo(organizationId: string, file: File): Promise<string> {
-    const contentType = file.type as
-      | "image/png"
-      | "image/jpeg"
-      | "image/webp";
+    const contentType = file.type as "image/png" | "image/jpeg" | "image/webp";
     if (!["image/png", "image/jpeg", "image/webp"].includes(contentType)) {
       throw new OrganizationApiError(
         "Choose a PNG, JPEG, or WebP image.",
