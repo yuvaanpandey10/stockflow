@@ -280,7 +280,11 @@ function ProductPage() {
         });
       }
       if (imageFile) {
-        const imageUrl = await productApi.uploadImage(activeOrganization.id, savedProduct.id, imageFile);
+        const imageUrl = await productApi.uploadImage(
+          activeOrganization.id,
+          savedProduct.id,
+          imageFile,
+        );
         await productApi.update(activeOrganization.id, savedProduct.id, { imageUrl });
       }
 
@@ -461,13 +465,31 @@ function ProductPage() {
             onSubmit={handleSubmit}
           >
             <label className="text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-4">
-              Product image <span className="font-normal text-slate-500">(optional, PNG/JPEG/WebP up to 5 MB)</span>
-              <input accept="image/png,image/jpeg,image/webp" className={inputClass} onChange={(event) => {
-                const file = event.target.files?.[0] ?? null;
-                setImageFile(file);
-                setImagePreview(file ? URL.createObjectURL(file) : editingProduct?.imageUrl ?? null);
-              }} type="file" />
-              {imagePreview && <img alt="Product image preview" className="mt-3 h-24 w-24 rounded-xl border border-slate-200 object-cover" src={imagePreview} />}
+              Product image{" "}
+              <span className="font-normal text-slate-500">
+                (optional, PNG/JPEG/WebP up to 5 MB)
+              </span>
+              <input
+                accept="image/png,image/jpeg,image/webp"
+                className={inputClass}
+                onChange={(event) => {
+                  const file = event.target.files?.[0] ?? null;
+                  setImageFile(file);
+                  setImagePreview(
+                    file
+                      ? URL.createObjectURL(file)
+                      : (editingProduct?.imageUrl ?? null),
+                  );
+                }}
+                type="file"
+              />
+              {imagePreview && (
+                <img
+                  alt="Product image preview"
+                  className="mt-3 h-24 w-24 rounded-xl border border-slate-200 object-cover"
+                  src={imagePreview}
+                />
+              )}
             </label>
             <label className="text-sm font-medium text-slate-700 sm:col-span-2">
               Product name
