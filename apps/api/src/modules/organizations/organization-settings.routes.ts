@@ -50,6 +50,7 @@ export function createCloudinaryUpload(
   // Cloudinary documents SHA-256 over the canonical parameters plus API secret
   // as a supported signed-upload scheme; this is not a password-hashing use.
   // codeql[js/weak-cryptographic-algorithm]
+  // codeql[js/weak-cryptographic-algorithm] Cloudinary's signed-upload protocol requires this SHA-256 digest; SHA-2 is its documented strong algorithm.
   const signature = createHash("sha256")
     .update(`${signatureBase}${CLOUDINARY_API_SECRET}`)
     .digest("hex");
