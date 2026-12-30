@@ -105,6 +105,37 @@ export async function listProducts(
   };
 }
 
+export async function getProduct(organizationId: string, productId: string) {
+  const [product] = await db
+    .select({
+      id: products.id,
+      name: products.name,
+      sku: products.sku,
+      description: products.description,
+      imageUrl: products.imageUrl,
+      categoryId: products.categoryId,
+      sellingPriceMinor: products.sellingPriceMinor,
+      costPriceMinor: products.costPriceMinor,
+      unit: products.unit,
+      onHandQuantity: products.onHandQuantity,
+      reorderLevel: products.reorderLevel,
+      isActive: products.isActive,
+      createdAt: products.createdAt,
+    })
+    .from(products)
+    .where(
+      and(
+        eq(products.id, productId),
+        eq(products.organizationId, organizationId),
+        eq(products.isActive, true),
+      ),
+    )
+    .limit(1);
+
+  if (!product) throw new AppError("Product not found.", 404);
+  return product;
+}
+
 export async function createProduct(
   organizationId: string,
   actorUserId: string,
