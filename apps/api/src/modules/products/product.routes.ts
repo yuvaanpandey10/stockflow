@@ -1,9 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { and, eq } from "drizzle-orm";
 import { Router } from "express";
-import { db } from "../../db/client.js";
-import { products } from "../../db/schema/products.js";
-import { AppError } from "../../utils/app-error.js";
 import { z } from "zod";
 import { db } from "../../db/client.js";
 import { products } from "../../db/schema/products.js";
@@ -11,6 +7,8 @@ import { AppError } from "../../utils/app-error.js";
 import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
 import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
+import { createCloudinaryUpload } from "../organizations/organization-settings.routes.js";
+import inventoryRouter from "./inventory.routes.js";
 import { createCloudinaryUpload } from "../organizations/organization-settings.routes.js";
 import inventoryRouter from "./inventory.routes.js";
 import {
