@@ -54,9 +54,7 @@ export function PageLoading({
             {slowStart ? "Waking up StockFlow…" : title}
           </p>
           <p className="mt-1 text-sm text-slate-500">
-            {slowStart
-              ? wakeUpDescription
-              : description}
+            {slowStart ? wakeUpDescription : description}
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {[0, 1, 2].map((item) => (
