@@ -207,6 +207,10 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
       .update(organizations)
       .set({ taxRateBasisPoints: 0, taxInclusive: false })
       .where(eq(organizations.id, organizationAId));
+
+    // Keep this tax-calculation test isolated from later inventory/dashboard tests.
+    await cancelSale(organizationAId, userId, exclusive.id);
+    await cancelSale(organizationAId, userId, inclusive.id);
   });
 
   it("cancels a sale once and restores stock with an immutable reversal movement", async () => {
