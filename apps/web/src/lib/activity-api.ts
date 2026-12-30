@@ -21,7 +21,10 @@ export const activityApi = {
         credentials: "include",
       });
     } catch {
-      throw new ProductApiError("Unable to reach StockFlow. Check your connection and try again.", 0);
+      throw new ProductApiError(
+        "Unable to reach StockFlow. Check your connection and try again.",
+        0,
+      );
     }
     const payload = (await response.json().catch(() => null)) as {
       message?: unknown;
