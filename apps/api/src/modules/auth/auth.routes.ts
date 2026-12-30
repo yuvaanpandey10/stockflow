@@ -139,7 +139,8 @@ router.post("/register", authLimiter, (req, res) => {
   }
   res.status(410).json({ success: false, message: "Password registration has moved to Firebase Authentication. Use the StockFlow web sign-up page." });
 });
-router.post("/login", authLimiter, (req, res) => {
+router.post("/login", authLimiter, (req, res, next) => {
+  if (env.DEMO_MODE) { next(); return; }
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ success: false, message: "Invalid email or password." });

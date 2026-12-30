@@ -28,6 +28,10 @@ export const authApi = {
   async me(): Promise<AuthUser> {
     return (await request<{ success: boolean; user: AuthUser }>("/auth/me")).user;
   },
+  async login(input: LoginInput): Promise<AuthUser> {
+    const result = await request<{ success: boolean; user: AuthUser }>("/auth/login", { method: "POST", body: JSON.stringify(input) });
+    return result.user;
+  },
   async acceptInvitation(token: string): Promise<{ id: string; name: string }> {
     return (await request<{ success: boolean; organization: { id: string; name: string } }>("/auth/invitations/accept", { method: "POST", body: JSON.stringify({ token }) })).organization;
   },
