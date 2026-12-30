@@ -100,6 +100,15 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  cloudinary@2.10.0:
+    resolution: {integrity: sha512-sY09kYg7wprkndAOjZBAYqFZqwL+SxnEGcAvksOvFA+5upnFn949UjkEkHKNSwkBtW/xRDd0p6NgbSXZcxkI3w==}
+    engines: {node: '>=9'}
+    dependencies:
+      lodash: 4.17.23
+
+  lodash@4.17.23:
+    resolution: {integrity: sha512-LgVTMpQtIopCi79SJeDiP0TfWi5CNEc/L/aRdTh3yIvmZXTnheWpKjSZhnvMl8iXbC1tFg9gdHHDMLoV7CnG+w==}
+
   pnpm@12.30.1:
     resolution: {integrity: sha512-0JdxXTt7A5M0KP4GdNvOvY/rpz0IoF2eAoATiEa0rv7PVti/gJ/KDNfnNi8o4Wy1/dX82e/9W0QmnamJXUrHqQ==}
     engines: {node: '>=18'}
@@ -154,6 +163,12 @@ snapshots:
 
   '@pnpm/exe.win32-x64@12.30.1':
     optional: true
+
+  cloudinary@2.10.0:
+    dependencies:
+      lodash: 4.17.23
+
+  lodash@4.17.23: {}
 
   pnpm@12.30.1:
     optionalDependencies:
@@ -210,6 +225,9 @@ importers:
       cors:
         specifier: ^2.8.6
         version: 2.8.6
+      cloudinary:
+        specifier: ^2.10.0
+        version: 2.10.0
       dotenv:
         specifier: ^18.0.10
         version: 18.0.10
