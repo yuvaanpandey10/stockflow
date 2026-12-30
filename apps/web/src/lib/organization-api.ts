@@ -210,7 +210,10 @@ export const organizationApi = {
     }
 
     const payload = (await response.json().catch(() => null)) as
-      | { secure_url?: string; error?: { message?: string } }
+      | {
+          secure_url?: string;
+          error?: { message?: string };
+        }
       | null;
     if (!response.ok || typeof payload?.secure_url !== "string") {
       throw new OrganizationApiError(
