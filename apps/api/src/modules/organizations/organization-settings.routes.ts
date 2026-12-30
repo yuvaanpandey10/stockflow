@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { v2 as cloudinary } from "cloudinary";
 import { and, count, eq, gt, isNull } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
@@ -50,9 +51,11 @@ export function createCloudinaryUpload(
   // Cloudinary documents SHA-256 over the canonical parameters plus API secret
   // as a supported signed-upload scheme; SHA-2 is a strong algorithm here.
   // codeql[js/weak-cryptographic-algorithm]
-  const signature = createHash("sha256")
-    .update(`${signatureBase}${CLOUDINARY_API_SECRET}`)
-    .digest("hex");
+  cloudinary.config({ signature_algorithm: "sha256" });
+  const signature = cloudinary.utils.api_sign_request(
+    parameters,
+    CLOUDINARY_API_SECRET,
+  );
 
   return {
     cloudName: CLOUDINARY_CLOUD_NAME,
