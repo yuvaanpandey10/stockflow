@@ -410,7 +410,7 @@ async function loadRequestState(
           ? selectedOrganizationId
           : null,
     };
-  } catch {
+  } catch (error) {
     return {
       bootstrap: {
         ...empty,
