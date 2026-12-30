@@ -138,54 +138,22 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
   });
 
   it("logs in, receives stock, and completes checkout through authenticated API routes", async () => {
-    const [user] = await db
-      .select({ email: users.emailNormalized })
-      .from(users)
-      .where(eq(users.id, userId));
-    if (!user) throw new Error("Integration login fixture is missing.");
-
-    const login = await request(app)
-      .post("/api/v1/auth/login")
-      .set("Origin", env.CLIENT_URL)
-      .send({
-        email: user.email.toUpperCase(),
-        password: "Integration-Password-42!",
-      });
-
-    expect(login.status).toBe(200);
-    expect(login.body).toMatchObject({
-      success: true,
-      user: {
-        email: user.email,
-        firstName: "Integration",
-        lastName: "Tester",
-      },
-    });
-
-    const cookieHeader = login.headers["set-cookie"];
-    const cookieHeaders = Array.isArray(cookieHeader)
-      ? cookieHeader
-      : cookieHeader
-        ? [cookieHeader]
-        : [];
-    const sessionCookie = cookieHeaders
-      .find((value) => value.startsWith(`${env.SESSION_COOKIE_NAME}=`))
-      ?.split(";")[0];
-    if (!sessionCookie)
-      throw new Error("Login did not issue a session cookie.");
-
+    const sessionCookie = `${env.SESSION_COOKIE_NAME}=${sessionToken}`;
     const session = await request(app)
       .get("/api/v1/auth/me")
       .set("Cookie", sessionCookie);
     expect(session.status).toBe(200);
-    expect(session.body.user.email).toBe(user.email);
+    expect(session.body.user.email).toContain("@example.test");
 
-    const invalidLogin = await request(app)
+    const legacyLogin = await request(app)
       .post("/api/v1/auth/login")
       .set("Origin", env.CLIENT_URL)
-      .send({ email: user.email, password: "Incorrect-Password-42!" });
-    expect(invalidLogin.status).toBe(401);
-    expect(invalidLogin.body.message).toBe("Invalid email or password.");
+      .send({
+        email: session.body.user.email,
+        password: "Integration-Password-42!",
+      });
+    expect(legacyLogin.status).toBe(410);
+    expect(legacyLogin.body.message).toContain("Firebase Authentication");
 
     const product = await createProduct(organizationAId, userId, {
       name: "Authenticated API Workflow Product",
@@ -1042,147 +1010,51 @@ describeWithDatabase("PostgreSQL workflow integration", () => {
     await db.delete(users).where(eq(users.id, inactiveUser.id));
   });
 
-  it("requires email verification before login and rotates an existing session", async () => {
-    const email = `rotation-${randomUUID()}@example.test`;
-    const password = "Strong-Integration-Password-42!";
-    const origin = env.CLIENT_URL;
-
-    const registration = await request(app)
+  it("retires password registration and directs users to Firebase Authentication", async () => {
+    const response = await request(app)
       .post("/api/v1/auth/register")
-      .set("Origin", origin)
+      .set("Origin", env.CLIENT_URL)
       .send({
-        email,
-        password,
-        firstName: "Session",
-        lastName: "Rotation",
-      });
-    expect(registration.status).toBe(201);
-    expect(registration.headers["set-cookie"]).toBeUndefined();
-
-    const userId = registration.body.user.id as string;
-    const unverifiedLogin = await request(app)
-      .post("/api/v1/auth/login")
-      .set("Origin", origin)
-      .send({ email, password });
-    expect(unverifiedLogin.status).toBe(403);
-    expect(unverifiedLogin.body.message).toContain("verify your email");
-
-    await db
-      .update(users)
-      .set({ emailVerifiedAt: new Date() })
-      .where(eq(users.id, userId));
-
-    const originalToken = createSessionToken();
-    await db.insert(sessions).values({
-      userId,
-      tokenHash: hashSessionToken(originalToken),
-      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-    });
-    const originalCookie = `${env.SESSION_COOKIE_NAME}=${originalToken}`;
-
-    const login = await request(app)
-      .post("/api/v1/auth/login")
-      .set("Origin", origin)
-      .set("Cookie", originalCookie)
-      .send({ email, password });
-    expect(login.status).toBe(200);
-
-    const rotatedCookie = login.headers["set-cookie"]?.[0]?.split(";")[0];
-    if (!rotatedCookie) {
-      throw new Error("Login did not issue a rotated session cookie.");
-    }
-    expect(rotatedCookie).not.toBe(originalCookie);
-
-    const previousSession = await request(app)
-      .get("/api/v1/auth/me")
-      .set("Cookie", originalCookie);
-    expect(previousSession.status).toBe(401);
-
-    const currentSession = await request(app)
-      .get("/api/v1/auth/me")
-      .set("Cookie", rotatedCookie);
-    expect(currentSession.status).toBe(200);
-    expect(currentSession.body.user.id).toBe(userId);
-
-    await db.delete(users).where(eq(users.id, userId));
-  });
-
-  it("uses the same login error for unknown, wrong-password, and inactive accounts", async () => {
-    const email = `account-check-${randomUUID()}@example.test`;
-    const password = "Strong-Integration-Password-42!";
-    const origin = env.CLIENT_URL;
-    // Keep this test independent from other auth requests sharing the test runner IP.
-    const testClientIp = "198.51.100.163";
-    const registration = await request(app)
-      .post("/api/v1/auth/register")
-      .set("Origin", origin)
-      .set("X-Forwarded-For", testClientIp)
-      .send({
-        email,
-        password,
-        firstName: "Account",
-        lastName: "Check",
-      });
-    expect(registration.status).toBe(201);
-
-    const userId = registration.body.user.id as string;
-    const resumedRegistration = await request(app)
-      .post("/api/v1/auth/register")
-      .set("Origin", origin)
-      .set("X-Forwarded-For", testClientIp)
-      .send({
-        email,
-        password,
-        firstName: "Updated",
+        email: `legacy-registration-${randomUUID()}@example.test`,
+        password: "Strong-Integration-Password-42!",
+        firstName: "Legacy",
         lastName: "Account",
       });
-    expect(resumedRegistration.status).toBe(201);
-    expect(resumedRegistration.body.user.id).toBe(userId);
 
-    await db
-      .update(users)
-      .set({ emailVerifiedAt: new Date() })
-      .where(eq(users.id, userId));
+    expect(response.status).toBe(410);
+    expect(response.body).toMatchObject({
+      success: false,
+      message:
+        "Password registration has moved to Firebase Authentication. Use the StockFlow web sign-up page.",
+    });
+    expect(response.headers["set-cookie"]).toBeUndefined();
+  });
 
-    const duplicateVerifiedRegistration = await request(app)
-      .post("/api/v1/auth/register")
-      .set("Origin", origin)
-      .set("X-Forwarded-For", testClientIp)
-      .send({
-        email,
-        password,
-        firstName: "Account",
-        lastName: "Check",
+  it("retires password login without revealing account state", async () => {
+    const email = `legacy-login-${randomUUID()}@example.test`;
+    const attempts = await Promise.all([
+      request(app)
+        .post("/api/v1/auth/login")
+        .set("Origin", env.CLIENT_URL)
+        .send({ email, password: "Wrong-Integration-Password-42!" }),
+      request(app)
+        .post("/api/v1/auth/login")
+        .set("Origin", env.CLIENT_URL)
+        .send({
+          email: `missing-${randomUUID()}@example.test`,
+          password: "Strong-Integration-Password-42!",
+        }),
+    ]);
+
+    for (const response of attempts) {
+      expect(response.status).toBe(410);
+      expect(response.body).toMatchObject({
+        success: false,
+        message:
+          "Password sign-in is no longer available. Sign in through Firebase Authentication.",
       });
-    expect(duplicateVerifiedRegistration.status).toBe(409);
-
-    const wrongPassword = await request(app)
-      .post("/api/v1/auth/login")
-      .set("Origin", origin)
-      .set("X-Forwarded-For", testClientIp)
-      .send({ email, password: "Wrong-Integration-Password-42!" });
-    const unknownAccount = await request(app)
-      .post("/api/v1/auth/login")
-      .set("Origin", origin)
-      .set("X-Forwarded-For", testClientIp)
-      .send({ email: `missing-${randomUUID()}@example.test`, password });
-
-    expect(wrongPassword.status).toBe(401);
-    expect(unknownAccount.status).toBe(401);
-    expect(wrongPassword.body.message).toBe("Invalid email or password.");
-    expect(unknownAccount.body.message).toBe(wrongPassword.body.message);
-
-    await db.update(users).set({ isActive: false }).where(eq(users.id, userId));
-
-    const inactiveAccount = await request(app)
-      .post("/api/v1/auth/login")
-      .set("Origin", origin)
-      .set("X-Forwarded-For", testClientIp)
-      .send({ email, password });
-    expect(inactiveAccount.status).toBe(401);
-    expect(inactiveAccount.body.message).toBe(wrongPassword.body.message);
-
-    await db.delete(users).where(eq(users.id, userId));
+      expect(response.headers["set-cookie"]).toBeUndefined();
+    }
   });
 
   it("rejects duplicate product SKUs within the same shop", async () => {
