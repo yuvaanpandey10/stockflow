@@ -1,14 +1,13 @@
-import { createHash, randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
-import { env } from "../../config/env.js";
 import { db } from "../../db/client.js";
 import { products } from "../../db/schema/products.js";
 import { AppError } from "../../utils/app-error.js";
 import { requireAuthentication } from "../auth/auth.middleware.js";
 import { requireOrganizationMembership } from "../organizations/organization-context.middleware.js";
 import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
+import { createCloudinaryUpload } from "../organizations/organization-settings.routes.js";
 import inventoryRouter from "./inventory.routes.js";
 import {
   createProductSchema,
@@ -66,59 +65,12 @@ router.post(
       return;
     }
     try {
-      const {
-        CLOUDINARY_CLOUD_NAME,
-        CLOUDINARY_API_KEY,
-        CLOUDINARY_API_SECRET,
-      } = env;
-      if (
-        !CLOUDINARY_CLOUD_NAME ||
-        !CLOUDINARY_API_KEY ||
-        !CLOUDINARY_API_SECRET
-      ) {
-        throw new AppError(
-          "Product image uploads are not configured. Set the Cloudinary environment variables.",
-          503,
-        );
-      }
-      const [product] = await db
-        .select({ id: products.id })
-        .from(products)
-        .where(
-          and(
-            eq(products.id, parsedId.data),
-            eq(products.organizationId, req.activeOrganization!.id),
-            eq(products.isActive, true),
-          ),
-        )
-        .limit(1);
-      if (!product) throw new AppError("Product not found.", 404);
-      const timestamp = Math.floor(Date.now() / 1000);
-      const assetFolder = `stockflow/shops/${req.activeOrganization!.id}/products`;
-      const publicId = `product-${parsedId.data}-${randomUUID()}`;
-      const parameters = {
-        asset_folder: assetFolder,
-        public_id: publicId,
-        timestamp: String(timestamp),
-      };
-      const signatureBase = Object.entries(parameters)
-        .sort(([left], [right]) => left.localeCompare(right))
-        .map(([key, value]) => `${key}=${value}`)
-        .join("&");
-      const signature = createHash("sha256")
-        .update(`${signatureBase}${CLOUDINARY_API_SECRET}`)
-        .digest("hex");
-      res.status(200).json({
-        success: true,
-        upload: {
-          cloudName: CLOUDINARY_CLOUD_NAME,
-          apiKey: CLOUDINARY_API_KEY,
-          timestamp,
-          assetFolder,
-          publicId,
-          signature,
-        },
-      });
+      const upload = createCloudinaryUpload(
+        `${req.activeOrganization!.id}/products`,
+        parsedBody.data.contentType,
+        "product",
+      );
+      res.status(200).json({ success: true, upload });
     } catch (error) {
       next(error);
     }
