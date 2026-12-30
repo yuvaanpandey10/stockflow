@@ -47,8 +47,14 @@ export function PageLoading({
           />
         </div>
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/[0.04] sm:p-8">
-          <p className="text-sm font-semibold text-indigo-700">{slowStart ? "Waking up StockFlow…" : title}</p>
-          <p className="mt-1 text-sm text-slate-500">{slowStart ? "The server may be waking after inactivity. On free hosting, this can take up to a minute. Please keep this page open." : description}</p>
+          <p className="text-sm font-semibold text-indigo-700">
+            {slowStart ? "Waking up StockFlow…" : title}
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            {slowStart
+              ? "The server may be waking after inactivity. On free hosting, this can take up to a minute. Please keep this page open."
+              : description}
+          </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {[0, 1, 2].map((item) => (
               <div
