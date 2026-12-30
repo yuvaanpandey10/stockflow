@@ -1,4 +1,4 @@
-﻿import { apiUrl } from "./api-url";
+import { apiUrl } from "./api-url";
 export type Organization = {
   id: string;
   name: string;
@@ -152,10 +152,7 @@ export const organizationApi = {
     return result.shop;
   },
 
-  async uploadLogo(
-    organizationId: string,
-    file: File,
-  ): Promise<string> {
+  async uploadLogo(organizationId: string, file: File): Promise<string> {
     const contentType = file.type as
       | "image/png"
       | "image/jpeg"
