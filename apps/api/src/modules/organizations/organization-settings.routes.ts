@@ -4,17 +4,13 @@ import { Router } from "express";
 import { z } from "zod";
 import { db } from "../../db/client.js";
 import { env } from "../../config/env.js";
-import {
-  organizationInvitations,
-} from "../../db/schema/organization-invitations.js";
+import { organizationInvitations } from "../../db/schema/organization-invitations.js";
 import { memberships } from "../../db/schema/memberships.js";
 import { organizations } from "../../db/schema/organizations.js";
 import { users } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app-error.js";
 import { requireAuthentication } from "../auth/auth.middleware.js";
-import {
-  requireOrganizationMembership,
-} from "./organization-context.middleware.js";
+import { requireOrganizationMembership } from "./organization-context.middleware.js";
 import { requireOrganizationRole } from "./organization-role.middleware.js";
 
 // Organization settings and owner-managed logo uploads.
