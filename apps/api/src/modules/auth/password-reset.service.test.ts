@@ -67,7 +67,8 @@ describe.runIf(process.env.RUN_DB_INTEGRATION === "true")(
           .from(users)
           .where(eq(users.id, user.id))
           .limit(1);
-        if (!updatedUser) throw new Error("Password was not updated.");
+        if (!updatedUser?.passwordHash)
+          throw new Error("Password was not updated.");
         expect(await argon2.verify(updatedUser.passwordHash, newPassword)).toBe(
           true,
         );

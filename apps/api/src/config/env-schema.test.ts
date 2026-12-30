@@ -8,6 +8,8 @@ const productionEnvironment = {
   SESSION_SECRET: "x".repeat(64),
   RESEND_API_KEY: "re_test_key",
   AUTH_EMAIL_FROM: "StockFlow <accounts@example.com>",
+  FIREBASE_SERVICE_ACCOUNT_JSON:
+    '{"project_id":"stockflow-test","client_email":"firebase-admin@example.com","private_key":"test"}',
 };
 
 describe("production environment validation", () => {
@@ -50,18 +52,16 @@ describe("production environment validation", () => {
     }
   });
 
-  it("requires password reset email delivery configuration in production", () => {
+  it("requires Firebase Admin credentials in production", () => {
     const result = envSchema.safeParse({
       ...productionEnvironment,
-      RESEND_API_KEY: undefined,
-      AUTH_EMAIL_FROM: undefined,
+      FIREBASE_SERVICE_ACCOUNT_JSON: undefined,
     });
-
     expect(result.success).toBe(false);
     if (!result.success) {
-      const errors = result.error.flatten().fieldErrors;
-      expect(errors.RESEND_API_KEY).toBeDefined();
-      expect(errors.AUTH_EMAIL_FROM).toBeDefined();
+      expect(
+        result.error.flatten().fieldErrors.FIREBASE_SERVICE_ACCOUNT_JSON,
+      ).toBeDefined();
     }
   });
 

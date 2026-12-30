@@ -39,6 +39,16 @@ describe("authentication routes", () => {
     expect(response.body.success).toBe(false);
   });
 
+  it("requires a Firebase ID token before creating a StockFlow session", async () => {
+    const response = await request(app)
+      .post("/api/v1/firebase-auth/session")
+      .set("Origin", "http://localhost:5173")
+      .send({});
+
+    expect(response.status).toBe(401);
+    expect(response.body.success).toBe(false);
+  });
+
   it("does not authenticate a request without a session cookie", async () => {
     const response = await request(app).get("/api/v1/auth/me");
 

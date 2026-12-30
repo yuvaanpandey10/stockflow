@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "../auth/AuthProvider";
 import { authApi } from "../lib/auth-api";
+import { firebaseAuthApi } from "../lib/firebase";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { SuccessState, StateMessage } from "../components/PageStates";
 import {
@@ -1188,7 +1189,13 @@ function DangerZone() {
     setWorking(true);
     setError(null);
     try {
-      await authApi.deleteAccount(password);
+      const idToken = await firebaseAuthApi.reauthenticate(password);
+      await authApi.deleteAccount(idToken);
+      try {
+        await firebaseAuthApi.deleteFirebaseAccount();
+      } catch {
+        /* Server-side cleanup may already have removed the Firebase user. */
+      }
       window.location.assign("/");
     } catch (caught) {
       setError(

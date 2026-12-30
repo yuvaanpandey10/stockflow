@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { ApiError, authApi } from "../lib/auth-api";
+import { firebaseAuthApi } from "../lib/firebase";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -13,12 +13,14 @@ export default function ForgotPasswordPage() {
     setError(null);
     setMessage(null);
     setSubmitting(true);
-
     try {
-      setMessage(await authApi.requestPasswordReset(email));
+      await firebaseAuthApi.requestPasswordReset(email);
+      setMessage(
+        "If an account exists for that email, Firebase will send a secure password reset link.",
+      );
     } catch (caught) {
       setError(
-        caught instanceof ApiError
+        caught instanceof Error
           ? caught.message
           : "Unable to submit your request. Please try again.",
       );
@@ -56,8 +58,8 @@ export default function ForgotPasswordPage() {
           Forgot your password?
         </h1>
         <p className="mt-3 text-sm leading-6 text-slate-500">
-          Enter the email address associated with your account. If it exists,
-          we'll send you a secure reset link.
+          Enter your account email. If it exists, Firebase will send a secure
+          reset link.
         </p>
         {error && (
           <p

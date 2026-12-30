@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { ApiError, authApi } from "../lib/auth-api";
+import { firebaseAuthApi } from "../lib/firebase";
 
 export default function ResetPasswordPage() {
-  const [token, setToken] = useState("");
+  const [code, setCode] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -11,26 +12,29 @@ export default function ResetPasswordPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    // The fragment is intentionally read only in the browser; it is never
-    // included in the server request or in the server-rendered HTML.
-    const resetToken =
-      new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "";
-    setToken(resetToken);
-    if (window.location.hash) {
-      window.history.replaceState(
-        window.history.state,
-        "",
-        window.location.pathname + window.location.search,
-      );
+    const params = new URLSearchParams(window.location.search);
+    setCode(params.get("oobCode") ?? "");
+    if (params.get("mode") !== "resetPassword" || !params.get("oobCode")) {
+      setError("This reset link is missing or invalid. Request a new one.");
+      return;
     }
+    void firebaseAuthApi
+      .verifyResetCode(params.get("oobCode")!)
+      .then(setEmail)
+      .catch((caught: unknown) =>
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "This reset link is invalid or expired.",
+        ),
+      );
   }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setSuccess(null);
-
-    if (!token) {
+    if (!code) {
       setError("This reset link is missing or invalid. Request a new one.");
       return;
     }
@@ -38,14 +42,16 @@ export default function ResetPasswordPage() {
       setError("The passwords do not match.");
       return;
     }
-
     setSubmitting(true);
     try {
-      setSuccess(await authApi.resetPassword(token, password));
+      await firebaseAuthApi.confirmReset(code, password);
+      setSuccess(
+        "Your password has been reset. Sign in with your new password.",
+      );
       window.setTimeout(() => window.location.assign("/login"), 1800);
     } catch (caught) {
       setError(
-        caught instanceof ApiError
+        caught instanceof Error
           ? caught.message
           : "Unable to reset your password. Please try again.",
       );
@@ -83,17 +89,9 @@ export default function ResetPasswordPage() {
           Choose a new password
         </h1>
         <p className="mt-3 text-sm leading-6 text-slate-500">
-          Use at least 12 characters. Your other active sessions will be signed
-          out after the password changes.
+          Set a new password for {email || "your account"}. Use at least 12
+          characters.
         </p>
-        {!token && (
-          <p
-            role="alert"
-            className="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-          >
-            This reset link is missing or invalid. Request a new one.
-          </p>
-        )}
         {error && (
           <p
             role="alert"
@@ -139,7 +137,7 @@ export default function ResetPasswordPage() {
           </label>
           <button
             type="submit"
-            disabled={submitting || !token || Boolean(success)}
+            disabled={submitting || !code || Boolean(success) || Boolean(error)}
             className="sf-btn sf-btn-primary flex min-h-12 w-full rounded-xl px-5 text-sm disabled:opacity-60"
           >
             {submitting ? "Updating…" : "Reset password"}
