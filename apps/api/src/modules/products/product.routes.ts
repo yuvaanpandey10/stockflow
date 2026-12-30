@@ -15,6 +15,7 @@ import {
   updateProductSchema,
 } from "./product.schemas.js";
 import { productIdSchema } from "./inventory.schemas.js";
+import {
   archiveProduct,
   createProduct,
   listProducts,
