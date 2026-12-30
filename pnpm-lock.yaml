@@ -3050,10 +3050,10 @@ packages:
     resolution: {integrity: sha512-sY09kYg7wprkndAOjZBAYqFZqwL+SxnEGcAvksOvFA+5upnFn949UjkEkHKNSwkBtW/xRDd0p6NgbSXZcxkI3w==}
     engines: {node: '>=9'}
     dependencies:
-      lodash: 4.17.23
+      lodash: 4.18.1
 
-  lodash@4.17.23:
-    resolution: {integrity: sha512-LgVTMpQtIopCi79SJeDiP0TfWi5CNEc/L/aRdTh3yIvmZXTnheWpKjSZhnvMl8iXbC1tFg9gdHHDMLoV7CnG+w==}
+  lodash@4.18.1:
+    resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
 
 snapshots:
 
@@ -5710,6 +5710,6 @@ snapshots:
 
   cloudinary@2.10.0:
     dependencies:
-      lodash: 4.17.23
+      lodash: 4.18.1
 
-  lodash@4.17.23: {}
+  lodash@4.18.1: {}
