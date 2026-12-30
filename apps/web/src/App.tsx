@@ -20,7 +20,6 @@ import AuthPage from "./pages/AuthPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OverviewPage from "./pages/OverviewPage";
 import ActivityPage from "./pages/ActivityPage";
-import ActivityPage from "./pages/ActivityPage";
 import OrganizationGate from "./components/OrganizationGate";
 import NoShopWorkspace from "./components/NoShopWorkspace";
 import ShopOnboardingPage from "./pages/ShopOnboardingPage";
@@ -65,9 +64,9 @@ function DashboardLayout() {
             ? "Reports"
             : location.pathname === "/activity"
               ? "Activity log"
-            : location.pathname === "/settings"
-              ? "Settings"
-              : "Dashboard";
+              : location.pathname === "/settings"
+                ? "Settings"
+                : "Dashboard";
   const {
     organizations,
     activeOrganization,
