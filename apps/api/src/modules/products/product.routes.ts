@@ -61,6 +61,19 @@ router.post(
       return;
     }
     try {
+      const [product] = await db
+        .select({ id: products.id })
+        .from(products)
+        .where(
+          and(
+            eq(products.id, parsedId.data),
+            eq(products.organizationId, req.activeOrganization!.id),
+            eq(products.isActive, true),
+          ),
+        )
+        .limit(1);
+      if (!product) throw new AppError("Product not found.", 404);
+
       const upload = createCloudinaryUpload(
         `${req.activeOrganization!.id}/products`,
         parsedBody.data.contentType,
