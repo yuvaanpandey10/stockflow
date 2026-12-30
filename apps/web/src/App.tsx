@@ -510,13 +510,13 @@ function AppRoutes() {
       <div id="main-content" tabIndex={-1}>
         <Suspense
           fallback={
-          <PageLoading
-            title="Loading page"
-            description="Preparing the next part of your workspace."
-          />
-        }
-      >
-        <Routes>
+            <PageLoading
+              title="Loading page"
+              description="Preparing the next part of your workspace."
+            />
+          }
+        >
+          <Routes>
           <Route element={<LandingPage />} path="/" />
           <Route element={<FeaturesPage />} path="/features" />
           <Route element={<AboutPage />} path="/about" />
@@ -582,7 +582,7 @@ function AppRoutes() {
             />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+          </Routes>
         </Suspense>
       </div>
     </>
