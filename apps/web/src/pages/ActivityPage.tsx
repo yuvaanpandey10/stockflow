@@ -4,6 +4,18 @@ import { activityApi, type ActivityItem } from "../lib/activity-api";
 
 type Filter = "all" | "sales" | "inventory";
 
+function filterButtonClass(active: boolean) {
+  return active
+    ? "bg-white text-indigo-700 shadow-sm"
+    : "text-slate-600 hover:text-slate-950";
+}
+
+function activityIconClass(kind: ActivityItem["kind"]) {
+  return kind === "sale"
+    ? "bg-emerald-50 text-emerald-700"
+    : "bg-indigo-50 text-indigo-700";
+}
+
 function formatMoney(minor: number, currency: string) {
   try {
     return new Intl.NumberFormat(undefined, {
@@ -90,12 +102,7 @@ function ActivityPage() {
                 type="button"
                 aria-pressed={filter === value}
                 onClick={() => setFilter(value)}
-                className={[
-                  "min-h-9 rounded-lg px-3 text-xs font-semibold capitalize transition",
-                  filter === value
-                    ? "bg-white text-indigo-700 shadow-sm"
-                    : "text-slate-600 hover:text-slate-950",
-                ].join(" ")}
+                className={`min-h-9 rounded-lg px-3 text-xs font-semibold capitalize transition ${filterButtonClass(filter === value)}`}
               >
                 {value}
               </button>
@@ -125,12 +132,7 @@ function ActivityPage() {
               <li key={item.id} className="flex gap-3 py-4 first:pt-2">
                 <span
                   aria-hidden="true"
-                  className={[
-                    "mt-1 flex size-9 shrink-0 items-center justify-center rounded-xl text-sm",
-                    item.kind === "sale"
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-indigo-50 text-indigo-700",
-                  ].join(" ")}
+                  className={`mt-1 flex size-9 shrink-0 items-center justify-center rounded-xl text-sm ${activityIconClass(item.kind)}`}
                 >
                   {item.kind === "sale" ? "↗" : "▤"}
                 </span>
