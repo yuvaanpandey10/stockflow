@@ -83,6 +83,13 @@ jobs:
         run: pnpm --filter @stockflow/api build
 
       - name: Build web application
+        env:
+          # Browser E2E validates auth-page rendering without contacting a live
+          # Firebase project. Real Firebase credentials belong in deployment secrets.
+          VITE_FIREBASE_API_KEY: ci-placeholder-api-key
+          VITE_FIREBASE_AUTH_DOMAIN: stockflow-ci.firebaseapp.com
+          VITE_FIREBASE_PROJECT_ID: stockflow-ci
+          VITE_FIREBASE_APP_ID: 1:000000000000:web:0000000000000000000000
         run: pnpm --filter @stockflow/web build
 
       - name: Install Playwright test runner
