@@ -152,6 +152,39 @@ export const organizationApi = {
     return result.shop;
   },
 
+
+  async uploadLogo(organizationId: string, file: File): Promise<string> {
+    const contentType = file.type as "image/png" | "image/jpeg" | "image/webp";
+    if (!["image/png", "image/jpeg", "image/webp"].includes(contentType)) {
+      throw new OrganizationApiError("Choose a PNG, JPEG, or WebP image.", 400);
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new OrganizationApiError("Logo images must be 5 MB or smaller.", 400);
+    }
+    const result = await request<{
+      success: boolean;
+      upload: { uploadUrl: string; publicUrl: string; contentType: string };
+    }>("/current/logo-upload", {
+      method: "POST",
+      headers: { "X-Organization-Id": organizationId },
+      body: JSON.stringify({ contentType }),
+    });
+    let response: Response;
+    try {
+      response = await fetch(result.upload.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": result.upload.contentType },
+        body: file,
+      });
+    } catch {
+      throw new OrganizationApiError("Unable to upload the logo to storage.", 0);
+    }
+    if (!response.ok) {
+      throw new OrganizationApiError("Logo upload failed. Check the R2 bucket CORS configuration.", response.status);
+    }
+    return result.upload.publicUrl;
+  },
+
   async listMembers(organizationId: string): Promise<TeamMember[]> {
     const result = await request<{ success: boolean; members: TeamMember[] }>(
       "/current/members",
