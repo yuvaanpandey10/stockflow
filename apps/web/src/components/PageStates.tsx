@@ -84,7 +84,8 @@ export function PageLoading({
             ))}
           </div>
           <p className="mt-6 text-center text-xs text-slate-400">
-            Securely connecting to your workspace · Your account and data remain protected
+            Securely connecting to your workspace · Your account and data remain
+            protected
           </p>
         </div>
       </div>
