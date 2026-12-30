@@ -1,5 +1,3 @@
-import argon2 from "argon2";
-import { randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
@@ -14,6 +12,7 @@ import { stockMovements } from "../../db/schema/stock-movements.js";
 import { users } from "../../db/schema/users.js";
 import { AppError } from "../../utils/app-error.js";
 import { requireAuthentication } from "../auth/auth.middleware.js";
+import { getFirebaseAdminAuth } from "../auth/firebase-admin.js";
 
 const router: ReturnType<typeof Router> = Router();
 
@@ -24,12 +23,7 @@ const updateProfileSchema = z
   })
   .strict();
 
-const deleteAccountSchema = z
-  .object({
-    password: z.string().min(1).max(128),
-    confirmation: z.literal("DELETE"),
-  })
-  .strict();
+const deleteAccountSchema = z.object({ confirmation: z.literal("DELETE") }).strict();
 
 router.use(requireAuthentication);
 
@@ -80,26 +74,25 @@ router.delete("/", async (req, res, next) => {
   const parsed = deleteAccountSchema.safeParse(req.body);
 
   if (!parsed.success) {
-    res.status(400).json({
-      success: false,
-      message:
-        "Enter your password and type DELETE to confirm account deletion.",
-    });
+    res.status(400).json({ success: false, message: "Type DELETE to confirm account deletion." });
     return;
   }
 
   try {
+    const authorization = req.header("authorization") ?? "";
+    const bearer = /^Bearer ([A-Za-z0-9._-]+)$/.exec(authorization);
+    if (!bearer) throw new AppError("Recent Firebase reauthentication is required.", 401);
+    const decoded = await getFirebaseAdminAuth().verifyIdToken(bearer[1], true);
+    if (Date.now() / 1000 - decoded.auth_time > 5 * 60) throw new AppError("Please re-enter your password and try again.", 401);
+
     const [user] = await db
-      .select({ id: users.id, passwordHash: users.passwordHash })
+      .select({ id: users.id, firebaseUid: users.firebaseUid })
       .from(users)
       .where(and(eq(users.id, req.authUser!.id), eq(users.isActive, true)))
       .limit(1);
 
-    if (
-      !user ||
-      !(await argon2.verify(user.passwordHash, parsed.data.password))
-    ) {
-      throw new AppError("Your password is incorrect.", 401);
+    if (!user || !user.firebaseUid || user.firebaseUid !== decoded.uid) {
+      throw new AppError("Your Firebase identity could not be confirmed for this account.", 401);
     }
 
     const [ownedShop] = await db
@@ -128,14 +121,6 @@ router.delete("/", async (req, res, next) => {
       .where(eq(sales.createdByUserId, user.id))
       .limit(1);
     const hasBusinessHistory = Boolean(movementHistory || salesHistory);
-    const replacementHash = hasBusinessHistory
-      ? await argon2.hash(randomBytes(48).toString("hex"), {
-          type: argon2.argon2id,
-          memoryCost: 19_456,
-          timeCost: 2,
-          parallelism: 1,
-        })
-      : null;
     const now = new Date();
 
     await db.transaction(async (tx) => {
@@ -163,7 +148,8 @@ router.delete("/", async (req, res, next) => {
             emailNormalized: `deleted+${user.id}@accounts.stockflow.invalid`,
             firstName: "Deleted",
             lastName: "User",
-            passwordHash: replacementHash!,
+            passwordHash: null,
+            firebaseUid: null,
             emailVerifiedAt: null,
             isActive: false,
             updatedAt: now,
@@ -174,6 +160,8 @@ router.delete("/", async (req, res, next) => {
         await tx.delete(users).where(eq(users.id, user.id));
       }
     });
+
+    try { await getFirebaseAdminAuth().deleteUser(decoded.uid); } catch (error) { console.error("Firebase identity cleanup after account deletion failed.", error); }
 
     res.clearCookie(env.SESSION_COOKIE_NAME, {
       httpOnly: true,

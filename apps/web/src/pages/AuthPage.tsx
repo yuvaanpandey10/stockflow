@@ -121,7 +121,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
         );
         setFieldErrors(caught.fieldErrors);
       } else {
-        setError("Something went wrong. Please try again.");
+        setError(caught instanceof Error ? caught.message : "Something went wrong. Please try again.");
       }
     } finally {
       setSubmitting(false);

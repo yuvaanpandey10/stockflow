@@ -8,6 +8,7 @@ import { requireTrustedOriginForMutations } from "./middleware/trusted-origin.mi
 import { notFoundHandler } from "./middleware/not-found.middleware.js";
 import { apiRateLimiter } from "./middleware/api-rate-limit.middleware.js";
 import authRouter from "./modules/auth/auth.routes.js";
+import firebaseAuthRouter from "./modules/auth/firebase-auth.routes.js";
 import profileRouter from "./modules/profile/profile.routes.js";
 import organizationSettingsRouter from "./modules/organizations/organization-settings.routes.js";
 import categoryRouter from "./modules/categories/category.routes.js";
@@ -29,6 +30,7 @@ app.use("/api/v1", apiRateLimiter, requireTrustedOriginForMutations);
 app.use(express.json({ limit: "1mb" }));
 app.use("/api/health", healthRouter);
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/firebase-auth", firebaseAuthRouter);
 app.use("/api/v1/profile", profileRouter);
 app.use("/api/v1/organizations/current", organizationSettingsRouter);
 app.use("/api/v1/organizations", organizationRouter);

@@ -125,6 +125,61 @@ function setSessionCookie(
   });
 }
 
+// Firebase is the only supported public authentication provider. These
+// compatibility handlers deliberately reject legacy password/token flows.
+router.post("/register", authLimiter, (req, res) => {
+  if (env.DEMO_MODE) {
+    res.status(403).json({ success: false, message: "Public registration is disabled in this demo environment." });
+    return;
+  }
+  const parsed = registerSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ success: false, message: "Invalid registration details.", errors: parsed.error.flatten().fieldErrors });
+    return;
+  }
+  res.status(410).json({ success: false, message: "Password registration has moved to Firebase Authentication. Use the StockFlow web sign-up page." });
+});
+router.post("/login", authLimiter, (req, res) => {
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ success: false, message: "Invalid email or password." });
+    return;
+  }
+  res.status(410).json({ success: false, message: "Password sign-in is no longer available. Sign in through Firebase Authentication." });
+});
+router.post("/verify-email", verificationLimiter, (req, res) => {
+  const token = typeof req.body?.token === "string" ? req.body.token : "";
+  if (!/^[a-f0-9]{64}$/i.test(token)) {
+    res.status(400).json({ success: false, message: "This verification link is invalid or expired. Request a new one." });
+    return;
+  }
+  res.status(410).json({ success: false, message: "Email verification is handled by Firebase Authentication." });
+});
+router.post("/verify-email/resend", verificationLimiter, verificationResendCooldownLimiter, (req, res) => {
+  const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+  if (!isValidEmailAddress(email)) {
+    res.status(400).json({ success: false, message: "Enter a valid email address." });
+    return;
+  }
+  res.status(410).json({ success: false, message: "Request verification emails from the StockFlow web app." });
+});
+router.post("/password-reset/request", passwordResetRequestLimiter, (req, res) => {
+  const parsed = requestPasswordResetSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ success: false, message: "Enter a valid email address.", errors: parsed.error.flatten().fieldErrors });
+    return;
+  }
+  res.status(410).json({ success: false, message: "Password reset is handled by Firebase Authentication." });
+});
+router.post("/password-reset/confirm", passwordResetLimiter, (req, res) => {
+  const parsed = resetPasswordSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ success: false, message: "Check the reset link and choose a password with at least 12 characters.", errors: parsed.error.flatten().fieldErrors });
+    return;
+  }
+  res.status(410).json({ success: false, message: "Password reset is handled by Firebase Authentication." });
+});
+
 // Rate limiting is applied to credential and password-reset endpoints.
 
 router.post("/register", authLimiter, async (req, res, next) => {
