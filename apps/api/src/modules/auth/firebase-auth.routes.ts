@@ -59,8 +59,8 @@ router.post("/session", exchangeLimiter, async (req, res, next) => {
       throw new AppError("The verified Firebase account has an invalid email address.", 400);
     }
 
-    const firstName = parsed.data.firstName ?? decoded.name?.trim().split(/\\s+/)[0] ?? "";
-    const lastName = parsed.data.lastName ?? decoded.name?.trim().split(/\\s+/).slice(1).join(" ") ?? "";
+    const firstName = parsed.data.firstName ?? decoded.name?.trim().split(/\s+/)[0] ?? "";
+    const lastName = parsed.data.lastName ?? decoded.name?.trim().split(/\s+/).slice(1).join(" ") ?? "";
     if (!firstName || !lastName || firstName.length > 80 || lastName.length > 80) {
       throw new AppError("Your first and last name are required. Update your Firebase profile and try again.", 400);
     }

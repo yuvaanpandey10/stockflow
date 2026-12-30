@@ -28,6 +28,7 @@ export const envSchema = z
       .transform((value) => value === "true"),
     RESEND_API_KEY: z.string().min(1).optional(),
     AUTH_EMAIL_FROM: z.string().min(1).optional(),
+    FIREBASE_SERVICE_ACCOUNT_JSON: z.string().min(1).optional(),
     CLOUDINARY_CLOUD_NAME: z.string().min(1).optional(),
     CLOUDINARY_API_KEY: z.string().min(1).optional(),
     CLOUDINARY_API_SECRET: z.string().min(1).optional(),
@@ -47,6 +48,10 @@ export const envSchema = z
   })
   .superRefine((value, context) => {
     if (value.NODE_ENV !== "production") return;
+
+    if (!value.DEMO_MODE && !value.FIREBASE_SERVICE_ACCOUNT_JSON) {
+      context.addIssue({ code: "custom", path: ["FIREBASE_SERVICE_ACCOUNT_JSON"], message: "FIREBASE_SERVICE_ACCOUNT_JSON is required in production." });
+    }
 
     if (value.SESSION_SECRET.length < 64) {
       context.addIssue({
