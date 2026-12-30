@@ -9,15 +9,12 @@ import { requireOrganizationMembership } from "../organizations/organization-con
 import { requireOrganizationRole } from "../organizations/organization-role.middleware.js";
 import { createCloudinaryUpload } from "../organizations/organization-settings.routes.js";
 import inventoryRouter from "./inventory.routes.js";
-import { createCloudinaryUpload } from "../organizations/organization-settings.routes.js";
-import inventoryRouter from "./inventory.routes.js";
 import {
   createProductSchema,
   listProductsQuerySchema,
   updateProductSchema,
 } from "./product.schemas.js";
 import { productIdSchema } from "./inventory.schemas.js";
-import {
   archiveProduct,
   createProduct,
   listProducts,
