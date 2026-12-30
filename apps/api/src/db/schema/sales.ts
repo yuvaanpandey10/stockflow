@@ -26,6 +26,10 @@ export const sales = pgTable(
     createdByUserId: uuid("created_by_user_id").notNull(),
     currencyCode: varchar("currency_code", { length: 3 }).notNull(),
     totalMinor: bigint("total_minor", { mode: "number" }).notNull(),
+    subtotalMinor: bigint("subtotal_minor", { mode: "number" }).notNull().default(0),
+    taxMinor: bigint("tax_minor", { mode: "number" }).notNull().default(0),
+    taxRateBasisPoints: integer("tax_rate_basis_points").notNull().default(0),
+    taxInclusive: boolean("tax_inclusive").notNull().default(false),
     idempotencyKey: varchar("idempotency_key", { length: 255 }),
     requestHash: varchar("request_hash", { length: 64 }),
     createdAt: timestamp("created_at", { withTimezone: true })
