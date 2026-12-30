@@ -229,6 +229,14 @@ export const productApi = {
     return payload.secure_url;
   },
 
+  async get(organizationId: string, productId: string): Promise<Product> {
+    const result = await request<{ success: boolean; product: Product }>(
+      `/${encodeURIComponent(productId)}`,
+      organizationId,
+    );
+    return result.product;
+  },
+
   async create(
     organizationId: string,
     input: CreateProductInput,
