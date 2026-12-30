@@ -91,11 +91,9 @@ async function fetchWithTransientRetry(
         !retryableMethod ||
         ![502, 503, 504].includes(response.status) ||
         attempt >= transientRetryDelays.length
-      )
-        return response;
+      ) return response;
     } catch (error) {
-      if (!retryableMethod || attempt >= transientRetryDelays.length)
-        throw error;
+      if (!retryableMethod || attempt >= transientRetryDelays.length) throw error;
     }
     await new Promise((resolve) =>
       setTimeout(resolve, transientRetryDelays[attempt]),
@@ -113,14 +111,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
 
   try {
-    response = await fetchWithTransientRetry(
-      apiUrl(`/api/v1/organizations${path}`),
-      {
-        ...init,
-        headers,
-        credentials: "include",
-      },
-    );
+    response = await fetchWithTransientRetry(apiUrl(`/api/v1/organizations${path}`), {
+      ...init,
+      headers,
+      credentials: "include",
+    });
   } catch {
     throw new OrganizationApiError(
       "Unable to reach StockFlow. Check your connection and try again.",
@@ -185,7 +180,10 @@ export const organizationApi = {
   async uploadLogo(organizationId: string, file: File): Promise<string> {
     const contentType = file.type as "image/png" | "image/jpeg" | "image/webp";
     if (!["image/png", "image/jpeg", "image/webp"].includes(contentType)) {
-      throw new OrganizationApiError("Choose a PNG, JPEG, or WebP image.", 400);
+      throw new OrganizationApiError(
+        "Choose a PNG, JPEG, or WebP image.",
+        400,
+      );
     }
     if (file.size > 5 * 1024 * 1024) {
       throw new OrganizationApiError(
@@ -235,10 +233,12 @@ export const organizationApi = {
       );
     }
 
-    const payload = (await response.json().catch(() => null)) as {
-      secure_url?: string;
-      error?: { message?: string };
-    } | null;
+    const payload = (await response.json().catch(() => null)) as
+      | {
+          secure_url?: string;
+          error?: { message?: string };
+        }
+      | null;
     if (!response.ok || typeof payload?.secure_url !== "string") {
       throw new OrganizationApiError(
         payload?.error?.message ?? "Cloudinary could not upload this logo.",
