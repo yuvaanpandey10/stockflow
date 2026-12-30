@@ -104,19 +104,44 @@ Create body:
 
 ### Shop settings and team access
 
-All `/api/v1/organizations/current/*` endpoints require a session and the active shop's `X-Organization-Id` header. Reading members is available to active members; invitation creation, listing, resending, revocation, role changes, and removal are owner-only.
+All `/api/v1/organizations/current/*` endpoints require a session and the active shop's `X-Organization-Id` header. Active members can read shop settings and members. Only owners can change shop settings or manage team membership and invitations.
 
-| Method | Path                                                             | Role           | Description                         |
-| ------ | ---------------------------------------------------------------- | -------------- | ----------------------------------- |
-| GET    | `/api/v1/organizations/current/members`                          | Owner or staff | Lists current shop members          |
-| POST   | `/api/v1/organizations/current/invitations`                      | Owner          | Sends a staff invitation email      |
-| GET    | `/api/v1/organizations/current/invitations`                      | Owner          | Lists unexpired pending invitations |
-| POST   | `/api/v1/organizations/current/invitations/:invitationId/resend` | Owner          | Rotates the token and resends       |
-| DELETE | `/api/v1/organizations/current/invitations/:invitationId`        | Owner          | Revokes a pending invitation        |
-| PATCH  | `/api/v1/organizations/current/members/:memberId`                | Owner          | Changes an active member's role     |
-| DELETE | `/api/v1/organizations/current/members/:memberId`                | Owner          | Suspends a member's shop access     |
+| Method | Path                                                             | Role           | Description                                                           |
+| ------ | ---------------------------------------------------------------- | -------------- | --------------------------------------------------------------------- |
+| GET    | `/api/v1/organizations/current`                                  | Owner or staff | Reads the complete business profile and shop preferences              |
+| PATCH  | `/api/v1/organizations/current`                                  | Owner          | Updates business identity, contact/address, tax and document defaults |
+| POST   | `/api/v1/organizations/current/logo-upload`                      | Owner          | Returns a short-lived, content-type-bound Cloudflare R2 upload URL    |
+| GET    | `/api/v1/organizations/current/members`                          | Owner or staff | Lists current shop members                                            |
+| POST   | `/api/v1/organizations/current/invitations`                      | Owner          | Sends a staff invitation email                                        |
+| GET    | `/api/v1/organizations/current/invitations`                      | Owner          | Lists unexpired pending invitations                                   |
+| POST   | `/api/v1/organizations/current/invitations/:invitationId/resend` | Owner          | Rotates the token and resends                                         |
+| DELETE | `/api/v1/organizations/current/invitations/:invitationId`        | Owner          | Revokes a pending invitation                                          |
+| PATCH  | `/api/v1/organizations/current/members/:memberId`                | Owner          | Changes an active member's role                                       |
+| DELETE | `/api/v1/organizations/current/members/:memberId`                | Owner          | Suspends a member's shop access                                       |
 
 Invitation creation accepts `{ "email": "staff@example.com" }`. Invitations are always issued with the staff role, expire after seven days, and store only a SHA-256 token hash. The emailed link is single-use. The recipient must create or sign in to a StockFlow account with the exact invited email address and verify that address before accepting. Acceptance creates or reactivates the shop membership. Owners can promote a member after acceptance using the existing role-management endpoint. A recipient cannot accept an invitation addressed to another email account.
+
+Shop settings update accepts the required `name`, `currencyCode`, and `timezone` fields plus:
+
+- Business identity/contact: `businessEmail`, `businessPhone`, `website`, and `logoUrl`.
+- Address: `addressLine1`, `addressLine2`, `city`, `region`, `postalCode`, and two-letter ISO `countryCode`.
+- Tax profile: `taxRegistrationNumber`, `taxRateBasisPoints` (0–10000; 100 basis points = 1%), and `taxInclusive`.
+- Document defaults: `invoicePrefix`, `receiptFooter`, and `invoiceFooter`.
+
+Optional text fields accept empty strings, which are stored as null. Website and logo values must be valid URLs. Owners can upload PNG, JPEG, or WebP logos up to 5 MB through `POST /api/v1/organizations/current/logo-upload`; the endpoint returns a 10-minute presigned R2 PUT URL and the public URL to save in `logoUrl`. Configure `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, and `R2_PUBLIC_BASE_URL` on the API. Configure bucket CORS to allow `PUT` from the frontend origin with the `Content-Type` header. Tax settings are applied server-side to new checkouts and snapshotted on each sale; existing sales are not recalculated. Exclusive tax is added to the subtotal; inclusive tax is extracted from the entered gross amount. Printable invoices use the saved logo, business address/contact details, invoice prefix, tax registration number, tax breakdown, and invoice footer (falling back to the receipt footer).
+
+### Shop and account deletion
+
+| Method | Path                                    | Role                    | Description                                                                                                        |
+| ------ | --------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| DELETE | `/api/v1/organizations/:organizationId` | Active shop owner       | Permanently deletes one shop and its shop-scoped inventory, sales, movements, memberships, and pending invitations |
+| DELETE | `/api/v1/profile`                       | Signed-in account owner | Deletes the account after password and `DELETE` confirmation                                                       |
+
+Shop deletion requires `{ "shopName": "Exact shop name", "confirmation": "DELETE" }`. The signed-in user must be an active owner of that shop. It does not delete the user's StockFlow account or their other shops. After deleting a shop, the web app returns to the dashboard; if no shops remain, the dashboard displays a non-blocking setup notification with a **Create your shop** action. It does not automatically open the shop creation form.
+
+Account deletion requires `{ "password": "current password", "confirmation": "DELETE" }`. Users must first delete or transfer every shop they own. When the account has authored stock or sales history, the personal account fields are anonymized and memberships suspended so retained business records remain referentially valid; otherwise the user and memberships are deleted. Active sessions and password-reset/email-verification tokens are revoked or removed. Account deletion is disabled in demo mode.
+
+Users can register and sign in without creating a shop. The dashboard and account settings remain accessible until the user explicitly chooses **Create your shop**. The onboarding route is an opt-in action, not a required post-registration step.
 
 ### Email verification and deletion
 
@@ -284,7 +309,7 @@ The cart must contain 1–100 unique product IDs, each with a positive integer q
 
 Clients may send an `Idempotency-Key` header (1–255 printable ASCII characters) for safe checkout retries. Keys are scoped to the selected shop and retained with the sale. Repeating the same key and equivalent cart returns the original sale without another stock deduction. Reusing a key with a different cart returns `409`. Requests without a key retain the legacy non-idempotent behavior; clients should send a unique key for each intended checkout and reuse it only when retrying that same checkout.
 
-The Sales & checkout page generates a printable invoice from the server-returned sale and immutable item/price snapshots. It includes the shop name, invoice reference (derived from the sale ID), issue timestamp, recorded-by user, line quantities and prices, total, and payment/cancellation status. Use **Print invoice** and choose the browser's **Save as PDF** destination to keep a PDF copy. Tax is explicitly not included until tax calculation is configured. Invoices are generated from the same shop-scoped sale record; no client-supplied prices are accepted.
+The Sales & checkout page generates a printable invoice from the server-returned sale and immutable item/price/tax snapshots. It includes shop branding and contact details, the configured invoice prefix, issue timestamp, recorded-by user, line quantities and prices, subtotal, tax, total, and payment/cancellation status. Use **Print invoice** and choose the browser's **Save as PDF** destination to keep a PDF copy. The server calculates tax from the active shop settings; no client-supplied prices or tax amounts are accepted. Existing sales retain the tax configuration captured at checkout.
 
 Clients may cancel a completed sale with `POST /api/v1/sales/:saleId/cancel`. Cancellation is owner-only. The API locks the sale and its products, restores each sold quantity, and inserts a positive `sale_reversal` movement linked to the original sale in one transaction. Original sale items, prices, and totals are preserved; the sale is reported with status `cancelled`. Repeated cancellation returns `409` and cannot restore stock twice. If stock cannot be restored within the supported integer range, the transaction is rolled back.
 

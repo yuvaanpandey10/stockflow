@@ -178,6 +178,43 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     ).toBe(true);
   });
 
+  it("applies and snapshots exclusive and inclusive shop tax at checkout", async () => {
+    await db
+      .update(organizations)
+      .set({ taxRateBasisPoints: 1300, taxInclusive: false })
+      .where(eq(organizations.id, organizationAId));
+    const exclusive = await createSale(organizationAId, userId, {
+      items: [{ productId: productAId, quantity: 1 }],
+    });
+    if (!exclusive) throw new Error("Exclusive-tax sale creation failed.");
+    expect(exclusive.subtotalMinor).toBe(1200);
+    expect(exclusive.taxMinor).toBe(156);
+    expect(exclusive.totalMinor).toBe(1356);
+    expect(exclusive.taxInclusive).toBe(false);
+
+    await db
+      .update(organizations)
+      .set({ taxInclusive: true })
+      .where(eq(organizations.id, organizationAId));
+    const inclusive = await createSale(organizationAId, userId, {
+      items: [{ productId: productAId, quantity: 1 }],
+    });
+    if (!inclusive) throw new Error("Inclusive-tax sale creation failed.");
+    expect(inclusive.subtotalMinor).toBe(1062);
+    expect(inclusive.taxMinor).toBe(138);
+    expect(inclusive.totalMinor).toBe(1200);
+    expect(inclusive.taxInclusive).toBe(true);
+
+    await db
+      .update(organizations)
+      .set({ taxRateBasisPoints: 0, taxInclusive: false })
+      .where(eq(organizations.id, organizationAId));
+
+    // Keep this tax-calculation test isolated from later inventory/dashboard tests.
+    await cancelSale(organizationAId, userId, exclusive.id);
+    await cancelSale(organizationAId, userId, inclusive.id);
+  });
+
   it("cancels a sale once and restores stock with an immutable reversal movement", async () => {
     const sale = await createSale(organizationAId, userId, {
       items: [{ productId: cancellationProductId, quantity: 2 }],
@@ -279,13 +316,19 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     expect(productA?.onHandQuantity).toBe(3);
     expect(productB?.onHandQuantity).toBe(3);
 
-    const movementsA = await listProductMovements(organizationAId, productAId);
-    const movementsB = await listProductMovements(organizationBId, productBId);
+    const movementsA = await db
+      .select({ type: stockMovements.type, sourceId: stockMovements.sourceId })
+      .from(stockMovements)
+      .where(eq(stockMovements.productId, productAId));
+    const movementsB = await db
+      .select({ type: stockMovements.type, sourceId: stockMovements.sourceId })
+      .from(stockMovements)
+      .where(eq(stockMovements.productId, productBId));
     const saleMovementsA = movementsA.filter(
-      (movement) => movement.type === "sale",
+      (movement) => movement.type === "sale" && movement.sourceId === firstA.id,
     );
     const saleMovementsB = movementsB.filter(
-      (movement) => movement.type === "sale",
+      (movement) => movement.type === "sale" && movement.sourceId === firstB.id,
     );
     expect(saleMovementsA).toHaveLength(1);
     expect(saleMovementsB).toHaveLength(1);

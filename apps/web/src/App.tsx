@@ -366,34 +366,41 @@ function DashboardLayout() {
           tabIndex={-1}
         >
           {!activeOrganization && location.pathname !== "/settings" ? (
-            <section className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm sm:px-10">
-              <div
-                aria-hidden="true"
-                className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-2xl text-indigo-700"
-              >
-                ＋
+            <section
+              aria-labelledby="no-shop-title"
+              className="flex flex-col gap-4 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+              role="status"
+            >
+              <div className="flex items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-lg font-semibold text-indigo-700 shadow-sm"
+                >
+                  +
+                </span>
+                <div>
+                  <p className="text-xs font-bold tracking-[0.14em] text-indigo-700">
+                    SHOP SETUP
+                  </p>
+                  <h1
+                    id="no-shop-title"
+                    className="mt-1 text-lg font-semibold text-slate-950"
+                  >
+                    Your shop isn’t set up yet
+                  </h1>
+                  <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
+                    Your StockFlow account is ready. Create a shop whenever
+                    you’re ready to manage products, stock, and sales. You can
+                    keep using your account settings without one.
+                  </p>
+                </div>
               </div>
-              <p className="mt-6 text-xs font-bold tracking-[0.18em] text-indigo-700">
-                YOUR WORKSPACE IS READY
-              </p>
-              <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
-                Create your first shop
-              </h1>
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600">
-                You’re signed in, but you haven’t created a shop yet. Create one
-                to start adding products, recording stock, tracking sales, and
-                viewing reports. Your account and profile are ready; shop data
-                will appear here after setup.
-              </p>
               <Link
-                className="sf-btn sf-btn-primary mt-7 inline-flex min-h-12 items-center justify-center rounded-xl px-6 text-sm font-semibold"
+                className="sf-btn sf-btn-primary inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-5 text-sm font-semibold"
                 to="/onboarding"
               >
-                Create shop
+                Create your shop
               </Link>
-              <p className="mt-4 text-xs text-slate-500">
-                You can explore your account settings without creating a shop.
-              </p>
             </section>
           ) : location.pathname === "/products" ? (
             <ProductPage />
