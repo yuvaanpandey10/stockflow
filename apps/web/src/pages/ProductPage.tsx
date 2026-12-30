@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import {
   useCallback,
   useEffect,
@@ -843,6 +844,12 @@ function ProductPage() {
             >
               Close details
             </button>
+            <Link
+              className="inline-flex min-h-10 items-center rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              to={`/products/${viewingProduct.id}`}
+            >
+              Open full details
+            </Link>
           </div>
           <dl className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
