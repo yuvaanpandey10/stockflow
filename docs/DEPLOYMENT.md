@@ -36,7 +36,7 @@ Configure these API environment variables to enable owner-only shop logo uploads
 - `R2_BUCKET_NAME`
 - `R2_PUBLIC_BASE_URL` — the public HTTPS base URL for the bucket (custom domain or R2.dev URL).
 
-Create a dedicated R2 bucket and an API token scoped to that bucket with Object Read & Write permissions. Configure bucket CORS to allow the deployed frontend origin(s), method `PUT`, and request header `Content-Type`; expose no secret key to the browser. The API issues a 10-minute presigned PUT URL. PNG, JPEG, and WebP files up to 5 MB are accepted. Add the five values to the Render API service environment settings; do not commit credentials or enable public bucket listing.
+Create a dedicated R2 bucket and an API token scoped to that bucket with Object Read & Write permissions. Configure bucket CORS to allow the deployed frontend origin(s), method `PUT`, and request header `Content-Type`; expose no secret key to the browser. The API issues a 10-minute presigned PUT URL; the browser uploads the file directly to R2 and saves the returned public URL in the shop settings. PNG, JPEG, and WebP files up to 5 MB are accepted. Add the five values to the Render API service environment settings; do not commit credentials or enable public bucket listing.
 
 ## Separate Sentry verification environment
 
