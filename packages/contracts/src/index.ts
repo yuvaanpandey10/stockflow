@@ -70,12 +70,21 @@ const optionalText = (max: number) =>
     .optional()
     .transform((value) => value || null);
 
+const productImageUrlSchema = z
+  .string()
+  .url()
+  .max(2048)
+  .refine((value) => {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "res.cloudinary.com";
+  }, "Product images must be hosted by Cloudinary.");
+
 export const createProductSchema = z
   .object({
     name: z.string().trim().min(2).max(180),
     sku: optionalText(80).transform((value) => value?.toUpperCase() ?? null),
     description: optionalText(1000),
-    imageUrl: z.string().url().max(2048).nullable().optional(),
+    imageUrl: productImageUrlSchema.nullable().optional(),
     categoryId: z.string().uuid().nullable().optional(),
     sellingPriceMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
     costPriceMinor: z
@@ -109,7 +118,7 @@ export const updateProductSchema = z
       .max(1000)
       .transform((value) => value || null)
       .optional(),
-    imageUrl: z.string().url().max(2048).nullable().optional(),
+    imageUrl: productImageUrlSchema.nullable().optional(),
     categoryId: z.string().uuid().nullable().optional(),
     sellingPriceMinor: z
       .number()
