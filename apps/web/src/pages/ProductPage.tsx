@@ -17,7 +17,9 @@ import {
 } from "../lib/product-api";
 import { useSSRData } from "../ssr/SSRDataContext";
 
-function getSafeProductImageUrl(value: string | null | undefined): string | null {
+function getSafeProductImageUrl(
+  value: string | null | undefined,
+): string | null {
   if (!value) return null;
   try {
     const url = new URL(value);
