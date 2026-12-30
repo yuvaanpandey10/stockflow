@@ -120,6 +120,7 @@ async function fetchJson(
     const response = await fetch(new URL(path, apiOrigin), {
       headers,
       cache: "no-store",
+      signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) return null;
     return (await response.json()) as Record<string, unknown>;
@@ -358,11 +359,22 @@ async function loadRequestState(
   if (cookie) headers.set("Cookie", cookie);
 
   try {
-    const authResponse = await fetch(new URL("/api/v1/auth/me", apiOrigin), {
-      headers,
-      redirect: "manual",
-      cache: "no-store",
-    });
+    // Both endpoints authenticate from the same session cookie, so start
+    // them together rather than making the shop lookup wait for /auth/me.
+    const [authResponse, organizationResponse] = await Promise.all([
+      fetch(new URL("/api/v1/auth/me", apiOrigin), {
+        headers,
+        redirect: "manual",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      }),
+      fetch(new URL("/api/v1/organizations/", apiOrigin), {
+        headers,
+        redirect: "manual",
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      }),
+    ]);
 
     if (authResponse.status === 401) {
       return { bootstrap: empty, selectedCookie: null };
@@ -378,11 +390,6 @@ async function loadRequestState(
     if (!authPayload.user) {
       throw new Error("Authentication response was invalid.");
     }
-
-    const organizationResponse = await fetch(
-      new URL("/api/v1/organizations/", apiOrigin),
-      { headers, redirect: "manual", cache: "no-store" },
-    );
     if (!organizationResponse.ok) {
       throw new Error(`Shop API returned ${organizationResponse.status}.`);
     }
@@ -421,7 +428,11 @@ async function loadRequestState(
       bootstrap: {
         ...empty,
         authStatus: "error",
-        authError: "Unable to verify your session with the server.",
+        authError:
+          error instanceof Error &&
+          (error.name === "TimeoutError" || error.name === "AbortError")
+            ? "StockFlow is taking longer to start. We’re reconnecting to the server now."
+            : "Unable to verify your session with the server.",
         organizationLoadComplete: false,
       },
       selectedCookie: null,
