@@ -189,7 +189,9 @@ export const productApi = {
     let response: Response;
     try {
       response = await fetch(
-        `https://api.cloudinary.com/v1_1/${encodeURIComponent(result.upload.cloudName)}/image/upload`,
+        `https://api.cloudinary.com/v1_1/${encodeURIComponent(
+          result.upload.cloudName,
+        )}/image/upload`,
         { method: "POST", body: form },
       );
     } catch {
