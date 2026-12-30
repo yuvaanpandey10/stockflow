@@ -1,8 +1,9 @@
-import { useEffect, useId, useState } from "react";
+import { useId } from "react";
 import { Link, useParams } from "react-router";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { PageLoading, StateMessage } from "../components/PageStates";
-import { productApi, type Product } from "../lib/product-api";
+import type { Product } from "../lib/product-api";
+import { useProductDetail } from "../features/products/hooks/useProductDetail";
 import { useSSRData } from "../ssr/SSRDataContext";
 
 function formatMoney(minor: number, currencyCode: string) {
@@ -33,52 +34,11 @@ export default function ProductDetailPage() {
   const { activeOrganization } = useActiveOrganization();
   const initialProduct = useSSRData<Product>("productDetail");
   const headingId = useId();
-  const [product, setProduct] = useState<Product | null>(
-    initialProduct?.id === productId ? initialProduct : null,
+  const { product, loading, error, refresh } = useProductDetail(
+    productId,
+    activeOrganization?.id,
+    initialProduct,
   );
-  const [loading, setLoading] = useState(initialProduct?.id !== productId);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!productId || !activeOrganization) {
-      setProduct(null);
-      setLoading(false);
-      return;
-    }
-    if (initialProduct?.id === productId) {
-      setProduct(initialProduct);
-      setLoading(false);
-      setError(null);
-      return;
-    }
-
-    let cancelled = false;
-    setLoading(true);
-    setError(null);
-    setProduct(null);
-
-    productApi
-      .get(activeOrganization.id, productId)
-      .then((result) => {
-        if (!cancelled) setProduct(result);
-      })
-      .catch((caught: unknown) => {
-        if (!cancelled) {
-          setError(
-            caught instanceof Error
-              ? caught.message
-              : "Unable to load this product.",
-          );
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [activeOrganization?.id, productId, initialProduct]);
 
   if (loading) {
     return (
@@ -102,6 +62,15 @@ export default function ProductDetailPage() {
           title="Product unavailable"
           description={error ?? "This product could not be found in the active shop."}
           tone="error"
+          action={
+            <button
+              className="sf-btn sf-btn-primary"
+              onClick={() => void refresh()}
+              type="button"
+            >
+              Try again
+            </button>
+          }
         />
       </div>
     );
