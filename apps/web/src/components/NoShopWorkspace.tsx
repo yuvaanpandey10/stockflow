@@ -89,11 +89,9 @@ function NoShopWorkspace() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {workspaceItems.map((item) => (
-            <Link
+            <div
               key={item.path}
-              aria-label={`${item.title}: ${item.description} Create a shop to unlock.`}
-              className="group flex min-h-32 items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-              to="/onboarding"
+              className="flex min-h-32 items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5"
             >
               <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xl text-slate-600 group-hover:bg-indigo-50 group-hover:text-indigo-700">
                 {item.icon}
@@ -105,7 +103,7 @@ function NoShopWorkspace() {
                   Requires a shop <span aria-hidden="true">→</span>
                 </span>
               </span>
-            </Link>
+            </div>
           ))}
         </div>
       </section>
