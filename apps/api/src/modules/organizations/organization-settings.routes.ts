@@ -25,6 +25,7 @@ const supportedLogoTypes = {
   "image/jpeg": "jpg",
   "image/webp": "webp",
 } as const;
+
 function createCloudinaryUpload(
   organizationId: string,
   contentType: keyof typeof supportedLogoTypes,
@@ -71,12 +72,14 @@ function createCloudinaryUpload(
     contentType,
   };
 }
+
 const nullableText = (max: number) =>
   z
     .string()
     .trim()
     .max(max)
     .transform((value) => value || null);
+
 const isHttpUrl = (value: string): boolean => {
   try {
     const url = new URL(value);
