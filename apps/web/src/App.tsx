@@ -20,6 +20,7 @@ import AuthPage from "./pages/AuthPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OverviewPage from "./pages/OverviewPage";
 import ActivityPage from "./pages/ActivityPage";
+import ActivityPage from "./pages/ActivityPage";
 import OrganizationGate from "./components/OrganizationGate";
 import NoShopWorkspace from "./components/NoShopWorkspace";
 import ShopOnboardingPage from "./pages/ShopOnboardingPage";
@@ -380,6 +381,8 @@ function DashboardLayout() {
             <SalesPage />
           ) : location.pathname === "/reports" ? (
             <ReportsPage />
+          ) : location.pathname === "/activity" ? (
+            <ActivityPage />
           ) : location.pathname === "/settings" ? (
             <SettingsPage />
           ) : (
@@ -561,6 +564,16 @@ function AppRoutes() {
             </ProtectedRoute>
           }
           path="/reports"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/activity"
         />
         <Route
           element={
