@@ -184,6 +184,7 @@ settings:
 overrides:
   '@esbuild-kit/core-utils>esbuild': 0.28.2
   '@grpc/grpc-js': 1.14.7
+  lodash: 4.18.1
 
 importers:
 
@@ -210,6 +211,9 @@ importers:
       cors:
         specifier: ^2.8.6
         version: 2.8.6
+      cloudinary:
+        specifier: ^2.10.0
+        version: 2.10.0
       dotenv:
         specifier: ^18.0.10
         version: 18.0.10
@@ -3043,6 +3047,15 @@ packages:
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
+  cloudinary@2.10.0:
+    resolution: {integrity: sha512-sY09kYg7wprkndAOjZBAYqFZqwL+SxnEGcAvksOvFA+5upnFn949UjkEkHKNSwkBtW/xRDd0p6NgbSXZcxkI3w==}
+    engines: {node: '>=9'}
+    dependencies:
+      lodash: 4.18.1
+
+  lodash@4.18.1:
+    resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
+
 snapshots:
 
   '@cacheable/memory@2.2.2':
@@ -5695,3 +5708,9 @@ snapshots:
   yocto-queue@0.1.0: {}
 
   zod@4.6.7: {}
+
+  cloudinary@2.10.0:
+    dependencies:
+      lodash: 4.18.1
+
+  lodash@4.18.1: {}

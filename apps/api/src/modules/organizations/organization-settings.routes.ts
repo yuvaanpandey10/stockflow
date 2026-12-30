@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { v2 as cloudinary } from "cloudinary";
 import { and, count, eq, gt, isNull } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
@@ -18,9 +19,10 @@ const router: ReturnType<typeof Router> = Router();
 
 type SupportedLogoContentType = "image/png" | "image/jpeg" | "image/webp";
 
-function createCloudinaryUpload(
+export function createCloudinaryUpload(
   organizationId: string,
   contentType: SupportedLogoContentType,
+  publicIdPrefix = "logo",
 ) {
   const {
     CLOUDINARY_CLOUD_NAME,
@@ -29,26 +31,24 @@ function createCloudinaryUpload(
   } = env;
   if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
     throw new AppError(
-      "Logo uploads are not configured. Set the Cloudinary environment variables.",
+      "Cloudinary uploads are not configured. Set the Cloudinary environment variables.",
       503,
     );
   }
 
   const timestamp = Math.floor(Date.now() / 1000);
   const assetFolder = `stockflow/shops/${organizationId}`;
-  const publicId = `logo-${randomUUID()}`;
+  const publicId = `${publicIdPrefix}-${randomUUID()}`;
   const parameters = {
     asset_folder: assetFolder,
     public_id: publicId,
     timestamp: String(timestamp),
   };
-  const signatureBase = Object.entries(parameters)
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([key, value]) => `${key}=${value}`)
-    .join("&");
-  const signature = createHash("sha256")
-    .update(`${signatureBase}${CLOUDINARY_API_SECRET}`)
-    .digest("hex");
+  cloudinary.config({ signature_algorithm: "sha256" });
+  const signature = cloudinary.utils.api_sign_request(
+    parameters,
+    CLOUDINARY_API_SECRET,
+  );
 
   return {
     cloudName: CLOUDINARY_CLOUD_NAME,

@@ -17,6 +17,35 @@ import {
 } from "../lib/product-api";
 import { useSSRData } from "../ssr/SSRDataContext";
 
+function getSafeProductImageUrl(
+  value: string | null | undefined,
+): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "res.cloudinary.com"
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function getSafeProductPreviewUrl(
+  value: string | null | undefined,
+): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol === "blob:" && url.origin === window.location.origin) {
+      return url.href;
+    }
+    return getSafeProductImageUrl(value);
+  } catch {
+    return null;
+  }
+}
+
 function formatMoney(minor: number, currencyCode: string) {
   try {
     return new Intl.NumberFormat("en-US", {
@@ -90,6 +119,8 @@ function ProductPage() {
   const [openingQuantity, setOpeningQuantity] = useState("0");
   const [reorderLevel, setReorderLevel] = useState("0");
   const [unit, setUnit] = useState("each");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const requestId = ++refreshSequence.current;
@@ -200,6 +231,8 @@ function ProductPage() {
     setOpeningQuantity("0");
     setReorderLevel(String(product.reorderLevel));
     setUnit(product.unit);
+    setImageFile(null);
+    setImagePreview(getSafeProductImageUrl(product.imageUrl));
     setFormError(null);
     formRef.current?.scrollIntoView({
       behavior: "smooth",
@@ -218,6 +251,8 @@ function ProductPage() {
     setOpeningQuantity("0");
     setReorderLevel("0");
     setUnit("each");
+    setImageFile(null);
+    setImagePreview(null);
     setFormError(null);
   }
 
@@ -260,16 +295,27 @@ function ProductPage() {
         unit: unit.trim() || "each",
       };
 
+      let savedProduct: Product;
       if (editingProduct) {
-        await productApi.update(
+        savedProduct = await productApi.update(
           activeOrganization.id,
           editingProduct.id,
           input,
         );
       } else {
-        await productApi.create(activeOrganization.id, {
+        savedProduct = await productApi.create(activeOrganization.id, {
           ...input,
           openingQuantity: opening,
+        });
+      }
+      if (imageFile) {
+        const imageUrl = await productApi.uploadImage(
+          activeOrganization.id,
+          savedProduct.id,
+          imageFile,
+        );
+        await productApi.update(activeOrganization.id, savedProduct.id, {
+          imageUrl,
         });
       }
 
@@ -449,6 +495,58 @@ function ProductPage() {
             className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
             onSubmit={handleSubmit}
           >
+            <label className="text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-4">
+              Product image{" "}
+              <span className="font-normal text-slate-500">
+                (optional, PNG/JPEG/WebP up to 5 MB)
+              </span>
+              <input
+                accept="image/png,image/jpeg,image/webp"
+                className={inputClass}
+                onChange={(event) => {
+                  const file = event.target.files?.[0] ?? null;
+                  if (
+                    file &&
+                    !["image/png", "image/jpeg", "image/webp"].includes(
+                      file.type,
+                    )
+                  ) {
+                    setImageFile(null);
+                    setImagePreview(
+                      getSafeProductPreviewUrl(editingProduct?.imageUrl),
+                    );
+                    setFormError("Choose a PNG, JPEG, or WebP image.");
+                    event.target.value = "";
+                    return;
+                  }
+                  if (file && file.size > 5 * 1024 * 1024) {
+                    setImageFile(null);
+                    setImagePreview(
+                      getSafeProductPreviewUrl(editingProduct?.imageUrl),
+                    );
+                    setFormError("Product images must be 5 MB or smaller.");
+                    event.target.value = "";
+                    return;
+                  }
+                  setImageFile(file);
+                  setImagePreview(
+                    file
+                      ? getSafeProductPreviewUrl(URL.createObjectURL(file))
+                      : getSafeProductPreviewUrl(editingProduct?.imageUrl),
+                  );
+                }}
+                type="file"
+              />
+              {imagePreview && (
+                // This img src uses a validated Cloudinary URL or an allowed local image Blob URL.
+                // codeql[js/xss-through-dom]
+                <img
+                  alt="Product image preview"
+                  className="mt-3 h-24 w-24 rounded-xl border border-slate-200 object-cover"
+                  src={imagePreview}
+                />
+              )}
+            </label>
             <label className="text-sm font-medium text-slate-700 sm:col-span-2">
               Product name
               <input
@@ -1049,15 +1147,32 @@ function ProductPage() {
               <tbody className="divide-y divide-slate-100">
                 {filteredProducts.map((product) => {
                   const low = product.onHandQuantity <= product.reorderLevel;
+                  const imageUrl = getSafeProductImageUrl(product.imageUrl);
                   return (
                     <tr className="hover:bg-slate-50/70" key={product.id}>
                       <td className="px-5 py-4">
-                        <p className="font-semibold text-slate-900">
-                          {product.name}
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-600">
-                          per {product.unit}
-                        </p>
+                        <div className="flex items-center gap-3">
+                          {imageUrl ? (
+                            <img
+                              alt=""
+                              className="h-10 w-10 rounded-lg object-cover"
+                              src={imageUrl}
+                            />
+                          ) : (
+                            <div
+                              aria-hidden="true"
+                              className="h-10 w-10 rounded-lg bg-slate-100"
+                            />
+                          )}
+                          <div>
+                            <p className="font-semibold text-slate-900">
+                              {product.name}
+                            </p>
+                            <p className="mt-0.5 text-xs text-slate-600">
+                              per {product.unit}
+                            </p>
+                          </div>
+                        </div>
                       </td>
                       <td className="px-5 py-4 text-slate-600">
                         {product.sku ?? "—"}

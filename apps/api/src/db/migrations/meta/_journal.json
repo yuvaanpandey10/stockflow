@@ -13,6 +13,7 @@
     { "idx": 8, "version": "7", "when": 1798540000000, "tag": "0008_organization_invitations", "breakpoints": true },
     { "idx": 9, "version": "7", "when": 1799000000000, "tag": "0009_complete_shop_settings", "breakpoints": true },
     { "idx": 10, "version": "7", "when": 1799100000000, "tag": "0010_sale_tax_breakdown", "breakpoints": true },
-    { "idx": 11, "version": "7", "when": 1799200000000, "tag": "0011_firebase_authentication", "breakpoints": true }
+    { "idx": 11, "version": "7", "when": 1799200000000, "tag": "0011_firebase_authentication", "breakpoints": true },
+    { "idx": 12, "version": "7", "when": 1799203600000, "tag": "0012_product_images", "breakpoints": true }
   ]
 }
