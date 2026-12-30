@@ -1,4 +1,4 @@
-import { createHash, createHash as createSha1, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { and, count, eq, gt, isNull } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
@@ -41,7 +41,7 @@ function createCloudinaryUpload(
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([key, value]) => `${key}=${value}`)
     .join("&");
-  const signature = createSha1("sha1")
+  const signature = createHash("sha1")
     .update(`${signatureBase}${CLOUDINARY_API_SECRET}`)
     .digest("hex");
 
