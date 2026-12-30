@@ -490,6 +490,27 @@ function ProductPage() {
                 className={inputClass}
                 onChange={(event) => {
                   const file = event.target.files?.[0] ?? null;
+                  if (
+                    file &&
+                    !["image/png", "image/jpeg", "image/webp"].includes(file.type)
+                  ) {
+                    setImageFile(null);
+                    setImagePreview(
+                      getSafeProductImageUrl(editingProduct?.imageUrl),
+                    );
+                    setFormError("Choose a PNG, JPEG, or WebP image.");
+                    event.target.value = "";
+                    return;
+                  }
+                  if (file && file.size > 5 * 1024 * 1024) {
+                    setImageFile(null);
+                    setImagePreview(
+                      getSafeProductImageUrl(editingProduct?.imageUrl),
+                    );
+                    setFormError("Product images must be 5 MB or smaller.");
+                    event.target.value = "";
+                    return;
+                  }
                   setImageFile(file);
                   setImagePreview(
                     file
@@ -500,6 +521,7 @@ function ProductPage() {
                 type="file"
               />
               {imagePreview && (
+                // codeql[js/xss-through-dom] This is an img src using a validated Cloudinary URL or an allowed local image Blob URL, not HTML insertion.
                 <img
                   alt="Product image preview"
                   className="mt-3 h-24 w-24 rounded-xl border border-slate-200 object-cover"
