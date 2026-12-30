@@ -42,6 +42,7 @@ export default function SalesPage() {
   const [expandedSaleId, setExpandedSaleId] = useState<string | null>(null);
   const [cancellingSaleId, setCancellingSaleId] = useState<string | null>(null);
   const [selectedInvoice, setSelectedInvoice] = useState<Sale | null>(null);
+  const [documentType, setDocumentType] = useState<"invoice" | "receipt">("invoice");
   const [shopSettings, setShopSettings] = useState<ShopSettings | null>(null);
   const checkoutKey = useRef<string | null>(null);
 
@@ -276,7 +277,7 @@ export default function SalesPage() {
           <div className="sf-no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <p className="text-sm font-semibold text-slate-900">
-                Invoice ready
+                {documentType === "invoice" ? "Invoice ready" : "Receipt ready"}
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 Print this invoice or save it as a PDF from your browser.
@@ -288,7 +289,7 @@ export default function SalesPage() {
                 onClick={() => window.print()}
                 className="min-h-10 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
               >
-                Print invoice
+                Print {documentType}
               </button>
               <button
                 type="button"
@@ -303,7 +304,7 @@ export default function SalesPage() {
             <div className="flex flex-wrap items-start justify-between gap-6 border-b border-slate-200 pb-6">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-700">
-                  Invoice
+                  {documentType === "invoice" ? "Invoice" : "Receipt"}
                 </p>
                 {shopSettings?.logoUrl && (
                   <img src={shopSettings.logoUrl} alt="" className="mb-3 max-h-16 max-w-40 object-contain" />
@@ -320,7 +321,7 @@ export default function SalesPage() {
               </div>
               <div className="text-left sm:text-right">
                 <p className="font-mono text-sm font-semibold text-slate-900">
-                  {shopSettings?.invoicePrefix ?? "INV"}-{selectedInvoice.id.slice(0, 8).toUpperCase()}
+                  {documentType === "invoice" ? (shopSettings?.invoicePrefix ?? "INV") : "RCT"}-{selectedInvoice.id.slice(0, 8).toUpperCase()}
                 </p>
                 <p className="mt-2 text-sm text-slate-600">
                   {new Date(selectedInvoice.createdAt).toLocaleString("en-US", {
@@ -411,7 +412,7 @@ export default function SalesPage() {
               </p>
             </div>
             <p className="mt-10 border-t border-slate-100 pt-4 text-center text-xs text-slate-600">
-              {shopSettings?.invoiceFooter || shopSettings?.receiptFooter || ("Thank you for your business · " + activeOrganization.name)}
+              {(documentType === "invoice" ? shopSettings?.invoiceFooter : shopSettings?.receiptFooter) || ("Thank you for your business · " + activeOrganization.name)}
             </p>
           </div>
         </section>
