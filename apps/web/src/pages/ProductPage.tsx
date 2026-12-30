@@ -521,7 +521,8 @@ function ProductPage() {
                 type="file"
               />
               {imagePreview && (
-                // codeql[js/xss-through-dom] This is an img src using a validated Cloudinary URL or an allowed local image Blob URL, not HTML insertion.
+                // This img src uses a validated Cloudinary URL or an allowed local image Blob URL.
+                // codeql[js/xss-through-dom]
                 <img
                   alt="Product image preview"
                   className="mt-3 h-24 w-24 rounded-xl border border-slate-200 object-cover"
