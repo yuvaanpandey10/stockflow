@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import {
   useCallback,
   useEffect,
@@ -60,6 +60,7 @@ function formatMoney(minor: number, currencyCode: string) {
 
 function ProductPage() {
   const { activeOrganization } = useActiveOrganization();
+  const [searchParams, setSearchParams] = useSearchParams();
   const initialPage = useSSRData<{
     products: Product[];
     pagination: ProductListPagination;
@@ -98,7 +99,7 @@ function ProductPage() {
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [movementsLoading, setMovementsLoading] = useState(false);
   const [movementsError, setMovementsError] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
   const [sortBy, setSortBy] = useState<
     "name" | "sku" | "price" | "stock" | "createdAt"
   >("name");
@@ -1023,8 +1024,16 @@ function ProductPage() {
                 aria-label="Search products"
                 className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
                 onChange={(event) => {
-                  setSearch(event.target.value);
+                  const nextSearch = event.target.value;
+                  setSearch(nextSearch);
                   setPage(1);
+                  const nextParams = new URLSearchParams(searchParams);
+                  if (nextSearch.trim()) {
+                    nextParams.set("search", nextSearch);
+                  } else {
+                    nextParams.delete("search");
+                  }
+                  setSearchParams(nextParams, { replace: true });
                 }}
                 placeholder="Name or SKU"
                 value={search}
