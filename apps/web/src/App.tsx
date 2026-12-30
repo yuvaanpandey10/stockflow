@@ -19,6 +19,7 @@ import ServerRedirect from "./components/ServerRedirect";
 import AuthPage from "./pages/AuthPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OverviewPage from "./pages/OverviewPage";
+import ActivityPage from "./pages/ActivityPage";
 import OrganizationGate from "./components/OrganizationGate";
 import NoShopWorkspace from "./components/NoShopWorkspace";
 import ShopOnboardingPage from "./pages/ShopOnboardingPage";
@@ -45,6 +46,7 @@ const navigationItems = [
   { label: "Inventory", to: "/inventory", icon: "▤" },
   { label: "Sales", to: "/sales", icon: "↗" },
   { label: "Reports", to: "/reports", icon: "▥" },
+  { label: "Activity log", to: "/activity", icon: "◷" },
   { label: "Settings", to: "/settings", icon: "⚙" },
 ];
 
@@ -60,9 +62,11 @@ function DashboardLayout() {
           ? "Sales"
           : location.pathname === "/reports"
             ? "Reports"
-            : location.pathname === "/settings"
-              ? "Settings"
-              : "Dashboard";
+            : location.pathname === "/activity"
+              ? "Activity log"
+              : location.pathname === "/settings"
+                ? "Settings"
+                : "Dashboard";
   const {
     organizations,
     activeOrganization,
@@ -376,6 +380,8 @@ function DashboardLayout() {
             <SalesPage />
           ) : location.pathname === "/reports" ? (
             <ReportsPage />
+          ) : location.pathname === "/activity" ? (
+            <ActivityPage />
           ) : location.pathname === "/settings" ? (
             <SettingsPage />
           ) : (
@@ -557,6 +563,16 @@ function AppRoutes() {
             </ProtectedRoute>
           }
           path="/reports"
+        />
+        <Route
+          element={
+            <ProtectedRoute>
+              <OrganizationGate mode="dashboard">
+                <DashboardLayout />
+              </OrganizationGate>
+            </ProtectedRoute>
+          }
+          path="/activity"
         />
         <Route
           element={

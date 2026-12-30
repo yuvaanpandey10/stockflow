@@ -18,6 +18,7 @@ import organizationDeleteRouter from "./modules/organizations/organization-delet
 import productRouter from "./modules/products/product.routes.js";
 import salesRouter from "./modules/sales/sales.routes.js";
 import reportsRouter from "./modules/reports/reports.routes.js";
+import activityRouter from "./modules/activity/activity.routes.js";
 import healthRouter from "./routes/health.routes.js";
 
 const app: Express = express();
@@ -40,6 +41,7 @@ app.use("/api/v1/products", productRouter);
 app.use("/api/v1/sales", salesRouter);
 app.use("/api/v1/dashboard", dashboardRouter);
 app.use("/api/v1/reports", reportsRouter);
+app.use("/api/v1/activity", activityRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
 export default app;
