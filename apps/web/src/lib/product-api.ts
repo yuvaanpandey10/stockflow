@@ -151,17 +151,34 @@ export const productApi = {
     return products;
   },
 
-  async uploadImage(organizationId: string, productId: string, file: File): Promise<string> {
+  async uploadImage(
+    organizationId: string,
+    productId: string,
+    file: File,
+  ): Promise<string> {
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
       throw new ProductApiError("Choose a PNG, JPEG, or WebP image.", 400);
     }
     if (file.size > 5 * 1024 * 1024) {
-      throw new ProductApiError("Product images must be 5 MB or smaller.", 400);
+      throw new ProductApiError(
+        "Product images must be 5 MB or smaller.",
+        400,
+      );
     }
-    const result = await request<{ success: boolean; upload: { cloudName: string; apiKey: string; timestamp: number; assetFolder: string; publicId: string; signature: string } }>(
-      `/${productId}/image-upload`, organizationId,
-      { method: "POST", body: JSON.stringify({ contentType: file.type }) },
-    );
+    const result = await request<{
+      success: boolean;
+      upload: {
+        cloudName: string;
+        apiKey: string;
+        timestamp: number;
+        assetFolder: string;
+        publicId: string;
+        signature: string;
+      };
+    }>(`/${productId}/image-upload`, organizationId, {
+      method: "POST",
+      body: JSON.stringify({ contentType: file.type }),
+    });
     const form = new FormData();
     form.append("file", file);
     form.append("api_key", result.upload.apiKey);
@@ -171,13 +188,26 @@ export const productApi = {
     form.append("signature", result.upload.signature);
     let response: Response;
     try {
-      response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(result.upload.cloudName)}/image/upload`, { method: "POST", body: form });
+      response = await fetch(
+        `https://api.cloudinary.com/v1_1/${encodeURIComponent(result.upload.cloudName)}/image/upload`,
+        { method: "POST", body: form },
+      );
     } catch {
-      throw new ProductApiError("Unable to reach Cloudinary. Check your connection and try again.", 0);
+      throw new ProductApiError(
+        "Unable to reach Cloudinary. Check your connection and try again.",
+        0,
+      );
     }
-    const payload = await response.json().catch(() => null) as { secure_url?: string; error?: { message?: string } } | null;
+    const payload = (await response.json().catch(() => null)) as {
+      secure_url?: string;
+      error?: { message?: string };
+    } | null;
     if (!response.ok || typeof payload?.secure_url !== "string") {
-      throw new ProductApiError(payload?.error?.message ?? "Cloudinary could not upload this product image.", response.status);
+      throw new ProductApiError(
+        payload?.error?.message ??
+          "Cloudinary could not upload this product image.",
+        response.status,
+      );
     }
     return payload.secure_url;
   },
