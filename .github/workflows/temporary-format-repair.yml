@@ -35,7 +35,6 @@ jobs:
           packages/contracts/src/index.ts
           docs/API.md
           docs/DEPLOYMENT.md
-          apps/api/src/db/migrations/0010_sale_tax_breakdown.sql
           apps/api/src/db/migrations/meta/_journal.json
       - name: Commit formatting and remove temporary workflow
         run: |
