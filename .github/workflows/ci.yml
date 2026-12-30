@@ -66,8 +66,8 @@ jobs:
 
       - name: Check formatting
         run: |
-          pnpm exec prettier --write apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts
-          git diff -- apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts
+          pnpm exec prettier --write apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts apps/web/src/lib/auth-api.ts
+          git diff -- apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts apps/web/src/lib/auth-api.ts
           pnpm format:check
 
       - name: Lint TypeScript source
