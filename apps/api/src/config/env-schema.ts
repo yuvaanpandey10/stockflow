@@ -28,6 +28,11 @@ export const envSchema = z
       .transform((value) => value === "true"),
     RESEND_API_KEY: z.string().min(1).optional(),
     AUTH_EMAIL_FROM: z.string().min(1).optional(),
+    R2_ACCOUNT_ID: z.string().min(1).optional(),
+    R2_ACCESS_KEY_ID: z.string().min(1).optional(),
+    R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+    R2_BUCKET_NAME: z.string().min(1).optional(),
+    R2_PUBLIC_BASE_URL: z.string().url().optional(),
   })
   .superRefine((value, context) => {
     if (value.NODE_ENV !== "production") return;
