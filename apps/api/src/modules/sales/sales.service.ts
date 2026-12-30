@@ -25,7 +25,7 @@ export async function createSale(
 
   const result = await db.transaction(async (tx) => {
     const [organization] = await tx
-      .select({ currencyCode: organizations.currencyCode })
+      .select({ currencyCode: organizations.currencyCode, taxRateBasisPoints: organizations.taxRateBasisPoints, taxInclusive: organizations.taxInclusive })
       .from(organizations)
       .where(eq(organizations.id, organizationId))
       .limit(1);
@@ -128,11 +128,16 @@ export async function createSale(
       return { product, quantity: item.quantity, lineTotalMinor };
     });
 
-    const totalMinor = lineItems.reduce(
+    const subtotalBeforeTaxMinor = lineItems.reduce(
       (total, item) => total + item.lineTotalMinor,
       0,
     );
-    if (!Number.isSafeInteger(totalMinor)) {
+    const taxMinor = organization.taxInclusive
+      ? Math.round(subtotalBeforeTaxMinor * organization.taxRateBasisPoints / (10000 + organization.taxRateBasisPoints))
+      : Math.round(subtotalBeforeTaxMinor * organization.taxRateBasisPoints / 10000);
+    const subtotalMinor = organization.taxInclusive ? subtotalBeforeTaxMinor - taxMinor : subtotalBeforeTaxMinor;
+    const totalMinor = organization.taxInclusive ? subtotalBeforeTaxMinor : subtotalBeforeTaxMinor + taxMinor;
+    if (!Number.isSafeInteger(totalMinor) || !Number.isSafeInteger(taxMinor)) {
       throw new AppError("Sale total exceeds the supported amount.", 400);
     }
 
@@ -140,7 +145,7 @@ export async function createSale(
     if (saleId) {
       await tx
         .update(sales)
-        .set({ totalMinor })
+        .set({ totalMinor, subtotalMinor, taxMinor, taxRateBasisPoints: organization.taxRateBasisPoints, taxInclusive: organization.taxInclusive })
         .where(
           and(eq(sales.organizationId, organizationId), eq(sales.id, saleId)),
         );
@@ -152,6 +157,10 @@ export async function createSale(
           createdByUserId: actorUserId,
           currencyCode: organization.currencyCode,
           totalMinor,
+          subtotalMinor,
+          taxMinor,
+          taxRateBasisPoints: organization.taxRateBasisPoints,
+          taxInclusive: organization.taxInclusive,
         })
         .returning({ id: sales.id });
       saleId = sale.id;
@@ -211,6 +220,10 @@ export async function createSale(
         id: sales.id,
         currencyCode: sales.currencyCode,
         totalMinor: sales.totalMinor,
+        subtotalMinor: sales.subtotalMinor,
+        taxMinor: sales.taxMinor,
+        taxRateBasisPoints: sales.taxRateBasisPoints,
+        taxInclusive: sales.taxInclusive,
         createdAt: sales.createdAt,
         createdByFirstName: users.firstName,
         createdByLastName: users.lastName,
