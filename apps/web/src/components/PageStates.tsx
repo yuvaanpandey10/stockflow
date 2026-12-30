@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 type StateTone = "info" | "success" | "warning" | "error";
 
@@ -16,6 +16,13 @@ export function PageLoading({
   title?: string;
   description?: string;
 }) {
+  const [slowStart, setSlowStart] = useState(false);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setSlowStart(true), 6000);
+    return () => window.clearTimeout(timeout);
+  }, []);
+
   return (
     <main
       aria-busy="true"
@@ -40,8 +47,8 @@ export function PageLoading({
           />
         </div>
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/[0.04] sm:p-8">
-          <p className="text-sm font-semibold text-indigo-700">{title}</p>
-          <p className="mt-1 text-sm text-slate-500">{description}</p>
+          <p className="text-sm font-semibold text-indigo-700">{slowStart ? "Waking up StockFlow…" : title}</p>
+          <p className="mt-1 text-sm text-slate-500">{slowStart ? "The server may be waking after inactivity. On free hosting, this can take up to a minute. Please keep this page open." : description}</p>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {[0, 1, 2].map((item) => (
               <div
@@ -70,7 +77,7 @@ export function PageLoading({
             ))}
           </div>
           <p className="mt-6 text-center text-xs text-slate-400">
-            Securely loading your shop data
+            Securely connecting to your workspace
           </p>
         </div>
       </div>
