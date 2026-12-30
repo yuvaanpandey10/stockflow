@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { renderToString } from "react-dom/server";
+import { renderToReadableStream } from "react-dom/server";
 import App, { type AppBootstrap } from "../src/App";
 
 interface Env {
@@ -31,11 +31,16 @@ const knownRoutes = new Set([
   "/dashboard",
   "/products",
   "/inventory",
+  "/activity",
   "/sales",
   "/reports",
   "/settings",
   "/onboarding",
 ]);
+
+function isProductDetailPath(pathname: string): boolean {
+  return /^\/products\/[0-9a-f-]{36}$/i.test(pathname);
+}
 
 const publicPageMetadata: Record<
   string,
@@ -70,6 +75,7 @@ const protectedRoutes = new Set([
   "/products",
   "/inventory",
   "/sales",
+  "/activity",
   "/reports",
   "/settings",
   "/onboarding",
@@ -222,6 +228,15 @@ async function loadPageData(
     if (categories?.categories) {
       pageData.categories = categories.categories;
     }
+  } else if (isProductDetailPath(pathname)) {
+    const productId = pathname.slice("/products/".length);
+    const result = await fetchJson(
+      apiOrigin,
+      cookie,
+      `/api/v1/products/${encodeURIComponent(productId)}`,
+      organizationId,
+    );
+    if (result?.product) pageData.productDetail = result.product;
   } else if (pathname === "/inventory") {
     const [products, history] = await Promise.all([
       fetchAllProducts(apiOrigin, cookie, organizationId),
@@ -481,7 +496,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   };
 
   if (
-    protectedRoutes.has(url.pathname) &&
+    (protectedRoutes.has(url.pathname) || isProductDetailPath(url.pathname)) &&
     bootstrap.authStatus === "unauthenticated"
   ) {
     const returnTo = encodeURIComponent(url.pathname + url.search);
@@ -518,12 +533,14 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   let markup: string;
 
   try {
-    markup = renderToString(
+    const stream = await renderToReadableStream(
       createElement(App, {
         url: url.pathname + url.search,
         bootstrap,
       }),
     );
+    await stream.allReady;
+    markup = await new Response(stream).text();
   } catch (error) {
     console.error("StockFlow SSR render failed", {
       pathname: url.pathname,
@@ -573,7 +590,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   }
 
   return new Response(request.method === "HEAD" ? null : html, {
-    status: knownRoutes.has(url.pathname) ? 200 : 404,
+    status: knownRoutes.has(url.pathname) || isProductDetailPath(url.pathname) ? 200 : 404,
     headers,
   });
 }
