@@ -27,7 +27,7 @@ export function PageLoading({
     <main
       aria-busy="true"
       aria-live="polite"
-      className="sf-page-loading flex min-h-[70vh] items-center justify-center px-5 py-12"
+      className="sf-page-loading flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-5 py-10 sm:py-14"
       role="status"
     >
       <div className="w-full max-w-3xl">
@@ -41,12 +41,9 @@ export function PageLoading({
             </p>
             <p className="text-xs text-slate-500">Your business, in view</p>
           </div>
-          <span
-            className="ml-auto size-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent"
-            aria-hidden="true"
-          />
+          <span className="sf-loading-orbit ml-auto" aria-hidden="true"><span /></span>
         </div>
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/[0.04] sm:p-8">
+        <div className="sf-loading-panel rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/[0.04] sm:p-8">
           <p className="text-sm font-semibold text-indigo-700">
             {slowStart ? "Waking up StockFlow…" : title}
           </p>
@@ -83,7 +80,7 @@ export function PageLoading({
             ))}
           </div>
           <p className="mt-6 text-center text-xs text-slate-400">
-            Securely connecting to your workspace
+            Securely connecting to your workspace · Your account and data remain protected
           </p>
         </div>
       </div>
