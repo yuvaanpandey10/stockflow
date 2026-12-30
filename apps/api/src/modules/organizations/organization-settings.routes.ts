@@ -16,15 +16,11 @@ import { requireOrganizationRole } from "./organization-role.middleware.js";
 // Organization settings and owner-managed logo uploads.
 const router: ReturnType<typeof Router> = Router();
 
-const supportedLogoTypes = {
-  "image/png": "png",
-  "image/jpeg": "jpg",
-  "image/webp": "webp",
-} as const;
+type SupportedLogoContentType = "image/png" | "image/jpeg" | "image/webp";
 
 function createCloudinaryUpload(
   organizationId: string,
-  contentType: keyof typeof supportedLogoTypes,
+  contentType: SupportedLogoContentType,
 ) {
   const {
     CLOUDINARY_CLOUD_NAME,
