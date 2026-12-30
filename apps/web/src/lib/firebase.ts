@@ -53,9 +53,14 @@ export const firebaseAuthApi = {
     });
   },
   async requestPasswordReset(email: string) {
-    await sendPasswordResetEmail(getFirebaseAuth(), email.trim(), {
-      url: `${window.location.origin}/login`,
-    });
+    try {
+      await sendPasswordResetEmail(getFirebaseAuth(), email.trim(), {
+        url: `${window.location.origin}/login`,
+      });
+    } catch (error) {
+      if (error && typeof error === "object" && "code" in error && error.code === "auth/user-not-found") return;
+      throw error;
+    }
   },
   async verifyResetCode(code: string) {
     return verifyPasswordResetCode(getFirebaseAuth(), code);

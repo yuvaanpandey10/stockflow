@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useAuth } from "../auth/AuthProvider";
 import { authApi } from "../lib/auth-api";
-import { firebaseAuthApi } from "../lib/firebase";
+import { firebaseAuthApi, getFirebaseAuth } from "../lib/firebase";
 
 export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
@@ -18,8 +18,8 @@ export default function VerifyEmailPage() {
     let active = true;
     void (async () => {
       try {
-        const { getAuth } = await import("firebase/auth");
-        const auth = getAuth();
+        const auth = getFirebaseAuth();
+        await auth.authStateReady();
         const user = auth.currentUser;
         if (user) {
           await user.reload();
