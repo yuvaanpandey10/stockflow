@@ -22,13 +22,35 @@ export class ApiError extends Error {
     this.fieldErrors = fieldErrors;
   }
 }
+const transientRetryDelays = [1200, 2500, 5000, 8000];
+
+async function fetchWithTransientRetry(
+  url: string,
+  init: RequestInit,
+): Promise<Response> {
+  const retryableMethod = (init.method ?? "GET").toUpperCase() === "GET";
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const response = await fetch(url, init);
+      if (
+        !retryableMethod ||
+        ![502, 503, 504].includes(response.status) ||
+        attempt >= transientRetryDelays.length
+      ) return response;
+    } catch (error) {
+      if (!retryableMethod || attempt >= transientRetryDelays.length) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, transientRetryDelays[attempt]));
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("Content-Type"))
     headers.set("Content-Type", "application/json");
   let response: Response;
   try {
-    response = await fetch(apiUrl(`/api/v1${path}`), {
+    response = await fetchWithTransientRetry(apiUrl(`/api/v1${path}`), {
       ...init,
       headers,
       credentials: "include",
