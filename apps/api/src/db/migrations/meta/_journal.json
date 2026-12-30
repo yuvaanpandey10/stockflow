@@ -82,8 +82,15 @@
     {
       "idx": 11,
       "version": "7",
-      "when": 1799103600000,
-      "tag": "0011_product_images",
+      "when": 1799200000000,
+      "tag": "0011_firebase_authentication",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1799203600000,
+      "tag": "0012_product_images",
       "breakpoints": true
     }
   ]
