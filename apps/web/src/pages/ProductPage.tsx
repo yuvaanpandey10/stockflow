@@ -507,11 +507,13 @@ function ProductPage() {
                   const file = event.target.files?.[0] ?? null;
                   if (
                     file &&
-                    !["image/png", "image/jpeg", "image/webp"].includes(file.type)
+                    !["image/png", "image/jpeg", "image/webp"].includes(
+                      file.type,
+                    )
                   ) {
                     setImageFile(null);
                     setImagePreview(
-                      getSafeProductImageUrl(editingProduct?.imageUrl),
+                      getSafeProductPreviewUrl(editingProduct?.imageUrl),
                     );
                     setFormError("Choose a PNG, JPEG, or WebP image.");
                     event.target.value = "";
@@ -520,7 +522,7 @@ function ProductPage() {
                   if (file && file.size > 5 * 1024 * 1024) {
                     setImageFile(null);
                     setImagePreview(
-                      getSafeProductImageUrl(editingProduct?.imageUrl),
+                      getSafeProductPreviewUrl(editingProduct?.imageUrl),
                     );
                     setFormError("Product images must be 5 MB or smaller.");
                     event.target.value = "";
@@ -529,8 +531,8 @@ function ProductPage() {
                   setImageFile(file);
                   setImagePreview(
                     file
-                      ? URL.createObjectURL(file)
-                      : getSafeProductImageUrl(editingProduct?.imageUrl),
+                      ? getSafeProductPreviewUrl(URL.createObjectURL(file))
+                      : getSafeProductPreviewUrl(editingProduct?.imageUrl),
                   );
                 }}
                 type="file"
