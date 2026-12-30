@@ -198,12 +198,10 @@ export const productApi = {
         0,
       );
     }
-    const payload = (await response.json().catch(() => null)) as
-      | {
-          secure_url?: string;
-          error?: { message?: string };
-        }
-      | null;
+    const payload = (await response.json().catch(() => null)) as {
+      secure_url?: string;
+      error?: { message?: string };
+    } | null;
     if (!response.ok || typeof payload?.secure_url !== "string") {
       throw new ProductApiError(
         payload?.error?.message ??
