@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
   StaticRouter,
   Link,
   NavLink,
+  Outlet,
   Route,
   Routes,
   useLocation,
@@ -16,29 +17,32 @@ import {
 import { GuestRoute, ProtectedRoute } from "./components/AuthStatus";
 import AppErrorBoundary from "./components/AppErrorBoundary";
 import ServerRedirect from "./components/ServerRedirect";
-import AuthPage from "./pages/AuthPage";
-import NotFoundPage from "./pages/NotFoundPage";
-import OverviewPage from "./pages/OverviewPage";
-import ActivityPage from "./pages/ActivityPage";
 import OrganizationGate from "./components/OrganizationGate";
 import NoShopWorkspace from "./components/NoShopWorkspace";
-import ShopOnboardingPage from "./pages/ShopOnboardingPage";
-import ProductPage from "./pages/ProductPage";
-import InventoryPage from "./pages/InventoryPage";
-import SalesPage from "./pages/SalesPage";
-import LandingPage from "./pages/LandingPage";
-import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
-import TermsPage from "./pages/TermsPage";
-import ContactPage from "./pages/ContactPage";
-import FeaturesPage from "./pages/FeaturesPage";
-import AboutPage from "./pages/AboutPage";
-import ReportsPage from "./pages/ReportsPage";
-import SettingsPage from "./pages/SettingsPage";
-import ForgotPasswordPage from "./pages/ForgotPasswordPage";
-import ResetPasswordPage from "./pages/ResetPasswordPage";
-import VerifyEmailPage from "./pages/VerifyEmailPage";
-import AcceptInvitationPage from "./pages/AcceptInvitationPage";
+import { PageLoading } from "./components/PageStates";
 import { SSRDataProvider } from "./ssr/SSRDataContext";
+
+const AuthPage = lazy(() => import("./pages/AuthPage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+const OverviewPage = lazy(() => import("./pages/OverviewPage"));
+const ActivityPage = lazy(() => import("./pages/ActivityPage"));
+const ShopOnboardingPage = lazy(() => import("./pages/ShopOnboardingPage"));
+const ProductPage = lazy(() => import("./pages/ProductPage"));
+const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
+const InventoryPage = lazy(() => import("./pages/InventoryPage"));
+const SalesPage = lazy(() => import("./pages/SalesPage"));
+const LandingPage = lazy(() => import("./pages/LandingPage"));
+const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
+const TermsPage = lazy(() => import("./pages/TermsPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const FeaturesPage = lazy(() => import("./pages/FeaturesPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const ReportsPage = lazy(() => import("./pages/ReportsPage"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
+const VerifyEmailPage = lazy(() => import("./pages/VerifyEmailPage"));
+const AcceptInvitationPage = lazy(() => import("./pages/AcceptInvitationPage"));
 
 const navigationItems = [
   { label: "Dashboard", to: "/dashboard", icon: "◫" },
@@ -372,20 +376,8 @@ function DashboardLayout() {
         >
           {!activeOrganization && location.pathname !== "/settings" ? (
             <NoShopWorkspace />
-          ) : location.pathname === "/products" ? (
-            <ProductPage />
-          ) : location.pathname === "/inventory" ? (
-            <InventoryPage />
-          ) : location.pathname === "/sales" ? (
-            <SalesPage />
-          ) : location.pathname === "/reports" ? (
-            <ReportsPage />
-          ) : location.pathname === "/activity" ? (
-            <ActivityPage />
-          ) : location.pathname === "/settings" ? (
-            <SettingsPage />
           ) : (
-            <OverviewPage />
+            <Outlet />
           )}
         </main>
 
@@ -469,6 +461,22 @@ function ThemeControl() {
   );
 }
 
+function ProtectedOutlet() {
+  return (
+    <ProtectedRoute>
+      <Outlet />
+    </ProtectedRoute>
+  );
+}
+
+function DashboardRouteLayout() {
+  return (
+    <OrganizationGate mode="dashboard">
+      <DashboardLayout />
+    </OrganizationGate>
+  );
+}
+
 function AppRoutes() {
   return (
     <>
@@ -478,122 +486,75 @@ function AppRoutes() {
       <a className="sf-skip-link" href="#main-content">
         Skip to main content
       </a>
-      <Routes>
-        <Route element={<LandingPage />} path="/" />
-        <Route element={<FeaturesPage />} path="/features" />
-        <Route element={<AboutPage />} path="/about" />
-        <Route element={<PrivacyPolicyPage />} path="/privacy" />
-        <Route element={<TermsPage />} path="/terms" />
-        <Route element={<ContactPage />} path="/contact" />
-        <Route element={<ServerRedirect to="/" />} path="/welcome" />
-        <Route
-          element={
-            <GuestRoute>
-              <AuthPage mode="login" />
-            </GuestRoute>
-          }
-          path="/login"
-        />
-        <Route
-          element={
-            <GuestRoute>
-              <AuthPage mode="register" />
-            </GuestRoute>
-          }
-          path="/signup"
-        />
-        <Route element={<ServerRedirect to="/signup" />} path="/register" />
-        <Route element={<ForgotPasswordPage />} path="/forgot-password" />
-        <Route element={<ResetPasswordPage />} path="/reset-password" />
-        <Route element={<VerifyEmailPage />} path="/verify-email" />
-        <Route
-          element={
-            <ProtectedRoute>
-              <AcceptInvitationPage />
-            </ProtectedRoute>
-          }
-          path="/accept-invitation"
-        />
-        <Route
-          element={
-            <ProtectedRoute>
-              <OrganizationGate mode="dashboard">
-                <DashboardLayout />
-              </OrganizationGate>
-            </ProtectedRoute>
-          }
-          path="/dashboard"
-        />
-        <Route
-          element={
-            <ProtectedRoute>
-              <OrganizationGate mode="dashboard">
-                <DashboardLayout />
-              </OrganizationGate>
-            </ProtectedRoute>
-          }
-          path="/products"
-        />
-        <Route
-          element={
-            <ProtectedRoute>
-              <OrganizationGate mode="dashboard">
-                <DashboardLayout />
-              </OrganizationGate>
-            </ProtectedRoute>
-          }
-          path="/inventory"
-        />
-        <Route
-          element={
-            <ProtectedRoute>
-              <OrganizationGate mode="dashboard">
-                <DashboardLayout />
-              </OrganizationGate>
-            </ProtectedRoute>
-          }
-          path="/sales"
-        />
-        <Route
-          element={
-            <ProtectedRoute>
-              <OrganizationGate mode="dashboard">
-                <DashboardLayout />
-              </OrganizationGate>
-            </ProtectedRoute>
-          }
-          path="/reports"
-        />
-        <Route
-          element={
-            <ProtectedRoute>
-              <OrganizationGate mode="dashboard">
-                <DashboardLayout />
-              </OrganizationGate>
-            </ProtectedRoute>
-          }
-          path="/activity"
-        />
-        <Route
-          element={
-            <ProtectedRoute>
-              <DashboardLayout />
-            </ProtectedRoute>
-          }
-          path="/settings"
-        />
-        <Route
-          element={
-            <ProtectedRoute>
-              <OrganizationGate mode="onboarding">
-                <ShopOnboardingPage />
-              </OrganizationGate>
-            </ProtectedRoute>
-          }
-          path="/onboarding"
-        />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <Suspense
+        fallback={
+          <PageLoading
+            title="Loading page"
+            description="Preparing the next part of your workspace."
+          />
+        }
+      >
+        <Routes>
+          <Route element={<LandingPage />} path="/" />
+          <Route element={<FeaturesPage />} path="/features" />
+          <Route element={<AboutPage />} path="/about" />
+          <Route element={<PrivacyPolicyPage />} path="/privacy" />
+          <Route element={<TermsPage />} path="/terms" />
+          <Route element={<ContactPage />} path="/contact" />
+          <Route element={<ServerRedirect to="/" />} path="/welcome" />
+          <Route
+            element={
+              <GuestRoute>
+                <AuthPage mode="login" />
+              </GuestRoute>
+            }
+            path="/login"
+          />
+          <Route
+            element={
+              <GuestRoute>
+                <AuthPage mode="register" />
+              </GuestRoute>
+            }
+            path="/signup"
+          />
+          <Route element={<ServerRedirect to="/signup" />} path="/register" />
+          <Route element={<ForgotPasswordPage />} path="/forgot-password" />
+          <Route element={<ResetPasswordPage />} path="/reset-password" />
+          <Route element={<VerifyEmailPage />} path="/verify-email" />
+
+          <Route element={<ProtectedOutlet />}>
+            <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
+
+            <Route element={<DashboardRouteLayout />}>
+              <Route path="/dashboard" element={<OverviewPage />} />
+              <Route path="/products" element={<ProductPage />} />
+              <Route
+                path="/products/:productId"
+                element={<ProductDetailPage />}
+              />
+              <Route path="/inventory" element={<InventoryPage />} />
+              <Route path="/sales" element={<SalesPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/activity" element={<ActivityPage />} />
+            </Route>
+
+            <Route element={<DashboardLayout />}>
+              <Route path="/settings" element={<SettingsPage />} />
+            </Route>
+
+            <Route
+              path="/onboarding"
+              element={
+                <OrganizationGate mode="onboarding">
+                  <ShopOnboardingPage />
+                </OrganizationGate>
+              }
+            />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
     </>
   );
 }
