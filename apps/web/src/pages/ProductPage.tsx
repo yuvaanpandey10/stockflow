@@ -31,6 +31,21 @@ function getSafeProductImageUrl(
   }
 }
 
+function getSafeProductPreviewUrl(
+  value: string | null | undefined,
+): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol === "blob:" && url.origin === window.location.origin) {
+      return url.href;
+    }
+    return getSafeProductImageUrl(value);
+  } catch {
+    return null;
+  }
+}
+
 function formatMoney(minor: number, currencyCode: string) {
   try {
     return new Intl.NumberFormat("en-US", {
