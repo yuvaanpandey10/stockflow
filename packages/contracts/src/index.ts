@@ -237,6 +237,10 @@ export type SaleDto = {
   id: string;
   currencyCode: string;
   totalMinor: number;
+  subtotalMinor: number;
+  taxMinor: number;
+  taxRateBasisPoints: number;
+  taxInclusive: boolean;
   status: "completed" | "cancelled";
   createdAt: string;
   createdByFirstName: string;
