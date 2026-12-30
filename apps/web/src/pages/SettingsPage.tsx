@@ -515,8 +515,33 @@ function SettingsPage() {
                           className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
                         />
                         <span className="mt-1 block text-xs font-normal text-slate-500">
-                          Use a publicly accessible HTTPS image URL.
+                          Or upload a PNG, JPEG, or WebP image (maximum 5 MB).
                         </span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          disabled={!isOwner || saving}
+                          aria-label="Upload shop logo"
+                          className="mt-3 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-semibold file:text-indigo-700 disabled:opacity-50"
+                          onChange={async (event) => {
+                            const file = event.target.files?.[0];
+                            if (!file || !activeOrganization) return;
+                            setSaving(true);
+                            setError(null);
+                            setNotice(null);
+                            try {
+                              const logoUrl = await organizationApi.uploadLogo(activeOrganization.id, file);
+                              const savedShop = await organizationApi.updateSettings(activeOrganization.id, { ...shop, logoUrl });
+                              setShop(shopFormFromSettings(savedShop));
+                              setNotice("Shop logo uploaded and saved.");
+                            } catch (caught) {
+                              setError(caught instanceof Error ? caught.message : "Unable to upload the shop logo.");
+                            } finally {
+                              setSaving(false);
+                              event.target.value = "";
+                            }
+                          }}
+                        />
                       </label>
                     </div>
                     {shop.logoUrl && (
