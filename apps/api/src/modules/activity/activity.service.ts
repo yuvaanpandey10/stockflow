@@ -61,7 +61,8 @@ export async function listOrganizationActivity(organizationId: string) {
       adjustment: "Stock adjusted",
       sale_reversal: "Sale stock restored",
     };
-    const delta = item.quantityDelta > 0 ? `+${item.quantityDelta}` : String(item.quantityDelta);
+    const delta =
+      item.quantityDelta > 0 ? `+${item.quantityDelta}` : String(item.quantityDelta);
     return {
       id: `movement-${item.id}`,
       kind: "inventory",
@@ -84,6 +85,10 @@ export async function listOrganizationActivity(organizationId: string) {
   }));
 
   return [...movementItems, ...saleItems]
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id.localeCompare(a.id))
+    .sort(
+      (a, b) =>
+        b.createdAt.getTime() - a.createdAt.getTime() ||
+        b.id.localeCompare(a.id),
+    )
     .slice(0, 100);
 }
