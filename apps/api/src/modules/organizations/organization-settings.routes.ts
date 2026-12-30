@@ -18,13 +18,15 @@ const router: ReturnType<typeof Router> = Router();
 
 type SupportedLogoContentType = "image/png" | "image/jpeg" | "image/webp";
 
-export function createCloudinaryUpload(
+function createCloudinaryUpload(
   organizationId: string,
   contentType: SupportedLogoContentType,
-  publicIdPrefix = "logo",
 ) {
-  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } =
-    env;
+  const {
+    CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET,
+  } = env;
   if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
     throw new AppError(
       "Logo uploads are not configured. Set the Cloudinary environment variables.",
@@ -34,7 +36,7 @@ export function createCloudinaryUpload(
 
   const timestamp = Math.floor(Date.now() / 1000);
   const assetFolder = `stockflow/shops/${organizationId}`;
-  const publicId = `${publicIdPrefix}-${randomUUID()}`;
+  const publicId = `logo-${randomUUID()}`;
   const parameters = {
     asset_folder: assetFolder,
     public_id: publicId,
