@@ -103,3 +103,20 @@ describe("demo mode configuration", () => {
     if (result.success) expect(result.data.DEMO_MODE).toBe(true);
   });
 });
+
+describe("Cloudinary configuration", () => {
+  it("keeps Cloudinary optional for environments that do not upload logos", () => {
+    const result = envSchema.safeParse({ NODE_ENV: "development" });
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts Cloudinary credentials when all values are configured", () => {
+    const result = envSchema.safeParse({
+      NODE_ENV: "development",
+      CLOUDINARY_CLOUD_NAME: "example-cloud",
+      CLOUDINARY_API_KEY: "example-api-key",
+      CLOUDINARY_API_SECRET: "example-api-secret",
+    });
+    expect(result.success).toBe(true);
+  });
+});
