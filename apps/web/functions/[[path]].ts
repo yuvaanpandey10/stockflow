@@ -498,23 +498,11 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     (url.pathname === "/login" || url.pathname === "/signup") &&
     bootstrap.authStatus === "authenticated"
   ) {
-    return redirect(
-      bootstrap.organizations.length > 0 ? "/dashboard" : "/onboarding",
-    );
+    return redirect("/dashboard");
   }
 
-  // Account settings must remain available even when the user has no shop.
-  // Shop-dependent routes still guide authenticated users through onboarding.
-  if (
-    protectedRoutes.has(url.pathname) &&
-    url.pathname !== "/onboarding" &&
-    url.pathname !== "/settings" &&
-    bootstrap.authStatus === "authenticated" &&
-    bootstrap.organizations.length === 0
-  ) {
-    return redirect("/onboarding");
-  }
-
+  // Accounts without a shop can use the dashboard and account settings.
+  // Shop creation remains an explicit, opt-in action from the dashboard.
   if (
     url.pathname === "/onboarding" &&
     bootstrap.authStatus === "authenticated" &&
