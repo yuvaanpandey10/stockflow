@@ -285,7 +285,11 @@ function ProductPage() {
           savedProduct.id,
           imageFile,
         );
-        await productApi.update(activeOrganization.id, savedProduct.id, { imageUrl });
+        await productApi.update(
+          activeOrganization.id,
+          savedProduct.id,
+          { imageUrl },
+        );
       }
 
       cancelEditing();
@@ -1095,8 +1099,26 @@ function ProductPage() {
                     <tr className="hover:bg-slate-50/70" key={product.id}>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          {product.imageUrl ? <img alt="" className="h-10 w-10 rounded-lg object-cover" src={product.imageUrl} /> : <div aria-hidden="true" className="h-10 w-10 rounded-lg bg-slate-100" />}
-                          <div><p className="font-semibold text-slate-900">{product.name}</p><p className="mt-0.5 text-xs text-slate-600">per {product.unit}</p></div>
+                          {product.imageUrl ? (
+                            <img
+                              alt=""
+                              className="h-10 w-10 rounded-lg object-cover"
+                              src={product.imageUrl}
+                            />
+                          ) : (
+                            <div
+                              aria-hidden="true"
+                              className="h-10 w-10 rounded-lg bg-slate-100"
+                            />
+                          )}
+                          <div>
+                            <p className="font-semibold text-slate-900">
+                              {product.name}
+                            </p>
+                            <p className="mt-0.5 text-xs text-slate-600">
+                              per {product.unit}
+                            </p>
+                          </div>
                         </div>
                       </td>
                       <td className="px-5 py-4 text-slate-600">
