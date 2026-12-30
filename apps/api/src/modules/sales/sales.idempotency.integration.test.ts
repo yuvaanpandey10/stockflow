@@ -314,8 +314,14 @@ describeWithDatabase("PostgreSQL sale idempotency scope", () => {
     expect(productA?.onHandQuantity).toBe(3);
     expect(productB?.onHandQuantity).toBe(3);
 
-    const movementsA = await listProductMovements(organizationAId, productAId);
-    const movementsB = await listProductMovements(organizationBId, productBId);
+    const movementsA = await db
+      .select({ type: stockMovements.type, sourceId: stockMovements.sourceId })
+      .from(stockMovements)
+      .where(eq(stockMovements.productId, productAId));
+    const movementsB = await db
+      .select({ type: stockMovements.type, sourceId: stockMovements.sourceId })
+      .from(stockMovements)
+      .where(eq(stockMovements.productId, productBId));
     const saleMovementsA = movementsA.filter(
       (movement) => movement.type === "sale" && movement.sourceId === firstA.id,
     );
