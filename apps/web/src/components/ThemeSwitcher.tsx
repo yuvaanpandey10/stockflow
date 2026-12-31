@@ -280,7 +280,7 @@ export default function ThemeSwitcher() {
               {theme === option.value && (
                 <svg
                   aria-hidden="true"
-                  className="size-4 text-brand"
+                  className="size-4 text-link"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
