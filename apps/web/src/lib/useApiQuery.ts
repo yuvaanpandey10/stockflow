@@ -63,8 +63,9 @@ export function useApiQuery<T>(
         error: null,
       }));
 
+      let pending: Promise<T> | undefined;
       try {
-        let pending = inFlightQueries.get(key) as Promise<T> | undefined;
+        pending = inFlightQueries.get(key) as Promise<T> | undefined;
         if (!pending) {
           pending = queryRef.current();
           inFlightQueries.set(key, pending);
