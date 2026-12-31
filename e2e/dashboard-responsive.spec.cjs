@@ -76,7 +76,7 @@ async function openAuthenticatedDashboard(page) {
   await expect(
     page.getByRole("button", { name: "Open menu" }),
   ).toBeVisible();
-
+}
 
 async function expectNoHorizontalOverflow(page, width) {
   const dimensions = await page.evaluate(() => ({
