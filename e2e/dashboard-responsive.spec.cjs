@@ -257,6 +257,7 @@ for (const theme of ["light", "dark"]) {
         await drawerLink.click();
         await expect(page).toHaveURL(/\/products$/);
         await expect(drawer).toBeHidden();
+        await expect(menuTrigger).toBeFocused();
         await expect
           .poll(() => page.evaluate(() => document.body.style.overflow))
           .toBe("");
