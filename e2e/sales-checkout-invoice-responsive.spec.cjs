@@ -36,7 +36,8 @@ const product = {
 
 const shop = {
   ...organization,
-  businessEmail: "sales@example.test",
+  name: "Kathmandu Himalayan Wholesale and Retail Operations Center",
+  businessEmail: "billing.department.operations.kathmandu@example.stockflow.test",
   businessPhone: "+977 9800000000",
   website: "https://example.test",
   logoUrl: null,
@@ -54,9 +55,9 @@ const shop = {
   invoiceFooter: "Please contact our shop for invoice questions.",
 };
 
-function createSale() {
+function createSale(index = 0) {
   return {
-    id: "00000000-0000-4000-8000-000000000044",
+    id: "00000000-0000-4000-8000-" + String(44 + index).padStart(12, "0"),
     organizationId: organization.id,
     status: "completed",
     subtotalMinor: 25000,
@@ -71,7 +72,7 @@ function createSale() {
     createdAt: "2026-12-30T10:30:00.000Z",
     items: [
       {
-        id: "00000000-0000-4000-8000-000000000045",
+        id: "00000000-0000-4000-8000-" + String(145 + index).padStart(12, "0"),
         productId: product.id,
         productName: product.name,
         sku: product.sku,
@@ -138,7 +139,7 @@ async function installSalesApp(page, theme) {
     }
 
     if (url.pathname === "/api/v1/sales" && method === "POST") {
-      state.sales = [createSale()];
+      state.sales = Array.from({ length: 8 }, (_, index) => createSale(index));
       await route.fulfill({
         status: 201,
         contentType: "application/json",
@@ -222,6 +223,7 @@ for (const theme of ["light", "dark"]) {
     async ({ page }, testInfo) => {
       await installSalesApp(page, theme);
       await page.setViewportSize({ width: 390, height: 844 });
+      await expect(page.getByText("Your sales history is ready")).toBeVisible();
 
       const addButton = page.getByRole("button", {
         name: "Add",
@@ -277,10 +279,28 @@ for (const theme of ["light", "dark"]) {
         page.getByRole("region", { name: "Invoice line items" }),
       ).toBeVisible();
       await expect(page.getByText("INV-00000000")).toBeVisible();
-      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(page.getByText(shop.name, { exact: true })).toBeVisible();
       await expect(
-        page.locator('[aria-label="Recent sales history"] article').first(),
+        page.getByText(shop.businessEmail, { exact: true }),
       ).toBeVisible();
+      await page.setViewportSize({ width: 390, height: 844 });
+      const saleCards = page.locator('[aria-label="Recent sales history"] article');
+      await expect(saleCards).toHaveCount(8);
+      const firstSaleCard = saleCards.first();
+      await expect(firstSaleCard).toBeVisible();
+      const saleToggle = firstSaleCard.getByRole("button").first();
+      const saleToggleBounds = await saleToggle.boundingBox();
+      expect(saleToggleBounds?.height, "Sale details touch target").toBeGreaterThanOrEqual(44);
+      await saleToggle.click();
+      await expect(firstSaleCard.getByText("Sale item breakdown")).toBeVisible();
+      for (const actionName of ["Invoice", "Cancel sale"]) {
+        const action = firstSaleCard.getByRole("button", {
+          name: actionName,
+          exact: true,
+        });
+        const bounds = await action.boundingBox();
+        expect(bounds?.height, actionName + " touch target").toBeGreaterThanOrEqual(44);
+      }
 
       for (const viewport of viewports) {
         await page.setViewportSize(viewport);
@@ -297,6 +317,11 @@ for (const theme of ["light", "dark"]) {
           await expect(
             page.locator('[aria-label="Recent sales history"] table:visible'),
           ).toBeVisible();
+          const saleToggle = page
+            .locator('[aria-label="Recent sales history"] table:visible tbody button')
+            .first();
+          const bounds = await saleToggle.boundingBox();
+          expect(bounds?.height, "Desktop sale details touch target").toBeGreaterThanOrEqual(44);
         }
 
         await page.screenshot({
@@ -308,9 +333,19 @@ for (const theme of ["light", "dark"]) {
       }
 
       await page.setViewportSize({ width: 390, height: 844 });
-      await expect(
-        page.getByRole("button", { name: "Print invoice" }),
-      ).toBeVisible();
+      for (const actionName of [
+        "Switch to receipt",
+        "Print invoice",
+        "Close",
+      ]) {
+        const action = page.getByRole("button", {
+          name: actionName,
+          exact: true,
+        });
+        await expect(action).toBeVisible();
+        const bounds = await action.boundingBox();
+        expect(bounds?.height, actionName + " touch target").toBeGreaterThanOrEqual(44);
+      }
       await page.getByRole("button", { name: "Switch to receipt" }).click();
       await expect(
         page.getByRole("button", { name: "Print receipt" }),
