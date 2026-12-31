@@ -28,6 +28,7 @@ const knownRoutes = new Set([
   "/register",
   "/forgot-password",
   "/reset-password",
+  "/accept-invitation",
   "/dashboard",
   "/products",
   "/inventory",
@@ -35,6 +36,7 @@ const knownRoutes = new Set([
   "/sales",
   "/reports",
   "/settings",
+  "/accept-invitation",
   "/onboarding",
 ]);
 
