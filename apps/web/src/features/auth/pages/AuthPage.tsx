@@ -7,7 +7,7 @@ import { TextField } from "../../../components/FormFields";
 
 type AuthMode = "login" | "register";
 
-const inputClass = "sf-input mt-2 min-h-12 rounded-xl px-4 text-base";
+const inputClass = "sf-input mt-2 min-h-12 rounded-xl px-4 !text-[17px]";
 
 function BrandMark() {
   return (
