@@ -66,7 +66,7 @@ function ShopOnboardingPage() {
   }
 
   const inputClass =
-    "mt-2 min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-sm text-fg outline-none transition placeholder:text-fg-muted focus:border-brand focus:ring-4 focus:ring-brand/10";
+    "mt-2 min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-sm text-fg outline-none transition placeholder:text-fg-muted focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10";
 
   function fieldError(field: string) {
     const message = fieldErrors[field]?.[0];
@@ -221,7 +221,7 @@ function ShopOnboardingPage() {
             </div>
 
             <button
-              className="mt-2 min-h-12 w-full rounded-xl bg-brand px-5 text-sm font-semibold text-on-brand transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 min-h-12 w-full rounded-xl bg-brand px-5 text-sm font-semibold text-on-brand transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
               disabled={submitting}
               type="submit"
             >
