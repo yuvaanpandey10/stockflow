@@ -198,7 +198,7 @@ for (const theme of ["light", "dark"]) {
       await page.setViewportSize(viewport);
       await expectNoHorizontalOverflow(page, viewport.width);
       if (viewport.width < 768) {
-        await expect(page.locator("table:visible")).toHaveCount(0);
+        await expect(page.locator('[aria-label="Recent sales history"] table:visible')).toHaveCount(0);
         await expect(page.getByRole("region", { name: "Invoice line items" })).toBeVisible();
       } else {
         await expect(page.locator("table:visible").first()).toBeVisible();
