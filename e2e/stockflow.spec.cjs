@@ -308,3 +308,15 @@ test("dynamic product and nested settings routes are protected on the server", a
     );
   }
 });
+
+test("skip navigation is the first keyboard stop and focuses main content", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const skipLink = page.getByRole("link", { name: "Skip to main content" });
+
+  await page.keyboard.press("Tab");
+  await expect(skipLink).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+});
