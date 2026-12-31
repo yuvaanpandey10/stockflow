@@ -264,6 +264,7 @@ for (const theme of ["light", "dark"]) {
         page.getByRole("region", { name: "Invoice line items" }),
       ).toBeVisible();
       await expect(page.getByText("INV-00000000")).toBeVisible();
+      await page.setViewportSize({ width: 390, height: 844 });
       await expect(
         page.locator('[aria-label="Recent sales history"] article').first(),
       ).toBeVisible();
