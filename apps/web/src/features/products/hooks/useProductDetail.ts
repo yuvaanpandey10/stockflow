@@ -19,7 +19,9 @@ export function useProductDetail(
     {
       enabled: Boolean(productId && organizationId),
       initialData:
-        initialProduct?.id === productId ? initialProduct : undefined,
+        initialProduct && initialProduct.id === productId
+          ? initialProduct
+          : undefined,
       staleTime: 60_000,
     },
   );
