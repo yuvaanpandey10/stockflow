@@ -9,28 +9,28 @@ import OrganizationGate from "../components/OrganizationGate";
 import ServerRedirect from "../components/ServerRedirect";
 import { PageLoading } from "../components/PageStates";
 
-const AuthPage = lazy(() => import("../pages/AuthPage"));
+const AuthPage = lazy(() => import("../features/auth/pages/AuthPage"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
-const OverviewPage = lazy(() => import("../pages/OverviewPage"));
-const ActivityPage = lazy(() => import("../pages/ActivityPage"));
-const ShopOnboardingPage = lazy(() => import("../pages/ShopOnboardingPage"));
-const ProductPage = lazy(() => import("../pages/ProductPage"));
-const ProductDetailPage = lazy(() => import("../pages/ProductDetailPage"));
-const InventoryPage = lazy(() => import("../pages/InventoryPage"));
-const SalesPage = lazy(() => import("../pages/SalesPage"));
+const OverviewPage = lazy(() => import("../features/dashboard/pages/OverviewPage"));
+const ActivityPage = lazy(() => import("../features/activity/pages/ActivityPage"));
+const ShopOnboardingPage = lazy(() => import("../features/organizations/pages/ShopOnboardingPage"));
+const ProductPage = lazy(() => import("../features/products/pages/ProductPage"));
+const ProductDetailPage = lazy(() => import("../features/products/pages/ProductDetailPage"));
+const InventoryPage = lazy(() => import("../features/inventory/pages/InventoryPage"));
+const SalesPage = lazy(() => import("../features/sales/pages/SalesPage"));
 const LandingPage = lazy(() => import("../pages/LandingPage"));
 const PrivacyPolicyPage = lazy(() => import("../pages/PrivacyPolicyPage"));
 const TermsPage = lazy(() => import("../pages/TermsPage"));
 const ContactPage = lazy(() => import("../pages/ContactPage"));
 const FeaturesPage = lazy(() => import("../pages/FeaturesPage"));
 const AboutPage = lazy(() => import("../pages/AboutPage"));
-const ReportsPage = lazy(() => import("../pages/ReportsPage"));
-const SettingsPage = lazy(() => import("../pages/SettingsPage"));
-const ForgotPasswordPage = lazy(() => import("../pages/ForgotPasswordPage"));
-const ResetPasswordPage = lazy(() => import("../pages/ResetPasswordPage"));
-const VerifyEmailPage = lazy(() => import("../pages/VerifyEmailPage"));
+const ReportsPage = lazy(() => import("../features/reports/pages/ReportsPage"));
+const SettingsPage = lazy(() => import("../features/settings/pages/SettingsPage"));
+const ForgotPasswordPage = lazy(() => import("../features/auth/pages/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("../features/auth/pages/ResetPasswordPage"));
+const VerifyEmailPage = lazy(() => import("../features/auth/pages/VerifyEmailPage"));
 const AcceptInvitationPage = lazy(
-  () => import("../pages/AcceptInvitationPage"),
+  () => import("../features/organizations/pages/AcceptInvitationPage"),
 );
 
 function ProtectedOutlet() {
