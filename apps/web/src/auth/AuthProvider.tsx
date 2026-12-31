@@ -178,11 +178,12 @@ export function AuthProvider({
   );
 
   const logout = useCallback(async () => {
-    sessionSequence.current += 1;
+    const requestId = ++sessionSequence.current;
     try {
       await authApi.logout();
     } finally {
       if (!demoMode) await firebaseAuthApi.signOut();
+      if (requestId !== sessionSequence.current) return;
       setUser(null);
       setAuthError(null);
       setStatus("unauthenticated");
