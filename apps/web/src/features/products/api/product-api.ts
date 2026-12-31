@@ -38,19 +38,12 @@ async function request<T>(
   organizationId: string,
   init: RequestInit = {},
 ): Promise<T> {
-  return apiRequest<T>(
-    `/api/v1/products${path}`,
-    {
-      ...init,
-      organizationId,
-    },
-  ).catch((error: unknown) => {
+  return apiRequest<T>(`/api/v1/products${path}`, {
+    ...init,
+    organizationId,
+  }).catch((error: unknown) => {
     if (error instanceof ApiClientError) {
-      throw new ProductApiError(
-        error.message,
-        error.status,
-        error.fieldErrors,
-      );
+      throw new ProductApiError(error.message, error.status, error.fieldErrors);
     }
     throw error;
   });
