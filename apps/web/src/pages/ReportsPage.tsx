@@ -47,7 +47,6 @@ function ReportsPage() {
   const error = query.error ?? exportError;
   const refresh = query.refetch;
 
-
   async function exportCsv() {
     if (!activeOrganization || !report) return;
     setExporting(true);
