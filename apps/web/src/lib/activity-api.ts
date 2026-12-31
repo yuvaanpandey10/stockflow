@@ -1,5 +1,4 @@
-import { apiUrl } from "./api-url";
-import { ProductApiError } from "./product-api";
+import { ApiClientError, apiRequest } from "./api-client";
 
 export type ActivityItem = {
   id: string;
@@ -14,29 +13,9 @@ export type ActivityItem = {
 
 export const activityApi = {
   async list(organizationId: string): Promise<ActivityItem[]> {
-    let response: Response;
-    try {
-      response = await fetch(apiUrl("/api/v1/activity"), {
-        headers: { "X-Organization-Id": organizationId },
-        credentials: "include",
-      });
-    } catch {
-      throw new ProductApiError(
-        "Unable to reach StockFlow. Check your connection and try again.",
-        0,
-      );
-    }
-    const payload = (await response.json().catch(() => null)) as {
-      message?: unknown;
-      activities?: ActivityItem[];
-    } | null;
-    if (!response.ok || !payload?.activities) {
-      throw new ProductApiError(
-        typeof payload?.message === "string"
-          ? payload.message
-          : "Unable to load activity.",
-        response.status,
-      );
+    const payload = await apiRequest<{ activities?: ActivityItem[]; message?: string }>("/api/v1/activity", { organizationId });
+    if (!payload.activities) {
+      throw new ApiClientError(payload.message ?? "Unable to load activity.", 502);
     }
     return payload.activities;
   },
