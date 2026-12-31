@@ -157,7 +157,7 @@ function ReportsPage() {
               min={startDate}
               max={today}
               onChange={(e) => setEndDate(e.target.value)}
-              className="mt-1 block min-h-10 rounded-lg border border-line px-2 text-sm"
+              className="mt-1 block min-h-11 rounded-lg border border-line bg-surface px-3 text-base text-fg"
             />
           </label>
           <button
@@ -237,7 +237,7 @@ function ReportsPage() {
                   <span className="text-fg-muted">
                     {day.date} · {day.saleCount} sales
                   </span>
-                  <strong className="tabular-nums">
+                  <strong className="max-w-full break-all text-right tabular-nums">
                     {money(day.totalMinor, currency)}
                   </strong>
                 </li>
@@ -248,7 +248,7 @@ function ReportsPage() {
         <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-fg sf-section-title">Low-stock products</h2>
-            <Link to="/inventory" className="text-xs font-semibold text-link">
+            <Link to="/inventory" className="inline-flex min-h-11 items-center text-xs font-semibold text-link">
               View inventory
             </Link>
           </div>
