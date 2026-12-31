@@ -106,7 +106,7 @@ function OverviewPage() {
           type="button"
           onClick={() => void refresh().catch(() => undefined)}
           disabled={loading}
-          className="min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-fg-muted hover:bg-surface disabled:opacity-50"
+          className="min-h-12 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-fg-muted hover:bg-surface disabled:opacity-50"
         >
           {loading ? "Refreshing…" : "Refresh"}
         </button>
