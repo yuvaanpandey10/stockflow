@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useActiveOrganization } from "../../../auth/ActiveOrganizationProvider";
 import { activityApi, type ActivityItem } from "../../../lib/activity-api";
 import { useApiQuery } from "../../../lib/useApiQuery";
+import { apiQueryKeys } from "../../../lib/api-query-keys";
 
 type Filter = "all" | "sales" | "inventory";
 
@@ -38,7 +39,7 @@ function ActivityPage() {
   const { activeOrganization } = useActiveOrganization();
   const [filter, setFilter] = useState<Filter>("all");
   const query = useApiQuery<ActivityItem[]>(
-    activeOrganization ? `activity:${activeOrganization.id}` : "activity:none",
+    activeOrganization ? apiQueryKeys.activity(activeOrganization.id) : "activity:none",
     () => activityApi.list(activeOrganization!.id),
     { enabled: Boolean(activeOrganization), staleTime: 15_000 },
   );
