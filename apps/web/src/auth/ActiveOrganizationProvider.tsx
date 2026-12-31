@@ -78,6 +78,7 @@ export function ActiveOrganizationProvider({
       if (requestId !== refreshSequence.current) return;
       setOrganizations(result);
       setSelectedId((current) => {
+        if (requestId !== refreshSequence.current) return current;
         const next = result.some((organization) => organization.id === current)
           ? current
           : (result[0]?.id ?? null);
