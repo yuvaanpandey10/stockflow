@@ -28,7 +28,6 @@ const knownRoutes = new Set([
   "/register",
   "/forgot-password",
   "/reset-password",
-  "/accept-invitation",
   "/dashboard",
   "/products",
   "/inventory",
@@ -84,6 +83,7 @@ const protectedRoutes = new Set([
   "/activity",
   "/reports",
   "/settings",
+  "/accept-invitation",
   "/onboarding",
 ]);
 
