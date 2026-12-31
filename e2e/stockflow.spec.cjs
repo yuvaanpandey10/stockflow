@@ -285,3 +285,38 @@ test("Firebase sign-up page exposes the expected account fields", async ({
   await expectAccessiblePage(page, "Firebase registration");
   await expectMobileWidths(page);
 });
+
+test("dynamic product and nested settings routes are protected on the server", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const paths = [
+    "/products/00000000-0000-4000-8000-000000000001",
+    "/settings/team?tab=members",
+  ];
+
+  for (const path of paths) {
+    const response = await page.request.get(
+      new URL(path, page.url()).toString(),
+      { maxRedirects: 0 },
+    );
+
+    expect(response.status()).toBe(302);
+    expect(response.headers()["x-stockflow-render"]).toBe("server");
+    expect(response.headers().location).toBe(
+      `/login?returnTo=${encodeURIComponent(path)}`,
+    );
+  }
+});
+
+test("skip navigation is the first keyboard stop and focuses main content", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const skipLink = page.getByRole("link", { name: "Skip to main content" });
+
+  await page.keyboard.press("Tab");
+  await expect(skipLink).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+});

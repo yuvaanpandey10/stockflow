@@ -14,7 +14,11 @@ function OrganizationGate({ children, mode }: OrganizationGateProps) {
 
   if (error) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12"
+      >
         <div className="w-full">
           <StateMessage
             title="Your workspace is unavailable"

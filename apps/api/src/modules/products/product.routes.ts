@@ -19,6 +19,7 @@ import {
   archiveProduct,
   createProduct,
   listProducts,
+  getProduct,
   updateProduct,
 } from "./product.service.js";
 
@@ -173,5 +174,23 @@ router.post(
 );
 
 router.use(inventoryRouter);
+
+router.get("/:productId", async (req, res, next) => {
+  const parsed = productIdSchema.safeParse(req.params.productId);
+  if (!parsed.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid product identifier.",
+    });
+    return;
+  }
+
+  try {
+    const product = await getProduct(req.activeOrganization!.id, parsed.data);
+    res.status(200).json({ success: true, product });
+  } catch (error) {
+    next(error);
+  }
+});
 
 export default router;

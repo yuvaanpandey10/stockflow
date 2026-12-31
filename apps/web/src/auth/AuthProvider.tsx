@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -50,19 +51,23 @@ export function AuthProvider({
   const [user, setUser] = useState<AuthUser | null>(initialUser);
   const [status, setStatus] = useState<AuthStatus>(initialStatus);
   const [authError, setAuthError] = useState<string | null>(initialError);
+  const sessionSequence = useRef(0);
   const demoMode =
     useSSRData<boolean>("demoMode") ??
     import.meta.env?.VITE_DEMO_MODE === "true";
 
   const refreshSession = useCallback(async () => {
+    const requestId = ++sessionSequence.current;
     setStatus("loading");
     setAuthError(null);
     try {
       const currentUser = await authApi.me();
+      if (requestId !== sessionSequence.current) return;
       setUser(currentUser);
       setStatus("authenticated");
       return;
     } catch (error) {
+      if (requestId !== sessionSequence.current) return;
       if (!(error instanceof ApiError) || error.status !== 401) {
         setUser(null);
         setStatus("error");
@@ -74,6 +79,7 @@ export function AuthProvider({
         return;
       }
     }
+    if (requestId !== sessionSequence.current) return;
     if (demoMode) {
       setUser(null);
       setStatus("unauthenticated");
@@ -83,6 +89,7 @@ export function AuthProvider({
       const firebaseAuth = getFirebaseAuth();
       await firebaseAuth.authStateReady();
       const firebaseUser = firebaseAuth.currentUser;
+      if (requestId !== sessionSequence.current) return;
       if (firebaseUser?.emailVerified) {
         const names = firebaseNames(firebaseUser.displayName);
         if (!names.firstName || !names.lastName)
@@ -90,7 +97,9 @@ export function AuthProvider({
             "Your Firebase profile is incomplete. Add your first and last name before continuing.",
           );
         await firebaseAuthApi.exchangeSession(names.firstName, names.lastName);
+        if (requestId !== sessionSequence.current) return;
         const currentUser = await authApi.me();
+        if (requestId !== sessionSequence.current) return;
         setUser(currentUser);
         setStatus("authenticated");
         return;
@@ -98,6 +107,7 @@ export function AuthProvider({
       setUser(null);
       setStatus("unauthenticated");
     } catch (error) {
+      if (requestId !== sessionSequence.current) return;
       setUser(null);
       setStatus("error");
       setAuthError(
@@ -118,8 +128,10 @@ export function AuthProvider({
 
   const login = useCallback(
     async (input: LoginInput) => {
+      const requestId = ++sessionSequence.current;
       if (demoMode) {
         const authenticatedUser = await authApi.login(input);
+        if (requestId !== sessionSequence.current) return;
         setUser(authenticatedUser);
         setAuthError(null);
         setStatus("authenticated");
@@ -129,6 +141,7 @@ export function AuthProvider({
         input.email,
         input.password,
       );
+      if (requestId !== sessionSequence.current) return;
       if (!credential.user.emailVerified) {
         throw new ApiError(
           "Please verify your email address before signing in. Check your inbox for the Firebase verification link.",
@@ -142,7 +155,9 @@ export function AuthProvider({
           400,
         );
       await firebaseAuthApi.exchangeSession(names.firstName, names.lastName);
+      if (requestId !== sessionSequence.current) return;
       const authenticatedUser = await authApi.me();
+      if (requestId !== sessionSequence.current) return;
       setUser(authenticatedUser);
       setAuthError(null);
       setStatus("authenticated");
@@ -163,10 +178,12 @@ export function AuthProvider({
   );
 
   const logout = useCallback(async () => {
+    const requestId = ++sessionSequence.current;
     try {
       await authApi.logout();
     } finally {
       if (!demoMode) await firebaseAuthApi.signOut();
+      if (requestId !== sessionSequence.current) return;
       setUser(null);
       setAuthError(null);
       setStatus("unauthenticated");
