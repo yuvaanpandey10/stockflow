@@ -1,7 +1,5 @@
 ﻿import { useEffect, useState, type FormEvent } from "react";
-import {
-  useActiveOrganization,
-} from "../../../auth/ActiveOrganizationProvider";
+import { useActiveOrganization } from "../../../auth/ActiveOrganizationProvider";
 import {
   OrganizationApiError,
   organizationApi,
