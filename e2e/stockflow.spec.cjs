@@ -420,9 +420,11 @@ test("authentication and account recovery pages remain responsive at required vi
     await page.setViewportSize({ width: 390, height: 844 });
     const formInputs = page.locator("main input");
     for (let index = 0; index < (await formInputs.count()); index += 1) {
-      const fontSize = await formInputs.nth(index).evaluate(
-        (element) => Number.parseFloat(getComputedStyle(element).fontSize),
-      );
+      const fontSize = await formInputs
+        .nth(index)
+        .evaluate((element) =>
+          Number.parseFloat(getComputedStyle(element).fontSize),
+        );
       expect(fontSize, `Input font size on ${path}`).toBeGreaterThanOrEqual(16);
     }
 
@@ -436,7 +438,10 @@ test("authentication and account recovery pages remain responsive at required vi
 
 test("invitation and onboarding routes remain protected", async ({ page }) => {
   await page.goto("/");
-  for (const path of ["/accept-invitation?token=responsive-test", "/onboarding"]) {
+  for (const path of [
+    "/accept-invitation?token=responsive-test",
+    "/onboarding",
+  ]) {
     const response = await page.request.get(
       new URL(path, page.url()).toString(),
       { maxRedirects: 0 },
@@ -448,4 +453,3 @@ test("invitation and onboarding routes remain protected", async ({ page }) => {
     );
   }
 });
-
