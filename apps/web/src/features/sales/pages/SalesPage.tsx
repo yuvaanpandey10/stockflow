@@ -883,138 +883,138 @@ export default function SalesPage() {
               ))}
             </div>
             <div className="hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
-                <tr>
-                  <th className="px-5 py-3">Sale</th>
-                  <th className="px-5 py-3">Date</th>
-                  <th className="px-5 py-3">Items</th>
-                  <th className="px-5 py-3">Recorded by</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Total</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {sales.map((sale) => (
-                  <Fragment key={sale.id}>
-                    <tr>
-                      <td className="px-5 py-4 font-mono text-xs text-fg-muted">
-                        <button
-                          type="button"
-                          aria-expanded={expandedSaleId === sale.id}
-                          aria-controls={`sale-details-${sale.id}`}
-                          onClick={() =>
-                            setExpandedSaleId((current) =>
-                              current === sale.id ? null : sale.id,
-                            )
-                          }
-                          className="font-semibold text-link hover:underline"
-                        >
-                          #{sale.id.slice(0, 8).toUpperCase()}
-                        </button>
-                      </td>
-                      <td className="px-5 py-4 text-fg-muted">
-                        {new Date(sale.createdAt).toLocaleString("en-US", {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                          timeZone: "UTC",
-                        })}
-                      </td>
-                      <td className="px-5 py-4 text-fg-muted">
-                        {sale.items.reduce(
-                          (sum, item) => sum + item.quantity,
-                          0,
-                        )}{" "}
-                        units
-                      </td>
-                      <td className="px-5 py-4 text-fg-muted">
-                        {sale.createdByFirstName} {sale.createdByLastName}
-                      </td>
-                      <td className="px-5 py-4">
-                        <span
-                          className={
-                            sale.status === "cancelled"
-                              ? "rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-fg-muted"
-                              : "rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success-text"
-                          }
-                        >
-                          {sale.status === "cancelled"
-                            ? "Cancelled"
-                            : "Completed"}
-                        </span>
-                      </td>
-                      <td className="px-5 py-4 text-right font-semibold tabular-nums text-fg">
-                        {money(sale.totalMinor, sale.currencyCode)}
-                      </td>
-                      <td className="px-5 py-4 text-right">
-                        <div className="flex flex-wrap justify-end gap-2">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
+                  <tr>
+                    <th className="px-5 py-3">Sale</th>
+                    <th className="px-5 py-3">Date</th>
+                    <th className="px-5 py-3">Items</th>
+                    <th className="px-5 py-3">Recorded by</th>
+                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Total</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {sales.map((sale) => (
+                    <Fragment key={sale.id}>
+                      <tr>
+                        <td className="px-5 py-4 font-mono text-xs text-fg-muted">
                           <button
                             type="button"
-                            onClick={() => setSelectedInvoice(sale)}
-                            className="min-h-11 rounded-lg border border-brand px-3 text-xs font-semibold text-link hover:bg-brand-soft"
+                            aria-expanded={expandedSaleId === sale.id}
+                            aria-controls={`sale-details-${sale.id}`}
+                            onClick={() =>
+                              setExpandedSaleId((current) =>
+                                current === sale.id ? null : sale.id,
+                              )
+                            }
+                            className="font-semibold text-link hover:underline"
                           >
-                            Invoice
+                            #{sale.id.slice(0, 8).toUpperCase()}
                           </button>
-                          {activeOrganization?.role === "owner" &&
-                            sale.status === "completed" && (
-                              <button
-                                type="button"
-                                disabled={cancellingSaleId === sale.id}
-                                onClick={() => void cancel(sale)}
-                                className="min-h-11 rounded-lg border border-danger-text px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
-                              >
-                                {cancellingSaleId === sale.id
-                                  ? "Cancelling…"
-                                  : "Cancel sale"}
-                              </button>
-                            )}
-                        </div>
-                      </td>
-                    </tr>
-                    {expandedSaleId === sale.id && (
-                      <tr id={`sale-details-${sale.id}`}>
-                        <td colSpan={7} className="bg-surface px-5 py-4">
-                          <div className="space-y-2">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
-                              Sale item breakdown
-                            </p>
-                            <div className="divide-y divide-line rounded-lg border border-line bg-surface">
-                              {sale.items.map((item) => (
-                                <div
-                                  key={item.id}
-                                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
+                        </td>
+                        <td className="px-5 py-4 text-fg-muted">
+                          {new Date(sale.createdAt).toLocaleString("en-US", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                            timeZone: "UTC",
+                          })}
+                        </td>
+                        <td className="px-5 py-4 text-fg-muted">
+                          {sale.items.reduce(
+                            (sum, item) => sum + item.quantity,
+                            0,
+                          )}{" "}
+                          units
+                        </td>
+                        <td className="px-5 py-4 text-fg-muted">
+                          {sale.createdByFirstName} {sale.createdByLastName}
+                        </td>
+                        <td className="px-5 py-4">
+                          <span
+                            className={
+                              sale.status === "cancelled"
+                                ? "rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-fg-muted"
+                                : "rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success-text"
+                            }
+                          >
+                            {sale.status === "cancelled"
+                              ? "Cancelled"
+                              : "Completed"}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4 text-right font-semibold tabular-nums text-fg">
+                          {money(sale.totalMinor, sale.currencyCode)}
+                        </td>
+                        <td className="px-5 py-4 text-right">
+                          <div className="flex flex-wrap justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedInvoice(sale)}
+                              className="min-h-11 rounded-lg border border-brand px-3 text-xs font-semibold text-link hover:bg-brand-soft"
+                            >
+                              Invoice
+                            </button>
+                            {activeOrganization?.role === "owner" &&
+                              sale.status === "completed" && (
+                                <button
+                                  type="button"
+                                  disabled={cancellingSaleId === sale.id}
+                                  onClick={() => void cancel(sale)}
+                                  className="min-h-11 rounded-lg border border-danger-text px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                  <div className="min-w-0">
-                                    <p className="font-medium text-fg">
-                                      {item.productName}
-                                    </p>
-                                    <p className="mt-1 text-xs text-fg-muted">
-                                      {item.sku ?? "No SKU"} · {item.quantity}{" "}
-                                      {item.unit} ×{" "}
+                                  {cancellingSaleId === sale.id
+                                    ? "Cancelling…"
+                                    : "Cancel sale"}
+                                </button>
+                              )}
+                          </div>
+                        </td>
+                      </tr>
+                      {expandedSaleId === sale.id && (
+                        <tr id={`sale-details-${sale.id}`}>
+                          <td colSpan={7} className="bg-surface px-5 py-4">
+                            <div className="space-y-2">
+                              <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
+                                Sale item breakdown
+                              </p>
+                              <div className="divide-y divide-line rounded-lg border border-line bg-surface">
+                                {sale.items.map((item) => (
+                                  <div
+                                    key={item.id}
+                                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
+                                  >
+                                    <div className="min-w-0">
+                                      <p className="font-medium text-fg">
+                                        {item.productName}
+                                      </p>
+                                      <p className="mt-1 text-xs text-fg-muted">
+                                        {item.sku ?? "No SKU"} · {item.quantity}{" "}
+                                        {item.unit} ×{" "}
+                                        {money(
+                                          item.unitPriceMinor,
+                                          sale.currencyCode,
+                                        )}
+                                      </p>
+                                    </div>
+                                    <p className="font-semibold tabular-nums text-fg">
                                       {money(
-                                        item.unitPriceMinor,
+                                        item.lineTotalMinor,
                                         sale.currencyCode,
                                       )}
                                     </p>
                                   </div>
-                                  <p className="font-semibold tabular-nums text-fg">
-                                    {money(
-                                      item.lineTotalMinor,
-                                      sale.currencyCode,
-                                    )}
-                                  </p>
-                                </div>
-                              ))}
+                                ))}
+                              </div>
                             </div>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
-                ))}
-              </tbody>
-            </table>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
