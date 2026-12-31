@@ -16,6 +16,17 @@ type QueryListener = () => void;
 const queryCache = new Map<string, CacheEntry<unknown>>();
 const inFlightQueries = new Map<string, Promise<unknown>>();
 const queryListeners = new Map<string, Set<QueryListener>>();
+const MAX_CACHE_ENTRIES = 200;
+
+function writeCache<T>(key: string, entry: CacheEntry<T>) {
+  queryCache.delete(key);
+  queryCache.set(key, entry);
+  while (queryCache.size > MAX_CACHE_ENTRIES) {
+    const oldestKey = queryCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    queryCache.delete(oldestKey);
+  }
+}
 
 function publish(key: string) {
   queryListeners.get(key)?.forEach((listener) => listener());
@@ -38,7 +49,8 @@ function subscribe(key: string, listener: QueryListener) {
  */
 export function invalidateApiQuery(key?: string) {
   if (key === undefined) {
-    for (const cachedKey of queryCache.keys()) {
+    const keys = new Set([...queryCache.keys(), ...queryListeners.keys()]);
+    for (const cachedKey of keys) {
       const entry = queryCache.get(cachedKey);
       if (entry) entry.updatedAt = 0;
       publish(cachedKey);
@@ -141,7 +153,7 @@ export function useApiQuery<T>(
         // Only the latest request may replace cache data. A forced request that
         // joined an older in-flight request still resolves to that shared value.
         const latest = inFlightQueries.get(key) === pending;
-        if (latest) queryCache.set(key, { data, updatedAt: Date.now() });
+        if (latest) writeCache(key, { data, updatedAt: Date.now() });
         if (mounted.current && requestVersion.current === version) {
           setState({ data, loading: false, error: null });
         }
@@ -181,7 +193,7 @@ export function useApiQuery<T>(
 
     const cached = queryCache.get(key) as CacheEntry<T> | undefined;
     if (!cached && seedData !== undefined) {
-      queryCache.set(key, { data: seedData, updatedAt: Date.now() });
+      writeCache(key, { data: seedData, updatedAt: Date.now() });
       setState({ data: seedData, loading: false, error: null });
     } else {
       setState({
@@ -221,7 +233,13 @@ export function useApiQuery<T>(
       if (refetchOnReconnect) window.removeEventListener("online", refresh);
       if (interval !== undefined) window.clearInterval(interval);
     };
-  }, [enabled, execute, refetchInterval, refetchOnReconnect, refetchOnWindowFocus]);
+  }, [
+    enabled,
+    execute,
+    refetchInterval,
+    refetchOnReconnect,
+    refetchOnWindowFocus,
+  ]);
 
   const refetch = useCallback(() => execute(true), [execute]);
 
