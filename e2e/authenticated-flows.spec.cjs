@@ -589,7 +589,9 @@ for (const theme of ["light", "dark"]) {
 
       for (const [path, heading] of routes) {
         await page.goto(path);
-        await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+        await expect(
+          page.getByRole("heading", { name: heading }),
+        ).toBeVisible();
 
         for (const viewport of viewports) {
           await page.setViewportSize(viewport);
