@@ -322,7 +322,6 @@ test("dynamic product and nested settings routes are protected on the server", a
   }
 });
 
-
 test("all public pages remain usable at the required responsive viewports", async ({
   page,
 }, testInfo) => {
