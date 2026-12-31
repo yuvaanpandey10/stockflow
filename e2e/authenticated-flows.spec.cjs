@@ -498,7 +498,7 @@ for (const theme of ["light", "dark"]) {
         },
       };
       await installAuthenticatedApp(page, apiState, theme);
-  
+
       const viewports = [
         { width: 320, height: 568 },
         { width: 360, height: 800 },
@@ -510,7 +510,7 @@ for (const theme of ["light", "dark"]) {
         { width: 1440, height: 900 },
         { width: 844, height: 390 },
       ];
-  
+
       for (const [path, heading, screenshot] of [
         ["/onboarding", "Create your shop", "onboarding"],
         [
@@ -523,12 +523,12 @@ for (const theme of ["light", "dark"]) {
         await expect(
           page.getByRole("heading", { name: heading }),
         ).toBeVisible();
-  
+
         for (const viewport of viewports) {
           await page.setViewportSize(viewport);
           await expectNoHorizontalOverflow(page, viewport.width);
         }
-  
+
         await page.setViewportSize({ width: 390, height: 844 });
         if (screenshot === "onboarding") {
           const inputs = page.locator("main input");
@@ -548,7 +548,7 @@ for (const theme of ["light", "dark"]) {
             .boundingBox();
           expect(submit?.height).toBeGreaterThanOrEqual(44);
         }
-  
+
         await page.screenshot({
           path: testInfo.outputPath(`${theme}-${screenshot}-390x844.png`),
           fullPage: true,
