@@ -281,7 +281,7 @@ for (const theme of ["light", "dark"]) {
       });
     }
 
-    await openRoute(page, "/settings/shop");
+      await openRoute(page, "/settings/shop");
     await expect(
       page.getByRole("heading", { name: "Shop settings" }),
     ).toBeVisible();
@@ -320,9 +320,7 @@ for (const theme of ["light", "dark"]) {
 
   test(
     "activity and team empty states fit narrow screens (" + theme + " theme)",
-    async ({
-    page,
-  }) => {
+    async ({ page }) => {
     await installSession(page, theme, { emptyActivity: true, emptyTeam: true });
     await openRoute(page, "/activity");
     await expect(
@@ -343,13 +341,14 @@ for (const theme of ["light", "dark"]) {
 test(
   "settings API errors remain readable on narrow screens",
   async ({ page }) => {
-  await installSession(page, "light", { failSettings: true });
+    await installSession(page, "light", { failSettings: true });
   await openRoute(page, "/settings/shop");
-  await expect(
-    page.getByText("We couldn’t save or load these settings"),
-  ).toBeVisible();
-  for (const viewport of viewports) {
-    await page.setViewportSize(viewport);
-    await expectNoOverflow(page, viewport.width);
-  }
-});
+    await expect(
+      page.getByText("We couldn’t save or load these settings"),
+    ).toBeVisible();
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      await expectNoOverflow(page, viewport.width);
+    }
+  },
+);
