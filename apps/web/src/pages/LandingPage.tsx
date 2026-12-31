@@ -155,7 +155,7 @@ function LandingPage() {
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 {!demoMode && (
                   <Link
-                    className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand shadow-lg shadow-brand/30 transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
+                    className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand shadow-lg shadow-brand/30 transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
                     to="/signup"
                   >
                     Create your account{" "}
