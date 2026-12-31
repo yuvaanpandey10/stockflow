@@ -32,7 +32,7 @@ export function PageLoading({
       id="main-content"
       tabIndex={-1}
       aria-busy="true"
-      className="sf-page-loading flex min-h-screen items-center justify-center overflow-hidden bg-surface px-5 py-10 sm:py-14"
+      className="sf-page-loading flex min-h-dvh items-center justify-center overflow-hidden bg-surface px-5 py-10 sm:py-14"
     >
       <div className="w-full max-w-3xl">
         <div className="mb-8 flex items-center gap-3">
@@ -43,7 +43,7 @@ export function PageLoading({
             <p className="text-sm font-semibold tracking-tight text-fg">
               StockFlow
             </p>
-            <p className="text-xs text-fg-muted">Your business, in view</p>
+            <p className="text-xs text-fg">Your business, in view</p>
           </div>
           <span className="sf-loading-orbit ml-auto" aria-hidden="true">
             <span />
@@ -51,10 +51,10 @@ export function PageLoading({
         </div>
         <div className="sf-loading-panel rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-fg-subtle/[0.04] sm:p-8">
           <div aria-live="polite" role="status">
-            <h1 className="text-sm font-semibold text-link">
+            <h1 className="text-sm font-semibold text-fg">
               {slowStart ? "Waking up StockFlow…" : title}
             </h1>
-            <p className="mt-1 text-sm text-fg-muted">
+            <p className="mt-1 text-sm text-fg">
               {slowStart ? wakeUpDescription : description}
             </p>
           </div>
@@ -82,7 +82,7 @@ export function PageLoading({
               </div>
             ))}
           </div>
-          <p className="mt-6 text-center text-xs text-fg-muted">
+          <p className="mt-6 text-center text-xs text-fg">
             Securely connecting to your workspace · Your account and data remain
             protected
           </p>
