@@ -60,12 +60,6 @@ export type CreateOrganizationInput = {
   timezone: string;
 };
 
-type ApiPayload<T> = {
-  success?: boolean;
-  message?: string;
-  errors?: Record<string, string[]>;
-} & T;
-
 export class OrganizationApiError extends Error {
   constructor(
     message: string,
@@ -77,10 +71,7 @@ export class OrganizationApiError extends Error {
   }
 }
 
-async function request<T>(
-  path: string,
-  init: RequestInit = {},
-): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
     return await apiRequest<T>(`/api/v1/organizations${path}`, init);
   } catch (error) {
@@ -131,15 +122,9 @@ export const organizationApi = {
   },
 
   async uploadLogo(organizationId: string, file: File): Promise<string> {
-    const contentType = file.type as
-      | "image/png"
-      | "image/jpeg"
-      | "image/webp";
+    const contentType = file.type as "image/png" | "image/jpeg" | "image/webp";
     if (!["image/png", "image/jpeg", "image/webp"].includes(contentType)) {
-      throw new OrganizationApiError(
-        "Choose a PNG, JPEG, or WebP image.",
-        400,
-      );
+      throw new OrganizationApiError("Choose a PNG, JPEG, or WebP image.", 400);
     }
     if (file.size > 5 * 1024 * 1024) {
       throw new OrganizationApiError(
@@ -189,12 +174,10 @@ export const organizationApi = {
       );
     }
 
-    const payload = (await response.json().catch(() => null)) as
-      | {
-          secure_url?: string;
-          error?: { message?: string };
-        }
-      | null;
+    const payload = (await response.json().catch(() => null)) as {
+      secure_url?: string;
+      error?: { message?: string };
+    } | null;
     if (!response.ok || typeof payload?.secure_url !== "string") {
       throw new OrganizationApiError(
         payload?.error?.message ?? "Cloudinary could not upload this logo.",
@@ -208,18 +191,13 @@ export const organizationApi = {
     const result = await request<{
       success: boolean;
       members: TeamMember[];
-    }>(
-      "/current/members",
-      {
-        headers: { "X-Organization-Id": organizationId },
-      },
-    );
+    }>("/current/members", {
+      headers: { "X-Organization-Id": organizationId },
+    });
     return result.members;
   },
 
-  async listInvitations(
-    organizationId: string,
-  ): Promise<TeamInvitation[]> {
+  async listInvitations(organizationId: string): Promise<TeamInvitation[]> {
     const result = await request<{
       success: boolean;
       invitations: TeamInvitation[];
@@ -229,10 +207,7 @@ export const organizationApi = {
     return result.invitations;
   },
 
-  async inviteMember(
-    organizationId: string,
-    email: string,
-  ): Promise<void> {
+  async inviteMember(organizationId: string, email: string): Promise<void> {
     await request("/current/invitations", {
       method: "POST",
       headers: { "X-Organization-Id": organizationId },
@@ -272,20 +247,14 @@ export const organizationApi = {
     });
   },
 
-  async removeMember(
-    organizationId: string,
-    memberId: string,
-  ): Promise<void> {
+  async removeMember(organizationId: string, memberId: string): Promise<void> {
     await request(`/current/members/${memberId}`, {
       method: "DELETE",
       headers: { "X-Organization-Id": organizationId },
     });
   },
 
-  async deleteShop(
-    organizationId: string,
-    shopName: string,
-  ): Promise<void> {
+  async deleteShop(organizationId: string, shopName: string): Promise<void> {
     await request(`/${organizationId}`, {
       method: "DELETE",
       body: JSON.stringify({ confirmation: "DELETE", shopName }),
