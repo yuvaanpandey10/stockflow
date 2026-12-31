@@ -512,7 +512,8 @@ function InventoryPage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-3 px-4 py-4 md:hidden">
+          <>
+            <div className="space-y-3 px-4 py-4 md:hidden">
             {movements.map((movement) => (
               <article className="min-w-0 rounded-xl border border-line p-4" key={movement.id}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -586,6 +587,7 @@ function InventoryPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 
@@ -654,7 +656,8 @@ function InventoryPage() {
             No movements match these filters.
           </p>
         ) : (
-          <div className="space-y-3 px-4 py-4 md:hidden">
+          <>
+            <div className="space-y-3 px-4 py-4 md:hidden">
             {history.map((movement) => (
               <article className="min-w-0 rounded-xl border border-line p-4" key={movement.id}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -735,6 +738,7 @@ function InventoryPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
         {!historyLoading &&
           !historyError &&
