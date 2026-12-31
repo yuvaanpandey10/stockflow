@@ -14,6 +14,7 @@ import {
   type StockMovement,
 } from "../../../lib/product-api";
 import { useSSRData } from "../../../ssr/SSRDataContext";
+import { invalidateApiQueries } from "../../../lib/useApiQuery";
 
 type MovementMode = "receipt" | "stock_out" | "adjustment";
 
@@ -242,6 +243,13 @@ function InventoryPage() {
           item.id === updated.id ? { ...item, ...updated } : item,
         ),
       );
+      invalidateApiQueries(`dashboard:${activeOrganization.id}`);
+      invalidateApiQueries(`activity:${activeOrganization.id}`);
+      invalidateApiQueries(`report:${activeOrganization.id}:`);
+      invalidateApiQueries(`product:${activeOrganization.id}:`);
+      invalidateApiQueries(`products:${activeOrganization.id}`);
+      invalidateApiQueries(`inventory:${activeOrganization.id}`);
+
       setDelta("1");
       setReason("");
       await Promise.all([refreshMovements(), refreshHistory()]);
