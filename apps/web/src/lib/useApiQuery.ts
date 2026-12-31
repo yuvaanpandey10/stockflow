@@ -25,7 +25,11 @@ export function invalidateApiQuery(key?: string) {
 export function useApiQuery<T>(
   key: string,
   query: () => Promise<T>,
-  options: { enabled?: boolean; staleTime?: number; initialData?: T } = {},
+  options: {
+    enabled?: boolean;
+    staleTime?: number;
+    initialData?: T | undefined;
+  } = {},
 ) {
   const { enabled = true, staleTime = 30_000, initialData } = options;
   const queryRef = useRef(query);
