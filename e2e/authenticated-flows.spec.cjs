@@ -155,7 +155,7 @@ async function interceptDashboardNavigation(page) {
   });
 }
 
-test("valid invitation acceptance activates the invited shop", async ({ page }) => {
+test("invitation acceptance activates the shop", async ({ page }) => {
   const apiState = {
     organizations: [],
     invitations: {
@@ -260,8 +260,10 @@ async function installFirebaseMocks(page) {
     await fulfillJson(route, 200, { success: true, data: [] });
   });
 
-  await page.route("https://identitytoolkit.googleapis.com/**", async (route) => {
-    const request = route.request();
+  await page.route(
+    "https://identitytoolkit.googleapis.com/**",
+    async (route) => {
+      const request = route.request();
     const url = new URL(request.url());
     const action = url.pathname.split(":").at(-1);
     const body = request.postDataJSON?.() ?? {};
@@ -335,8 +337,9 @@ async function installFirebaseMocks(page) {
       return;
     }
 
-    await fulfillJson(route, 200, {});
-  });
+      await fulfillJson(route, 200, {});
+    },
+  );
 
   await page.route("https://securetoken.googleapis.com/**", async (route) => {
     await fulfillJson(route, 200, {
@@ -353,7 +356,7 @@ async function installFirebaseMocks(page) {
   return state;
 }
 
-test("password recovery handles invalid and valid reset codes", async ({ page }) => {
+test("password reset covers invalid and valid codes", async ({ page }) => {
   const firebase = await installFirebaseMocks(page);
   await page.goto("/forgot-password");
   await page.getByLabel("Email address").fill(firebase.email);
