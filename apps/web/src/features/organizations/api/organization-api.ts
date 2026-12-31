@@ -131,7 +131,10 @@ export const organizationApi = {
   },
 
   async uploadLogo(organizationId: string, file: File): Promise<string> {
-    const contentType = file.type as "image/png" | "image/jpeg" | "image/webp";
+    const contentType = file.type as
+      | "image/png"
+      | "image/jpeg"
+      | "image/webp";
     if (!["image/png", "image/jpeg", "image/webp"].includes(contentType)) {
       throw new OrganizationApiError(
         "Choose a PNG, JPEG, or WebP image.",
@@ -202,7 +205,10 @@ export const organizationApi = {
   },
 
   async listMembers(organizationId: string): Promise<TeamMember[]> {
-    const result = await request<{ success: boolean; members: TeamMember[] }>(
+    const result = await request<{
+      success: boolean;
+      members: TeamMember[];
+    }>(
       "/current/members",
       {
         headers: { "X-Organization-Id": organizationId },
@@ -211,7 +217,9 @@ export const organizationApi = {
     return result.members;
   },
 
-  async listInvitations(organizationId: string): Promise<TeamInvitation[]> {
+  async listInvitations(
+    organizationId: string,
+  ): Promise<TeamInvitation[]> {
     const result = await request<{
       success: boolean;
       invitations: TeamInvitation[];
@@ -221,7 +229,10 @@ export const organizationApi = {
     return result.invitations;
   },
 
-  async inviteMember(organizationId: string, email: string): Promise<void> {
+  async inviteMember(
+    organizationId: string,
+    email: string,
+  ): Promise<void> {
     await request("/current/invitations", {
       method: "POST",
       headers: { "X-Organization-Id": organizationId },
@@ -261,14 +272,20 @@ export const organizationApi = {
     });
   },
 
-  async removeMember(organizationId: string, memberId: string): Promise<void> {
+  async removeMember(
+    organizationId: string,
+    memberId: string,
+  ): Promise<void> {
     await request(`/current/members/${memberId}`, {
       method: "DELETE",
       headers: { "X-Organization-Id": organizationId },
     });
   },
 
-  async deleteShop(organizationId: string, shopName: string): Promise<void> {
+  async deleteShop(
+    organizationId: string,
+    shopName: string,
+  ): Promise<void> {
     await request(`/${organizationId}`, {
       method: "DELETE",
       body: JSON.stringify({ confirmation: "DELETE", shopName }),
