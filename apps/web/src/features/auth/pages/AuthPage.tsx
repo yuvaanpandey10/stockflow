@@ -358,7 +358,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
                       }
-                      className="absolute inset-y-0 right-3 my-auto rounded-md px-2 text-sm font-semibold text-fg-muted transition hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
+                      className="absolute inset-y-0 right-3 my-auto rounded-md px-2 text-sm font-semibold text-fg-muted transition hover:text-brand focus-visible:outline-2 focus-visible:outline-focus-ring"
                       onClick={() => setShowPassword((current) => !current)}
                       type="button"
                     >
@@ -396,7 +396,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
               {!isRegister && !demoMode && (
                 <p className="mt-6 text-center text-sm">
                   <Link
-                    className="font-semibold text-brand hover:text-brand"
+                    className="font-semibold text-link hover:text-link"
                     to="/forgot-password"
                   >
                     Forgot your password?
@@ -410,7 +410,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                     ? "Already have an account?"
                     : "New to StockFlow?"}{" "}
                   <Link
-                    className="font-semibold text-brand transition hover:text-brand"
+                    className="font-semibold text-link transition hover:text-link"
                     to={
                       isRegister
                         ? "/login"
