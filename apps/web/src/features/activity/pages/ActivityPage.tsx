@@ -120,7 +120,10 @@ function ActivityPage() {
         ) : (
           <ol className="mt-5 divide-y divide-line">
             {visibleItems.map((item) => (
-              <li key={item.id} className="flex flex-wrap gap-3 py-4 first:pt-2">
+              <li
+                key={item.id}
+                className="flex flex-wrap gap-3 py-4 first:pt-2"
+              >
                 <span
                   aria-hidden="true"
                   className={activityIconClass(item.kind)}
