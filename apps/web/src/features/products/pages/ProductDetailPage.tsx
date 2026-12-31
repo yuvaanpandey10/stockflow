@@ -53,7 +53,7 @@ export default function ProductDetailPage() {
     return (
       <div className="mx-auto max-w-3xl space-y-5">
         <Link
-          className="text-sm font-semibold text-link hover:text-link"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-link hover:text-link"
           to="/products"
         >
           ← Back to products
@@ -88,7 +88,7 @@ export default function ProductDetailPage() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          className="text-sm font-semibold text-link hover:text-link"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-link hover:text-link"
           to="/products"
         >
           ← Back to products
@@ -116,10 +116,10 @@ export default function ProductDetailPage() {
             <p className="text-xs font-semibold tracking-wider text-fg-muted uppercase">
               Product details
             </p>
-            <h1 className="mt-2 text-fg sf-page-title" id={headingId}>
+            <h1 className="mt-2 break-words text-fg sf-page-title" id={headingId}>
               {product.name}
             </h1>
-            <p className="mt-1 text-sm text-fg-muted">
+            <p className="mt-1 break-all text-sm text-fg-muted">
               {product.sku ? `SKU: ${product.sku}` : "No SKU assigned"}
             </p>
           </div>
@@ -135,13 +135,13 @@ export default function ProductDetailPage() {
               <dt className="text-xs font-medium text-fg-muted">
                 Selling price
               </dt>
-              <dd className="mt-1 text-lg font-semibold text-fg">
+              <dd className="mt-1 break-words text-lg font-semibold tabular-nums text-fg">
                 {formatMoney(product.sellingPriceMinor, currencyCode)}
               </dd>
             </div>
             <div className="rounded-xl bg-surface p-4">
               <dt className="text-xs font-medium text-fg-muted">In stock</dt>
-              <dd className="mt-1 text-lg font-semibold text-fg">
+              <dd className="mt-1 break-words text-lg font-semibold tabular-nums text-fg">
                 {product.onHandQuantity} {product.unit}
               </dd>
             </div>
@@ -149,13 +149,13 @@ export default function ProductDetailPage() {
               <dt className="text-xs font-medium text-fg-muted">
                 Reorder level
               </dt>
-              <dd className="mt-1 text-lg font-semibold text-fg">
+              <dd className="mt-1 break-words text-lg font-semibold tabular-nums text-fg">
                 {product.reorderLevel} {product.unit}
               </dd>
             </div>
             <div className="rounded-xl bg-surface p-4">
               <dt className="text-xs font-medium text-fg-muted">Cost price</dt>
-              <dd className="mt-1 text-lg font-semibold text-fg">
+              <dd className="mt-1 break-words text-lg font-semibold tabular-nums text-fg">
                 {product.costPriceMinor === null
                   ? "Not set"
                   : formatMoney(product.costPriceMinor, currencyCode)}
