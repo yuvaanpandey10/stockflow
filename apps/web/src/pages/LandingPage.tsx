@@ -68,7 +68,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
   return (
     <div className="min-h-dvh bg-surface text-fg">
       <header className="relative z-10 border-b border-line/80 bg-surface">
-        <div className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
+        <div className="mx-auto flex min-h-[4.5rem] max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
           <Link
             aria-label="StockFlow landing page"
             className="flex shrink-0 items-center gap-2 rounded-lg"
@@ -84,7 +84,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
 
           <nav
             aria-label="Main navigation"
-            className="order-3 flex w-full items-center justify-center gap-5 border-t border-line/70 py-3 md:order-none md:w-auto md:border-0 md:py-0 md:gap-8"
+            className="order-3 flex basis-full items-center justify-center gap-5 border-t border-line/70 py-3 md:order-none md:w-auto md:basis-auto md:border-0 md:py-0 md:gap-8"
           >
             <Link
               className="text-sm font-medium text-fg-muted transition hover:text-link"
