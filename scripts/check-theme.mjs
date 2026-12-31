@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 const root = "apps/web/src";
 const palette = String.raw`(?:bg|text|border|ring|from|via|to|shadow|divide|fill|stroke|outline|accent|placeholder)-(?:white|black|slate|gray|indigo|blue|emerald|green|amber|yellow|rose|red|sky|cyan|teal|orange|purple|pink|zinc|neutral|stone|lime|violet|fuchsia)(?:-\d{1,3})?(?:\/[\w.]+)?`;
-const fixedPaletteClass = new RegExp(String.raw`(?:^|[\s"'\x60])(?:[a-z][\w-]*:)*${palette}(?=$|[\s"'\x60])`, "g");
+const fixedPaletteClass = new RegExp(String.raw`(?:^|[\s"'\x60])(?:[a-z][\w-]*:)*!?${palette}(?=$|[\s"'\x60])`, "g");
 const rawColor = /#(?:[0-9a-f]{3,8})\b|\b(?:rgb|rgba|hsl|hsla)\s*\(/gi;
 const violations = [];
 
