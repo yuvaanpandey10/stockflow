@@ -103,7 +103,7 @@ async function installSession(page, theme, options = {}) {
       JSON.stringify(bootstrap) +
       ";</script>";
     const updatedHtml = html.replace(
-      /<script>window\\.__STOCKFLOW_SSR__=.*?<\\/script>/,
+      /<script>window\.__STOCKFLOW_SSR__=.*?<\/script>/,
       script,
     );
     if (updatedHtml === html) {
