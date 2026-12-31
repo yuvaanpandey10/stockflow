@@ -223,7 +223,9 @@ for (const theme of ["light", "dark"]) {
 
     for (const [path, heading] of routes) {
       await openRoute(page, path);
-      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: heading, exact: true }),
+      ).toBeVisible();
 
       if (path === "/activity") {
         await expect(page.getByText(activity[0].description)).toBeVisible();
