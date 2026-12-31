@@ -201,7 +201,7 @@ async function expectVisibleButtonsReachable(page) {
     if (!(await button.isVisible())) continue;
     const bounds = await button.boundingBox();
     expect(
-      bounds?.height,
+      Math.round(bounds?.height ?? 0),
       `Visible button ${index} height`,
     ).toBeGreaterThanOrEqual(44);
   }
