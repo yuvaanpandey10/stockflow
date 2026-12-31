@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, type MouseEvent, type ReactNode } from "react";
 import { Outlet, Route, Routes, useLocation, useParams } from "react-router";
 import AppErrorBoundary from "../components/AppErrorBoundary";
 import {
@@ -99,7 +99,7 @@ type AppRoutesProps = {
   dashboardRouteLayout: ReactNode;
 };
 
-function focusMainContent(event: React.MouseEvent<HTMLAnchorElement>) {
+function focusMainContent(event: MouseEvent<HTMLAnchorElement>) {
   const main = document.getElementById("main-content");
   if (!main) return;
 
