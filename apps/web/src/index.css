@@ -166,7 +166,7 @@ button, input, select, textarea { max-width: 100%; }
 .sf-workspace [class*="overflow-x-auto"] { overscroll-behavior-x: contain; scrollbar-gutter: stable; }
 .sf-workspace :is(button, a) { touch-action: manipulation; }
 @media (max-width: 767px) {
-  input, select, textarea, .sf-input, .sf-select, .sf-textarea { font-size: 1rem; }
+  input, select, textarea, .sf-input, .sf-select, .sf-textarea { font-size: 16px; }
   .sf-workspace button { min-height: 2.75rem; }
   .sf-workspace table { min-width: 36rem; }
   .sf-workspace [class*="overflow-x-auto"] { max-width: 100%; -webkit-overflow-scrolling: touch; }
