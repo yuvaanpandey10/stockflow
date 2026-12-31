@@ -189,7 +189,7 @@ function DashboardLayout() {
           </Link>
           <button
             aria-label="Close navigation menu"
-            className="flex size-9 items-center justify-center rounded-lg text-xl text-fg-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-focus-ring lg:hidden"
+            className="flex size-11 items-center justify-center rounded-lg text-xl text-fg-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-focus-ring lg:hidden"
             onClick={() => setMobileMenuOpen(false)}
             type="button"
           >
@@ -217,7 +217,7 @@ function DashboardLayout() {
       </aside>
 
       <div className="flex min-h-dvh flex-col lg:pl-64">
-        <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface/95 pt-[env(safe-area-inset-top)] backdrop-blur">
           <div className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
@@ -225,7 +225,7 @@ function DashboardLayout() {
                 aria-controls="dashboard-sidebar"
                 aria-expanded={mobileMenuOpen}
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-line text-lg text-fg-muted transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:hidden"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-line text-lg text-fg-muted transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:hidden"
                 onClick={() => setMobileMenuOpen((open) => !open)}
                 type="button"
               >
@@ -259,7 +259,7 @@ function DashboardLayout() {
                   <span className="hidden sm:inline">Shop</span>
                   <select
                     aria-label="Active shop"
-                    className="min-h-10 min-w-0 max-w-32 max-[380px]:max-w-20 rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-fg-muted outline-none transition focus-visible:border-focus-ring focus-visible:ring-2 focus-visible:ring-focus-ring/20 sm:max-w-44"
+                    className="min-h-11 min-w-0 max-w-32 max-[380px]:max-w-20 rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-fg-muted outline-none transition focus-visible:border-focus-ring focus-visible:ring-2 focus-visible:ring-focus-ring/20 sm:max-w-44"
                     onChange={(event) => selectOrganization(event.target.value)}
                     value={activeOrganization?.id ?? ""}
                   >
@@ -296,7 +296,7 @@ function DashboardLayout() {
                 {`${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase()}
               </span>
               <button
-                className="min-h-9 shrink-0 rounded-lg border border-line px-3 max-[380px]:px-2 text-sm font-semibold text-fg-muted transition hover:border-line hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-60"
+                className="min-h-11 shrink-0 rounded-lg border border-line px-3 max-[380px]:px-2 text-sm font-semibold text-fg-muted transition hover:border-line hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-60"
                 disabled={signingOut}
                 onClick={() => void handleLogout()}
                 type="button"
@@ -361,7 +361,7 @@ function DashboardLayout() {
           )}
         </main>
 
-        <footer className="border-t border-line bg-surface px-5 py-5 text-xs text-fg-muted sm:px-8">
+        <footer className="border-t border-line bg-surface px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-xs text-fg-muted sm:px-8">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>StockFlow · Inventory, in control</span>
             <nav
