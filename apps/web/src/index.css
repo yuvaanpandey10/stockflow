@@ -168,10 +168,9 @@ button, input, select, textarea { max-width: 100%; }
 @media (max-width: 767px) {
   input, select, textarea, .sf-input, .sf-select, .sf-textarea { font-size: 16px; }
   .sf-workspace button { min-height: 2.75rem; }
-  .sf-workspace table { min-width: 36rem; }
   .sf-workspace [class*="overflow-x-auto"] { max-width: 100%; -webkit-overflow-scrolling: touch; }
 }
-@media (max-width: 380px) { .sf-workspace { overflow-wrap: anywhere; } .sf-workspace table { min-width: 34rem; } }
+@media (max-width: 380px) { .sf-workspace { overflow-wrap: anywhere; } }
 @media (max-width: 767px) { .auth-page input:not([type="checkbox"]):not([type="radio"]), .auth-page select, .auth-page textarea { font-size: 16px; } }
 @media (prefers-contrast: more) {
   :focus-visible { outline-width: 3px; outline-offset: 3px; }
