@@ -274,7 +274,7 @@ function InventoryPage() {
   return (
     <div className="min-w-0 space-y-8">
       <header>
-        <p className="text-sm font-medium text-brand">INVENTORY CONTROL</p>
+        <p className="text-sm font-medium text-link">INVENTORY CONTROL</p>
         <h1 className="mt-2 text-fg sf-page-title">Inventory</h1>
         <p className="mt-2 text-sm text-fg-muted">
           {canAdjustStock
