@@ -311,7 +311,7 @@ export default function SalesPage() {
               <p className="text-sm font-semibold text-fg">
                 {documentType === "invoice" ? "Invoice ready" : "Receipt ready"}
               </p>
-              <p className="mt-1 text-xs text-fg-muted">
+              <p className="mt-1 break-words text-xs text-fg-muted">
                 Print this invoice or save it as a PDF from your browser.
               </p>
             </div>
@@ -373,7 +373,7 @@ export default function SalesPage() {
                 ]
                   .filter(Boolean)
                   .map((line, index) => (
-                    <p key={index} className="mt-1 text-sm text-fg-muted">
+                    <p key={index} className="mt-1 break-words text-sm text-fg-muted">
                       {line}
                     </p>
                   ))}
@@ -439,7 +439,7 @@ export default function SalesPage() {
                   {selectedInvoice.items.map((item) => (
                     <tr key={item.id}>
                       <td className="py-3 pr-3">
-                        <p className="font-medium text-fg">
+                        <p className="break-words font-medium text-fg">
                           {item.productName}
                         </p>
                         <p className="mt-1 text-xs text-fg-muted">
@@ -630,8 +630,8 @@ export default function SalesPage() {
             <div className="mt-4 divide-y divide-line">
               {cartLines.map((line) => (
                 <div key={line.productId} className="py-3">
-                  <div className="flex justify-between gap-3">
-                    <p className="text-sm font-medium text-fg">
+                  <div className="flex min-w-0 flex-wrap justify-between gap-3">
+                    <p className="min-w-0 break-words text-sm font-medium text-fg">
                       {line.product.name}
                     </p>
                     <p className="text-sm font-semibold tabular-nums text-fg">
@@ -645,7 +645,7 @@ export default function SalesPage() {
                     <p className="text-xs text-fg-muted">
                       {money(line.product.sellingPriceMinor, currency)} each
                     </p>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                       <button
                         aria-label={`Decrease ${line.product.name} quantity`}
                         type="button"
