@@ -278,7 +278,7 @@ export default function SalesPage() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-sm font-medium text-brand">SALES MANAGEMENT</p>
+        <p className="text-sm font-medium text-link">SALES MANAGEMENT</p>
         <h1 className="mt-2 text-fg sf-page-title">Sales & checkout</h1>
         <p className="mt-2 text-sm text-fg-muted">
           Build a cart, confirm the sale, and let StockFlow update inventory
@@ -323,7 +323,7 @@ export default function SalesPage() {
                     current === "invoice" ? "receipt" : "invoice",
                   )
                 }
-                className="min-h-10 rounded-lg border border-brand px-3 text-xs font-semibold text-brand"
+                className="min-h-10 rounded-lg border border-brand px-3 text-xs font-semibold text-link"
               >
                 Switch to {documentType === "invoice" ? "receipt" : "invoice"}
               </button>
@@ -346,7 +346,7 @@ export default function SalesPage() {
           <div className="mx-auto max-w-3xl">
             <div className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-link">
                   {documentType === "invoice" ? "Invoice" : "Receipt"}
                 </p>
                 {shopSettings?.logoUrl && (
@@ -789,7 +789,7 @@ export default function SalesPage() {
                               current === sale.id ? null : sale.id,
                             )
                           }
-                          className="font-semibold text-brand hover:underline"
+                          className="font-semibold text-link hover:underline"
                         >
                           #{sale.id.slice(0, 8).toUpperCase()}
                         </button>
@@ -832,7 +832,7 @@ export default function SalesPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedInvoice(sale)}
-                            className="min-h-9 rounded-lg border border-brand px-3 text-xs font-semibold text-brand hover:bg-brand-soft"
+                            className="min-h-9 rounded-lg border border-brand px-3 text-xs font-semibold text-link hover:bg-brand-soft"
                           >
                             Invoice
                           </button>
