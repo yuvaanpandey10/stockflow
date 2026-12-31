@@ -469,7 +469,7 @@ function ProductPage() {
     <div className="min-w-0 space-y-8">
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-medium text-brand">YOUR CATALOGUE</p>
+          <p className="text-sm font-medium text-link">YOUR CATALOGUE</p>
           <h1 className="mt-2 text-fg sf-page-title">Products</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-fg-muted">
             Keep product details, prices, and stock thresholds organized for{" "}
@@ -798,7 +798,7 @@ function ProductPage() {
                   </div>
                   <div className="flex gap-3">
                     <button
-                      className="text-sm font-semibold text-brand hover:underline"
+                      className="text-sm font-semibold text-link hover:underline"
                       onClick={() => {
                         setEditingCategory(category);
                         setCategoryName(category.name);
@@ -832,7 +832,7 @@ function ProductPage() {
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand">
+              <p className="text-xs font-semibold uppercase tracking-wide text-link">
                 PRODUCT DETAILS
               </p>
               <h2
@@ -1137,7 +1137,7 @@ function ProductPage() {
               Try another name, SKU, or stock status.
             </p>
             <button
-              className="mt-3 text-sm font-semibold text-brand hover:underline"
+              className="mt-3 text-sm font-semibold text-link hover:underline"
               onClick={() => {
                 setSearch("");
                 setStockFilter("all");
@@ -1241,7 +1241,7 @@ function ProductPage() {
                               View
                             </button>
                             <button
-                              className="text-sm font-semibold text-brand hover:underline"
+                              className="text-sm font-semibold text-link hover:underline"
                               onClick={() => startEditing(product)}
                               type="button"
                             >
