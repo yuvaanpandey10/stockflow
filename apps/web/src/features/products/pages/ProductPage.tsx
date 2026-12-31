@@ -650,6 +650,7 @@ function ProductPage() {
                 Opening stock
                 <input
                   className={inputClass}
+                  inputMode="numeric"
                   min="0"
                   onChange={(event) => setOpeningQuantity(event.target.value)}
                   required
@@ -663,6 +664,7 @@ function ProductPage() {
               Low-stock alert at
               <input
                 className={inputClass}
+                inputMode="numeric"
                 min="0"
                 onChange={(event) => setReorderLevel(event.target.value)}
                 required
