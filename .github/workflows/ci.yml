@@ -103,19 +103,8 @@ jobs:
 
       - name: Check formatting
         run: |
-          pnpm exec prettier --write apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts apps/web/src/features/sales/pages/SalesPage.tsx e2e/sales-checkout-invoice-responsive.spec.cjs
+          pnpm exec prettier --write apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts
           git diff -- apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts
-          node --input-type=module <<'NODE'
-          import { readFile } from "node:fs/promises";
-          for (const path of [
-            "apps/web/src/features/sales/pages/SalesPage.tsx",
-            "e2e/sales-checkout-invoice-responsive.spec.cjs"
-          ]) {
-            const content = await readFile(path, "utf8");
-            console.log("SALES_FORMAT_FILE:" + path + ":" + Buffer.from(content, "utf8").toString("base64"));
-          }
-          NODE
-
           pnpm format:check
 
       - name: Lint TypeScript source
