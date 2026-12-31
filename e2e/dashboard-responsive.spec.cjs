@@ -53,8 +53,7 @@ async function installAuthenticatedSession(page, theme) {
 
 async function openAuthenticatedDashboard(page) {
   const authResponse = page.waitForResponse(
-    (response) =>
-      response.url().includes("/api/v1/auth/me") && response.ok(),
+    (response) => response.url().includes("/api/v1/auth/me") && response.ok(),
   );
   const organizationResponse = page.waitForResponse(
     (response) =>
@@ -70,9 +69,7 @@ async function openAuthenticatedDashboard(page) {
     window.history.pushState({}, "", "/dashboard");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
-  await expect(
-    page.getByRole("button", { name: "Open menu" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
 }
 
 async function expectNoHorizontalOverflow(page, width) {
