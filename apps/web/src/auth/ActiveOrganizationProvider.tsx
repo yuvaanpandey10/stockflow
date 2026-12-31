@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -60,8 +61,10 @@ export function ActiveOrganizationProvider({
   );
   const [loading, setLoading] = useState(!initialLoadComplete);
   const [error, setError] = useState<string | null>(null);
+  const refreshSequence = useRef(0);
 
   const refreshOrganizations = useCallback(async () => {
+    const requestId = ++refreshSequence.current;
     if (!user) {
       setOrganizations([]);
       setSelectedId(null);
@@ -72,6 +75,7 @@ export function ActiveOrganizationProvider({
     setError(null);
     try {
       const result = await organizationApi.list();
+      if (requestId !== refreshSequence.current) return;
       setOrganizations(result);
       setSelectedId((current) => {
         const next = result.some((organization) => organization.id === current)
@@ -81,11 +85,12 @@ export function ActiveOrganizationProvider({
         return next;
       });
     } catch (caught) {
+      if (requestId !== refreshSequence.current) return;
       setError(
         caught instanceof Error ? caught.message : "Unable to load your shops.",
       );
     } finally {
-      setLoading(false);
+      if (requestId === refreshSequence.current) setLoading(false);
     }
   }, [user]);
 
@@ -93,6 +98,7 @@ export function ActiveOrganizationProvider({
     if (status === "authenticated" && !initialLoadComplete) {
       void refreshOrganizations();
     } else if (status === "unauthenticated") {
+      refreshSequence.current += 1;
       setOrganizations([]);
       setSelectedId(null);
       setLoading(false);
