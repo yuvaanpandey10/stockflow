@@ -24,7 +24,11 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (status === "error") {
     return (
-      <section className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12"
+      >
         <div className="w-full">
           <StateMessage
             title="We couldn’t restore your session"
@@ -41,7 +45,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
             }
           />
         </div>
-      </section>
+      </main>
     );
   }
 
@@ -69,11 +73,7 @@ export function OrganizationRoleRoute({
 
   if (!activeOrganization || !allowedRoles.includes(activeOrganization.role)) {
     return (
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12"
-      >
+      <section className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12">
         <div className="w-full">
           <StateMessage
             title="You don’t have permission to open this section"
@@ -86,7 +86,7 @@ export function OrganizationRoleRoute({
             }
           />
         </div>
-      </main>
+      </section>
     );
   }
 
@@ -102,7 +102,11 @@ export function GuestRoute({ children }: { children: ReactNode }) {
 
   if (status === "error") {
     return (
-      <main className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12"
+      >
         <div className="w-full">
           <StateMessage
             title="Sign-in is temporarily unavailable"
