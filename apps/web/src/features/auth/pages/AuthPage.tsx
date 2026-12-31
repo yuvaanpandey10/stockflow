@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router";
 import { useAuth } from "../../../auth/AuthProvider";
 import { ApiError } from "../../../lib/auth-api";
 import { useSSRData } from "../../../ssr/SSRDataContext";
+import { TextField } from "../../../components/FormFields";
 
 type AuthMode = "login" | "register";
 
@@ -321,41 +322,28 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                   </div>
                 )}
 
-                <label className="block text-sm font-semibold text-slate-700">
-                  Email address
-                  <input
-                    autoComplete="email"
-                    className={inputClass}
-                    maxLength={320}
-                    aria-invalid={isRegister && emailHasValue && !emailIsValid}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="you@company.com"
-                    required
-                    type="email"
-                    value={email}
-                  />
-                  {isRegister && emailHasValue && !emailIsValid && (
-                    <span
-                      className="mt-1 block text-xs font-medium text-rose-700"
-                      role="status"
-                    >
-                      Please enter a valid email address.
-                    </span>
-                  )}
-                  {isRegister && emailHasValue && emailIsValid && (
-                    <span
-                      className="mt-1 block text-xs font-medium text-emerald-700"
-                      role="status"
-                    >
-                      Valid email address.
-                    </span>
-                  )}
-                  {fieldError("email") && (
-                    <span className="mt-1 block text-xs font-medium text-rose-700">
-                      {fieldError("email")}
-                    </span>
-                  )}
-                </label>
+                <TextField
+                  label="Email address"
+                  autoComplete="email"
+                  className={inputClass}
+                  maxLength={320}
+                  error={
+                    fieldError("email") ??
+                    (isRegister && emailHasValue && !emailIsValid
+                      ? "Please enter a valid email address."
+                      : undefined)
+                  }
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@company.com"
+                  required
+                  type="email"
+                  value={email}
+                />
+                {isRegister && emailHasValue && emailIsValid && (
+                  <p role="status" className="mt-1 text-xs font-medium text-emerald-700">
+                    Valid email address.
+                  </p>
+                )}
 
                 <label className="block text-sm font-semibold text-slate-700">
                   Password
