@@ -135,9 +135,8 @@ for (const theme of ["light", "dark"]) {
 
         await menuTrigger.click();
         await expect(drawer).toBeVisible();
-        await page
+        await drawer
           .getByRole("button", { name: "Close navigation menu" })
-          .first()
           .click();
         await expect(drawer).toBeHidden();
 
