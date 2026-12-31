@@ -75,88 +75,91 @@ async function expectNoHorizontalOverflow(page, width) {
 }
 
 for (const theme of ["light", "dark"]) {
-  test(`authenticated dashboard shell and mobile drawer work at target widths (${theme} theme)`, async ({
-    page,
-  }, testInfo) => {
-    await installAuthenticatedSession(page, theme);
+  test(
+    `authenticated dashboard shell and mobile drawer work at target widths (${theme} theme)`,
+    async ({ page }, testInfo) => {
+      await installAuthenticatedSession(page, theme);
 
-    const viewports = [
-      { width: 320, height: 568 },
-      { width: 360, height: 800 },
-      { width: 390, height: 844 },
-      { width: 430, height: 932 },
-      { width: 768, height: 1024 },
-      { width: 1024, height: 768 },
-      { width: 1280, height: 800 },
-      { width: 1440, height: 900 },
-      { width: 844, height: 390 },
-    ];
+      const viewports = [
+        { width: 320, height: 568 },
+        { width: 360, height: 800 },
+        { width: 390, height: 844 },
+        { width: 430, height: 932 },
+        { width: 768, height: 1024 },
+        { width: 1024, height: 768 },
+        { width: 1280, height: 800 },
+        { width: 1440, height: 900 },
+        { width: 844, height: 390 },
+      ];
 
-    for (const { width, height } of viewports) {
-      await page.setViewportSize({ width, height });
-      await page.goto("/dashboard");
-      await expect(
-        page.getByRole("button", { name: "Open menu" }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole("navigation", { name: "Main navigation" }),
-      ).toHaveCount(1);
-      await expectNoHorizontalOverflow(page, width);
-
-      const menuTrigger = page.getByRole("button", { name: "Open menu" });
-      const triggerBox = await menuTrigger.boundingBox();
-      expect(triggerBox?.width).toBeGreaterThanOrEqual(44);
-      expect(triggerBox?.height).toBeGreaterThanOrEqual(44);
-
-      if (width < 1024) {
-        await menuTrigger.click();
-        const drawer = page.locator("#dashboard-sidebar");
-        await expect(drawer).toBeVisible();
-        await expect(drawer).toHaveAttribute("aria-modal", "true");
-        await expect.poll(() =>
-          page.evaluate(() => document.body.style.overflow),
-        ).toBe("hidden");
-
-        const drawerLink = drawer.getByRole("link", { name: "Products" });
-        const linkBox = await drawerLink.boundingBox();
-        expect(linkBox?.height).toBeGreaterThanOrEqual(44);
-
-        await page.screenshot({
-          path: testInfo.outputPath(`dashboard-${theme}-${width}-drawer.png`),
-          fullPage: true,
-        });
-
-        await page.keyboard.press("Escape");
-        await expect(drawer).toBeHidden();
-        await expect(menuTrigger).toBeFocused();
-        await expect.poll(() =>
-          page.evaluate(() => document.body.style.overflow),
-        ).toBe("");
-
-        await menuTrigger.click();
-        await expect(drawer).toBeVisible();
-        await page
-          .getByRole("button", { name: "Close navigation menu" })
-          .first()
-          .click();
-        await expect(drawer).toBeHidden();
-
-        await menuTrigger.click();
-        await expect(drawer).toBeVisible();
-        await drawer.getByRole("link", { name: "Products" }).click();
-        await expect(page).toHaveURL(/\/products$/);
-        await expect(drawer).toBeHidden();
-        await expect(menuTrigger).toBeFocused();
-      } else {
+      for (const { width, height } of viewports) {
+        await page.setViewportSize({ width, height });
+        await page.goto("/dashboard");
+        await expect(
+          page.getByRole("button", { name: "Open menu" }),
+        ).toBeVisible();
         await expect(
           page.getByRole("navigation", { name: "Main navigation" }),
-        ).toBeVisible();
-      }
+        ).toHaveCount(1);
+        await expectNoHorizontalOverflow(page, width);
 
-      await page.screenshot({
-        path: testInfo.outputPath(`dashboard-${theme}-${width}.png`),
-        fullPage: true,
-      });
-    }
-  });
+        const menuTrigger = page.getByRole("button", { name: "Open menu" });
+        const triggerBox = await menuTrigger.boundingBox();
+        expect(triggerBox?.width).toBeGreaterThanOrEqual(44);
+        expect(triggerBox?.height).toBeGreaterThanOrEqual(44);
+
+        if (width < 1024) {
+          await menuTrigger.click();
+          const drawer = page.locator("#dashboard-sidebar");
+          await expect(drawer).toBeVisible();
+          await expect(drawer).toHaveAttribute("aria-modal", "true");
+          await expect
+            .poll(() => page.evaluate(() => document.body.style.overflow))
+            .toBe("hidden");
+
+          const drawerLink = drawer.getByRole("link", { name: "Products" });
+          const linkBox = await drawerLink.boundingBox();
+          expect(linkBox?.height).toBeGreaterThanOrEqual(44);
+
+          await page.screenshot({
+            path: testInfo.outputPath(
+              `dashboard-${theme}-${width}-drawer.png`,
+            ),
+            fullPage: true,
+          });
+
+          await page.keyboard.press("Escape");
+          await expect(drawer).toBeHidden();
+          await expect(menuTrigger).toBeFocused();
+          await expect
+            .poll(() => page.evaluate(() => document.body.style.overflow))
+            .toBe("");
+
+          await menuTrigger.click();
+          await expect(drawer).toBeVisible();
+          await page
+            .getByRole("button", { name: "Close navigation menu" })
+            .first()
+            .click();
+          await expect(drawer).toBeHidden();
+
+          await menuTrigger.click();
+          await expect(drawer).toBeVisible();
+          await drawer.getByRole("link", { name: "Products" }).click();
+          await expect(page).toHaveURL(/\/products$/);
+          await expect(drawer).toBeHidden();
+          await expect(menuTrigger).toBeFocused();
+        } else {
+          await expect(
+            page.getByRole("navigation", { name: "Main navigation" }),
+          ).toBeVisible();
+        }
+
+        await page.screenshot({
+          path: testInfo.outputPath(`dashboard-${theme}-${width}.png`),
+          fullPage: true,
+        });
+      }
+    },
+  );
 }
