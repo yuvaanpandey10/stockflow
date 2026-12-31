@@ -798,7 +798,7 @@ function ProductPage() {
                   </div>
                   <div className="flex gap-3">
                     <button
-                      className="text-sm font-semibold text-link hover:underline"
+                      className="min-h-11 rounded-lg px-2 text-sm font-semibold text-link hover:underline"
                       onClick={() => {
                         setEditingCategory(category);
                         setCategoryName(category.name);
@@ -1401,7 +1401,7 @@ function ProductPage() {
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-3">
                               <button
-                                className="text-sm font-semibold text-fg-muted hover:underline"
+                                className="min-h-11 rounded-lg px-2 text-sm font-semibold text-fg-muted hover:underline"
                                 onClick={() => void viewProduct(product)}
                                 type="button"
                               >
@@ -1415,7 +1415,7 @@ function ProductPage() {
                                 Edit
                               </button>
                               <button
-                                className="text-sm font-semibold text-danger-text hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                                className="min-h-11 rounded-lg px-2 text-sm font-semibold text-danger-text hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                                 disabled={
                                   product.onHandQuantity !== 0 ||
                                   archivingProductId === product.id
