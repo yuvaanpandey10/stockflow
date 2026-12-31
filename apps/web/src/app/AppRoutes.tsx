@@ -93,14 +93,23 @@ function SettingsSectionRoute() {
   );
 }
 
+function withThemeSwitcher(page: ReactNode, themeSwitcher: ReactNode) {
+  return (
+    <>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
+      {page}
+    </>
+  );
+}
+
 type AppRoutesProps = {
-  themeControl: ReactNode;
+  themeSwitcher: ReactNode;
   dashboardLayout: ReactNode;
   dashboardRouteLayout: ReactNode;
 };
 
 export default function AppRoutes({
-  themeControl,
+  themeSwitcher,
   dashboardLayout,
   dashboardRouteLayout,
 }: AppRoutesProps) {
@@ -111,7 +120,6 @@ export default function AppRoutes({
           Skip to main content
         </a>
       </nav>
-      {themeControl}
       <div>
         <RouteErrorBoundary>
           <Suspense
@@ -123,17 +131,41 @@ export default function AppRoutes({
             }
           >
             <Routes>
-              <Route element={<LandingPage />} path="/" />
-              <Route element={<FeaturesPage />} path="/features" />
-              <Route element={<AboutPage />} path="/about" />
-              <Route element={<PrivacyPolicyPage />} path="/privacy" />
-              <Route element={<TermsPage />} path="/terms" />
-              <Route element={<ContactPage />} path="/contact" />
+              <Route
+                element={<LandingPage themeSwitcher={themeSwitcher} />}
+                path="/"
+              />
+              <Route
+                element={withThemeSwitcher(<FeaturesPage />, themeSwitcher)}
+                path="/features"
+              />
+              <Route
+                element={withThemeSwitcher(<AboutPage />, themeSwitcher)}
+                path="/about"
+              />
+              <Route
+                element={withThemeSwitcher(
+                  <PrivacyPolicyPage />,
+                  themeSwitcher,
+                )}
+                path="/privacy"
+              />
+              <Route
+                element={withThemeSwitcher(<TermsPage />, themeSwitcher)}
+                path="/terms"
+              />
+              <Route
+                element={withThemeSwitcher(<ContactPage />, themeSwitcher)}
+                path="/contact"
+              />
               <Route element={<ServerRedirect to="/" />} path="/welcome" />
               <Route
                 element={
                   <GuestRoute>
-                    <AuthPage mode="login" />
+                    {withThemeSwitcher(
+                      <AuthPage mode="login" />,
+                      themeSwitcher,
+                    )}
                   </GuestRoute>
                 }
                 path="/login"
@@ -141,7 +173,10 @@ export default function AppRoutes({
               <Route
                 element={
                   <GuestRoute>
-                    <AuthPage mode="register" />
+                    {withThemeSwitcher(
+                      <AuthPage mode="register" />,
+                      themeSwitcher,
+                    )}
                   </GuestRoute>
                 }
                 path="/signup"
@@ -150,14 +185,32 @@ export default function AppRoutes({
                 element={<ServerRedirect to="/signup" />}
                 path="/register"
               />
-              <Route element={<ForgotPasswordPage />} path="/forgot-password" />
-              <Route element={<ResetPasswordPage />} path="/reset-password" />
-              <Route element={<VerifyEmailPage />} path="/verify-email" />
+              <Route
+                element={withThemeSwitcher(
+                  <ForgotPasswordPage />,
+                  themeSwitcher,
+                )}
+                path="/forgot-password"
+              />
+              <Route
+                element={withThemeSwitcher(
+                  <ResetPasswordPage />,
+                  themeSwitcher,
+                )}
+                path="/reset-password"
+              />
+              <Route
+                element={withThemeSwitcher(<VerifyEmailPage />, themeSwitcher)}
+                path="/verify-email"
+              />
 
               <Route element={<ProtectedOutlet />}>
                 <Route
                   path="/accept-invitation"
-                  element={<AcceptInvitationPage />}
+                  element={withThemeSwitcher(
+                    <AcceptInvitationPage />,
+                    themeSwitcher,
+                  )}
                 />
 
                 <Route element={dashboardRouteLayout}>
@@ -185,12 +238,15 @@ export default function AppRoutes({
                   path="/onboarding"
                   element={
                     <OrganizationGate mode="onboarding">
-                      <ShopOnboardingPage />
+                      {withThemeSwitcher(<ShopOnboardingPage />, themeSwitcher)}
                     </OrganizationGate>
                   }
                 />
               </Route>
-              <Route path="*" element={<NotFoundPage />} />
+              <Route
+                path="*"
+                element={withThemeSwitcher(<NotFoundPage />, themeSwitcher)}
+              />
             </Routes>
           </Suspense>
         </RouteErrorBoundary>

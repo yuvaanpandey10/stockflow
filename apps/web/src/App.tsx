@@ -17,6 +17,7 @@ import OrganizationGate from "./components/OrganizationGate";
 import NoShopWorkspace from "./components/NoShopWorkspace";
 import { SSRDataProvider } from "./ssr/SSRDataContext";
 import AppRoutes from "./app/AppRoutes";
+import ThemeSwitcher, { ThemeProvider } from "./components/ThemeSwitcher";
 
 const navigationItems = [
   { label: "Dashboard", to: "/dashboard", icon: "◫" },
@@ -255,7 +256,7 @@ function DashboardLayout() {
                   <span className="hidden sm:inline">Shop</span>
                   <select
                     aria-label="Active shop"
-                    className="min-h-10 min-w-0 max-w-32 rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-fg-muted outline-none transition focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 sm:max-w-44"
+                    className="min-h-10 min-w-0 max-w-32 max-[380px]:max-w-20 rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-fg-muted outline-none transition focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 sm:max-w-44"
                     onChange={(event) => selectOrganization(event.target.value)}
                     value={activeOrganization?.id ?? ""}
                   >
@@ -280,6 +281,7 @@ function DashboardLayout() {
                   Shop list unavailable
                 </span>
               )}
+              <ThemeSwitcher />
               <span className="hidden max-w-48 truncate text-sm text-fg-muted sm:inline">
                 {user?.firstName} {user?.lastName}
               </span>
@@ -291,7 +293,7 @@ function DashboardLayout() {
                 {`${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase()}
               </span>
               <button
-                className="min-h-9 shrink-0 rounded-lg border border-line px-3 text-xs font-semibold text-fg-muted transition hover:border-line hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
+                className="min-h-9 shrink-0 rounded-lg border border-line px-3 max-[380px]:px-2 text-xs font-semibold text-fg-muted transition hover:border-line hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
                 disabled={signingOut}
                 onClick={() => void handleLogout()}
                 type="button"
@@ -380,76 +382,6 @@ function DashboardLayout() {
   );
 }
 
-type ThemePreference = "light" | "dark" | "system";
-
-const THEME_STORAGE_KEY = "stockflow-theme";
-
-function ThemeControl() {
-  const [theme, setTheme] = useState<ThemePreference>("system");
-  const [preferenceLoaded, setPreferenceLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === "light" || saved === "dark" || saved === "system") {
-        setTheme(saved);
-      }
-    } catch {
-      // The HTML bootstrap has already applied the system preference.
-    } finally {
-      setPreferenceLoaded(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!preferenceLoaded) return;
-
-    const root = document.documentElement;
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const applyTheme = () => {
-      const activeTheme =
-        theme === "system" ? (media.matches ? "dark" : "light") : theme;
-      root.setAttribute("data-theme", activeTheme);
-      root.style.colorScheme = activeTheme;
-      const themeColor = document.querySelector<HTMLMetaElement>(
-        'meta[name="theme-color"]',
-      );
-      themeColor?.setAttribute(
-        "content",
-        getComputedStyle(root).getPropertyValue("--sf-canvas").trim(),
-      );
-    };
-
-    applyTheme();
-    if (theme === "system") {
-      media.addEventListener("change", applyTheme);
-    }
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Theme still applies for this session when storage is unavailable.
-    }
-
-    return () => media.removeEventListener("change", applyTheme);
-  }, [theme, preferenceLoaded]);
-
-  return (
-    <label className="sf-theme-control">
-      <span aria-hidden="true">◐</span>
-      <span className="sr-only">Color theme</span>
-      <select
-        aria-label="Color theme"
-        onChange={(event) => setTheme(event.target.value as ThemePreference)}
-        value={theme}
-      >
-        <option value="system">System</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </label>
-  );
-}
-
 function DashboardRouteLayout() {
   return (
     <OrganizationGate mode="dashboard">
@@ -475,31 +407,29 @@ export type AppProps = {
 
 function App({ url, bootstrap }: AppProps) {
   const content = (
-    <SSRDataProvider value={bootstrap?.pageData ?? {}}>
-      <AuthProvider
-        initialUser={bootstrap?.user ?? null}
-        initialStatus={bootstrap?.authStatus ?? "loading"}
-        initialError={bootstrap?.authError ?? null}
-      >
-        <ActiveOrganizationProvider
-          initialOrganizations={bootstrap?.organizations ?? []}
-          initialSelectedId={bootstrap?.selectedOrganizationId ?? null}
-          initialLoadComplete={bootstrap?.organizationLoadComplete ?? false}
+    <ThemeProvider>
+      <SSRDataProvider value={bootstrap?.pageData ?? {}}>
+        <AuthProvider
+          initialUser={bootstrap?.user ?? null}
+          initialStatus={bootstrap?.authStatus ?? "loading"}
+          initialError={bootstrap?.authError ?? null}
         >
-          <AppErrorBoundary>
-            <AppRoutes
-              themeControl={
-                <aside aria-label="Display preferences">
-                  <ThemeControl />
-                </aside>
-              }
-              dashboardLayout={<DashboardLayout />}
-              dashboardRouteLayout={<DashboardRouteLayout />}
-            />
-          </AppErrorBoundary>
-        </ActiveOrganizationProvider>
-      </AuthProvider>
-    </SSRDataProvider>
+          <ActiveOrganizationProvider
+            initialOrganizations={bootstrap?.organizations ?? []}
+            initialSelectedId={bootstrap?.selectedOrganizationId ?? null}
+            initialLoadComplete={bootstrap?.organizationLoadComplete ?? false}
+          >
+            <AppErrorBoundary>
+              <AppRoutes
+                themeSwitcher={<ThemeSwitcher />}
+                dashboardLayout={<DashboardLayout />}
+                dashboardRouteLayout={<DashboardRouteLayout />}
+              />
+            </AppErrorBoundary>
+          </ActiveOrganizationProvider>
+        </AuthProvider>
+      </SSRDataProvider>
+    </ThemeProvider>
   );
 
   return url === undefined ? (
