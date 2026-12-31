@@ -51,10 +51,7 @@ export default function ForgotPasswordPage() {
         <p className="mt-9 text-xs font-bold tracking-[0.18em] text-brand">
           ACCOUNT RECOVERY
         </p>
-        <h1
-          id="forgot-title"
-          className="mt-3 text-3xl font-semibold tracking-tight"
-        >
+        <h1 id="forgot-title" className="mt-3 sf-page-title">
           Forgot your password?
         </h1>
         <p className="mt-3 text-sm leading-6 text-fg-muted">

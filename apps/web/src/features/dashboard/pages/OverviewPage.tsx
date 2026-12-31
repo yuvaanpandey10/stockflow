@@ -91,9 +91,7 @@ function OverviewPage() {
           <p className="text-sm font-medium text-brand">
             YOUR BUSINESS, IN VIEW
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-            Business overview
-          </h1>
+          <h1 className="mt-2 text-fg sf-page-title">Business overview</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-fg-muted sm:text-base">
             Today's performance, inventory value and stock alerts for{" "}
             {activeOrganization?.name ?? "your shop"}.
@@ -153,7 +151,7 @@ function OverviewPage() {
         <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-fg">
+              <h2 className="text-fg sf-section-title">
                 Sales over the last 7 days
               </h2>
               <p className="mt-1 text-xs text-fg-muted">
@@ -240,7 +238,7 @@ function OverviewPage() {
 
         <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-semibold text-fg">Recent sales</h2>
+            <h2 className="text-fg sf-section-title">Recent sales</h2>
             <Link
               className="text-xs font-semibold text-brand hover:underline"
               to="/sales"
@@ -285,7 +283,7 @@ function OverviewPage() {
         <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-fg">Low-stock alerts</h2>
+              <h2 className="text-fg sf-section-title">Low-stock alerts</h2>
               <p className="mt-1 text-xs text-fg-muted">
                 Products at or below their reorder level.
               </p>
@@ -338,7 +336,7 @@ function OverviewPage() {
         <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-fg">Recent activity</h2>
+              <h2 className="text-fg sf-section-title">Recent activity</h2>
               <p className="mt-1 text-xs text-fg-muted">
                 Sales and inventory movements in this shop.
               </p>

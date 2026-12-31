@@ -33,9 +33,7 @@ function FeaturesPage() {
         <p className="mt-10 text-xs font-bold tracking-[0.18em] text-brand">
           WHAT YOU CAN DO
         </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-fg">
-          StockFlow features
-        </h1>
+        <h1 className="mt-3 text-fg sf-page-title">StockFlow features</h1>
         <p className="mt-4 max-w-2xl text-base leading-7 text-fg-muted">
           A practical set of tools for managing products, stock, checkout, and
           business reporting.
@@ -47,7 +45,7 @@ function FeaturesPage() {
               className="rounded-2xl border border-line bg-surface p-6 shadow-sm"
             >
               <span className="text-sm font-bold text-brand">0{index + 1}</span>
-              <h2 className="mt-4 text-xl font-semibold text-fg">{title}</h2>
+              <h2 className="mt-4 text-fg sf-section-title">{title}</h2>
               <p className="mt-3 text-sm leading-7 text-fg-muted">
                 {description}
               </p>

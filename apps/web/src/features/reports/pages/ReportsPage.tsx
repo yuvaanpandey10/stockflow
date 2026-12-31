@@ -114,9 +114,7 @@ function ReportsPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
           Business intelligence
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-fg sm:text-4xl">
-          Reports
-        </h1>
+        <h1 className="mt-2 text-fg sf-page-title">Reports</h1>
         <p className="mt-3 text-sm text-fg-muted">
           Review completed sales and low-stock products for a selected date
           range.
@@ -139,7 +137,7 @@ function ReportsPage() {
           ))}
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="text-xs font-medium text-fg-muted">
+          <label className="text-sm font-medium text-fg-muted">
             From
             <input
               aria-label="Report start date"
@@ -150,7 +148,7 @@ function ReportsPage() {
               className="mt-1 block min-h-10 rounded-lg border border-line px-2 text-sm"
             />
           </label>
-          <label className="text-xs font-medium text-fg-muted">
+          <label className="text-sm font-medium text-fg-muted">
             To
             <input
               aria-label="Report end date"
@@ -224,7 +222,7 @@ function ReportsPage() {
       </section>
       <section className="grid gap-6 lg:grid-cols-2">
         <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-          <h2 className="font-semibold text-fg">Daily sales</h2>
+          <h2 className="text-fg sf-section-title">Daily sales</h2>
           {!report?.dailySales.length ? (
             <p className="py-6 text-sm text-fg-muted">
               {loading ? "Loading report…" : "No sales in this date range."}
@@ -249,7 +247,7 @@ function ReportsPage() {
         </article>
         <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-semibold text-fg">Low-stock products</h2>
+            <h2 className="text-fg sf-section-title">Low-stock products</h2>
             <Link to="/inventory" className="text-xs font-semibold text-brand">
               View inventory
             </Link>

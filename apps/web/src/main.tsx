@@ -1,3 +1,4 @@
+import "@fontsource-variable/inter";
 import React from "react";
 import { hydrateRoot } from "react-dom/client";
 import App, { type AppBootstrap } from "./App";

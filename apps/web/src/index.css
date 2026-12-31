@@ -40,7 +40,8 @@
   --shadow-card: var(--sf-shadow-card);
   --shadow-dialog: var(--sf-shadow-dialog);
   --shadow-brand-glow: var(--sf-shadow-brand);
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 :root {
@@ -91,13 +92,13 @@ button { font: inherit; }
   .sf-input::placeholder, .sf-textarea::placeholder { color: var(--sf-text-subtle); }
   .sf-input:focus, .sf-select:focus, .sf-textarea:focus { border-color: var(--sf-brand); outline: none; box-shadow: 0 0 0 3px var(--sf-hero-glow); }
   .sf-input:disabled, .sf-select:disabled, .sf-textarea:disabled { cursor: not-allowed; background: var(--sf-surface-muted); color: var(--sf-text-subtle); }
-  .sf-field-label { display: block; margin-bottom: 0.375rem; color: var(--sf-text); font-size: 0.8125rem; font-weight: 600; }
-  .sf-field-hint { margin-top: 0.375rem; color: var(--sf-text-muted); font-size: 0.75rem; }
-  .sf-field-error { margin-top: 0.375rem; color: var(--sf-danger-text); font-size: 0.75rem; }
+  .sf-field-label { display: block; margin-bottom: 0.375rem; color: var(--sf-text); font-size: 0.875rem; font-weight: 600; line-height: 1.4; }
+  .sf-field-hint { margin-top: 0.375rem; color: var(--sf-text-muted); font-size: 0.75rem; font-weight: 400; line-height: 1.4; }
+  .sf-field-error { margin-top: 0.375rem; color: var(--sf-danger-text); font-size: 0.75rem; font-weight: 500; line-height: 1.4; }
   .sf-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--sf-border); border-radius: 0.875rem; background: var(--sf-surface); }
-  .sf-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 0.875rem; color: var(--sf-text); }
+  .sf-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 0.875rem; font-weight: 400; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--sf-text); }
   .sf-table thead { background: var(--sf-surface-muted); color: var(--sf-text-muted); }
-  .sf-table th { padding: 0.75rem 1rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+  .sf-table th { padding: 0.75rem 1rem; font-size: 0.75rem; font-weight: 600; line-height: 1.4; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
   .sf-table td { border-top: 1px solid var(--sf-border); padding: 0.875rem 1rem; color: var(--sf-text); vertical-align: middle; }
   .sf-table tbody tr:hover { background: var(--sf-surface-muted); }
   .sf-modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow-y: auto; background: var(--sf-overlay); padding: 1rem; backdrop-filter: blur(3px); }
@@ -105,16 +106,18 @@ button { font: inherit; }
   .sf-modal-header { border-bottom: 1px solid var(--sf-border); padding: 1.25rem 1.5rem; }
   .sf-modal-body { padding: 1.5rem; }
   .sf-modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.625rem; border-top: 1px solid var(--sf-border); padding: 1rem 1.5rem; }
-  .sf-page-title { color: var(--sf-text); font-size: clamp(1.5rem, 2.5vw, 1.875rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.2; }
-  .sf-section-title { color: var(--sf-text); font-size: 1.125rem; font-weight: 650; line-height: 1.2; }
+  .sf-public-hero { color: var(--sf-text); font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.025em; }
+  .sf-card-title { color: var(--sf-text); font-size: 1rem; font-weight: 600; line-height: 1.4; }
+  .sf-page-title { color: var(--sf-text); font-size: clamp(1.5rem, 2.5vw, 1.875rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+  .sf-section-title { color: var(--sf-text); font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
   .sf-muted, .sf-caption { color: var(--sf-text-muted); }
-  .sf-caption { font-size: 0.75rem; line-height: 1.5; }
+  .sf-caption { font-size: 0.75rem; font-weight: 500; line-height: 1.4; }
   .sf-status-success { border: 1px solid color-mix(in srgb, var(--sf-success-text) 30%, transparent); background: var(--sf-success-soft); color: var(--sf-success-text); }
   .sf-status-warning { border: 1px solid color-mix(in srgb, var(--sf-warning-text) 30%, transparent); background: var(--sf-warning-soft); color: var(--sf-warning-text); }
   .sf-status-danger { border: 1px solid color-mix(in srgb, var(--sf-danger-text) 30%, transparent); background: var(--sf-danger-soft); color: var(--sf-danger-text); }
   .sf-status-info { border: 1px solid color-mix(in srgb, var(--sf-info-text) 30%, transparent); background: var(--sf-info-soft); color: var(--sf-info-text); }
   .sf-workspace { --sf-workspace-shadow: var(--sf-shadow-card); }
-  .sf-workspace h1 { letter-spacing: -0.035em; }
+  .sf-workspace h1 { letter-spacing: -0.025em; }
   .sf-workspace section.rounded-2xl, .sf-workspace article.rounded-2xl, .sf-workspace > div > section > div.rounded-2xl { border-color: var(--sf-border); box-shadow: var(--sf-workspace-shadow); }
   .sf-workspace label { color: var(--sf-text-muted); font-weight: 600; }
   .sf-workspace input:not([type="checkbox"]):not([type="radio"]), .sf-workspace select, .sf-workspace textarea { border-color: var(--sf-border-strong); border-radius: 0.75rem; background: var(--sf-surface); color: var(--sf-text); box-shadow: var(--sf-shadow-card); transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease; }
@@ -123,7 +126,7 @@ button { font: inherit; }
   .sf-workspace button:not(:disabled) { transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, transform 140ms ease; }
   .sf-workspace table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
   .sf-workspace table thead { background: var(--sf-surface-muted); }
-  .sf-workspace table thead th { border-bottom: 1px solid var(--sf-border); color: var(--sf-text-muted); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.075em; line-height: 1.25rem; text-transform: uppercase; white-space: nowrap; }
+  .sf-workspace table thead th { font-size: 0.75rem; font-weight: 600; line-height: 1.4; letter-spacing: 0.04em; border-bottom: 1px solid var(--sf-border); color: var(--sf-text-muted); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.075em; line-height: 1.25rem; text-transform: uppercase; white-space: nowrap; }
   .sf-workspace table tbody td, .sf-workspace table tbody th { border-bottom: 1px solid var(--sf-border); }
   .sf-workspace table tbody tr:last-child td, .sf-workspace table tbody tr:last-child th { border-bottom: 0; }
   .sf-workspace table tbody tr { transition: background-color 120ms ease; }
@@ -157,7 +160,7 @@ button, input, select, textarea { max-width: 100%; }
 .sf-workspace [class*="overflow-x-auto"] { overscroll-behavior-x: contain; scrollbar-gutter: stable; }
 .sf-workspace :is(button, a) { touch-action: manipulation; }
 @media (max-width: 767px) {
-  input, select, textarea { font-size: 16px; }
+  input, select, textarea, .sf-input, .sf-select, .sf-textarea { font-size: 1rem; }
   .sf-workspace button { min-height: 2.75rem; }
   .sf-workspace table { min-width: 36rem; }
   .sf-workspace [class*="overflow-x-auto"] { max-width: 100%; -webkit-overflow-scrolling: touch; }

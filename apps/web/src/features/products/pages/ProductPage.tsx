@@ -470,9 +470,7 @@ function ProductPage() {
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-sm font-medium text-brand">YOUR CATALOGUE</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg">
-            Products
-          </h1>
+          <h1 className="mt-2 text-fg sf-page-title">Products</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-fg-muted">
             Keep product details, prices, and stock thresholds organized for{" "}
             {activeOrganization?.name ?? "your shop"}.
@@ -489,7 +487,7 @@ function ProductPage() {
           className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-7"
         >
           <div className="mb-5">
-            <h2 className="text-lg font-semibold text-fg">
+            <h2 className="text-fg sf-section-title">
               {editingProduct ? "Edit product" : "Add a product"}
             </h2>
             <p className="mt-1 text-sm text-fg-muted">
@@ -700,7 +698,7 @@ function ProductPage() {
         </section>
       ) : (
         <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-7">
-          <h2 className="font-semibold text-fg">Catalogue access</h2>
+          <h2 className="text-fg sf-section-title">Catalogue access</h2>
           <p className="mt-2 text-sm text-fg-muted">
             You can view this shop’s products. Product creation is reserved for
             owners.
@@ -712,7 +710,7 @@ function ProductPage() {
         <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-fg">Categories</h2>
+              <h2 className="text-fg sf-section-title">Categories</h2>
               <p className="mt-1 text-sm text-fg-muted">
                 Organize products into categories. Categories assigned to
                 products cannot be deleted until reassigned.
@@ -838,7 +836,7 @@ function ProductPage() {
                 PRODUCT DETAILS
               </p>
               <h2
-                className="mt-1 text-xl font-semibold text-fg"
+                className="mt-1 text-fg sf-section-title"
                 id="product-detail-heading"
               >
                 {viewingProduct.name}
@@ -935,7 +933,7 @@ function ProductPage() {
           </dl>
           <div className="mt-6 border-t border-line pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold text-fg">Stock movement history</h3>
+              <h3 className="text-fg sf-card-title">Stock movement history</h3>
               <span className="text-xs text-fg-muted">
                 Most recent 100 movements
               </span>
@@ -1022,14 +1020,14 @@ function ProductPage() {
       <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
         <div className="flex flex-col gap-4 border-b border-line px-5 py-4 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 className="font-semibold text-fg">Product list</h2>
+            <h2 className="text-fg sf-section-title">Product list</h2>
             <p className="mt-1 text-xs text-fg-muted">
               Showing {filteredProducts.length} of {pagination.total} products
               matching filters
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="text-xs font-medium text-fg-muted">
+            <label className="text-sm font-medium text-fg-muted">
               Search products
               <input
                 aria-label="Search products"
@@ -1050,7 +1048,7 @@ function ProductPage() {
                 value={search}
               />
             </label>
-            <label className="text-xs font-medium text-fg-muted">
+            <label className="text-sm font-medium text-fg-muted">
               Stock status
               <select
                 aria-label="Filter products by stock status"
@@ -1068,7 +1066,7 @@ function ProductPage() {
                 <option value="in-stock">In stock</option>
               </select>
             </label>
-            <label className="text-xs font-medium text-fg-muted">
+            <label className="text-sm font-medium text-fg-muted">
               Category
               <select
                 aria-label="Filter products by category"
@@ -1087,7 +1085,7 @@ function ProductPage() {
                 ))}
               </select>
             </label>
-            <label className="text-xs font-medium text-fg-muted">
+            <label className="text-sm font-medium text-fg-muted">
               Sort by
               <select
                 aria-label="Sort products"

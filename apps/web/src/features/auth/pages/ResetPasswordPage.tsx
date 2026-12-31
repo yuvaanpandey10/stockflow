@@ -82,10 +82,7 @@ export default function ResetPasswordPage() {
         <p className="mt-9 text-xs font-bold tracking-[0.18em] text-brand">
           ACCOUNT RECOVERY
         </p>
-        <h1
-          id="reset-title"
-          className="mt-3 text-3xl font-semibold tracking-tight"
-        >
+        <h1 id="reset-title" className="mt-3 sf-page-title">
           Choose a new password
         </h1>
         <p className="mt-3 text-sm leading-6 text-fg-muted">

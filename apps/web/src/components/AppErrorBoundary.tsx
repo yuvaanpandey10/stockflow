@@ -48,7 +48,7 @@ export default class AppErrorBoundary extends Component<Props, State> {
             <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-danger-text">
               Something went wrong
             </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">
+            <h1 className="mt-2 text-fg sf-page-title">
               This page couldn’t finish loading.
             </h1>
             <p className="mt-3 text-sm leading-6 text-fg-muted">

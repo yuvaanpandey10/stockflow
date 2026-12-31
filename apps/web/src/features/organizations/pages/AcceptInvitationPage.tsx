@@ -79,7 +79,7 @@ function AcceptInvitationPage() {
         <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-xl text-brand">
           S
         </span>
-        <h1 className="mt-6 text-2xl font-semibold text-fg">Shop invitation</h1>
+        <h1 className="mt-6 text-fg sf-page-title">Shop invitation</h1>
         {error ? (
           <>
             <p className="mt-3 text-sm leading-6 text-danger-text" role="alert">

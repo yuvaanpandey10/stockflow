@@ -275,9 +275,7 @@ function InventoryPage() {
     <div className="min-w-0 space-y-8">
       <header>
         <p className="text-sm font-medium text-brand">INVENTORY CONTROL</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg">
-          Inventory
-        </h1>
+        <h1 className="mt-2 text-fg sf-page-title">Inventory</h1>
         <p className="mt-2 text-sm text-fg-muted">
           {canAdjustStock
             ? "Receive stock, issue stock, and make reasoned adjustments for "
@@ -297,9 +295,9 @@ function InventoryPage() {
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
-          <h2 className="font-semibold text-fg">Select a product</h2>
+          <h2 className="text-fg sf-section-title">Select a product</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px]">
-            <label className="text-xs font-medium text-fg-muted">
+            <label className="text-sm font-medium text-fg-muted">
               Search inventory
               <input
                 aria-label="Search inventory products"
@@ -309,7 +307,7 @@ function InventoryPage() {
                 value={search}
               />
             </label>
-            <label className="text-xs font-medium text-fg-muted">
+            <label className="text-sm font-medium text-fg-muted">
               Stock status
               <select
                 aria-label="Filter inventory by stock status"
@@ -396,7 +394,9 @@ function InventoryPage() {
         <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           {canAdjustStock ? (
             <>
-              <h2 className="font-semibold text-fg">Record a stock movement</h2>
+              <h2 className="text-fg sf-section-title">
+                Record a stock movement
+              </h2>
               {selected ? (
                 <>
                   <p className="mt-1 text-sm text-fg-muted">
@@ -477,7 +477,7 @@ function InventoryPage() {
             </>
           ) : (
             <>
-              <h2 className="font-semibold text-fg">
+              <h2 className="text-fg sf-section-title">
                 Read-only inventory access
               </h2>
               <p className="mt-2 text-sm text-fg-muted">
@@ -491,7 +491,7 @@ function InventoryPage() {
 
       <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
         <div className="border-b border-line px-5 py-4">
-          <h2 className="font-semibold text-fg">
+          <h2 className="text-fg sf-section-title">
             Movement history {selected ? "· " + selected.name : ""}
           </h2>
           <p className="mt-1 text-xs text-fg-muted">
@@ -576,7 +576,7 @@ function InventoryPage() {
       <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
         <div className="flex flex-col gap-4 border-b border-line px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="font-semibold text-fg">
+            <h2 className="text-fg sf-section-title">
               All stock movement history
             </h2>
             <p className="mt-1 text-xs text-fg-muted">
@@ -585,7 +585,7 @@ function InventoryPage() {
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-xs font-medium text-fg-muted">
+            <label className="text-sm font-medium text-fg-muted">
               Search product
               <input
                 aria-label="Search stock history"
@@ -598,7 +598,7 @@ function InventoryPage() {
                 value={historySearch}
               />
             </label>
-            <label className="text-xs font-medium text-fg-muted">
+            <label className="text-sm font-medium text-fg-muted">
               Movement type
               <select
                 aria-label="Filter stock history by movement type"
