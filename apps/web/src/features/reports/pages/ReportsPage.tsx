@@ -248,7 +248,10 @@ function ReportsPage() {
         <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-fg sf-section-title">Low-stock products</h2>
-            <Link to="/inventory" className="inline-flex min-h-11 items-center text-xs font-semibold text-link">
+            <Link
+              to="/inventory"
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-link"
+            >
               View inventory
             </Link>
           </div>
