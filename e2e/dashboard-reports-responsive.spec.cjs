@@ -60,7 +60,8 @@ const dashboard = {
       type: "adjustment",
       quantityDelta: 123456789,
       quantityAfter: 123456789,
-      reason: "A long inventory adjustment reason that should wrap without widening the dashboard",
+      reason:
+        "A long inventory adjustment reason that should wrap without widening the dashboard",
       createdAt: "2026-12-30T10:30:00.000Z",
       productName: longProductName,
       productUnit: "specialty-units",
@@ -236,83 +237,81 @@ const viewports = [
 ];
 
 for (const theme of ["light", "dark"]) {
-  test(
-    `dashboard and reports fit all target viewports with populated data (${theme} theme)`,
-    async ({ page }, testInfo) => {
-      await installDashboardMocks(page, theme);
-  
-      await openRoute(page, "/dashboard");
-      await expect(
-        page.getByRole("heading", { name: "Business overview" }),
-      ).toBeVisible();
-      await expect(
-        page.getByText(longProductName, { exact: true }),
-      ).toBeVisible();
-  
-      for (const viewport of viewports) {
-        await page.setViewportSize(viewport);
-        await expectNoHorizontalOverflow(page, viewport.width);
-        await expectVisibleButtonsReachable(page);
-      }
-  
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.screenshot({
-        path: testInfo.outputPath(`${theme}-dashboard-390x844.png`),
-        fullPage: true,
-      });
-  
-      await openRoute(page, "/reports");
-      await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
-      await expect(page.getByText(longProductName, { exact: true })).toBeVisible();
-  
-      for (const viewport of viewports) {
-        await page.setViewportSize(viewport);
-        await expectNoHorizontalOverflow(page, viewport.width);
-        await expectVisibleButtonsReachable(page);
-        for (const label of ["Report start date", "Report end date"]) {
-          const input = page.getByLabel(label);
-          const box = await input.boundingBox();
-          expect(box?.height, label).toBeGreaterThanOrEqual(44);
-          const fontSize = await input.evaluate((element) =>
-            Number.parseFloat(getComputedStyle(element).fontSize),
-          );
-          expect(fontSize, label).toBeGreaterThanOrEqual(16);
-        }
-      }
-  
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.screenshot({
-        path: testInfo.outputPath(`${theme}-reports-390x844.png`),
-        fullPage: true,
-      });
-    },
-  );
-}
+  test(`dashboard and reports fit all target viewports with populated data (${theme} theme)`, async ({
+    page,
+  }, testInfo) => {
+    await installDashboardMocks(page, theme);
 
-test(
-  "dashboard and reports retain their empty states on narrow screens",
-  async ({ page }) => {
-    await installDashboardMocks(page, "light", false);
     await openRoute(page, "/dashboard");
     await expect(
-      page.getByText("No sales recorded in this period."),
-    ).toBeVisible();
-    await expect(page.getByText("No sales recorded yet.")).toBeVisible();
-    await expect(
-      page.getByText("No low-stock products. You're all caught up."),
+      page.getByRole("heading", { name: "Business overview" }),
     ).toBeVisible();
     await expect(
-      page.getByText("No inventory activity recorded yet."),
+      page.getByText(longProductName, { exact: true }),
     ).toBeVisible();
-  
+
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      await expectNoHorizontalOverflow(page, viewport.width);
+      await expectVisibleButtonsReachable(page);
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({
+      path: testInfo.outputPath(`${theme}-dashboard-390x844.png`),
+      fullPage: true,
+    });
+
     await openRoute(page, "/reports");
+    await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
     await expect(
-      page.getByText("No sales in this date range."),
+      page.getByText(longProductName, { exact: true }),
     ).toBeVisible();
-    await expect(
-      page.getByText("No products are below their reorder level."),
-    ).toBeVisible();
-    await page.setViewportSize({ width: 320, height: 568 });
-    await expectNoHorizontalOverflow(page, 320);
-  },
-);
+
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      await expectNoHorizontalOverflow(page, viewport.width);
+      await expectVisibleButtonsReachable(page);
+      for (const label of ["Report start date", "Report end date"]) {
+        const input = page.getByLabel(label);
+        const box = await input.boundingBox();
+        expect(box?.height, label).toBeGreaterThanOrEqual(44);
+        const fontSize = await input.evaluate((element) =>
+          Number.parseFloat(getComputedStyle(element).fontSize),
+        );
+        expect(fontSize, label).toBeGreaterThanOrEqual(16);
+      }
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({
+      path: testInfo.outputPath(`${theme}-reports-390x844.png`),
+      fullPage: true,
+    });
+  });
+}
+
+test("dashboard and reports retain their empty states on narrow screens", async ({
+  page,
+}) => {
+  await installDashboardMocks(page, "light", false);
+  await openRoute(page, "/dashboard");
+  await expect(
+    page.getByText("No sales recorded in this period."),
+  ).toBeVisible();
+  await expect(page.getByText("No sales recorded yet.")).toBeVisible();
+  await expect(
+    page.getByText("No low-stock products. You're all caught up."),
+  ).toBeVisible();
+  await expect(
+    page.getByText("No inventory activity recorded yet."),
+  ).toBeVisible();
+
+  await openRoute(page, "/reports");
+  await expect(page.getByText("No sales in this date range.")).toBeVisible();
+  await expect(
+    page.getByText("No products are below their reorder level."),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expectNoHorizontalOverflow(page, 320);
+});
