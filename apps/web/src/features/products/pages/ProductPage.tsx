@@ -1150,9 +1150,63 @@ function ProductPage() {
             </button>
           </div>
         ) : !error ? (
+          <div className="space-y-3 px-4 py-4 md:hidden">
+            {filteredProducts.map((product) => {
+              const low = product.onHandQuantity <= product.reorderLevel;
+              const imageUrl = getSafeProductImageUrl(product.imageUrl);
+              return (
+                <article
+                  className="min-w-0 rounded-xl border border-line p-4"
+                  key={product.id}
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    {imageUrl ? (
+                      <img alt="" className="size-12 shrink-0 rounded-lg object-cover" src={imageUrl} />
+                    ) : (
+                      <div aria-hidden="true" className="size-12 shrink-0 rounded-lg bg-surface" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-semibold text-fg">{product.name}</p>
+                      <p className="mt-1 break-all text-xs text-fg-muted">{product.sku ?? "No SKU"} · per {product.unit}</p>
+                    </div>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                    <div className="min-w-0">
+                      <dt className="text-xs text-fg-muted">Category</dt>
+                      <dd className="break-words font-medium text-fg">{categories.find((category) => category.id === product.categoryId)?.name ?? "—"}</dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-xs text-fg-muted">Selling price</dt>
+                      <dd className="break-words font-medium tabular-nums text-fg">{formatMoney(product.sellingPriceMinor, activeOrganization?.currencyCode ?? "USD")}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-fg-muted">In stock</dt>
+                      <dd className="font-medium tabular-nums text-fg">{product.onHandQuantity} {product.unit}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-fg-muted">Reorder at</dt>
+                      <dd className="font-medium tabular-nums text-fg">{product.reorderLevel}</dd>
+                    </div>
+                  </dl>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <span className={low ? "rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning-text" : "rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success-text"}>
+                      {low ? "Low stock" : "In stock"}
+                    </span>
+                    {canManageCatalog && (
+                      <div className="flex flex-wrap gap-2">
+                        <button className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-fg-muted" onClick={() => void viewProduct(product)} type="button">View</button>
+                        <button className="min-h-11 rounded-lg border border-brand px-3 text-sm font-semibold text-link" onClick={() => startEditing(product)} type="button">Edit</button>
+                        <button className="min-h-11 rounded-lg border border-danger-text px-3 text-sm font-semibold text-danger-text disabled:cursor-not-allowed disabled:opacity-50" disabled={product.onHandQuantity !== 0 || archivingProductId === product.id} onClick={() => void handleArchive(product)} title={product.onHandQuantity !== 0 ? "Reduce stock to zero before archiving" : "Archive product"} type="button">{archivingProductId === product.id ? "Archiving…" : "Archive"}</button>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
           <div
             aria-label="Product catalogue"
-            className="overflow-x-auto"
+            className="hidden overflow-x-auto md:block"
             role="region"
             tabIndex={0}
           >
