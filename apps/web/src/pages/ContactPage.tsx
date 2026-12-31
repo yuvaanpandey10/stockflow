@@ -9,7 +9,7 @@ function ContactPage() {
     >
       <article className="mx-auto max-w-3xl rounded-3xl border border-line bg-surface px-6 py-9 shadow-sm sm:px-10 sm:py-12">
         <Link
-          className="text-sm font-semibold text-brand hover:text-brand"
+          className="text-sm font-semibold text-link hover:text-link"
           to="/welcome"
         >
           ← StockFlow
@@ -32,7 +32,7 @@ function ContactPage() {
             sensitive data in a public issue.
           </p>
           <a
-            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             href="https://github.com/yuvaanpandey10/stockflow/issues"
             rel="noreferrer"
             target="_blank"
@@ -57,14 +57,14 @@ function ContactPage() {
         <p className="mt-9 border-t border-line pt-6 text-sm text-fg-muted">
           You can also review our{" "}
           <Link
-            className="font-semibold text-brand hover:underline"
+            className="font-semibold text-link hover:underline"
             to="/privacy"
           >
             Privacy Policy
           </Link>{" "}
           and{" "}
           <Link
-            className="font-semibold text-brand hover:underline"
+            className="font-semibold text-link hover:underline"
             to="/terms"
           >
             Terms of Use
