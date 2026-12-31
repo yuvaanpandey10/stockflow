@@ -222,7 +222,9 @@ for (const theme of ["light", "dark"]) {
 
       for (const [path, heading] of routes) {
         await openRoute(page, path);
-        await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+        await expect(
+          page.getByRole("heading", { name: heading }),
+        ).toBeVisible();
 
         if (path === "/activity") {
           await expect(page.getByText(activity[0].description)).toBeVisible();
@@ -280,7 +282,9 @@ for (const theme of ["light", "dark"]) {
         ["/accept-invitation", "Shop invitation"],
       ]) {
         await openRoute(page, path);
-        await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+        await expect(
+          page.getByRole("heading", { name: heading }),
+        ).toBeVisible();
 
         for (const viewport of viewports) {
           await page.setViewportSize(viewport);
