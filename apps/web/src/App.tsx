@@ -500,11 +500,9 @@ function AppRoutes() {
       <aside aria-label="Display preferences">
         <ThemeControl />
       </aside>
-      <header>
-        <a className="sf-skip-link" href="#main-content">
-          Skip to main content
-        </a>
-      </header>
+      <a className="sf-skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <div id="main-content" tabIndex={-1}>
         <Suspense
           fallback={
