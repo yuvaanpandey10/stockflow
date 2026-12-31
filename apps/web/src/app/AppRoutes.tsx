@@ -96,7 +96,9 @@ function SettingsSectionRoute() {
 function withThemeSwitcher(page: ReactNode, themeSwitcher: ReactNode) {
   return (
     <>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">
+        {themeSwitcher}
+      </div>
       {page}
     </>
   );
