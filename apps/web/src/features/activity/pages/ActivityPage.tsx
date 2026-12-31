@@ -9,7 +9,7 @@ type Filter = "all" | "sales" | "inventory";
 function filterButtonClass(active: boolean) {
   return [
     "min-h-9 rounded-lg px-3 text-xs font-semibold capitalize transition",
-    active ? "bg-surface text-brand shadow-sm" : "text-fg-muted hover:text-fg",
+    active ? "bg-brand text-on-brand shadow-sm" : "text-fg-muted hover:text-fg",
   ].join(" ");
 }
 
@@ -18,7 +18,7 @@ function activityIconClass(kind: ActivityItem["kind"]) {
     "mt-1 flex size-9 shrink-0 items-center justify-center rounded-xl text-sm",
     kind === "sale"
       ? "bg-success-soft text-success-text"
-      : "bg-brand-soft text-brand",
+      : "bg-brand-soft text-link",
   ].join(" ");
 }
 
@@ -58,7 +58,7 @@ function ActivityPage() {
     <div className="min-w-0 space-y-7">
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-medium text-brand">SHOP HISTORY</p>
+          <p className="text-sm font-medium text-link">SHOP HISTORY</p>
           <h1 className="mt-2 text-fg sf-page-title">Activity log</h1>
           <p className="mt-2 text-sm leading-6 text-fg-muted">
             Recent sales and inventory changes across{" "}
