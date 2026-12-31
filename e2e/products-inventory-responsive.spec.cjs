@@ -249,7 +249,10 @@ for (const theme of ["light", "dark"]) {
         const action = page.getByRole("button", { name: actionName }).first();
         await expect(action).toBeVisible();
         const bounds = await action.boundingBox();
-        expect(bounds?.height, actionName + " touch target height").toBeGreaterThanOrEqual(44);
+        expect(
+          bounds?.height,
+          actionName + " touch target height",
+        ).toBeGreaterThanOrEqual(44);
       }
 
       await expectResponsiveRoute(
@@ -265,9 +268,15 @@ for (const theme of ["light", "dark"]) {
       await expect(
         page.getByRole("heading", { name: "All stock movement history" }),
       ).toBeVisible();
-      await expect(page.getByText(movement.reason, { exact: true })).toBeVisible();
+      await expect(
+        page.getByText(movement.reason, { exact: true }),
+      ).toBeVisible();
       await expect(page.getByText("Recorded by").first()).toBeVisible();
-      await expect(page.getByRole("button", { name: /Record (receipt|adjustment|stock out)/ })).toBeVisible();
+      await expect(
+        page.getByRole("button", {
+          name: /Record (receipt|adjustment|stock out)/,
+        }),
+      ).toBeVisible();
     },
   );
 }
@@ -298,5 +307,3 @@ test("products and inventory empty states remain usable on narrow screens", asyn
   );
   await expect(
     page.getByText("Your inventory starts with a product"),
-  ).toBeVisible();
-});
