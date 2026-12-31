@@ -1270,7 +1270,7 @@ function DangerZone() {
           type="button"
           disabled={working}
           onClick={() => void deleteAccount()}
-          className="min-h-11 rounded-xl bg-danger-solid px-4 text-sm font-semibold text-danger-on-solid hover:brightness-110 disabled:opacity-50"
+          className="min-h-11 rounded-xl bg-danger-solid px-4 text-sm font-semibold text-danger-on-solid hover:bg-danger-hover disabled:opacity-50"
         >
           {working ? "Working…" : "Delete my account"}
         </button>
