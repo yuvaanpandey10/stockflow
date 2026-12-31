@@ -69,12 +69,12 @@ export default function AppRoutes({
 }: AppRoutesProps) {
   return (
     <>
-      {themeControl}
       <nav aria-label="Skip navigation">
         <a className="sf-skip-link" href="#main-content">
           Skip to main content
         </a>
       </nav>
+      {themeControl}
       <div>
         <Suspense
           fallback={
