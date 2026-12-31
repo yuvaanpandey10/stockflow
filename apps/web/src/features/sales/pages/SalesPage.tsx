@@ -373,7 +373,10 @@ export default function SalesPage() {
                 ]
                   .filter(Boolean)
                   .map((line, index) => (
-                    <p key={index} className="mt-1 break-words text-sm text-fg-muted">
+                    <p
+                      key={index}
+                      className="mt-1 break-words text-sm text-fg-muted"
+                    >
                       {line}
                     </p>
                   ))}
@@ -763,7 +766,6 @@ export default function SalesPage() {
             role="region"
             tabIndex={0}
           >
-
             <div className="space-y-3 p-3 md:hidden">
               {sales.map((sale) => (
                 <article
