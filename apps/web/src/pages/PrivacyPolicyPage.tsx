@@ -9,7 +9,7 @@ function PrivacyPolicyPage() {
     >
       <article className="mx-auto max-w-3xl rounded-3xl border border-line bg-surface px-6 py-9 shadow-sm sm:px-10 sm:py-12">
         <Link
-          className="text-sm font-semibold text-brand hover:text-brand"
+          className="text-sm font-semibold text-link hover:text-link"
           to="/welcome"
         >
           ← StockFlow
@@ -193,7 +193,7 @@ function PrivacyPolicyPage() {
               questions about this policy or a request concerning information
               you have entered, use the channels on our{" "}
               <Link
-                className="font-semibold text-brand hover:underline"
+                className="font-semibold text-link hover:underline"
                 to="/contact"
               >
                 Contact page
