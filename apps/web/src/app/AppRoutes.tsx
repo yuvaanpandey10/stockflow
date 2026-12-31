@@ -128,19 +128,19 @@ export default function AppRoutes({
       <FeaturesPage />
     </>} path="/features" />
               <Route element={<>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <AboutPage />
     </>} path="/about" />
               <Route element={<>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <PrivacyPolicyPage />
     </>} path="/privacy" />
               <Route element={<>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <TermsPage />
     </>} path="/terms" />
               <Route element={<>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <ContactPage />
     </>} path="/contact" />
               <Route element={<ServerRedirect to="/" />} path="/welcome" />
@@ -148,7 +148,7 @@ export default function AppRoutes({
                 element={
                   <GuestRoute>
                     <>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <AuthPage mode="login" />
     </>
                   </GuestRoute>
@@ -159,7 +159,7 @@ export default function AppRoutes({
                 element={
                   <GuestRoute>
                     <>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <AuthPage mode="register" />
     </>
                   </GuestRoute>
@@ -171,15 +171,15 @@ export default function AppRoutes({
                 path="/register"
               />
               <Route element={<>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <ForgotPasswordPage />
     </>} path="/forgot-password" />
               <Route element={<>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <ResetPasswordPage />
     </>} path="/reset-password" />
               <Route element={<>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <VerifyEmailPage />
     </>} path="/verify-email" />
 
@@ -187,7 +187,7 @@ export default function AppRoutes({
                 <Route
                   path="/accept-invitation"
                   element={<>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <AcceptInvitationPage />
     </>}
                 />
@@ -218,7 +218,7 @@ export default function AppRoutes({
                   element={
                     <OrganizationGate mode="onboarding">
                       <>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <ShopOnboardingPage />
     </>
                     </OrganizationGate>
@@ -226,7 +226,7 @@ export default function AppRoutes({
                 />
               </Route>
               <Route path="*" element={<>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <NotFoundPage />
     </>} />
             </Routes>
