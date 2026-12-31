@@ -178,6 +178,37 @@ for (const theme of ["light", "dark"]) {
         const linkBox = await drawerLink.boundingBox();
         expect(linkBox?.height).toBeGreaterThanOrEqual(44);
 
+        // Keep the entire drawer reachable in short landscape viewports.
+        const drawerDimensions = await drawer.evaluate((element) => ({
+          clientHeight: element.clientHeight,
+          scrollHeight: element.scrollHeight,
+        }));
+        expect(drawerDimensions.clientHeight).toBeGreaterThan(0);
+        if (height <= 400) {
+          expect(drawerDimensions.scrollHeight).toBeGreaterThan(
+            drawerDimensions.clientHeight,
+          );
+          await drawer.evaluate((element) => {
+            element.scrollTop = element.scrollHeight;
+          });
+          expect(
+            await drawer.evaluate((element) => element.scrollTop),
+          ).toBeGreaterThan(0);
+          await drawer.evaluate((element) => {
+            element.scrollTop = 0;
+          });
+        }
+
+        // The modal drawer traps keyboard focus at both ends.
+        const focusable = drawer.locator(
+          "a[href], button:not([disabled]), select:not([disabled])",
+        );
+        await focusable.first().focus();
+        await page.keyboard.press("Shift+Tab");
+        await expect(focusable.last()).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(focusable.first()).toBeFocused();
+
         await page.screenshot({
           path: testInfo.outputPath(`dashboard-${theme}-${width}-drawer.png`),
           fullPage: true,
@@ -197,6 +228,16 @@ for (const theme of ["light", "dark"]) {
           .click();
         await expect(drawer).toBeHidden();
         await expect(menuTrigger).toBeFocused();
+
+        // Clicking the backdrop also closes the drawer and restores focus.
+        await menuTrigger.click();
+        await expect(drawer).toBeVisible();
+        await page.locator("button[aria-label='Close navigation menu']").first().click();
+        await expect(drawer).toBeHidden();
+        await expect(menuTrigger).toBeFocused();
+        await expect
+          .poll(() => page.evaluate(() => document.body.style.overflow))
+          .toBe("");
 
         await menuTrigger.click();
         await expect(drawer).toBeVisible();
