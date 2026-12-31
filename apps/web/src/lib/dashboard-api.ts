@@ -6,7 +6,10 @@ export type DashboardData = DashboardDataDto;
 
 export const dashboardApi = {
   async get(organizationId: string): Promise<DashboardData> {
-    const payload = await apiRequest<{ dashboard?: DashboardData; message?: string }>(
+    const payload = await apiRequest<{
+      dashboard?: DashboardData;
+      message?: string;
+    }>(
       "/api/v1/dashboard",
       { organizationId },
     );
