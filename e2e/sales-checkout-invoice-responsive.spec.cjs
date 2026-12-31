@@ -224,6 +224,16 @@ for (const theme of ["light", "dark"]) {
     async ({ page }, testInfo) => {
       await installSalesApp(page, theme);
       await page.setViewportSize({ width: 390, height: 844 });
+      const searchInput = page.getByRole("textbox", {
+        name: "Search products",
+      });
+      const searchFontSize = await searchInput.evaluate(
+        (element) => getComputedStyle(element).fontSize,
+      );
+      expect(
+        Number.parseFloat(searchFontSize),
+        "Mobile search font size",
+      ).toBeGreaterThanOrEqual(16);
       await expect(page.getByText("Your sales history is ready")).toBeVisible();
 
       const addButton = page.getByRole("button", {
@@ -255,6 +265,15 @@ for (const theme of ["light", "dark"]) {
           "Cart quantity control touch target",
         ).toBeGreaterThanOrEqual(44);
       }
+      const removeButton = page.getByRole("button", {
+        name: "Remove",
+        exact: true,
+      });
+      const removeBounds = await removeButton.boundingBox();
+      expect(
+        removeBounds?.height,
+        "Cart remove touch target",
+      ).toBeGreaterThanOrEqual(44);
 
       for (const viewport of [
         { width: 320, height: 568 },
@@ -274,6 +293,11 @@ for (const theme of ["light", "dark"]) {
         name: "Complete sale",
       });
       await expect(checkoutButton).toBeEnabled();
+      const checkoutBounds = await checkoutButton.boundingBox();
+      expect(
+        checkoutBounds?.height,
+        "Complete sale touch target",
+      ).toBeGreaterThanOrEqual(44);
       await checkoutButton.click();
 
       await expect(
