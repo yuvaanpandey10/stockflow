@@ -47,6 +47,9 @@ test("privacy page metadata and policy content are present in the initial HTML r
 });
 
 async function expectAccessiblePage(page, name) {
+  // Lazy route chunks can briefly leave the Suspense loading screen mounted
+  // after navigation. Run axe only against the settled page, not the fallback.
+  await expect(page.locator('main[aria-busy="true"]')).toHaveCount(0);
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations, `Accessibility violations on ${name}`).toEqual([]);
 }
@@ -318,6 +321,10 @@ test("skip navigation is the first keyboard stop and focuses main content", asyn
   page,
 }) => {
   await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "A clearer way to run your business." }),
+  ).toBeVisible();
+  await expect(page.locator('main[aria-busy="true"]')).toHaveCount(0);
   const skipLink = page.getByRole("link", { name: "Skip to main content" });
 
   await page.keyboard.press("Tab");
