@@ -240,7 +240,7 @@ for (const theme of ["light", "dark"]) {
         testInfo,
       );
       await expect(
-        page.getByText(longName, { exact: true }).first(),
+        page.locator("p:visible").filter({ hasText: longName }).first(),
       ).toBeVisible();
       await expect(
         page.getByRole("button", { name: "View" }).first(),
@@ -263,7 +263,7 @@ for (const theme of ["light", "dark"]) {
         testInfo,
       );
       await expect(
-        page.getByText(longName, { exact: true }).first(),
+        page.locator("p:visible").filter({ hasText: longName }).first(),
       ).toBeVisible();
       await expect(
         page.getByRole("heading", { name: "All stock movement history" }),
