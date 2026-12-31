@@ -98,9 +98,6 @@ for (const theme of ["light", "dark"]) {
     for (const { width, height } of viewports) {
       await page.setViewportSize({ width, height });
       await openAuthenticatedDashboard(page);
-      await expect(
-        page.getByRole("navigation", { name: "Main navigation" }),
-      ).toHaveCount(1);
       await expectNoHorizontalOverflow(page, width);
 
       if (width < 1024) {
@@ -113,6 +110,9 @@ for (const theme of ["light", "dark"]) {
         const drawer = page.locator("#dashboard-sidebar");
         await expect(drawer).toBeVisible();
         await expect(drawer).toHaveAttribute("aria-modal", "true");
+        await expect(
+          drawer.getByRole("navigation", { name: "Main navigation" }),
+        ).toBeVisible();
         await expect
           .poll(() => page.evaluate(() => document.body.style.overflow))
           .toBe("hidden");
@@ -149,6 +149,9 @@ for (const theme of ["light", "dark"]) {
         await expect(menuTrigger).toBeFocused();
       } else {
         await expect(page.locator("#dashboard-sidebar")).toBeVisible();
+        await expect(
+          page.getByRole("navigation", { name: "Main navigation" }),
+        ).toBeVisible();
         await expect(
           page.getByRole("button", { name: "Open menu" }),
         ).toBeHidden();
