@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import type { ReactNode } from "react";
 import { useSSRData } from "../ssr/SSRDataContext";
 
 const features = [
@@ -59,7 +60,7 @@ const workspaceAreas = [
   },
 ];
 
-function LandingPage() {
+function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
   const demoMode =
     useSSRData<boolean>("demoMode") ??
     import.meta.env?.VITE_DEMO_MODE === "true";
@@ -99,9 +100,10 @@ function LandingPage() {
             </Link>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            {themeSwitcher}
             <Link
-              className="rounded-lg px-2 py-2.5 text-sm font-semibold text-fg-muted transition hover:bg-surface sm:px-3"
+              className="rounded-lg px-1.5 py-2.5 text-xs font-semibold text-fg-muted transition hover:bg-surface sm:px-3 sm:text-sm"
               to="/login"
             >
               Sign in
