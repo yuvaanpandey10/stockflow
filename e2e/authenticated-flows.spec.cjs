@@ -267,7 +267,7 @@ async function installFirebaseMocks(page) {
       const url = new URL(request.url());
       const action = url.pathname.split(":").at(-1);
       const body = request.postDataJSON?.() ?? {};
-  
+
       if (action === "signInWithPassword") {
         if (body.password !== state.password) {
           await fulfillJson(route, 400, {
@@ -302,7 +302,7 @@ async function installFirebaseMocks(page) {
         });
         return;
       }
-  
+
       if (action === "update") {
         state.displayName = body.displayName ?? state.displayName;
         await fulfillJson(route, 200, {
@@ -315,7 +315,7 @@ async function installFirebaseMocks(page) {
         });
         return;
       }
-  
+
       if (action === "lookup") {
         await fulfillJson(route, 200, {
           users: [
@@ -333,7 +333,7 @@ async function installFirebaseMocks(page) {
         });
         return;
       }
-  
+
       if (action === "sendOobCode") {
         const type = body.requestType;
         if (type === "VERIFY_EMAIL") state.verificationEmails += 1;
@@ -341,7 +341,7 @@ async function installFirebaseMocks(page) {
         await fulfillJson(route, 200, { email: body.email ?? state.email });
         return;
       }
-  
+
       if (action === "resetPassword") {
         if (body.oobCode !== state.resetCode) {
           await fulfillJson(route, 400, {
@@ -356,8 +356,8 @@ async function installFirebaseMocks(page) {
         });
         return;
       }
-  
-        await fulfillJson(route, 200, {});
+
+      await fulfillJson(route, 200, {});
     },
   );
 
@@ -482,77 +482,78 @@ for (const theme of ["light", "dark"]) {
   test(
     `onboarding and invitation layouts fit target viewports (${theme} theme)`,
     async ({ page }, testInfo) => {
-    const apiState = {
-      organizations: [],
-      invitations: {
-        ["d".repeat(64)]: {
-          status: 400,
-          message: "This invitation is invalid or expired.",
+      const apiState = {
+        organizations: [],
+        invitations: {
+          ["d".repeat(64)]: {
+            status: 400,
+            message: "This invitation is invalid or expired.",
+          },
         },
-      },
-    };
-    await installAuthenticatedApp(page, apiState, theme);
+      };
+      await installAuthenticatedApp(page, apiState, theme);
 
-    const viewports = [
-      { width: 320, height: 568 },
-      { width: 360, height: 800 },
-      { width: 390, height: 844 },
-      { width: 430, height: 932 },
-      { width: 768, height: 1024 },
-      { width: 1024, height: 768 },
-      { width: 1280, height: 800 },
-      { width: 1440, height: 900 },
-      { width: 844, height: 390 },
-    ];
+      const viewports = [
+        { width: 320, height: 568 },
+        { width: 360, height: 800 },
+        { width: 390, height: 844 },
+        { width: 430, height: 932 },
+        { width: 768, height: 1024 },
+        { width: 1024, height: 768 },
+        { width: 1280, height: 800 },
+        { width: 1440, height: 900 },
+        { width: 844, height: 390 },
+      ];
 
-    for (const [path, heading, screenshot] of [
-      ["/onboarding", "Create your shop", "onboarding"],
-      [
-        `/accept-invitation?token=${"d".repeat(64)}`,
-        "Shop invitation",
-        "invitation-error",
-      ],
-    ]) {
-      await openProtectedRoute(page, path);
-      await expect(
-        page.getByRole("heading", { name: heading }),
-      ).toBeVisible();
+      for (const [path, heading, screenshot] of [
+        ["/onboarding", "Create your shop", "onboarding"],
+        [
+          `/accept-invitation?token=${"d".repeat(64)}`,
+          "Shop invitation",
+          "invitation-error",
+        ],
+      ]) {
+        await openProtectedRoute(page, path);
+        await expect(
+          page.getByRole("heading", { name: heading }),
+        ).toBeVisible();
 
-      for (const viewport of viewports) {
-        await page.setViewportSize(viewport);
-        await expectNoHorizontalOverflow(page, viewport.width);
-      }
-
-      await page.setViewportSize({ width: 390, height: 844 });
-      if (screenshot === "onboarding") {
-        const inputs = page.locator("main input");
-        for (let index = 0; index < (await inputs.count()); index += 1) {
-          const fontSize = await inputs
-            .nth(index)
-            .evaluate((element) =>
-              Number.parseFloat(getComputedStyle(element).fontSize),
-            );
-          expect(
-            fontSize,
-            `Onboarding input ${index}`,
-          ).toBeGreaterThanOrEqual(16);
+        for (const viewport of viewports) {
+          await page.setViewportSize(viewport);
+          await expectNoHorizontalOverflow(page, viewport.width);
         }
-        const submit = await page
-          .getByRole("button", { name: "Create shop" })
-          .boundingBox();
-        expect(submit?.height).toBeGreaterThanOrEqual(44);
-      }
 
-      await page.screenshot({
-        path: testInfo.outputPath(`${theme}-${screenshot}-390x844.png`),
-        fullPage: true,
-      });
-    }
-  });
+        await page.setViewportSize({ width: 390, height: 844 });
+        if (screenshot === "onboarding") {
+          const inputs = page.locator("main input");
+          for (let index = 0; index < (await inputs.count()); index += 1) {
+            const fontSize = await inputs
+              .nth(index)
+              .evaluate((element) =>
+                Number.parseFloat(getComputedStyle(element).fontSize),
+              );
+            expect(
+              fontSize,
+              `Onboarding input ${index}`,
+            ).toBeGreaterThanOrEqual(16);
+          }
+          const submit = await page
+            .getByRole("button", { name: "Create shop" })
+            .boundingBox();
+          expect(submit?.height).toBeGreaterThanOrEqual(44);
+        }
+
+        await page.screenshot({
+          path: testInfo.outputPath(`${theme}-${screenshot}-390x844.png`),
+          fullPage: true,
+        });
+      }
+    },
+  );
 }
 
 test(
-  "authentication and recovery pages remain responsive in the dark theme",
+  "authentication and recovery pagesauthentication and recovery pages remain responsive in the dark theme",
   async ({ page }, testInfo) => {
     await page.addInitScript(() => {
       window.localStorage.setItem("stockflow-theme", "dark");
@@ -609,3 +610,4 @@ test(
     }
   },
 );
+
