@@ -134,6 +134,10 @@ for (const theme of ["light", "dark"]) {
     for (const { width, height } of viewports) {
       await page.setViewportSize({ width, height });
       await openAuthenticatedDashboard(page);
+      await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+        "content",
+        /viewport-fit=cover/,
+      );
       await expectNoHorizontalOverflow(page, width);
 
       const headerGroups = page.locator("header > div > div");
@@ -166,6 +170,7 @@ for (const theme of ["light", "dark"]) {
         await menuTrigger.click();
         const drawer = page.locator("#dashboard-sidebar");
         await expect(drawer).toBeVisible();
+        await expectNoHorizontalOverflow(page, width);
         await expect(drawer).toHaveAttribute("aria-modal", "true");
         await expect(
           drawer.getByRole("navigation", { name: "Main navigation" }),
@@ -248,13 +253,8 @@ for (const theme of ["light", "dark"]) {
           drawer.getByRole("link", { name: "Products" }),
         ).toBeVisible();
 
-        // Production links perform a full document navigation so Cloudflare
-        // Pages can SSR the destination. Keep this shell test in the mocked
-        // client session by applying the equivalent router location change.
-        await page.evaluate(() => {
-          window.history.pushState({}, "", "/products");
-          window.dispatchEvent(new PopStateEvent("popstate"));
-        });
+        // Exercise the real navigation link and its close-on-click behavior.
+        await drawerLink.click();
         await expect(page).toHaveURL(/\/products$/);
         await expect(drawer).toBeHidden();
         await expect
