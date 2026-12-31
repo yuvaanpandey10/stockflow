@@ -914,7 +914,7 @@ export default function SalesPage() {
                                 current === sale.id ? null : sale.id,
                               )
                             }
-                            className="min-h-11 font-semibold text-link hover:underline"
+                            className="min-h-12 font-semibold text-link hover:underline"
                           >
                             #{sale.id.slice(0, 8).toUpperCase()}
                           </button>
