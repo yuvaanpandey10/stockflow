@@ -100,7 +100,7 @@ export default function VerifyEmailPage() {
           </span>
           StockFlow
         </Link>
-        <p className="mt-9 text-xs font-bold tracking-[0.18em] text-brand">
+        <p className="mt-9 text-xs font-bold tracking-[0.18em] text-link">
           EMAIL VERIFICATION
         </p>
         <h1 id="verify-title" className="mt-3 sf-page-title">
