@@ -310,7 +310,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
               <h2 className="sf-section-title">
                 Bring your business into focus.
               </h2>
-              <p className="mt-3 text-sm leading-6 text-link sm:text-base">
+              <p className="mt-3 text-sm leading-6 text-on-brand sm:text-base">
                 Sign in to your workspace and keep your products, stock, and
                 sales moving together.
               </p>
