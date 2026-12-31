@@ -195,7 +195,7 @@ function DashboardLayout() {
         </div>
 
         <div className="px-5 pt-7">
-          <p className="px-3 text-[11px] font-semibold tracking-[0.16em] text-fg-muted uppercase">
+          <p className="px-3 text-xs font-semibold tracking-[0.16em] text-fg-muted uppercase">
             Workspace
           </p>
           {navigation}
@@ -252,7 +252,7 @@ function DashboardLayout() {
 
             <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
               {organizations.length > 0 && (
-                <label className="flex min-w-0 items-center gap-2 text-xs font-medium text-fg-muted">
+                <label className="flex min-w-0 items-center gap-2 text-sm font-medium text-fg-muted">
                   <span className="hidden sm:inline">Shop</span>
                   <select
                     aria-label="Active shop"
@@ -293,7 +293,7 @@ function DashboardLayout() {
                 {`${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase()}
               </span>
               <button
-                className="min-h-9 shrink-0 rounded-lg border border-line px-3 max-[380px]:px-2 text-xs font-semibold text-fg-muted transition hover:border-line hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
+                className="min-h-9 shrink-0 rounded-lg border border-line px-3 max-[380px]:px-2 text-sm font-semibold text-fg-muted transition hover:border-line hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
                 disabled={signingOut}
                 onClick={() => void handleLogout()}
                 type="button"

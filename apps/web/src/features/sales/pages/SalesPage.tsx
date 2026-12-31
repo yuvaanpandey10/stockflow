@@ -279,9 +279,7 @@ export default function SalesPage() {
     <div className="space-y-8">
       <header>
         <p className="text-sm font-medium text-brand">SALES MANAGEMENT</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg">
-          Sales & checkout
-        </h1>
+        <h1 className="mt-2 text-fg sf-page-title">Sales & checkout</h1>
         <p className="mt-2 text-sm text-fg-muted">
           Build a cart, confirm the sale, and let StockFlow update inventory
           automatically.
@@ -358,7 +356,7 @@ export default function SalesPage() {
                     className="mb-3 max-h-16 max-w-40 object-contain"
                   />
                 )}
-                <h2 className="mt-2 text-2xl font-bold text-fg">
+                <h2 className="mt-2 text-fg sf-section-title">
                   {shopSettings?.name ?? activeOrganization.name}
                 </h2>
                 {[
@@ -534,7 +532,7 @@ export default function SalesPage() {
         <div className="min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-fg">Choose products</h2>
+              <h2 className="text-fg sf-section-title">Choose products</h2>
               <p className="mt-1 text-xs text-fg-muted">
                 Only active products with available stock can be added.
               </p>
@@ -589,7 +587,7 @@ export default function SalesPage() {
                   className="flex min-w-0 w-full items-center justify-between gap-3 rounded-xl border border-line p-4"
                 >
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-semibold text-fg">
+                    <h3 className="truncate text-fg sf-card-title">
                       {product.name}
                     </h3>
                     <p className="mt-1 text-xs text-fg-muted">
@@ -619,7 +617,7 @@ export default function SalesPage() {
           className="min-w-0 h-fit rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6"
         >
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-fg">Current sale</h2>
+            <h2 className="text-fg sf-section-title">Current sale</h2>
             <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-fg-muted">
               {cartLines.length} items
             </span>
@@ -733,7 +731,7 @@ export default function SalesPage() {
 
       <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
         <div className="border-b border-line px-5 py-4">
-          <h2 className="font-semibold text-fg">Recent sales</h2>
+          <h2 className="text-fg sf-section-title">Recent sales</h2>
           <p className="mt-1 text-xs text-fg-muted">
             The latest 100 sales for this shop, including cancelled sales.
           </p>

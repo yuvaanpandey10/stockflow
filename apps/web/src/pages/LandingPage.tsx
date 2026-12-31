@@ -141,7 +141,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                 INVENTORY, IN CONTROL
               </p>
               <h1
-                className="mt-7 text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl lg:text-6xl"
+                className="mt-7 leading-[1.08] sf-public-hero"
                 id="hero-title"
               >
                 A clearer way to
@@ -196,7 +196,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                       Your workspace
                     </span>
                   </div>
-                  <span className="rounded-full bg-success-soft px-2.5 py-1 text-[10px] font-semibold text-success-text">
+                  <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success-text">
                     Connected view
                   </span>
                 </div>
@@ -212,20 +212,20 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                       >
                         {item.icon}
                       </span>
-                      <p className="mt-4 text-[9px] font-bold tracking-[0.12em] text-fg-subtle">
+                      <p className="mt-4 text-xs font-bold tracking-[0.12em] text-fg-subtle">
                         {item.label}
                       </p>
                       <p className="mt-1 text-sm font-semibold text-fg">
                         {item.title}
                       </p>
-                      <p className="mt-1 text-[10px] leading-4 text-fg-muted sm:text-xs">
+                      <p className="mt-1 text-xs leading-4 text-fg-muted sm:text-xs">
                         {item.note}
                       </p>
                     </div>
                   ))}
                 </div>
                 <div className="rounded-xl bg-hero px-4 py-3 text-on-brand">
-                  <p className="text-[10px] font-semibold tracking-[0.12em] text-brand">
+                  <p className="text-xs font-semibold tracking-[0.12em] text-brand">
                     ONE CONNECTED WORKSPACE
                   </p>
                   <p className="mt-1 text-xs text-fg-subtle">
@@ -246,10 +246,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             <p className="text-xs font-bold tracking-[0.18em] text-brand">
               THE ESSENTIALS, CONNECTED
             </p>
-            <h2
-              className="mt-4 text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
-              id="features-title"
-            >
+            <h2 className="mt-4 text-fg sf-section-title" id="features-title">
               Everything you need to stay in control.
             </h2>
             <p className="mt-4 text-base leading-7 text-fg-muted">
@@ -275,9 +272,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                     {feature.number}
                   </span>
                 </div>
-                <h3 className="mt-7 text-lg font-semibold tracking-tight text-fg">
-                  {feature.title}
-                </h3>
+                <h3 className="mt-7 text-fg sf-card-title">{feature.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-fg-muted">
                   {feature.description}
                 </p>
@@ -296,10 +291,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
               <p className="text-xs font-bold tracking-[0.18em] text-brand">
                 LESS GUESSWORK
               </p>
-              <h2
-                className="mt-4 text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
-                id="why-title"
-              >
+              <h2 className="mt-4 text-fg sf-section-title" id="why-title">
                 See the details. Understand the whole.
               </h2>
             </div>
@@ -315,7 +307,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
         <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand px-6 py-10 text-on-brand sm:px-10 md:flex-row md:items-center md:px-12">
             <div className="max-w-xl">
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              <h2 className="sf-section-title">
                 Bring your business into focus.
               </h2>
               <p className="mt-3 text-sm leading-6 text-brand sm:text-base">

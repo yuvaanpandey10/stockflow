@@ -176,7 +176,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             </div>
 
             <div className="relative max-w-xl py-12">
-              <p className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft/10 px-3 py-1.5 text-[11px] font-bold tracking-[0.18em] text-brand">
+              <p className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft/10 px-3 py-1.5 text-xs font-bold tracking-[0.18em] text-brand">
                 <span
                   aria-hidden="true"
                   className="size-1.5 rounded-full bg-brand-soft"
@@ -185,7 +185,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
               </p>
               <h1
                 id="auth-story-title"
-                className="mt-7 text-4xl leading-[1.1] font-semibold tracking-tight xl:text-5xl"
+                className="mt-7 leading-[1.1] sf-public-hero"
               >
                 Run your business with a clearer view.
               </h1>
@@ -238,7 +238,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             <div className="w-full max-w-md">
               <div className="mb-10 flex items-center justify-between gap-4 lg:hidden">
                 <BrandMark />
-                <span className="rounded-full border border-brand bg-brand-soft px-3 py-1.5 text-[10px] font-bold tracking-wider text-brand">
+                <span className="rounded-full border border-brand bg-brand-soft px-3 py-1.5 text-xs font-bold tracking-wider text-brand">
                   STOCKFLOW
                 </span>
               </div>
@@ -247,7 +247,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 <p className="text-xs font-bold tracking-[0.18em] text-brand">
                   {isRegister ? "GET STARTED" : "WELCOME BACK"}
                 </p>
-                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-[2.1rem]">
+                <h2 className="mt-3 text-fg sm:text-[2.1rem] sf-section-title">
                   {isRegister ? "Create your account" : "Sign in to StockFlow"}
                 </h2>
                 <p className="mt-3 text-sm leading-6 text-fg-muted">
@@ -358,7 +358,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
                       }
-                      className="absolute inset-y-0 right-3 my-auto rounded-md px-2 text-xs font-semibold text-fg-muted transition hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
+                      className="absolute inset-y-0 right-3 my-auto rounded-md px-2 text-sm font-semibold text-fg-muted transition hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
                       onClick={() => setShowPassword((current) => !current)}
                       type="button"
                     >

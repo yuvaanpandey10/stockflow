@@ -116,10 +116,7 @@ export default function ProductDetailPage() {
             <p className="text-xs font-semibold tracking-wider text-fg-muted uppercase">
               Product details
             </p>
-            <h1
-              className="mt-2 text-2xl font-bold tracking-tight text-fg"
-              id={headingId}
-            >
+            <h1 className="mt-2 text-fg sf-page-title" id={headingId}>
               {product.name}
             </h1>
             <p className="mt-1 text-sm text-fg-muted">

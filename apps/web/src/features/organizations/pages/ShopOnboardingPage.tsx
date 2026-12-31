@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useActiveOrganization } from "../../../auth/ActiveOrganizationProvider";
 import {
   OrganizationApiError,
@@ -95,9 +95,7 @@ function ShopOnboardingPage() {
           <p className="text-xs font-semibold tracking-[0.16em] text-brand uppercase">
             First-time setup
           </p>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
-            Create your shop
-          </h1>
+          <h1 className="mt-3 text-fg sf-page-title">Create your shop</h1>
           <p className="mt-3 text-sm leading-6 text-fg-muted">
             Set up your business workspace. You’ll become its owner, and can
             invite teammates in a future StockFlow update.

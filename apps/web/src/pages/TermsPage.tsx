@@ -17,16 +17,14 @@ function TermsPage() {
         <p className="mt-8 text-xs font-semibold tracking-[0.18em] text-brand uppercase">
           Legal
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-          Terms of Use
-        </h1>
+        <h1 className="mt-3 text-fg sf-page-title">Terms of Use</h1>
         <p className="mt-3 text-sm text-fg-muted">
           Last updated: December 26, 2026
         </p>
 
         <div className="mt-9 space-y-7 text-sm leading-7 text-fg-muted">
           <section>
-            <h2 className="text-lg font-semibold text-fg">Using StockFlow</h2>
+            <h2 className="text-fg sf-section-title">Using StockFlow</h2>
             <p className="mt-2">
               StockFlow is a portfolio and demonstration application. By
               accessing it, you agree to use it lawfully and in a way that does
@@ -36,7 +34,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-fg">Demo use only</h2>
+            <h2 className="text-fg sf-section-title">Demo use only</h2>
             <p className="mt-2">
               The application is provided for evaluation and demonstration, not
               as a production system for managing live business operations. Use
@@ -47,9 +45,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-fg">
-              Your responsibilities
-            </h2>
+            <h2 className="text-fg sf-section-title">Your responsibilities</h2>
             <ul className="mt-2 list-disc space-y-2 pl-5">
               <li>Provide accurate information when creating an account.</li>
               <li>Keep your sign-in credentials private and secure.</li>
@@ -65,7 +61,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-fg">
+            <h2 className="text-fg sf-section-title">
               Availability and changes
             </h2>
             <p className="mt-2">
@@ -77,7 +73,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-fg">Ownership</h2>
+            <h2 className="text-fg sf-section-title">Ownership</h2>
             <p className="mt-2">
               The StockFlow name, application design, and project materials
               remain subject to their applicable intellectual-property rights
@@ -87,7 +83,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-fg">Disclaimer</h2>
+            <h2 className="text-fg sf-section-title">Disclaimer</h2>
             <p className="mt-2">
               To the extent permitted by applicable law, StockFlow is provided
               “as is” and “as available”, without warranties of any kind. You
@@ -98,7 +94,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-fg">Limitation</h2>
+            <h2 className="text-fg sf-section-title">Limitation</h2>
             <p className="mt-2">
               To the extent permitted by applicable law, the project maintainers
               are not liable for indirect, incidental, special, consequential,
@@ -109,9 +105,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-fg">
-              Updates and contact
-            </h2>
+            <h2 className="text-fg sf-section-title">Updates and contact</h2>
             <p className="mt-2">
               These terms may be revised as the project evolves. Continued use
               after an updated version is posted means you accept the revised

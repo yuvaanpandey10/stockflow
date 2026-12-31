@@ -296,9 +296,7 @@ function SettingsPage() {
     <div className="min-w-0 space-y-8">
       <header>
         <p className="text-sm font-medium text-brand">WORKSPACE</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg">
-          Settings
-        </h1>
+        <h1 className="mt-2 text-fg sf-page-title">Settings</h1>
         <p className="mt-3 text-sm text-fg-muted">
           Manage your account, shop information, and team access.
         </p>
@@ -378,9 +376,7 @@ function SettingsPage() {
           {tab === "profile" && (
             <>
               <div className="border-b border-line pb-5">
-                <h2 className="text-lg font-semibold text-fg">
-                  Personal profile
-                </h2>
+                <h2 className="text-fg sf-section-title">Personal profile</h2>
                 <p className="mt-1 text-sm text-fg-muted">
                   Update the name shown across your StockFlow workspace.
                 </p>
@@ -445,7 +441,7 @@ function SettingsPage() {
           {tab === "shop" && (
             <>
               <div className="border-b border-line pb-5">
-                <h2 className="text-lg font-semibold text-fg">Shop settings</h2>
+                <h2 className="text-fg sf-section-title">Shop settings</h2>
                 <p className="mt-1 text-sm text-fg-muted">
                   Manage business identity, contact details, tax defaults, and
                   customer-facing documents.
@@ -482,7 +478,7 @@ function SettingsPage() {
 
                   <section className="space-y-4">
                     <div>
-                      <h3 className="text-sm font-semibold text-fg">
+                      <h3 className="text-fg sf-card-title">
                         Business identity
                       </h3>
                       <p className="mt-1 text-xs text-fg-muted">
@@ -599,7 +595,7 @@ function SettingsPage() {
 
                   <section className="space-y-4 border-t border-line pt-6">
                     <div>
-                      <h3 className="text-sm font-semibold text-fg">
+                      <h3 className="text-fg sf-card-title">
                         Contact and address
                       </h3>
                       <p className="mt-1 text-xs text-fg-muted">
@@ -753,7 +749,7 @@ function SettingsPage() {
 
                   <section className="space-y-4 border-t border-line pt-6">
                     <div>
-                      <h3 className="text-sm font-semibold text-fg">
+                      <h3 className="text-fg sf-card-title">
                         Regional and tax settings
                       </h3>
                       <p className="mt-1 text-xs text-fg-muted">
@@ -857,7 +853,7 @@ function SettingsPage() {
 
                   <section className="space-y-4 border-t border-line pt-6">
                     <div>
-                      <h3 className="text-sm font-semibold text-fg">
+                      <h3 className="text-fg sf-card-title">
                         Invoice and receipt defaults
                       </h3>
                       <p className="mt-1 text-xs text-fg-muted">
@@ -940,7 +936,7 @@ function SettingsPage() {
           {tab === "team" && (
             <>
               <div className="border-b border-line pb-5">
-                <h2 className="text-lg font-semibold text-fg">Team members</h2>
+                <h2 className="text-fg sf-section-title">Team members</h2>
                 <p className="mt-1 text-sm text-fg-muted">
                   Manage who has access to{" "}
                   {activeOrganization?.name ?? "this shop"}.
@@ -978,7 +974,7 @@ function SettingsPage() {
                   )}
                   {isOwner && (
                     <div className="mt-7">
-                      <h3 className="text-sm font-semibold text-fg">
+                      <h3 className="text-fg sf-card-title">
                         Pending invitations
                       </h3>
                       {invitations.length === 0 ? (
@@ -1241,7 +1237,7 @@ function DangerZone() {
       <p className="text-xs font-bold tracking-[0.16em] text-danger-text">
         DANGER ZONE
       </p>
-      <h2 id="danger-zone-title" className="mt-2 text-xl font-semibold text-fg">
+      <h2 id="danger-zone-title" className="mt-2 text-fg sf-section-title">
         Permanent deletion
       </h2>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-fg-muted">

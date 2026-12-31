@@ -20,10 +20,7 @@ function NotFoundPage() {
         <p className="mt-7 text-xs font-semibold tracking-[0.18em] text-brand uppercase">
           Page not found
         </p>
-        <h1
-          id="not-found-title"
-          className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
-        >
+        <h1 id="not-found-title" className="mt-3 text-fg sf-page-title">
           This page is off the map.
         </h1>
         <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-fg-muted">

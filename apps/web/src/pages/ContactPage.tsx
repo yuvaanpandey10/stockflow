@@ -17,18 +17,14 @@ function ContactPage() {
         <p className="mt-8 text-xs font-semibold tracking-[0.18em] text-brand uppercase">
           Get in touch
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-          Contact
-        </h1>
+        <h1 className="mt-3 text-fg sf-page-title">Contact</h1>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-fg-muted">
           StockFlow is a portfolio project. There is no contact form on this
           site, and nothing here will pretend to submit a message.
         </p>
 
         <section className="mt-9 rounded-2xl border border-line bg-surface p-6">
-          <h2 className="text-lg font-semibold text-fg">
-            Questions and feedback
-          </h2>
+          <h2 className="text-fg sf-section-title">Questions and feedback</h2>
           <p className="mt-2 text-sm leading-7 text-fg-muted">
             For general questions, bug reports, or suggestions, open an issue in
             the public StockFlow GitHub repository. Please do not include
@@ -49,7 +45,7 @@ function ContactPage() {
         </section>
 
         <section className="mt-7">
-          <h2 className="text-lg font-semibold text-fg">Security concerns</h2>
+          <h2 className="text-fg sf-section-title">Security concerns</h2>
           <p className="mt-2 text-sm leading-7 text-fg-muted">
             Please do not publish vulnerability details in a public issue. If
             the repository's GitHub Security tab offers private vulnerability

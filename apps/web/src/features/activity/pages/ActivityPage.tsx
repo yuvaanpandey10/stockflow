@@ -59,9 +59,7 @@ function ActivityPage() {
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-sm font-medium text-brand">SHOP HISTORY</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg">
-            Activity log
-          </h1>
+          <h1 className="mt-2 text-fg sf-page-title">Activity log</h1>
           <p className="mt-2 text-sm leading-6 text-fg-muted">
             Recent sales and inventory changes across{" "}
             {activeOrganization?.name ?? "your shop"}.
@@ -80,7 +78,7 @@ function ActivityPage() {
       <section className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-semibold text-fg">Recent activity</h2>
+            <h2 className="text-fg sf-section-title">Recent activity</h2>
             <p className="mt-1 text-xs text-fg-muted">
               Latest 100 recorded events, newest first.
             </p>

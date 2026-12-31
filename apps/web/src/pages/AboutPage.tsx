@@ -14,9 +14,7 @@ function AboutPage() {
         <p className="mt-10 text-xs font-bold tracking-[0.18em] text-brand">
           ABOUT THE PROJECT
         </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-fg">
-          About StockFlow
-        </h1>
+        <h1 className="mt-3 text-fg sf-page-title">About StockFlow</h1>
         <p className="mt-6 text-base leading-8 text-fg-muted">
           StockFlow is a portfolio project exploring a clear, connected workflow
           for small-business product catalogues, inventory movements, checkout,

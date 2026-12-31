@@ -69,10 +69,7 @@ function NoShopWorkspace() {
               />
               Personal workspace
             </span>
-            <h1
-              id="no-shop-title"
-              className="mt-5 text-3xl font-bold tracking-tight text-fg sm:text-4xl"
-            >
+            <h1 id="no-shop-title" className="mt-5 text-fg sf-page-title">
               Welcome to StockFlow
             </h1>
             <p className="mt-3 max-w-xl text-base leading-7 text-fg-muted">
@@ -103,7 +100,7 @@ function NoShopWorkspace() {
 
       <section aria-labelledby="workspace-title">
         <div className="mb-4">
-          <h2 id="workspace-title" className="text-lg font-semibold text-fg">
+          <h2 id="workspace-title" className="text-fg sf-section-title">
             Your workspace
           </h2>
           <p className="mt-1 text-sm text-fg-muted">
@@ -148,7 +145,9 @@ function NoShopWorkspace() {
             ✓
           </span>
           <div>
-            <h2 className="font-semibold text-fg">Your account is all set</h2>
+            <h2 className="text-fg sf-section-title">
+              Your account is all set
+            </h2>
             <p className="mt-1 text-sm leading-6 text-fg-muted">
               Update your profile and account preferences without creating a
               shop.
@@ -165,7 +164,9 @@ function NoShopWorkspace() {
 
       <section className="rounded-2xl border border-brand bg-brand-soft/70 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
         <div>
-          <h2 className="font-semibold text-fg">Ready to manage a business?</h2>
+          <h2 className="text-fg sf-section-title">
+            Ready to manage a business?
+          </h2>
           <p className="mt-1 text-sm leading-6 text-fg-muted">
             Set up a shop to unlock products, inventory, sales, and reports. You
             can do this later.

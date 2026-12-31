@@ -103,10 +103,7 @@ export default function VerifyEmailPage() {
         <p className="mt-9 text-xs font-bold tracking-[0.18em] text-brand">
           EMAIL VERIFICATION
         </p>
-        <h1
-          id="verify-title"
-          className="mt-3 text-3xl font-semibold tracking-tight"
-        >
+        <h1 id="verify-title" className="mt-3 sf-page-title">
           Verify your email
         </h1>
         <p className="mt-3 text-sm leading-6 text-fg-muted">
