@@ -14,7 +14,6 @@ export type ShopReport = {
   }>;
 };
 
-
 export const reportsApi = {
   async get(
     organizationId: string,
