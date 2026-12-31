@@ -44,7 +44,13 @@ export function useValidatedForm<T extends object>({
       const nextErrors: Record<string, string> = {};
       for (const [field, messages] of Object.entries(serverErrors)) {
         if (Array.isArray(messages) && messages.length > 0) {
-          nextErrors[field] = messages[0];
+          const message = messages[0];
+
+          if (message !== undefined) {
+            nextErrors[field] = message;
+          } else {
+            delete nextErrors[field];
+          }
         }
       }
       setErrors(nextErrors as FormErrors<T>);
@@ -89,10 +95,7 @@ export function useValidatedForm<T extends object>({
     }
   }, [applyServerErrors, onSubmit, validate, values]);
 
-  const isValid = useMemo(
-    () => !Object.values(errors).some(Boolean),
-    [errors],
-  );
+  const isValid = useMemo(() => !Object.values(errors).some(Boolean), [errors]);
 
   return {
     values,

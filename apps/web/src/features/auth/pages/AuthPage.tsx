@@ -328,7 +328,10 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                   value={email}
                 />
                 {isRegister && emailHasValue && emailIsValid && (
-                  <p role="status" className="mt-1 text-xs font-medium text-emerald-700">
+                  <p
+                    role="status"
+                    className="mt-1 text-xs font-medium text-emerald-700"
+                  >
                     Valid email address.
                   </p>
                 )}

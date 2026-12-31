@@ -552,12 +552,24 @@ function SettingsPage() {
                                   { ...shop, logoUrl },
                                 );
                               setShop(shopFormFromSettings(savedShop));
-      invalidateApiQueries(`dashboard:${activeOrganization.id}`);
-      invalidateApiQueries(`activity:${activeOrganization.id}`);
-      invalidateApiQueries(`report:${activeOrganization.id}:`);
-      invalidateApiQueries(`product:${activeOrganization.id}:`);
-      invalidateApiQueries(`products:${activeOrganization.id}`);
-      invalidateApiQueries(`inventory:${activeOrganization.id}`);
+                              invalidateApiQueries(
+                                `dashboard:${activeOrganization.id}`,
+                              );
+                              invalidateApiQueries(
+                                `activity:${activeOrganization.id}`,
+                              );
+                              invalidateApiQueries(
+                                `report:${activeOrganization.id}:`,
+                              );
+                              invalidateApiQueries(
+                                `product:${activeOrganization.id}:`,
+                              );
+                              invalidateApiQueries(
+                                `products:${activeOrganization.id}`,
+                              );
+                              invalidateApiQueries(
+                                `inventory:${activeOrganization.id}`,
+                              );
                               setNotice("Shop logo uploaded and saved.");
                             } catch (caught) {
                               setError(

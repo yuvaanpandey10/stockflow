@@ -61,10 +61,7 @@ function describedBy(
   id: string,
 ) {
   return (
-    [
-      description ? `${id}-description` : null,
-      error ? `${id}-error` : null,
-    ]
+    [description ? `${id}-description` : null, error ? `${id}-error` : null]
       .filter(Boolean)
       .join(" ") || undefined
   );

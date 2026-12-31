@@ -39,7 +39,9 @@ function ActivityPage() {
   const { activeOrganization } = useActiveOrganization();
   const [filter, setFilter] = useState<Filter>("all");
   const query = useApiQuery<ActivityItem[]>(
-    activeOrganization ? apiQueryKeys.activity(activeOrganization.id) : "activity:none",
+    activeOrganization
+      ? apiQueryKeys.activity(activeOrganization.id)
+      : "activity:none",
     () => activityApi.list(activeOrganization!.id),
     { enabled: Boolean(activeOrganization), staleTime: 15_000 },
   );
