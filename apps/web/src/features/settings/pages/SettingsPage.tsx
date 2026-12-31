@@ -13,6 +13,7 @@ import {
   type TeamInvitation,
 } from "../../../lib/organization-api";
 import { useSSRData } from "../../../ssr/SSRDataContext";
+import { invalidateApiQueries } from "../../../lib/useApiQuery";
 
 type Tab = "profile" | "shop" | "team";
 
@@ -172,6 +173,12 @@ function SettingsPage() {
         activeOrganization.id,
         shop,
       );
+      invalidateApiQueries(`dashboard:${activeOrganization.id}`);
+      invalidateApiQueries(`activity:${activeOrganization.id}`);
+      invalidateApiQueries(`report:${activeOrganization.id}:`);
+      invalidateApiQueries(`product:${activeOrganization.id}:`);
+      invalidateApiQueries(`products:${activeOrganization.id}`);
+      invalidateApiQueries(`inventory:${activeOrganization.id}`);
       setShop(shopFormFromSettings(savedShop));
       await refreshOrganizations();
       setNotice("Shop details have been saved.");
@@ -545,6 +552,24 @@ function SettingsPage() {
                                   { ...shop, logoUrl },
                                 );
                               setShop(shopFormFromSettings(savedShop));
+                              invalidateApiQueries(
+                                `dashboard:${activeOrganization.id}`,
+                              );
+                              invalidateApiQueries(
+                                `activity:${activeOrganization.id}`,
+                              );
+                              invalidateApiQueries(
+                                `report:${activeOrganization.id}:`,
+                              );
+                              invalidateApiQueries(
+                                `product:${activeOrganization.id}:`,
+                              );
+                              invalidateApiQueries(
+                                `products:${activeOrganization.id}`,
+                              );
+                              invalidateApiQueries(
+                                `inventory:${activeOrganization.id}`,
+                              );
                               setNotice("Shop logo uploaded and saved.");
                             } catch (caught) {
                               setError(

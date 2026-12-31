@@ -17,6 +17,7 @@ import {
   type StockMovement,
 } from "../../../lib/product-api";
 import { useSSRData } from "../../../ssr/SSRDataContext";
+import { invalidateApiQueries } from "../../../lib/useApiQuery";
 
 function getSafeProductImageUrl(
   value: string | null | undefined,
@@ -321,6 +322,12 @@ function ProductPage() {
         });
       }
 
+      invalidateApiQueries(`dashboard:${activeOrganization.id}`);
+      invalidateApiQueries(`activity:${activeOrganization.id}`);
+      invalidateApiQueries(`report:${activeOrganization.id}:`);
+      invalidateApiQueries(`product:${activeOrganization.id}:`);
+      invalidateApiQueries(`products:${activeOrganization.id}`);
+      invalidateApiQueries(`inventory:${activeOrganization.id}`);
       cancelEditing();
       await refresh();
     } catch (caught) {
@@ -434,6 +441,12 @@ function ProductPage() {
     setError(null);
     try {
       await productApi.archive(activeOrganization.id, product.id);
+      invalidateApiQueries(`dashboard:${activeOrganization.id}`);
+      invalidateApiQueries(`activity:${activeOrganization.id}`);
+      invalidateApiQueries(`report:${activeOrganization.id}:`);
+      invalidateApiQueries(`product:${activeOrganization.id}:`);
+      invalidateApiQueries(`products:${activeOrganization.id}`);
+      invalidateApiQueries(`inventory:${activeOrganization.id}`);
       if (editingProduct?.id === product.id) cancelEditing();
       await refresh();
     } catch (caught) {
