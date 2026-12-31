@@ -517,71 +517,71 @@ function AppRoutes() {
           }
         >
           <Routes>
-          <Route element={<LandingPage />} path="/" />
-          <Route element={<FeaturesPage />} path="/features" />
-          <Route element={<AboutPage />} path="/about" />
-          <Route element={<PrivacyPolicyPage />} path="/privacy" />
-          <Route element={<TermsPage />} path="/terms" />
-          <Route element={<ContactPage />} path="/contact" />
-          <Route element={<ServerRedirect to="/" />} path="/welcome" />
-          <Route
-            element={
-              <GuestRoute>
-                <AuthPage mode="login" />
-              </GuestRoute>
-            }
-            path="/login"
-          />
-          <Route
-            element={
-              <GuestRoute>
-                <AuthPage mode="register" />
-              </GuestRoute>
-            }
-            path="/signup"
-          />
-          <Route element={<ServerRedirect to="/signup" />} path="/register" />
-          <Route element={<ForgotPasswordPage />} path="/forgot-password" />
-          <Route element={<ResetPasswordPage />} path="/reset-password" />
-          <Route element={<VerifyEmailPage />} path="/verify-email" />
-
-          <Route element={<ProtectedOutlet />}>
+            <Route element={<LandingPage />} path="/" />
+            <Route element={<FeaturesPage />} path="/features" />
+            <Route element={<AboutPage />} path="/about" />
+            <Route element={<PrivacyPolicyPage />} path="/privacy" />
+            <Route element={<TermsPage />} path="/terms" />
+            <Route element={<ContactPage />} path="/contact" />
+            <Route element={<ServerRedirect to="/" />} path="/welcome" />
             <Route
-              path="/accept-invitation"
-              element={<AcceptInvitationPage />}
-            />
-
-            <Route element={<DashboardRouteLayout />}>
-              <Route path="/dashboard" element={<OverviewPage />} />
-              <Route path="/products" element={<ProductPage />} />
-              <Route
-                path="/products/:productId"
-                element={<ProductDetailPage />}
-              />
-              <Route path="/inventory" element={<InventoryPage />} />
-              <Route path="/sales" element={<SalesPage />} />
-              <Route path="/reports" element={<ReportsPage />} />
-              <Route path="/activity" element={<ActivityPage />} />
-            </Route>
-
-            <Route element={<DashboardLayout />}>
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route
-                path="/settings/:section"
-                element={<SettingsSectionRoute />}
-              />
-            </Route>
-
-            <Route
-              path="/onboarding"
               element={
-                <OrganizationGate mode="onboarding">
-                  <ShopOnboardingPage />
-                </OrganizationGate>
+                <GuestRoute>
+                  <AuthPage mode="login" />
+                </GuestRoute>
               }
+              path="/login"
             />
-          </Route>
-          <Route path="*" element={<NotFoundPage />} />
+            <Route
+              element={
+                <GuestRoute>
+                  <AuthPage mode="register" />
+                </GuestRoute>
+              }
+              path="/signup"
+            />
+            <Route element={<ServerRedirect to="/signup" />} path="/register" />
+            <Route element={<ForgotPasswordPage />} path="/forgot-password" />
+            <Route element={<ResetPasswordPage />} path="/reset-password" />
+            <Route element={<VerifyEmailPage />} path="/verify-email" />
+
+            <Route element={<ProtectedOutlet />}>
+              <Route
+                path="/accept-invitation"
+                element={<AcceptInvitationPage />}
+              />
+
+              <Route element={<DashboardRouteLayout />}>
+                <Route path="/dashboard" element={<OverviewPage />} />
+                <Route path="/products" element={<ProductPage />} />
+                <Route
+                  path="/products/:productId"
+                  element={<ProductDetailPage />}
+                />
+                <Route path="/inventory" element={<InventoryPage />} />
+                <Route path="/sales" element={<SalesPage />} />
+                <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/activity" element={<ActivityPage />} />
+              </Route>
+
+              <Route element={<DashboardLayout />}>
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route
+                  path="/settings/:section"
+                  element={<SettingsSectionRoute />}
+                />
+              </Route>
+
+              <Route
+                path="/onboarding"
+                element={
+                  <OrganizationGate mode="onboarding">
+                    <ShopOnboardingPage />
+                  </OrganizationGate>
+                }
+              />
+            </Route>
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </div>
