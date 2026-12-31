@@ -1,5 +1,4 @@
-import { apiUrl } from "./api-url";
-import { ProductApiError } from "./product-api";
+import { apiRequest, apiRequestResponse } from "./api-client";
 
 export type ShopReport = {
   range: { startDate: string; endDate: string };
@@ -15,32 +14,6 @@ export type ShopReport = {
   }>;
 };
 
-async function request(organizationId: string, path: string) {
-  let response: Response;
-  try {
-    response = await fetch(apiUrl(path), {
-      headers: { "X-Organization-Id": organizationId },
-      credentials: "include",
-    });
-  } catch {
-    throw new ProductApiError(
-      "Unable to reach StockFlow. Check your connection and try again.",
-      0,
-    );
-  }
-  if (!response.ok) {
-    const payload = (await response.json().catch(() => null)) as {
-      message?: unknown;
-    } | null;
-    throw new ProductApiError(
-      typeof payload?.message === "string"
-        ? payload.message
-        : "Unable to load report.",
-      response.status,
-    );
-  }
-  return response;
-}
 
 export const reportsApi = {
   async get(
@@ -49,8 +22,10 @@ export const reportsApi = {
     endDate: string,
   ): Promise<ShopReport> {
     const query = new URLSearchParams({ startDate, endDate });
-    const response = await request(organizationId, `/api/v1/reports?${query}`);
-    const payload = (await response.json()) as { report: ShopReport };
+    const payload = await apiRequest<{ report: ShopReport }>(
+      `/api/v1/reports?${query}`,
+      { organizationId },
+    );
     return payload.report;
   },
   async exportSales(
@@ -59,9 +34,9 @@ export const reportsApi = {
     endDate: string,
   ): Promise<Blob> {
     const query = new URLSearchParams({ startDate, endDate });
-    const response = await request(
-      organizationId,
+    const response = await apiRequestResponse(
       `/api/v1/reports/sales.csv?${query}`,
+      { organizationId },
     );
     return response.blob();
   },
@@ -71,9 +46,9 @@ export const reportsApi = {
     endDate: string,
   ): Promise<Blob> {
     const query = new URLSearchParams({ startDate, endDate });
-    const response = await request(
-      organizationId,
+    const response = await apiRequestResponse(
       `/api/v1/reports/sales.pdf?${query}`,
+      { organizationId },
     );
     return response.blob();
   },
