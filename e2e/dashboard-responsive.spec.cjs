@@ -30,7 +30,7 @@ async function installAuthenticatedSession(page, theme) {
     }),
   );
 
-  await page.route("**/api/v1/organizations/", (route) =>
+  await page.route("**/api/v1/organizations**", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -40,7 +40,7 @@ async function installAuthenticatedSession(page, theme) {
 
   await page.route("**/api/v1/**", (route) => {
     if (route.request().url().includes("/auth/me")) return route.fallback();
-    if (route.request().url().includes("/organizations/")) {
+    if (route.request().url().includes("/organizations")) {
       return route.fallback();
     }
     return route.fulfill({
@@ -57,7 +57,7 @@ async function openAuthenticatedDashboard(page) {
   );
   const organizationResponse = page.waitForResponse(
     (response) =>
-      response.url().includes("/api/v1/organizations/") && response.ok(),
+      response.url().includes("/api/v1/organizations") && response.ok(),
   );
 
   await page.goto("/");
