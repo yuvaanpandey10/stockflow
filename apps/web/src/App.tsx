@@ -503,7 +503,7 @@ function AppRoutes() {
       <a className="sf-skip-link" href="#main-content">
         Skip to main content
       </a>
-      <div id="main-content" tabIndex={-1}>
+      <div>
         <Suspense
           fallback={
             <PageLoading
