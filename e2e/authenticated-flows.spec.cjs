@@ -473,9 +473,11 @@ test("registration and email verification flow", async ({ page }) => {
 
   firebase.emailVerified = true;
   await page.reload();
-  await expect(page.getByRole("status")).toContainText(
-    "Your email is verified. You’re signed in to StockFlow.",
-  );
+  await expect(
+    page.getByText("Your email is verified. You’re signed in to StockFlow.", {
+      exact: true,
+    }),
+  ).toBeVisible();
   await expect(page).toHaveURL(/\/dashboard$/);
 });
 
