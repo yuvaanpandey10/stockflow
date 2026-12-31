@@ -520,7 +520,9 @@ for (const theme of ["light", "dark"]) {
         ],
       ]) {
         await openProtectedRoute(page, path);
-        await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+        await expect(
+          page.getByRole("heading", { name: heading }),
+        ).toBeVisible();
   
         for (const viewport of viewports) {
           await page.setViewportSize(viewport);
@@ -536,9 +538,10 @@ for (const theme of ["light", "dark"]) {
               .evaluate((element) =>
                 Number.parseFloat(getComputedStyle(element).fontSize),
               );
-            expect(fontSize, `Onboarding input ${index}`).toBeGreaterThanOrEqual(
-              16,
-            );
+            expect(
+              fontSize,
+              `Onboarding input ${index}`,
+            ).toBeGreaterThanOrEqual(16);
           }
           const submit = await page
             .getByRole("button", { name: "Create shop" })
