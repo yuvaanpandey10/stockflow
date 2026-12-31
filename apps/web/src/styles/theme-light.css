@@ -1,0 +1,44 @@
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --sf-canvas: #f7f9fc;
+  --sf-surface: #ffffff;
+  --sf-surface-raised: #ffffff;
+  --sf-surface-muted: #f1f5f9;
+  --sf-text: #111827;
+  --sf-text-muted: #475569;
+  --sf-text-subtle: #64748b;
+  --sf-border: #e2e8f0;
+  --sf-border-strong: #64748b;
+  --sf-brand: #4f46e5;
+  --sf-brand-hover: #4338ca;
+  --sf-brand-soft: #eef2ff;
+  --sf-on-brand: #ffffff;
+  --sf-success-soft: #ecfdf3;
+  --sf-success-text: #166534;
+  --sf-success-solid: #15803d;
+  --sf-success-on-solid: #ffffff;
+  --sf-warning-soft: #fffbeb;
+  --sf-warning-text: #92400e;
+  --sf-warning-solid: #b45309;
+  --sf-warning-on-solid: #ffffff;
+  --sf-danger-soft: #fff1f2;
+  --sf-danger-text: #9f1239;
+  --sf-danger-solid: #be123c;
+  --sf-danger-on-solid: #ffffff;
+  --sf-info-soft: #eff6ff;
+  --sf-info-text: #1e40af;
+  --sf-info-solid: #1d4ed8;
+  --sf-info-on-solid: #ffffff;
+  --sf-overlay: rgb(15 23 42 / 0.52);
+  --sf-shadow-card: 0 1px 3px rgb(15 23 42 / 0.07);
+  --sf-shadow-dialog: 0 24px 64px rgb(15 23 42 / 0.2);
+  --sf-shadow-brand: 0 12px 32px rgb(79 70 229 / 0.16);
+  --sf-skeleton-base: #e8edf5;
+  --sf-skeleton-highlight: #f8fafc;
+  --sf-hero-background: #f8fafc;
+  --sf-hero-text: #111827;
+  --sf-hero-muted-text: #475569;
+  --sf-hero-border: #dbe3ef;
+  --sf-hero-glow: rgb(79 70 229 / 0.12);
+}

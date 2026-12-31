@@ -3,32 +3,30 @@ import { Link } from "react-router";
 function PrivacyPolicyPage() {
   return (
     <main
-      className="min-h-screen bg-slate-50 px-5 py-12 sm:px-8 sm:py-16"
+      className="min-h-screen bg-surface px-5 py-12 sm:px-8 sm:py-16"
       id="main-content"
       tabIndex={-1}
     >
-      <article className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white px-6 py-9 shadow-sm sm:px-10 sm:py-12">
+      <article className="mx-auto max-w-3xl rounded-3xl border border-line bg-surface px-6 py-9 shadow-sm sm:px-10 sm:py-12">
         <Link
-          className="text-sm font-semibold text-indigo-700 hover:text-indigo-800"
+          className="text-sm font-semibold text-brand hover:text-brand"
           to="/welcome"
         >
           ← StockFlow
         </Link>
-        <p className="mt-8 text-xs font-semibold tracking-[0.18em] text-indigo-700 uppercase">
+        <p className="mt-8 text-xs font-semibold tracking-[0.18em] text-brand uppercase">
           Legal
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
           Privacy Policy
         </h1>
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-sm text-fg-muted">
           Last updated: December 27, 2026
         </p>
 
-        <div className="mt-9 space-y-7 text-sm leading-7 text-slate-600">
+        <div className="mt-9 space-y-7 text-sm leading-7 text-fg-muted">
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
-              About this policy
-            </h2>
+            <h2 className="text-lg font-semibold text-fg">About this policy</h2>
             <p className="mt-2">
               StockFlow is a portfolio and demonstration project. This policy
               describes information handled by the application as it is
@@ -39,7 +37,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-fg">
               Information stored in your account
             </h2>
             <ul className="mt-2 list-disc space-y-2 pl-5">
@@ -74,9 +72,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
-              Browser storage
-            </h2>
+            <h2 className="text-lg font-semibold text-fg">Browser storage</h2>
             <p className="mt-2">
               The web app uses browser local storage for your display theme
               preference and the ID of your last selected shop. These values
@@ -87,7 +83,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-fg">
               Operational logs and error monitoring
             </h2>
             <p className="mt-2">
@@ -111,9 +107,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
-              Account emails
-            </h2>
+            <h2 className="text-lg font-semibold text-fg">Account emails</h2>
             <p className="mt-2">
               When you register, StockFlow sends an email verification link
               through Resend. The link expires after 24 hours and must be used
@@ -125,7 +119,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-fg">
               How information is used
             </h2>
             <p className="mt-2">
@@ -140,9 +134,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
-              Service providers
-            </h2>
+            <h2 className="text-lg font-semibold text-fg">Service providers</h2>
             <p className="mt-2">
               The project uses external services for hosting, database
               infrastructure, account email delivery, and (when configured)
@@ -156,7 +148,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-fg">
               Retention, deletion, and security
             </h2>
             <p className="mt-2">
@@ -180,7 +172,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-fg">
               Analytics and advertising
             </h2>
             <p className="mt-2">
@@ -193,7 +185,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-fg">
               Your choices and questions
             </h2>
             <p className="mt-2">
@@ -203,7 +195,7 @@ function PrivacyPolicyPage() {
               questions about this policy or a request concerning information
               you have entered, use the channels on our{" "}
               <Link
-                className="font-semibold text-indigo-700 hover:underline"
+                className="font-semibold text-brand hover:underline"
                 to="/contact"
               >
                 Contact page
@@ -220,7 +212,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">Changes</h2>
+            <h2 className="text-lg font-semibold text-fg">Changes</h2>
             <p className="mt-2">
               This policy may be updated when the app's data handling changes.
               The date at the top of this page indicates when this version was

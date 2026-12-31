@@ -28,16 +28,16 @@ function FieldChrome({
 
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="block text-sm font-medium text-fg-muted">
         {label}
         {required && (
-          <span aria-hidden="true" className="ml-1 text-rose-600">
+          <span aria-hidden="true" className="ml-1 text-danger-text">
             *
           </span>
         )}
       </label>
       {description && (
-        <p id={descriptionId} className="mt-1 text-xs leading-5 text-slate-500">
+        <p id={descriptionId} className="mt-1 text-xs leading-5 text-fg-muted">
           {description}
         </p>
       )}
@@ -46,7 +46,7 @@ function FieldChrome({
         <p
           id={errorId}
           role="alert"
-          className="mt-1.5 text-xs font-medium text-rose-700"
+          className="mt-1.5 text-xs font-medium text-danger-text"
         >
           {error}
         </p>
@@ -182,7 +182,7 @@ export function SelectField({
         required={required}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy(description, error, id)}
-        className={`min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm ${className ?? ""}`}
+        className={`min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm ${className ?? ""}`}
       >
         {children}
       </select>
@@ -203,7 +203,7 @@ export function FormErrorSummary({
     <div
       role="alert"
       aria-live="assertive"
-      className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+      className="rounded-xl border border-danger-text bg-danger-soft px-4 py-3 text-sm text-danger-text"
     >
       <p className="font-semibold">{title}</p>
       <p className="mt-1">{message}</p>

@@ -53,7 +53,7 @@ export default function ProductDetailPage() {
     return (
       <div className="mx-auto max-w-3xl space-y-5">
         <Link
-          className="text-sm font-semibold text-indigo-700 hover:text-indigo-900"
+          className="text-sm font-semibold text-brand hover:text-brand"
           to="/products"
         >
           ← Back to products
@@ -88,18 +88,18 @@ export default function ProductDetailPage() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          className="text-sm font-semibold text-indigo-700 hover:text-indigo-900"
+          className="text-sm font-semibold text-brand hover:text-brand"
           to="/products"
         >
           ← Back to products
         </Link>
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+        <span className="rounded-full bg-success-soft px-3 py-1 text-xs font-semibold text-success-text">
           {product.isActive ? "Active product" : "Archived product"}
         </span>
       </div>
 
-      <div className="grid gap-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:p-8">
-        <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-xl bg-slate-50">
+      <div className="grid gap-7 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:p-8">
+        <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-xl bg-surface">
           {imageUrl ? (
             <img
               alt={product.name}
@@ -107,58 +107,58 @@ export default function ProductDetailPage() {
               src={imageUrl}
             />
           ) : (
-            <span className="text-sm text-slate-400">No product image</span>
+            <span className="text-sm text-fg-subtle">No product image</span>
           )}
         </div>
 
         <div className="space-y-5">
           <div>
-            <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+            <p className="text-xs font-semibold tracking-wider text-fg-muted uppercase">
               Product details
             </p>
             <h1
-              className="mt-2 text-2xl font-bold tracking-tight text-slate-950"
+              className="mt-2 text-2xl font-bold tracking-tight text-fg"
               id={headingId}
             >
               {product.name}
             </h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-fg-muted">
               {product.sku ? `SKU: ${product.sku}` : "No SKU assigned"}
             </p>
           </div>
 
           {product.description && (
-            <p className="text-sm leading-6 text-slate-600">
+            <p className="text-sm leading-6 text-fg-muted">
               {product.description}
             </p>
           )}
 
           <dl className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-slate-50 p-4">
-              <dt className="text-xs font-medium text-slate-500">
+            <div className="rounded-xl bg-surface p-4">
+              <dt className="text-xs font-medium text-fg-muted">
                 Selling price
               </dt>
-              <dd className="mt-1 text-lg font-semibold text-slate-950">
+              <dd className="mt-1 text-lg font-semibold text-fg">
                 {formatMoney(product.sellingPriceMinor, currencyCode)}
               </dd>
             </div>
-            <div className="rounded-xl bg-slate-50 p-4">
-              <dt className="text-xs font-medium text-slate-500">In stock</dt>
-              <dd className="mt-1 text-lg font-semibold text-slate-950">
+            <div className="rounded-xl bg-surface p-4">
+              <dt className="text-xs font-medium text-fg-muted">In stock</dt>
+              <dd className="mt-1 text-lg font-semibold text-fg">
                 {product.onHandQuantity} {product.unit}
               </dd>
             </div>
-            <div className="rounded-xl bg-slate-50 p-4">
-              <dt className="text-xs font-medium text-slate-500">
+            <div className="rounded-xl bg-surface p-4">
+              <dt className="text-xs font-medium text-fg-muted">
                 Reorder level
               </dt>
-              <dd className="mt-1 text-lg font-semibold text-slate-950">
+              <dd className="mt-1 text-lg font-semibold text-fg">
                 {product.reorderLevel} {product.unit}
               </dd>
             </div>
-            <div className="rounded-xl bg-slate-50 p-4">
-              <dt className="text-xs font-medium text-slate-500">Cost price</dt>
-              <dd className="mt-1 text-lg font-semibold text-slate-950">
+            <div className="rounded-xl bg-surface p-4">
+              <dt className="text-xs font-medium text-fg-muted">Cost price</dt>
+              <dd className="mt-1 text-lg font-semibold text-fg">
                 {product.costPriceMinor === null
                   ? "Not set"
                   : formatMoney(product.costPriceMinor, currencyCode)}

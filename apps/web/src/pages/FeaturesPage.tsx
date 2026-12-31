@@ -24,19 +24,19 @@ function FeaturesPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen bg-slate-50 px-5 py-14 sm:px-8"
+      className="min-h-screen bg-surface px-5 py-14 sm:px-8"
     >
       <div className="mx-auto max-w-5xl">
-        <Link to="/" className="text-sm font-semibold text-indigo-700">
+        <Link to="/" className="text-sm font-semibold text-brand">
           ← StockFlow
         </Link>
-        <p className="mt-10 text-xs font-bold tracking-[0.18em] text-indigo-700">
+        <p className="mt-10 text-xs font-bold tracking-[0.18em] text-brand">
           WHAT YOU CAN DO
         </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-950">
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-fg">
           StockFlow features
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
+        <p className="mt-4 max-w-2xl text-base leading-7 text-fg-muted">
           A practical set of tools for managing products, stock, checkout, and
           business reporting.
         </p>
@@ -44,15 +44,11 @@ function FeaturesPage() {
           {items.map(([title, description], index) => (
             <article
               key={title}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-line bg-surface p-6 shadow-sm"
             >
-              <span className="text-sm font-bold text-indigo-700">
-                0{index + 1}
-              </span>
-              <h2 className="mt-4 text-xl font-semibold text-slate-950">
-                {title}
-              </h2>
-              <p className="mt-3 text-sm leading-7 text-slate-600">
+              <span className="text-sm font-bold text-brand">0{index + 1}</span>
+              <h2 className="mt-4 text-xl font-semibold text-fg">{title}</h2>
+              <p className="mt-3 text-sm leading-7 text-fg-muted">
                 {description}
               </p>
             </article>
@@ -60,7 +56,7 @@ function FeaturesPage() {
         </div>
         <Link
           to="/login"
-          className="mt-10 inline-flex min-h-11 items-center rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white"
+          className="mt-10 inline-flex min-h-11 items-center rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand"
         >
           Sign in to StockFlow
         </Link>

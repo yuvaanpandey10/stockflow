@@ -61,8 +61,45 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check semantic theme usage
+        run: pnpm check:theme
+
       - name: Format CSS
         run: pnpm exec prettier --write apps/web/src/index.css
+
+      - name: Export formatted theme files
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          import prettier from "prettier";
+
+          const paths = [
+            "apps/web/src/components/NoShopWorkspace.tsx",
+            "apps/web/src/components/PageStates.tsx",
+            "apps/web/src/features/activity/pages/ActivityPage.tsx",
+            "apps/web/src/features/dashboard/pages/OverviewPage.tsx",
+            "apps/web/src/features/inventory/pages/InventoryPage.tsx",
+            "apps/web/src/features/organizations/pages/AcceptInvitationPage.tsx",
+            "apps/web/src/features/products/pages/ProductPage.tsx",
+            "apps/web/src/features/reports/pages/ReportsPage.tsx",
+            "apps/web/src/features/settings/pages/SettingsPage.tsx",
+            "apps/web/src/pages/ContactPage.tsx",
+            "apps/web/src/pages/FeaturesPage.tsx",
+            "apps/web/src/pages/LandingPage.tsx",
+            "apps/web/src/pages/PrivacyPolicyPage.tsx",
+            "apps/web/src/pages/TermsPage.tsx",
+            "scripts/check-theme.mjs"
+          ];
+
+          for (const path of paths) {
+            const source = await readFile(path, "utf8");
+            const formatted = await prettier.format(source, { filepath: path });
+            console.log(
+              "THEME_FORMAT_FILE:" + path + ":" +
+              Buffer.from(formatted, "utf8").toString("base64")
+            );
+          }
+          NODE
 
       - name: Check formatting
         run: |

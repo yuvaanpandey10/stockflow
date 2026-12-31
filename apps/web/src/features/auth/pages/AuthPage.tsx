@@ -16,10 +16,10 @@ function BrandMark() {
       className="inline-flex items-center gap-3 rounded-lg"
       to="/login"
     >
-      <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-600 text-base font-bold text-white shadow-lg shadow-indigo-600/20">
+      <span className="flex size-10 items-center justify-center rounded-xl bg-brand text-base font-bold text-on-brand shadow-lg shadow-brand/20">
         S
       </span>
-      <span className="text-xl font-semibold tracking-tight text-slate-950">
+      <span className="text-xl font-semibold tracking-tight text-fg">
         StockFlow
       </span>
     </Link>
@@ -139,7 +139,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
 
   return (
     <main
-      className="relative isolate min-h-screen overflow-hidden bg-slate-50 px-4 py-6 text-slate-950 sm:px-6 sm:py-10 lg:px-8"
+      className="relative isolate min-h-screen overflow-hidden bg-surface px-4 py-6 text-fg sm:px-6 sm:py-10 lg:px-8"
       id="main-content"
       tabIndex={-1}
     >
@@ -147,28 +147,28 @@ function AuthPage({ mode }: { mode: AuthMode }) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       >
-        <div className="absolute -left-40 -top-40 size-[30rem] rounded-full bg-blue-200/50 blur-3xl" />
-        <div className="absolute -bottom-48 -right-32 size-[34rem] rounded-full bg-indigo-200/40 blur-3xl" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(100,116,139,0.12)_1px,transparent_0)] bg-[size:26px_26px] opacity-40" />
+        <div className="absolute -left-40 -top-40 size-[30rem] rounded-full bg-brand-soft/50 blur-3xl" />
+        <div className="absolute -bottom-48 -right-32 size-[34rem] rounded-full bg-brand-soft/40 blur-3xl" />
+        <div className="absolute inset-0 sf-surface-dots bg-[size:26px_26px] opacity-40" />
       </div>
 
       <div className="mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-7xl items-center justify-center sm:min-h-[calc(100vh-5rem)]">
-        <div className="grid w-full overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-2xl shadow-slate-900/10 lg:min-h-[min(48rem,calc(100vh-5rem))] lg:grid-cols-[minmax(0,1.05fr)_minmax(25rem,0.95fr)]">
+        <div className="grid w-full overflow-hidden rounded-[2rem] border border-line/80 bg-surface shadow-2xl shadow-fg-subtle/10 lg:min-h-[min(48rem,calc(100vh-5rem))] lg:grid-cols-[minmax(0,1.05fr)_minmax(25rem,0.95fr)]">
           <section
             aria-labelledby="auth-story-title"
-            className="relative hidden overflow-hidden bg-slate-950 px-10 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-14 xl:py-12"
+            className="relative hidden overflow-hidden bg-hero px-10 py-10 text-hero lg:flex lg:flex-col lg:justify-between xl:px-14 xl:py-12"
           >
             <div
               aria-hidden="true"
-              className="absolute -right-44 -top-40 size-[34rem] rounded-full border border-white/10"
+              className="absolute -right-44 -top-40 size-[34rem] rounded-full border border-line/10"
             />
             <div
               aria-hidden="true"
-              className="absolute -right-20 -top-16 size-[25rem] rounded-full border border-white/10"
+              className="absolute -right-20 -top-16 size-[25rem] rounded-full border border-line/10"
             />
             <div
               aria-hidden="true"
-              className="absolute -bottom-40 -left-32 size-[30rem] rounded-full bg-indigo-500/20 blur-3xl"
+              className="absolute -bottom-40 -left-32 size-[30rem] rounded-full bg-brand/20 blur-3xl"
             />
 
             <div className="relative">
@@ -176,10 +176,10 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             </div>
 
             <div className="relative max-w-xl py-12">
-              <p className="inline-flex items-center gap-2 rounded-full border border-indigo-300/25 bg-indigo-300/10 px-3 py-1.5 text-[11px] font-bold tracking-[0.18em] text-indigo-200">
+              <p className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft/10 px-3 py-1.5 text-[11px] font-bold tracking-[0.18em] text-brand">
                 <span
                   aria-hidden="true"
-                  className="size-1.5 rounded-full bg-indigo-300"
+                  className="size-1.5 rounded-full bg-brand-soft"
                 />
                 INVENTORY, IN CONTROL
               </p>
@@ -189,7 +189,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
               >
                 Run your business with a clearer view.
               </h1>
-              <p className="mt-6 max-w-lg text-sm leading-7 text-slate-300 xl:text-base">
+              <p className="mt-6 max-w-lg text-sm leading-7 text-fg-subtle xl:text-base">
                 Keep products, stock, and sales connected. Spend less time
                 searching for answers and more time moving your business
                 forward.
@@ -199,10 +199,10 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 {["Know your stock", "Track changes", "Make decisions"].map(
                   (item, index) => (
                     <div
-                      className="rounded-2xl border border-white/10 bg-white/[0.06] px-3 py-4 text-xs leading-5 text-slate-200 backdrop-blur-sm"
+                      className="rounded-2xl border border-line/10 bg-surface/[0.06] px-3 py-4 text-xs leading-5 text-fg-subtle backdrop-blur-sm"
                       key={item}
                     >
-                      <span className="mb-4 flex size-7 items-center justify-center rounded-lg bg-indigo-400/15 text-xs font-bold text-indigo-200">
+                      <span className="mb-4 flex size-7 items-center justify-center rounded-lg bg-brand-soft/15 text-xs font-bold text-brand">
                         0{index + 1}
                       </span>
                       {item}
@@ -211,25 +211,25 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 )}
               </div>
 
-              <div className="mt-8 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+              <div className="mt-8 flex items-center gap-3 rounded-2xl border border-line/10 bg-surface/[0.06] p-4">
                 <div
                   aria-hidden="true"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500 text-lg text-white"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand text-lg text-on-brand"
                 >
                   ↗
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold text-on-brand">
                     One connected workspace
                   </p>
-                  <p className="mt-1 text-xs leading-5 text-slate-400">
+                  <p className="mt-1 text-xs leading-5 text-fg-subtle">
                     Products, inventory, checkout, and reporting together.
                   </p>
                 </div>
               </div>
             </div>
 
-            <p className="relative text-xs text-slate-400">
+            <p className="relative text-xs text-fg-subtle">
               Clear stock records. Confident decisions.
             </p>
           </section>
@@ -238,19 +238,19 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             <div className="w-full max-w-md">
               <div className="mb-10 flex items-center justify-between gap-4 lg:hidden">
                 <BrandMark />
-                <span className="rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-[10px] font-bold tracking-wider text-indigo-700">
+                <span className="rounded-full border border-brand bg-brand-soft px-3 py-1.5 text-[10px] font-bold tracking-wider text-brand">
                   STOCKFLOW
                 </span>
               </div>
 
               <div>
-                <p className="text-xs font-bold tracking-[0.18em] text-indigo-700">
+                <p className="text-xs font-bold tracking-[0.18em] text-brand">
                   {isRegister ? "GET STARTED" : "WELCOME BACK"}
                 </p>
-                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-[2.1rem]">
+                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-[2.1rem]">
                   {isRegister ? "Create your account" : "Sign in to StockFlow"}
                 </h2>
-                <p className="mt-3 text-sm leading-6 text-slate-500">
+                <p className="mt-3 text-sm leading-6 text-fg-muted">
                   {isRegister
                     ? "Start building a clearer picture of your business."
                     : "Enter your details to access your workspace."}
@@ -258,7 +258,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
               </div>
 
               {demoMode && (
-                <p className="mt-6 rounded-2xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm leading-6 text-indigo-950">
+                <p className="mt-6 rounded-2xl border border-brand bg-brand-soft px-4 py-3 text-sm leading-6 text-brand">
                   Portfolio demo access. Sign in with the reviewer account
                   provided by the maintainer. Public registration is disabled.
                 </p>
@@ -268,7 +268,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 {error && (
                   <div
                     aria-live="polite"
-                    className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-800"
+                    className="rounded-xl border border-danger-text bg-danger-soft px-4 py-3 text-sm leading-6 text-danger-text"
                     role="alert"
                   >
                     {error}
@@ -330,13 +330,13 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 {isRegister && emailHasValue && emailIsValid && (
                   <p
                     role="status"
-                    className="mt-1 text-xs font-medium text-emerald-700"
+                    className="mt-1 text-xs font-medium text-success-text"
                   >
                     Valid email address.
                   </p>
                 )}
 
-                <label className="block text-sm font-semibold text-slate-700">
+                <label className="block text-sm font-semibold text-fg-muted">
                   Password
                   <div className="relative">
                     <input
@@ -358,7 +358,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
                       }
-                      className="absolute inset-y-0 right-3 my-auto rounded-md px-2 text-xs font-semibold text-slate-500 transition hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                      className="absolute inset-y-0 right-3 my-auto rounded-md px-2 text-xs font-semibold text-fg-muted transition hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
                       onClick={() => setShowPassword((current) => !current)}
                       type="button"
                     >
@@ -366,24 +366,24 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                     </button>
                   </div>
                   {fieldError("password") && (
-                    <span className="mt-1 block text-xs font-medium text-rose-700">
+                    <span className="mt-1 block text-xs font-medium text-danger-text">
                       {fieldError("password")}
                     </span>
                   )}
                   {isRegister && (
-                    <span className="mt-2 block text-xs font-normal text-slate-500">
+                    <span className="mt-2 block text-xs font-normal text-fg-muted">
                       Use at least 12 characters.
                     </span>
                   )}
                 </label>
 
                 <button
-                  className="sf-btn sf-btn-primary flex min-h-12 w-full rounded-xl px-5 text-sm shadow-lg shadow-blue-600/20"
+                  className="sf-btn sf-btn-primary flex min-h-12 w-full rounded-xl px-5 text-sm shadow-lg shadow-brand/20"
                   disabled={submitting}
                   type="submit"
                 >
                   {submitting && (
-                    <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                    <span className="size-4 animate-spin rounded-full border-2 border-line/40 border-t-white" />
                   )}
                   {submitting
                     ? "Please wait…"
@@ -396,7 +396,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
               {!isRegister && !demoMode && (
                 <p className="mt-6 text-center text-sm">
                   <Link
-                    className="font-semibold text-indigo-700 hover:text-indigo-800"
+                    className="font-semibold text-brand hover:text-brand"
                     to="/forgot-password"
                   >
                     Forgot your password?
@@ -405,12 +405,12 @@ function AuthPage({ mode }: { mode: AuthMode }) {
               )}
 
               {!demoMode && (
-                <p className="mt-7 text-center text-sm text-slate-500">
+                <p className="mt-7 text-center text-sm text-fg-muted">
                   {isRegister
                     ? "Already have an account?"
                     : "New to StockFlow?"}{" "}
                   <Link
-                    className="font-semibold text-indigo-700 transition hover:text-indigo-800"
+                    className="font-semibold text-brand transition hover:text-brand"
                     to={
                       isRegister
                         ? "/login"
@@ -424,7 +424,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 </p>
               )}
 
-              <p className="mt-9 text-center text-xs leading-5 text-slate-500">
+              <p className="mt-9 text-center text-xs leading-5 text-fg-muted">
                 By continuing, you agree to use StockFlow responsibly and keep
                 your account credentials secure.
               </p>

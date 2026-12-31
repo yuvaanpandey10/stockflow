@@ -73,29 +73,27 @@ function AcceptInvitationPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-12"
+      className="flex min-h-screen items-center justify-center bg-surface px-5 py-12"
     >
-      <section className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-xl text-indigo-700">
+      <section className="w-full max-w-lg rounded-3xl border border-line bg-surface p-8 text-center shadow-sm">
+        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-xl text-brand">
           S
         </span>
-        <h1 className="mt-6 text-2xl font-semibold text-slate-950">
-          Shop invitation
-        </h1>
+        <h1 className="mt-6 text-2xl font-semibold text-fg">Shop invitation</h1>
         {error ? (
           <>
-            <p className="mt-3 text-sm leading-6 text-rose-700" role="alert">
+            <p className="mt-3 text-sm leading-6 text-danger-text" role="alert">
               {error}
             </p>
             <Link
-              className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white"
+              className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-on-brand"
               to="/dashboard"
             >
               Go to StockFlow
             </Link>
           </>
         ) : (
-          <p className="mt-3 text-sm leading-6 text-slate-600" role="status">
+          <p className="mt-3 text-sm leading-6 text-fg-muted" role="status">
             {message}
           </p>
         )}
