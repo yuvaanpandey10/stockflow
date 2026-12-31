@@ -356,7 +356,7 @@ export default function SalesPage() {
                     className="mb-3 max-h-16 max-w-40 object-contain"
                   />
                 )}
-                <h2 className="mt-2 text-fg sf-section-title">
+                <h2 className="mt-2 break-words text-fg sf-section-title">
                   {shopSettings?.name ?? activeOrganization.name}
                 </h2>
                 {[
@@ -387,7 +387,7 @@ export default function SalesPage() {
                 ]
                   .filter(Boolean)
                   .map((line, index) => (
-                    <p key={index} className="mt-1 text-xs text-fg-muted">
+                    <p key={index} className="mt-1 break-words text-xs text-fg-muted">
                       {line}
                     </p>
                   ))}
@@ -911,7 +911,7 @@ export default function SalesPage() {
                                 current === sale.id ? null : sale.id,
                               )
                             }
-                            className="font-semibold text-link hover:underline"
+                            className="min-h-11 font-semibold text-link hover:underline"
                           >
                             #{sale.id.slice(0, 8).toUpperCase()}
                           </button>
