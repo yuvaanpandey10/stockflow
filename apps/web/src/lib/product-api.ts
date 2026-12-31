@@ -39,10 +39,13 @@ async function request<T>(
   init: RequestInit = {},
 ): Promise<T> {
   try {
-    return await apiRequest<T>(`/api/v1/products${path}`, {
-      ...init,
-      organizationId,
-    });
+    return await apiRequest<T>(
+      `/api/v1/products${path}`,
+      {
+        ...init,
+        organizationId,
+      },
+    );
   } catch (error) {
     if (error instanceof ApiClientError) {
       throw new ProductApiError(
