@@ -307,3 +307,5 @@ test("products and inventory empty states remain usable on narrow screens", asyn
   );
   await expect(
     page.getByText("Your inventory starts with a product"),
+  ).toBeVisible();
+});
