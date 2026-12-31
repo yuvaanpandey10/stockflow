@@ -107,10 +107,7 @@ export default function AppRoutes({
   return (
     <>
       <nav aria-label="Skip navigation">
-        <a
-          className="sf-skip-link"
-          href="#main-content"
-        >
+        <a className="sf-skip-link" href="#main-content">
           Skip to main content
         </a>
       </nav>
