@@ -25,11 +25,8 @@ async function installAuthenticatedSession(page, theme) {
   // Serve the public document shell at the protected URL, with an authenticated
   // SSR bootstrap. This exercises the real /dashboard route without depending
   // on a CI session cookie or bypassing the application's route guards.
-  await page.route("**/dashboard", async (route) => {
-    const dashboardUrl = new URL(route.request().url());
-    const response = await route.fetch({
-      url: new URL("/", dashboardUrl).toString(),
-    });
+  await page.route("**/", async (route) => {
+    const response = await route.fetch();
     const html = await response.text();
     const bootstrap = {
       user: authenticatedUser,
@@ -56,19 +53,54 @@ async function installAuthenticatedSession(page, theme) {
     await route.fulfill({ response, body: updatedHtml });
   });
 
-  await page.route("**/api/v1/**", (route) =>
-    route.fulfill({
+  await page.route("**/api/v1/**", (route) => {
+    const request = route.request();
+    const pathname = new URL(request.url()).pathname;
+
+    if (request.method() === "GET" && pathname === "/api/v1/products") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          products: [],
+          pagination: { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+        }),
+      });
+    }
+
+    if (request.method() === "GET" && pathname === "/api/v1/categories") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ success: true, categories: [] }),
+      });
+    }
+
+    return route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({ success: true, data: [] }),
-    }),
-  );
+    });
+  });
 }
 
 async function openAuthenticatedDashboard(page) {
-  await page.goto("/dashboard");
+  // Hydrate the public document at its real URL first, then use the router
+  // history event to enter the protected route with the mocked SSR session.
+  await page.goto("/");
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+  await page.evaluate(() => {
+    window.history.pushState({}, "", "/dashboard");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+
+  if ((page.viewportSize()?.width ?? 1280) < 1024) {
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+  } else {
+    await expect(page.locator("#dashboard-sidebar")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeHidden();
+  }
 }
 
 async function expectNoHorizontalOverflow(page, width) {
