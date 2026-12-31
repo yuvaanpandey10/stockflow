@@ -245,6 +245,7 @@ for (const theme of ["light", "dark"]) {
       await expect(
         page.getByRole("button", { name: "View" }).first(),
       ).toBeVisible();
+      await page.setViewportSize({ width: 390, height: 844 });
       const productCard = page
         .locator("article")
         .filter({ hasText: longName })
