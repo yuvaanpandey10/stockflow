@@ -958,9 +958,25 @@ function ProductPage() {
                 No stock movements have been recorded for this product.
               </p>
             ) : (
+              <div className="mt-3 space-y-3 md:hidden">
+                {movements.map((movement) => (
+                  <article className="min-w-0 rounded-lg border border-line p-3" key={movement.id}>
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <span className="font-medium capitalize text-fg">{movement.type.replaceAll("_", " ")}</span>
+                      <span className="font-semibold tabular-nums text-fg">{movement.quantityDelta > 0 ? "+" : ""}{movement.quantityDelta}</span>
+                    </div>
+                    <dl className="mt-2 grid grid-cols-2 gap-3 text-sm">
+                      <div><dt className="text-xs text-fg-muted">Date</dt><dd className="break-words text-fg">{new Date(movement.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })}</dd></div>
+                      <div><dt className="text-xs text-fg-muted">Balance</dt><dd className="tabular-nums text-fg">{movement.quantityAfter}</dd></div>
+                      <div className="col-span-2"><dt className="text-xs text-fg-muted">Reason</dt><dd className="break-words text-fg">{movement.reason ?? "—"}</dd></div>
+                      <div className="col-span-2"><dt className="text-xs text-fg-muted">Recorded by</dt><dd className="break-words text-fg">{movement.actorFirstName} {movement.actorLastName}</dd></div>
+                    </dl>
+                  </article>
+                ))}
+              </div>
               <div
                 aria-label={`Stock movement history for ${viewingProduct.name}`}
-                className="mt-3 overflow-x-auto"
+                className="mt-3 hidden overflow-x-auto md:block"
                 role="region"
                 tabIndex={0}
               >
