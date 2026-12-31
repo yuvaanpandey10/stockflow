@@ -124,7 +124,7 @@ export default function AppRoutes({
             <Routes>
               <Route element={<LandingPage themeSwitcher={themeSwitcher} />} path="/" />
               <Route element={<>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">${themeSwitcher}</div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       <FeaturesPage />
     </>} path="/features" />
               <Route element={<>
