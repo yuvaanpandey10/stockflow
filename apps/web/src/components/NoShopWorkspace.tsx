@@ -58,24 +58,24 @@ function NoShopWorkspace() {
     <div className="mx-auto max-w-5xl space-y-7">
       <section
         aria-labelledby="no-shop-title"
-        className="overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-white to-indigo-50 p-6 shadow-sm sm:p-9"
+        className="overflow-hidden rounded-3xl border border-brand bg-gradient-to-br from-hero via-hero to-hero p-6 shadow-sm sm:p-9"
       >
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
               <span
                 aria-hidden="true"
-                className="size-2 rounded-full bg-emerald-500"
+                className="size-2 rounded-full bg-success-solid"
               />
               Personal workspace
             </span>
             <h1
               id="no-shop-title"
-              className="mt-5 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl"
+              className="mt-5 text-3xl font-bold tracking-tight text-fg sm:text-4xl"
             >
               Welcome to StockFlow
             </h1>
-            <p className="mt-3 max-w-xl text-base leading-7 text-slate-600">
+            <p className="mt-3 max-w-xl text-base leading-7 text-fg-muted">
               Your account is ready. Explore your workspace and manage your
               account now. Create a shop only when you’re ready to manage a
               business.
@@ -83,20 +83,20 @@ function NoShopWorkspace() {
           </div>
           <div
             aria-hidden="true"
-            className="hidden size-24 shrink-0 items-center justify-center rounded-3xl bg-indigo-600 text-4xl font-bold text-white shadow-lg shadow-indigo-600/20 sm:flex"
+            className="hidden size-24 shrink-0 items-center justify-center rounded-3xl bg-brand text-4xl font-bold text-on-brand shadow-lg shadow-brand/20 sm:flex"
           >
             S
           </div>
         </div>
         {section && (
           <div
-            className="mt-7 rounded-2xl border border-indigo-100 bg-white/90 p-4 sm:p-5"
+            className="mt-7 rounded-2xl border border-brand bg-surface/90 p-4 sm:p-5"
             role="status"
           >
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-sm font-semibold text-fg">
               {section.title}
             </p>
-            <p className="mt-1 text-sm leading-6 text-slate-600">
+            <p className="mt-1 text-sm leading-6 text-fg-muted">
               {section.description}
             </p>
           </div>
@@ -107,11 +107,11 @@ function NoShopWorkspace() {
         <div className="mb-4">
           <h2
             id="workspace-title"
-            className="text-lg font-semibold text-slate-950"
+            className="text-lg font-semibold text-fg"
           >
             Your workspace
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-fg-muted">
             These tools unlock when you create a shop. You can come back to them
             anytime.
           </p>
@@ -120,22 +120,22 @@ function NoShopWorkspace() {
           {workspaceItems.map((item) => (
             <div
               key={item.path}
-              className="flex min-h-32 items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5"
+              className="flex min-h-32 items-start gap-4 rounded-2xl border border-line bg-surface p-5"
             >
               <span
                 aria-hidden="true"
-                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xl text-slate-600"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface text-xl text-fg-muted"
               >
                 {item.icon}
               </span>
               <span className="min-w-0">
-                <span className="block font-semibold text-slate-900">
+                <span className="block font-semibold text-fg">
                   {item.title}
                 </span>
-                <span className="mt-1 block text-sm leading-5 text-slate-600">
+                <span className="mt-1 block text-sm leading-5 text-fg-muted">
                   {item.description}
                 </span>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700">
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand">
                   Requires a shop <span aria-hidden="true">→</span>
                 </span>
               </span>
@@ -144,38 +144,38 @@ function NoShopWorkspace() {
         </div>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg text-emerald-700"
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-success-soft text-lg text-success-text"
           >
             ✓
           </span>
           <div>
-            <h2 className="font-semibold text-slate-950">
+            <h2 className="font-semibold text-fg">
               Your account is all set
             </h2>
-            <p className="mt-1 text-sm leading-6 text-slate-600">
+            <p className="mt-1 text-sm leading-6 text-fg-muted">
               Update your profile and account preferences without creating a
               shop.
             </p>
           </div>
         </div>
         <Link
-          className="sf-btn sf-btn-secondary inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 px-5 text-sm font-semibold"
+          className="sf-btn sf-btn-secondary inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-line px-5 text-sm font-semibold"
           to="/settings"
         >
           Account settings
         </Link>
       </section>
 
-      <section className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+      <section className="rounded-2xl border border-brand bg-brand-soft/70 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
         <div>
-          <h2 className="font-semibold text-slate-950">
+          <h2 className="font-semibold text-fg">
             Ready to manage a business?
           </h2>
-          <p className="mt-1 text-sm leading-6 text-slate-600">
+          <p className="mt-1 text-sm leading-6 text-fg-muted">
             Set up a shop to unlock products, inventory, sales, and reports. You
             can do this later.
           </p>

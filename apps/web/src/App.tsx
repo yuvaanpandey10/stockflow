@@ -417,7 +417,7 @@ function ThemeControl() {
     }
 
     return () => media.removeEventListener("change", applyTheme);
-  }, [theme]);
+  }, [theme, preferenceLoaded]);
 
   return (
     <label className="sf-theme-control">

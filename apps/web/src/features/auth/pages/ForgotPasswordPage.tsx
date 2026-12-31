@@ -33,22 +33,22 @@ export default function ForgotPasswordPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 text-slate-950"
+      className="flex min-h-screen items-center justify-center bg-surface px-4 py-10 text-fg"
     >
       <section
         aria-labelledby="forgot-title"
-        className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl shadow-slate-900/5 sm:p-10"
+        className="w-full max-w-md rounded-3xl border border-line bg-surface p-7 shadow-xl shadow-card/5 sm:p-10"
       >
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-700"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-brand"
         >
-          <span className="flex size-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-on-brand">
             S
           </span>
           StockFlow
         </Link>
-        <p className="mt-9 text-xs font-bold tracking-[0.18em] text-indigo-700">
+        <p className="mt-9 text-xs font-bold tracking-[0.18em] text-brand">
           ACCOUNT RECOVERY
         </p>
         <h1
@@ -57,14 +57,14 @@ export default function ForgotPasswordPage() {
         >
           Forgot your password?
         </h1>
-        <p className="mt-3 text-sm leading-6 text-slate-500">
+        <p className="mt-3 text-sm leading-6 text-fg-muted">
           Enter your account email. If it exists, Firebase will send a secure
           reset link.
         </p>
         {error && (
           <p
             role="alert"
-            className="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            className="mt-6 rounded-xl border border-danger-text bg-danger-soft px-4 py-3 text-sm text-danger-text"
           >
             {error}
           </p>
@@ -72,13 +72,13 @@ export default function ForgotPasswordPage() {
         {message && (
           <p
             role="status"
-            className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-900"
+            className="mt-6 rounded-xl border border-success-text bg-success-soft px-4 py-3 text-sm leading-6 text-success-text"
           >
             {message}
           </p>
         )}
         <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-          <label className="block text-sm font-semibold text-slate-700">
+          <label className="block text-sm font-semibold text-fg-muted">
             Email address
             <input
               autoComplete="email"
@@ -99,10 +99,10 @@ export default function ForgotPasswordPage() {
             {submitting ? "Sending…" : "Send reset link"}
           </button>
         </form>
-        <p className="mt-7 text-center text-sm text-slate-500">
+        <p className="mt-7 text-center text-sm text-fg-muted">
           <Link
             to="/login"
-            className="font-semibold text-indigo-700 hover:text-indigo-800"
+            className="font-semibold text-brand hover:text-brand"
           >
             Back to sign in
           </Link>

@@ -463,22 +463,22 @@ function ProductPage() {
   const filteredProducts = products;
 
   const inputClass =
-    "mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
+    "mt-1.5 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg outline-none transition placeholder:text-fg-muted focus:border-brand focus:ring-4 focus:ring-brand/10";
 
   return (
     <div className="min-w-0 space-y-8">
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-medium text-indigo-700">YOUR CATALOGUE</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+          <p className="text-sm font-medium text-brand">YOUR CATALOGUE</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg">
             Products
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-fg-muted">
             Keep product details, prices, and stock thresholds organized for{" "}
             {activeOrganization?.name ?? "your shop"}.
           </p>
         </div>
-        <span className="w-fit rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600">
+        <span className="w-fit rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-fg-muted">
           {pagination.total} {pagination.total === 1 ? "product" : "products"}
         </span>
       </section>
@@ -486,13 +486,13 @@ function ProductPage() {
       {canManageCatalog ? (
         <section
           ref={formRef}
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+          className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-7"
         >
           <div className="mb-5">
-            <h2 className="text-lg font-semibold text-slate-950">
+            <h2 className="text-lg font-semibold text-fg">
               {editingProduct ? "Edit product" : "Add a product"}
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-fg-muted">
               {editingProduct
                 ? "Update product details without changing its stock balance."
                 : "Set the starting stock. StockFlow records it as an opening movement."}
@@ -500,7 +500,7 @@ function ProductPage() {
           </div>
           {formError && (
             <p
-              className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800"
+              className="mb-4 rounded-lg border border-danger-text bg-danger-soft px-3 py-2.5 text-sm text-danger-text"
               role="alert"
             >
               {formError}
@@ -510,9 +510,9 @@ function ProductPage() {
             className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
             onSubmit={handleSubmit}
           >
-            <label className="text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-4">
+            <label className="text-sm font-medium text-fg-muted sm:col-span-2 lg:col-span-4">
               Product image{" "}
-              <span className="font-normal text-slate-500">
+              <span className="font-normal text-fg-muted">
                 (optional, PNG/JPEG/WebP up to 5 MB)
               </span>
               <input
@@ -557,12 +557,12 @@ function ProductPage() {
                 // codeql[js/xss-through-dom]
                 <img
                   alt="Product image preview"
-                  className="mt-3 h-24 w-24 rounded-xl border border-slate-200 object-cover"
+                  className="mt-3 h-24 w-24 rounded-xl border border-line object-cover"
                   src={imagePreview}
                 />
               )}
             </label>
-            <label className="text-sm font-medium text-slate-700 sm:col-span-2">
+            <label className="text-sm font-medium text-fg-muted sm:col-span-2">
               Product name
               <input
                 className={inputClass}
@@ -574,9 +574,9 @@ function ProductPage() {
                 value={name}
               />
             </label>
-            <label className="text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-4">
+            <label className="text-sm font-medium text-fg-muted sm:col-span-2 lg:col-span-4">
               Description{" "}
-              <span className="font-normal text-slate-600">(optional)</span>
+              <span className="font-normal text-fg-muted">(optional)</span>
               <textarea
                 className={inputClass + " min-h-20 py-3"}
                 maxLength={2000}
@@ -585,8 +585,8 @@ function ProductPage() {
                 value={description}
               />
             </label>
-            <label className="text-sm font-medium text-slate-700">
-              SKU <span className="font-normal text-slate-600">(optional)</span>
+            <label className="text-sm font-medium text-fg-muted">
+              SKU <span className="font-normal text-fg-muted">(optional)</span>
               <input
                 className={inputClass}
                 maxLength={80}
@@ -595,7 +595,7 @@ function ProductPage() {
                 value={sku}
               />
             </label>
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-sm font-medium text-fg-muted">
               Category
               <select
                 className={inputClass}
@@ -610,7 +610,7 @@ function ProductPage() {
                 ))}
               </select>
             </label>
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-sm font-medium text-fg-muted">
               Unit
               <input
                 className={inputClass}
@@ -620,7 +620,7 @@ function ProductPage() {
                 value={unit}
               />
             </label>
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-sm font-medium text-fg-muted">
               Selling price ({activeOrganization?.currencyCode})
               <input
                 className={inputClass}
@@ -634,7 +634,7 @@ function ProductPage() {
                 value={sellingPrice}
               />
             </label>
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-sm font-medium text-fg-muted">
               Cost price ({activeOrganization?.currencyCode})
               <input
                 className={inputClass}
@@ -648,7 +648,7 @@ function ProductPage() {
               />
             </label>
             {!editingProduct && (
-              <label className="text-sm font-medium text-slate-700">
+              <label className="text-sm font-medium text-fg-muted">
                 Opening stock
                 <input
                   className={inputClass}
@@ -661,7 +661,7 @@ function ProductPage() {
                 />
               </label>
             )}
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-sm font-medium text-fg-muted">
               Low-stock alert at
               <input
                 className={inputClass}
@@ -675,7 +675,7 @@ function ProductPage() {
             </label>
             <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-4">
               <button
-                className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={submitting || loading || !activeOrganization}
                 type="submit"
               >
@@ -687,7 +687,7 @@ function ProductPage() {
               </button>
               {editingProduct && (
                 <button
-                  className="min-h-11 rounded-lg border border-slate-200 px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                  className="min-h-11 rounded-lg border border-line px-5 text-sm font-semibold text-fg-muted transition hover:bg-surface"
                   disabled={submitting}
                   onClick={cancelEditing}
                   type="button"
@@ -699,9 +699,9 @@ function ProductPage() {
           </form>
         </section>
       ) : (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-          <h2 className="font-semibold text-slate-950">Catalogue access</h2>
-          <p className="mt-2 text-sm text-slate-500">
+        <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-7">
+          <h2 className="font-semibold text-fg">Catalogue access</h2>
+          <p className="mt-2 text-sm text-fg-muted">
             You can view this shop’s products. Product creation is reserved for
             owners.
           </p>
@@ -709,22 +709,22 @@ function ProductPage() {
       )}
 
       {canManageCatalog && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-slate-950">Categories</h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <h2 className="font-semibold text-fg">Categories</h2>
+              <p className="mt-1 text-sm text-fg-muted">
                 Organize products into categories. Categories assigned to
                 products cannot be deleted until reassigned.
               </p>
             </div>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-fg-muted">
               {categories.length} categories
             </span>
           </div>
           {categoryError && (
             <p
-              className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
+              className="mt-3 rounded-lg border border-danger-text bg-danger-soft px-3 py-2 text-sm text-danger-text"
               role="alert"
             >
               {categoryError}
@@ -734,7 +734,7 @@ function ProductPage() {
             className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
             onSubmit={saveCategory}
           >
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-sm font-medium text-fg-muted">
               Category name
               <input
                 className={inputClass}
@@ -745,7 +745,7 @@ function ProductPage() {
                 value={categoryName}
               />
             </label>
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-sm font-medium text-fg-muted">
               Description (optional)
               <input
                 className={inputClass}
@@ -756,7 +756,7 @@ function ProductPage() {
             </label>
             <div className="flex items-end gap-2">
               <button
-                className="min-h-11 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white disabled:opacity-50"
+                className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-on-brand disabled:opacity-50"
                 disabled={categoryBusy}
                 type="submit"
               >
@@ -782,25 +782,25 @@ function ProductPage() {
             </div>
           </form>
           {categories.length > 0 && (
-            <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+            <ul className="mt-4 divide-y divide-line border-t border-line">
               {categories.map((category) => (
                 <li
                   className="flex flex-wrap items-center justify-between gap-3 py-3"
                   key={category.id}
                 >
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">
+                    <p className="text-sm font-semibold text-fg">
                       {category.name}
                     </p>
                     {category.description && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-fg-muted">
                         {category.description}
                       </p>
                     )}
                   </div>
                   <div className="flex gap-3">
                     <button
-                      className="text-sm font-semibold text-indigo-700 hover:underline"
+                      className="text-sm font-semibold text-brand hover:underline"
                       onClick={() => {
                         setEditingCategory(category);
                         setCategoryName(category.name);
@@ -811,7 +811,7 @@ function ProductPage() {
                       Edit
                     </button>
                     <button
-                      className="text-sm font-semibold text-rose-700 hover:underline disabled:opacity-50"
+                      className="text-sm font-semibold text-danger-text hover:underline disabled:opacity-50"
                       disabled={categoryBusy}
                       onClick={() => void removeCategory(category)}
                       type="button"
@@ -829,26 +829,26 @@ function ProductPage() {
       {viewingProduct && (
         <section
           aria-labelledby="product-detail-heading"
-          className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm sm:p-6"
+          className="rounded-2xl border border-brand bg-surface p-5 shadow-sm sm:p-6"
           role="region"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand">
                 PRODUCT DETAILS
               </p>
               <h2
-                className="mt-1 text-xl font-semibold text-slate-950"
+                className="mt-1 text-xl font-semibold text-fg"
                 id="product-detail-heading"
               >
                 {viewingProduct.name}
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-fg-muted">
                 {viewingProduct.description || "No description provided."}
               </p>
             </div>
             <button
-              className="min-h-10 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="min-h-10 rounded-lg border border-line px-3 text-sm font-semibold text-fg-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               onClick={() => {
                 setViewingProduct(null);
                 setMovements([]);
@@ -859,7 +859,7 @@ function ProductPage() {
               Close details
             </button>
             <Link
-              className="inline-flex min-h-10 items-center rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="inline-flex min-h-10 items-center rounded-lg bg-brand px-3 text-sm font-semibold text-on-brand hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               to={`/products/${viewingProduct.id}`}
             >
               Open full details
@@ -867,16 +867,16 @@ function ProductPage() {
           </div>
           <dl className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <dt className="text-xs font-medium text-slate-500">SKU</dt>
-              <dd className="mt-1 text-sm font-semibold text-slate-900">
+              <dt className="text-xs font-medium text-fg-muted">SKU</dt>
+              <dd className="mt-1 text-sm font-semibold text-fg">
                 {viewingProduct.sku || "Not set"}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-500">
+              <dt className="text-xs font-medium text-fg-muted">
                 Selling price
               </dt>
-              <dd className="mt-1 text-sm font-semibold text-slate-900">
+              <dd className="mt-1 text-sm font-semibold text-fg">
                 {formatMoney(
                   viewingProduct.sellingPriceMinor,
                   activeOrganization?.currencyCode ?? "USD",
@@ -884,8 +884,8 @@ function ProductPage() {
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-500">Cost price</dt>
-              <dd className="mt-1 text-sm font-semibold text-slate-900">
+              <dt className="text-xs font-medium text-fg-muted">Cost price</dt>
+              <dd className="mt-1 text-sm font-semibold text-fg">
                 {viewingProduct.costPriceMinor === null
                   ? "Not set"
                   : formatMoney(
@@ -895,34 +895,34 @@ function ProductPage() {
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-500">
+              <dt className="text-xs font-medium text-fg-muted">
                 Current stock
               </dt>
-              <dd className="mt-1 text-sm font-semibold text-slate-900">
+              <dd className="mt-1 text-sm font-semibold text-fg">
                 {viewingProduct.onHandQuantity} {viewingProduct.unit}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-500">
+              <dt className="text-xs font-medium text-fg-muted">
                 Low-stock threshold
               </dt>
-              <dd className="mt-1 text-sm font-semibold text-slate-900">
+              <dd className="mt-1 text-sm font-semibold text-fg">
                 {viewingProduct.reorderLevel} {viewingProduct.unit}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-500">
+              <dt className="text-xs font-medium text-fg-muted">
                 Stock status
               </dt>
-              <dd className="mt-1 text-sm font-semibold text-slate-900">
+              <dd className="mt-1 text-sm font-semibold text-fg">
                 {viewingProduct.onHandQuantity <= viewingProduct.reorderLevel
                   ? "Low stock"
                   : "In stock"}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-500">Created</dt>
-              <dd className="mt-1 text-sm font-semibold text-slate-900">
+              <dt className="text-xs font-medium text-fg-muted">Created</dt>
+              <dd className="mt-1 text-sm font-semibold text-fg">
                 {new Date(viewingProduct.createdAt).toLocaleDateString(
                   "en-US",
                   {
@@ -933,21 +933,21 @@ function ProductPage() {
               </dd>
             </div>
           </dl>
-          <div className="mt-6 border-t border-slate-100 pt-5">
+          <div className="mt-6 border-t border-line pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold text-slate-950">
+              <h3 className="font-semibold text-fg">
                 Stock movement history
               </h3>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-fg-muted">
                 Most recent 100 movements
               </span>
             </div>
             {movementsLoading ? (
-              <p aria-live="polite" className="py-5 text-sm text-slate-500">
+              <p aria-live="polite" className="py-5 text-sm text-fg-muted">
                 Loading stock history…
               </p>
             ) : movementsError ? (
-              <p className="py-5 text-sm text-rose-700" role="alert">
+              <p className="py-5 text-sm text-danger-text" role="alert">
                 {movementsError}{" "}
                 <button
                   className="font-semibold underline"
@@ -958,7 +958,7 @@ function ProductPage() {
                 </button>
               </p>
             ) : movements.length === 0 ? (
-              <p className="py-5 text-sm text-slate-500">
+              <p className="py-5 text-sm text-fg-muted">
                 No stock movements have been recorded for this product.
               </p>
             ) : (
@@ -969,7 +969,7 @@ function ProductPage() {
                 tabIndex={0}
               >
                 <table className="w-full min-w-[620px] text-left text-sm">
-                  <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
                     <tr>
                       <th className="px-3 py-2">Date</th>
                       <th className="px-3 py-2">Movement</th>
@@ -978,10 +978,10 @@ function ProductPage() {
                       <th className="px-3 py-2">Recorded by</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line">
                     {movements.map((movement) => (
                       <tr key={movement.id}>
-                        <td className="px-3 py-3 text-slate-600">
+                        <td className="px-3 py-3 text-fg-muted">
                           {new Date(movement.createdAt).toLocaleString(
                             "en-US",
                             {
@@ -992,23 +992,23 @@ function ProductPage() {
                           )}
                         </td>
                         <td className="px-3 py-3">
-                          <span className="font-medium capitalize text-slate-800">
+                          <span className="font-medium capitalize text-fg">
                             {movement.type.replaceAll("_", " ")}
                           </span>
                           {movement.reason && (
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs text-fg-muted">
                               {movement.reason}
                             </p>
                           )}
                         </td>
-                        <td className="px-3 py-3 text-right font-semibold tabular-nums text-slate-700">
+                        <td className="px-3 py-3 text-right font-semibold tabular-nums text-fg-muted">
                           {movement.quantityDelta > 0 ? "+" : ""}
                           {movement.quantityDelta}
                         </td>
-                        <td className="px-3 py-3 text-right tabular-nums text-slate-700">
+                        <td className="px-3 py-3 text-right tabular-nums text-fg-muted">
                           {movement.quantityAfter}
                         </td>
-                        <td className="px-3 py-3 text-slate-600">
+                        <td className="px-3 py-3 text-fg-muted">
                           {movement.actorFirstName} {movement.actorLastName}
                         </td>
                       </tr>
@@ -1021,21 +1021,21 @@ function ProductPage() {
         </section>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-4 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
+      <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+        <div className="flex flex-col gap-4 border-b border-line px-5 py-4 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 className="font-semibold text-slate-950">Product list</h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <h2 className="font-semibold text-fg">Product list</h2>
+            <p className="mt-1 text-xs text-fg-muted">
               Showing {filteredProducts.length} of {pagination.total} products
               matching filters
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs font-medium text-fg-muted">
               Search products
               <input
                 aria-label="Search products"
-                className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                className="mt-1.5 min-h-10 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
                 onChange={(event) => {
                   const nextSearch = event.target.value;
                   setSearch(nextSearch);
@@ -1052,11 +1052,11 @@ function ProductPage() {
                 value={search}
               />
             </label>
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs font-medium text-fg-muted">
               Stock status
               <select
                 aria-label="Filter products by stock status"
-                className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                className="mt-1.5 min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
                 onChange={(event) => {
                   setStockFilter(
                     event.target.value as "all" | "low" | "in-stock",
@@ -1070,11 +1070,11 @@ function ProductPage() {
                 <option value="in-stock">In stock</option>
               </select>
             </label>
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs font-medium text-fg-muted">
               Category
               <select
                 aria-label="Filter products by category"
-                className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                className="mt-1.5 min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm"
                 onChange={(event) => {
                   setCategoryFilter(event.target.value);
                   setPage(1);
@@ -1089,11 +1089,11 @@ function ProductPage() {
                 ))}
               </select>
             </label>
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs font-medium text-fg-muted">
               Sort by
               <select
                 aria-label="Sort products"
-                className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                className="mt-1.5 min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
                 onChange={(event) => {
                   setSortBy(event.target.value as typeof sortBy);
                   setPage(1);
@@ -1110,7 +1110,7 @@ function ProductPage() {
           </div>
         </div>
         {error && (
-          <div className="p-6 text-sm text-rose-700" role="alert">
+          <div className="p-6 text-sm text-danger-text" role="alert">
             {error}{" "}
             <button
               className="ml-2 font-semibold underline"
@@ -1122,7 +1122,7 @@ function ProductPage() {
           </div>
         )}
         {loading ? (
-          <p className="px-6 py-10 text-center text-sm text-slate-500">
+          <p className="px-6 py-10 text-center text-sm text-fg-muted">
             Loading products…
           </p>
         ) : !error && products.length === 0 ? (
@@ -1134,14 +1134,14 @@ function ProductPage() {
           </div>
         ) : !error && filteredProducts.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <p className="text-sm font-semibold text-slate-800">
+            <p className="text-sm font-semibold text-fg">
               No products match these filters
             </p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-fg-muted">
               Try another name, SKU, or stock status.
             </p>
             <button
-              className="mt-3 text-sm font-semibold text-indigo-700 hover:underline"
+              className="mt-3 text-sm font-semibold text-brand hover:underline"
               onClick={() => {
                 setSearch("");
                 setStockFilter("all");
@@ -1161,7 +1161,7 @@ function ProductPage() {
             tabIndex={0}
           >
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
                 <tr>
                   <th className="px-5 py-3">Product</th>
                   <th className="px-5 py-3">SKU</th>
@@ -1173,12 +1173,12 @@ function ProductPage() {
                   {canManageCatalog && <th className="px-5 py-3">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {filteredProducts.map((product) => {
                   const low = product.onHandQuantity <= product.reorderLevel;
                   const imageUrl = getSafeProductImageUrl(product.imageUrl);
                   return (
-                    <tr className="hover:bg-slate-50/70" key={product.id}>
+                    <tr className="hover:bg-surface/70" key={product.id}>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           {imageUrl ? (
@@ -1190,45 +1190,45 @@ function ProductPage() {
                           ) : (
                             <div
                               aria-hidden="true"
-                              className="h-10 w-10 rounded-lg bg-slate-100"
+                              className="h-10 w-10 rounded-lg bg-surface"
                             />
                           )}
                           <div>
-                            <p className="font-semibold text-slate-900">
+                            <p className="font-semibold text-fg">
                               {product.name}
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-600">
+                            <p className="mt-0.5 text-xs text-fg-muted">
                               per {product.unit}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-4 text-slate-600">
+                      <td className="px-5 py-4 text-fg-muted">
                         {product.sku ?? "—"}
                       </td>
-                      <td className="px-5 py-4 text-slate-600">
+                      <td className="px-5 py-4 text-fg-muted">
                         {categories.find(
                           (category) => category.id === product.categoryId,
                         )?.name ?? "—"}
                       </td>
-                      <td className="px-5 py-4 text-right font-medium tabular-nums text-slate-800">
+                      <td className="px-5 py-4 text-right font-medium tabular-nums text-fg">
                         {formatMoney(
                           product.sellingPriceMinor,
                           activeOrganization?.currencyCode ?? "USD",
                         )}
                       </td>
-                      <td className="px-5 py-4 text-right tabular-nums text-slate-700">
+                      <td className="px-5 py-4 text-right tabular-nums text-fg-muted">
                         {product.onHandQuantity}
                       </td>
-                      <td className="px-5 py-4 text-right tabular-nums text-slate-600">
+                      <td className="px-5 py-4 text-right tabular-nums text-fg-muted">
                         {product.reorderLevel}
                       </td>
                       <td className="px-5 py-4">
                         <span
                           className={
                             low
-                              ? "rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800"
-                              : "rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"
+                              ? "rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning-text"
+                              : "rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success-text"
                           }
                         >
                           {low ? "Low stock" : "In stock"}
@@ -1238,21 +1238,21 @@ function ProductPage() {
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
                             <button
-                              className="text-sm font-semibold text-slate-700 hover:underline"
+                              className="text-sm font-semibold text-fg-muted hover:underline"
                               onClick={() => void viewProduct(product)}
                               type="button"
                             >
                               View
                             </button>
                             <button
-                              className="text-sm font-semibold text-indigo-700 hover:underline"
+                              className="text-sm font-semibold text-brand hover:underline"
                               onClick={() => startEditing(product)}
                               type="button"
                             >
                               Edit
                             </button>
                             <button
-                              className="text-sm font-semibold text-rose-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                              className="text-sm font-semibold text-danger-text hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                               disabled={
                                 product.onHandQuantity !== 0 ||
                                 archivingProductId === product.id
@@ -1280,12 +1280,12 @@ function ProductPage() {
           </div>
         ) : null}
         {!loading && !error && pagination.totalPages > 0 && (
-          <div className="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div className="flex items-center gap-2 text-sm text-slate-600">
+          <div className="flex flex-col gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div className="flex items-center gap-2 text-sm text-fg-muted">
               <label htmlFor="products-page-size">Rows per page</label>
               <select
                 id="products-page-size"
-                className="min-h-9 rounded-lg border border-slate-200 bg-white px-2 text-sm"
+                className="min-h-9 rounded-lg border border-line bg-surface px-2 text-sm"
                 onChange={(event) => {
                   setPageSize(Number(event.target.value));
                   setPage(1);
@@ -1302,7 +1302,7 @@ function ProductPage() {
               className="flex items-center justify-between gap-3 sm:justify-end"
             >
               <button
-                className="min-h-9 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-9 rounded-lg border border-line px-3 text-sm font-medium text-fg-muted hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={page <= 1 || loading}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 type="button"
@@ -1311,12 +1311,12 @@ function ProductPage() {
               </button>
               <span
                 aria-live="polite"
-                className="text-sm tabular-nums text-slate-600"
+                className="text-sm tabular-nums text-fg-muted"
               >
                 Page {pagination.page} of {pagination.totalPages}
               </span>
               <button
-                className="min-h-9 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-9 rounded-lg border border-line px-3 text-sm font-medium text-fg-muted hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={page >= pagination.totalPages || loading}
                 onClick={() =>
                   setPage((current) =>

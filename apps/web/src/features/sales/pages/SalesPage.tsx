@@ -273,16 +273,16 @@ export default function SalesPage() {
   }
 
   const inputClass =
-    "min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
+    "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/10";
 
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-sm font-medium text-indigo-700">SALES MANAGEMENT</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+        <p className="text-sm font-medium text-brand">SALES MANAGEMENT</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg">
           Sales & checkout
         </h1>
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-fg-muted">
           Build a cart, confirm the sale, and let StockFlow update inventory
           automatically.
         </p>
@@ -291,7 +291,7 @@ export default function SalesPage() {
       {error && (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-xl border border-danger-text bg-danger-soft px-4 py-3 text-sm text-danger-text sm:flex-row sm:items-center sm:justify-between"
         >
           <p>{error}</p>
           <button
@@ -306,14 +306,14 @@ export default function SalesPage() {
       {selectedInvoice && activeOrganization && (
         <section
           aria-label="Invoice"
-          className="sf-invoice-print rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+          className="sf-invoice-print rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8"
         >
-          <div className="sf-no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div className="sf-no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
             <div>
-              <p className="text-sm font-semibold text-slate-900">
+              <p className="text-sm font-semibold text-fg">
                 {documentType === "invoice" ? "Invoice ready" : "Receipt ready"}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-fg-muted">
                 Print this invoice or save it as a PDF from your browser.
               </p>
             </div>
@@ -325,30 +325,30 @@ export default function SalesPage() {
                     current === "invoice" ? "receipt" : "invoice",
                   )
                 }
-                className="min-h-10 rounded-lg border border-indigo-200 px-3 text-xs font-semibold text-indigo-700"
+                className="min-h-10 rounded-lg border border-brand px-3 text-xs font-semibold text-brand"
               >
                 Switch to {documentType === "invoice" ? "receipt" : "invoice"}
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="min-h-10 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
+                className="min-h-10 rounded-lg bg-brand px-4 text-sm font-semibold text-on-brand hover:bg-brand"
               >
                 Print {documentType}
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedInvoice(null)}
-                className="min-h-10 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                className="min-h-10 rounded-lg border border-line px-4 text-sm font-semibold text-fg-muted hover:bg-surface"
               >
                 Close
               </button>
             </div>
           </div>
           <div className="mx-auto max-w-3xl">
-            <div className="flex flex-wrap items-start justify-between gap-6 border-b border-slate-200 pb-6">
+            <div className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-700">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
                   {documentType === "invoice" ? "Invoice" : "Receipt"}
                 </p>
                 {shopSettings?.logoUrl && (
@@ -358,7 +358,7 @@ export default function SalesPage() {
                     className="mb-3 max-h-16 max-w-40 object-contain"
                   />
                 )}
-                <h2 className="mt-2 text-2xl font-bold text-slate-950">
+                <h2 className="mt-2 text-2xl font-bold text-fg">
                   {shopSettings?.name ?? activeOrganization.name}
                 </h2>
                 {[
@@ -375,7 +375,7 @@ export default function SalesPage() {
                 ]
                   .filter(Boolean)
                   .map((line, index) => (
-                    <p key={index} className="mt-1 text-sm text-slate-600">
+                    <p key={index} className="mt-1 text-sm text-fg-muted">
                       {line}
                     </p>
                   ))}
@@ -386,34 +386,34 @@ export default function SalesPage() {
                 ]
                   .filter(Boolean)
                   .map((line, index) => (
-                    <p key={index} className="mt-1 text-xs text-slate-500">
+                    <p key={index} className="mt-1 text-xs text-fg-muted">
                       {line}
                     </p>
                   ))}
               </div>
               <div className="text-left sm:text-right">
-                <p className="font-mono text-sm font-semibold text-slate-900">
+                <p className="font-mono text-sm font-semibold text-fg">
                   {documentType === "invoice"
                     ? (shopSettings?.invoicePrefix ?? "INV")
                     : "RCT"}
                   -{selectedInvoice.id.slice(0, 8).toUpperCase()}
                 </p>
-                <p className="mt-2 text-sm text-slate-600">
+                <p className="mt-2 text-sm text-fg-muted">
                   {new Date(selectedInvoice.createdAt).toLocaleString("en-US", {
                     dateStyle: "medium",
                     timeStyle: "short",
                     timeZone: "UTC",
                   })}
                 </p>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-sm text-fg-muted">
                   Issued by {selectedInvoice.createdByFirstName}{" "}
                   {selectedInvoice.createdByLastName}
                 </p>
                 <p
                   className={
                     selectedInvoice.status === "cancelled"
-                      ? "mt-2 inline-block rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700"
-                      : "mt-2 inline-block rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
+                      ? "mt-2 inline-block rounded-full bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger-text"
+                      : "mt-2 inline-block rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success-text"
                   }
                 >
                   {selectedInvoice.status === "cancelled"
@@ -430,21 +430,21 @@ export default function SalesPage() {
             >
               <table className="sf-invoice-table w-full min-w-[480px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-700">
+                  <tr className="border-b border-line text-xs uppercase tracking-wide text-fg-muted">
                     <th className="py-3 pr-3">Item</th>
                     <th className="px-3 py-3 text-right">Qty</th>
                     <th className="px-3 py-3 text-right">Unit price</th>
                     <th className="py-3 pl-3 text-right">Amount</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {selectedInvoice.items.map((item) => (
                     <tr key={item.id}>
                       <td className="py-3 pr-3">
-                        <p className="font-medium text-slate-900">
+                        <p className="font-medium text-fg">
                           {item.productName}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-fg-muted">
                           {item.sku ?? "No SKU"}
                         </p>
                       </td>
@@ -468,8 +468,8 @@ export default function SalesPage() {
                 </tbody>
               </table>
             </div>
-            <div className="ml-auto mt-5 max-w-xs border-t border-slate-200 pt-4">
-              <div className="flex items-center justify-between gap-4 text-sm text-slate-700">
+            <div className="ml-auto mt-5 max-w-xs border-t border-line pt-4">
+              <div className="flex items-center justify-between gap-4 text-sm text-fg-muted">
                 <span>Subtotal</span>
                 <span className="tabular-nums">
                   {money(
@@ -478,7 +478,7 @@ export default function SalesPage() {
                   )}
                 </span>
               </div>
-              <div className="mt-2 flex items-center justify-between gap-4 text-sm text-slate-700">
+              <div className="mt-2 flex items-center justify-between gap-4 text-sm text-fg-muted">
                 <span>
                   Tax ({(selectedInvoice.taxRateBasisPoints / 100).toFixed(2)}%){" "}
                   {selectedInvoice.taxInclusive ? "included" : ""}
@@ -490,7 +490,7 @@ export default function SalesPage() {
                   )}
                 </span>
               </div>
-              <div className="mt-3 flex items-center justify-between gap-4 border-t border-slate-200 pt-3 text-base font-bold text-slate-950">
+              <div className="mt-3 flex items-center justify-between gap-4 border-t border-line pt-3 text-base font-bold text-fg">
                 <span>Total</span>
                 <span className="tabular-nums">
                   {money(
@@ -499,7 +499,7 @@ export default function SalesPage() {
                   )}
                 </span>
               </div>
-              <p className="mt-2 text-xs leading-5 text-slate-500">
+              <p className="mt-2 text-xs leading-5 text-fg-muted">
                 {selectedInvoice.taxInclusive
                   ? "Tax is included in item prices."
                   : "Tax is added to the subtotal."}{" "}
@@ -511,7 +511,7 @@ export default function SalesPage() {
                   : ""}
               </p>
             </div>
-            <p className="mt-10 border-t border-slate-100 pt-4 text-center text-xs text-slate-600">
+            <p className="mt-10 border-t border-line pt-4 text-center text-xs text-fg-muted">
               {(documentType === "invoice"
                 ? shopSettings?.invoiceFooter
                 : shopSettings?.receiptFooter) ||
@@ -524,22 +524,22 @@ export default function SalesPage() {
       {success && (
         <p
           role="status"
-          className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+          className="rounded-lg border border-success-text bg-success-soft px-4 py-3 text-sm text-success-text"
         >
           {success}
         </p>
       )}
 
       <section className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(340px,0.75fr)]">
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold text-slate-950">Choose products</h2>
-              <p className="mt-1 text-xs text-slate-500">
+              <h2 className="font-semibold text-fg">Choose products</h2>
+              <p className="mt-1 text-xs text-fg-muted">
                 Only active products with available stock can be added.
               </p>
             </div>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-fg-muted">
               {products.length} products
             </span>
           </div>
@@ -554,30 +554,30 @@ export default function SalesPage() {
             <div
               aria-live="polite"
               aria-busy="true"
-              className="my-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-8 text-center"
+              className="my-4 rounded-xl border border-line bg-surface px-4 py-8 text-center"
             >
-              <p className="text-sm font-semibold text-slate-700">
+              <p className="text-sm font-semibold text-fg-muted">
                 Loading products
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-fg-muted">
                 Getting products available for checkout…
               </p>
             </div>
           ) : products.length === 0 ? (
-            <div className="my-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-              <p className="text-sm font-semibold text-slate-800">
+            <div className="my-4 rounded-xl border border-dashed border-line bg-surface px-4 py-8 text-center">
+              <p className="text-sm font-semibold text-fg">
                 No products available yet
               </p>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-fg-muted">
                 Add products with available stock before starting a sale.
               </p>
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="my-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-              <p className="text-sm font-semibold text-slate-800">
+            <div className="my-4 rounded-xl border border-dashed border-line bg-surface px-4 py-8 text-center">
+              <p className="text-sm font-semibold text-fg">
                 No matching products
               </p>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-fg-muted">
                 Try a different product name or SKU.
               </p>
             </div>
@@ -586,17 +586,17 @@ export default function SalesPage() {
               {filteredProducts.map((product) => (
                 <article
                   key={product.id}
-                  className="flex min-w-0 w-full items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
+                  className="flex min-w-0 w-full items-center justify-between gap-3 rounded-xl border border-line p-4"
                 >
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-semibold text-slate-900">
+                    <h3 className="truncate text-sm font-semibold text-fg">
                       {product.name}
                     </h3>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-fg-muted">
                       {product.sku ?? "No SKU"} · {product.onHandQuantity}{" "}
                       {product.unit} available
                     </p>
-                    <p className="mt-2 text-sm font-semibold text-slate-800">
+                    <p className="mt-2 text-sm font-semibold text-fg">
                       {money(product.sellingPriceMinor, currency)}
                     </p>
                   </div>
@@ -604,7 +604,7 @@ export default function SalesPage() {
                     type="button"
                     disabled={product.onHandQuantity < 1}
                     onClick={() => add(product)}
-                    className="min-h-9 shrink-0 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600"
+                    className="min-h-9 shrink-0 rounded-lg bg-brand px-3 text-xs font-semibold text-on-brand transition hover:bg-brand disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-muted"
                   >
                     Add
                   </button>
@@ -616,27 +616,27 @@ export default function SalesPage() {
 
         <section
           aria-label="Current sale"
-          className="min-w-0 h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+          className="min-w-0 h-fit rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6"
         >
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-slate-950">Current sale</h2>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+            <h2 className="font-semibold text-fg">Current sale</h2>
+            <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-fg-muted">
               {cartLines.length} items
             </span>
           </div>
           {cartLines.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">
+            <p className="py-8 text-center text-sm text-fg-muted">
               Your cart is empty. Add a product to get started.
             </p>
           ) : (
-            <div className="mt-4 divide-y divide-slate-100">
+            <div className="mt-4 divide-y divide-line">
               {cartLines.map((line) => (
                 <div key={line.productId} className="py-3">
                   <div className="flex justify-between gap-3">
-                    <p className="text-sm font-medium text-slate-800">
+                    <p className="text-sm font-medium text-fg">
                       {line.product.name}
                     </p>
-                    <p className="text-sm font-semibold tabular-nums text-slate-900">
+                    <p className="text-sm font-semibold tabular-nums text-fg">
                       {money(
                         line.product.sellingPriceMinor * line.quantity,
                         currency,
@@ -644,7 +644,7 @@ export default function SalesPage() {
                     </p>
                   </div>
                   <div className="mt-2 flex items-center justify-between">
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-fg-muted">
                       {money(line.product.sellingPriceMinor, currency)} each
                     </p>
                     <div className="flex items-center gap-2">
@@ -654,7 +654,7 @@ export default function SalesPage() {
                         onClick={() =>
                           changeQuantity(line.productId, line.quantity - 1)
                         }
-                        className="size-7 rounded-md border border-slate-200 text-slate-600"
+                        className="size-7 rounded-md border border-line text-fg-muted"
                       >
                         −
                       </button>
@@ -668,14 +668,14 @@ export default function SalesPage() {
                         onClick={() =>
                           changeQuantity(line.productId, line.quantity + 1)
                         }
-                        className="size-7 rounded-md border border-slate-200 text-slate-600 disabled:opacity-40"
+                        className="size-7 rounded-md border border-line text-fg-muted disabled:opacity-40"
                       >
                         +
                       </button>
                       <button
                         type="button"
                         onClick={() => changeQuantity(line.productId, 0)}
-                        className="ml-1 text-xs font-medium text-rose-600"
+                        className="ml-1 text-xs font-medium text-danger-text"
                       >
                         Remove
                       </button>
@@ -685,8 +685,8 @@ export default function SalesPage() {
               ))}
             </div>
           )}
-          <div className="mt-4 border-t border-slate-200 pt-4">
-            <div className="flex items-center justify-between text-sm text-slate-600">
+          <div className="mt-4 border-t border-line pt-4">
+            <div className="flex items-center justify-between text-sm text-fg-muted">
               <span>Subtotal</span>
               <span className="tabular-nums">
                 {money(
@@ -695,15 +695,15 @@ export default function SalesPage() {
                 )}
               </span>
             </div>
-            <div className="mt-2 flex items-center justify-between text-sm text-slate-600">
+            <div className="mt-2 flex items-center justify-between text-sm text-fg-muted">
               <span>Tax ({(taxRateBasisPoints / 100).toFixed(2)}%)</span>
               <span className="tabular-nums">
                 {money(cartTaxMinor, currency)}
               </span>
             </div>
             <div className="mt-2 flex items-center justify-between text-sm">
-              <span className="font-medium text-slate-600">Total</span>
-              <span className="text-xl font-semibold tabular-nums text-slate-950">
+              <span className="font-medium text-fg-muted">Total</span>
+              <span className="text-xl font-semibold tabular-nums text-fg">
                 {money(totalMinor, currency)}
               </span>
             </div>
@@ -716,7 +716,7 @@ export default function SalesPage() {
                 cartLines.length === 0 ||
                 !totalIsSafe
               }
-              className="mt-4 min-h-12 w-full rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600"
+              className="mt-4 min-h-12 w-full rounded-lg bg-brand px-4 text-sm font-semibold text-on-brand transition hover:bg-brand disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-muted"
             >
               {checkingOut
                 ? "Processing sale…"
@@ -724,17 +724,17 @@ export default function SalesPage() {
                   ? "Loading shop settings…"
                   : "Complete sale"}
             </button>
-            <p className="mt-2 text-center text-xs text-slate-600">
+            <p className="mt-2 text-center text-xs text-fg-muted">
               Prices and stock are verified again on the server.
             </p>
           </div>
         </section>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-100 px-5 py-4">
-          <h2 className="font-semibold text-slate-950">Recent sales</h2>
-          <p className="mt-1 text-xs text-slate-500">
+      <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+        <div className="border-b border-line px-5 py-4">
+          <h2 className="font-semibold text-fg">Recent sales</h2>
+          <p className="mt-1 text-xs text-fg-muted">
             The latest 100 sales for this shop, including cancelled sales.
           </p>
         </div>
@@ -744,10 +744,10 @@ export default function SalesPage() {
             aria-busy="true"
             className="px-5 py-10 text-center"
           >
-            <p className="text-sm font-semibold text-slate-700">
+            <p className="text-sm font-semibold text-fg-muted">
               Loading sales history
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-fg-muted">
               Retrieving the latest transactions…
             </p>
           </div>
@@ -766,7 +766,7 @@ export default function SalesPage() {
             tabIndex={0}
           >
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
                 <tr>
                   <th className="px-5 py-3">Sale</th>
                   <th className="px-5 py-3">Date</th>
@@ -777,11 +777,11 @@ export default function SalesPage() {
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {sales.map((sale) => (
                   <Fragment key={sale.id}>
                     <tr>
-                      <td className="px-5 py-4 font-mono text-xs text-slate-600">
+                      <td className="px-5 py-4 font-mono text-xs text-fg-muted">
                         <button
                           type="button"
                           aria-expanded={expandedSaleId === sale.id}
@@ -791,34 +791,34 @@ export default function SalesPage() {
                               current === sale.id ? null : sale.id,
                             )
                           }
-                          className="font-semibold text-indigo-700 hover:underline"
+                          className="font-semibold text-brand hover:underline"
                         >
                           #{sale.id.slice(0, 8).toUpperCase()}
                         </button>
                       </td>
-                      <td className="px-5 py-4 text-slate-600">
+                      <td className="px-5 py-4 text-fg-muted">
                         {new Date(sale.createdAt).toLocaleString("en-US", {
                           dateStyle: "medium",
                           timeStyle: "short",
                           timeZone: "UTC",
                         })}
                       </td>
-                      <td className="px-5 py-4 text-slate-600">
+                      <td className="px-5 py-4 text-fg-muted">
                         {sale.items.reduce(
                           (sum, item) => sum + item.quantity,
                           0,
                         )}{" "}
                         units
                       </td>
-                      <td className="px-5 py-4 text-slate-600">
+                      <td className="px-5 py-4 text-fg-muted">
                         {sale.createdByFirstName} {sale.createdByLastName}
                       </td>
                       <td className="px-5 py-4">
                         <span
                           className={
                             sale.status === "cancelled"
-                              ? "rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"
-                              : "rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"
+                              ? "rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-fg-muted"
+                              : "rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success-text"
                           }
                         >
                           {sale.status === "cancelled"
@@ -826,7 +826,7 @@ export default function SalesPage() {
                             : "Completed"}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-right font-semibold tabular-nums text-slate-900">
+                      <td className="px-5 py-4 text-right font-semibold tabular-nums text-fg">
                         {money(sale.totalMinor, sale.currencyCode)}
                       </td>
                       <td className="px-5 py-4 text-right">
@@ -834,7 +834,7 @@ export default function SalesPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedInvoice(sale)}
-                            className="min-h-9 rounded-lg border border-indigo-200 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                            className="min-h-9 rounded-lg border border-brand px-3 text-xs font-semibold text-brand hover:bg-brand-soft"
                           >
                             Invoice
                           </button>
@@ -844,7 +844,7 @@ export default function SalesPage() {
                                 type="button"
                                 disabled={cancellingSaleId === sale.id}
                                 onClick={() => void cancel(sale)}
-                                className="min-h-9 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="min-h-9 rounded-lg border border-danger-text px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 {cancellingSaleId === sale.id
                                   ? "Cancelling…"
@@ -856,22 +856,22 @@ export default function SalesPage() {
                     </tr>
                     {expandedSaleId === sale.id && (
                       <tr id={`sale-details-${sale.id}`}>
-                        <td colSpan={7} className="bg-slate-50 px-5 py-4">
+                        <td colSpan={7} className="bg-surface px-5 py-4">
                           <div className="space-y-2">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
                               Sale item breakdown
                             </p>
-                            <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+                            <div className="divide-y divide-line rounded-lg border border-line bg-surface">
                               {sale.items.map((item) => (
                                 <div
                                   key={item.id}
                                   className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
                                 >
                                   <div className="min-w-0">
-                                    <p className="font-medium text-slate-800">
+                                    <p className="font-medium text-fg">
                                       {item.productName}
                                     </p>
-                                    <p className="mt-1 text-xs text-slate-500">
+                                    <p className="mt-1 text-xs text-fg-muted">
                                       {item.sku ?? "No SKU"} · {item.quantity}{" "}
                                       {item.unit} ×{" "}
                                       {money(
@@ -880,7 +880,7 @@ export default function SalesPage() {
                                       )}
                                     </p>
                                   </div>
-                                  <p className="font-semibold tabular-nums text-slate-900">
+                                  <p className="font-semibold tabular-nums text-fg">
                                     {money(
                                       item.lineTotalMinor,
                                       sale.currencyCode,

@@ -295,11 +295,11 @@ function SettingsPage() {
   return (
     <div className="min-w-0 space-y-8">
       <header>
-        <p className="text-sm font-medium text-indigo-700">WORKSPACE</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+        <p className="text-sm font-medium text-brand">WORKSPACE</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg">
           Settings
         </h1>
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-sm text-fg-muted">
           Manage your account, shop information, and team access.
         </p>
       </header>
@@ -358,10 +358,10 @@ function SettingsPage() {
                 tabs[nextIndex]?.focus();
                 tabs[nextIndex]?.click();
               }}
-              className={`min-w-36 rounded-xl px-4 py-3 text-left transition lg:min-w-0 ${tab === item.id ? "bg-indigo-50 text-indigo-800 ring-1 ring-indigo-100" : "text-slate-600 hover:bg-white"}`}
+              className={`min-w-36 rounded-xl px-4 py-3 text-left transition lg:min-w-0 ${tab === item.id ? "bg-brand-soft text-brand ring-1 ring-brand" : "text-fg-muted hover:bg-surface"}`}
             >
               <span className="block text-sm font-semibold">{item.label}</span>
-              <span className="mt-1 hidden text-xs text-slate-500 lg:block">
+              <span className="mt-1 hidden text-xs text-fg-muted lg:block">
                 {item.description}
               </span>
             </button>
@@ -373,15 +373,15 @@ function SettingsPage() {
           role="tabpanel"
           aria-labelledby={`settings-tab-${tab}`}
           tabIndex={0}
-          className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+          className="min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-7"
         >
           {tab === "profile" && (
             <>
-              <div className="border-b border-slate-100 pb-5">
-                <h2 className="text-lg font-semibold text-slate-950">
+              <div className="border-b border-line pb-5">
+                <h2 className="text-lg font-semibold text-fg">
                   Personal profile
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-fg-muted">
                   Update the name shown across your StockFlow workspace.
                 </p>
               </div>
@@ -390,7 +390,7 @@ function SettingsPage() {
                 onSubmit={submitProfile}
               >
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block text-sm font-medium text-slate-700">
+                  <label className="block text-sm font-medium text-fg-muted">
                     First name
                     <input
                       required
@@ -402,10 +402,10 @@ function SettingsPage() {
                           firstName: event.target.value,
                         }))
                       }
-                      className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand"
                     />
                   </label>
-                  <label className="block text-sm font-medium text-slate-700">
+                  <label className="block text-sm font-medium text-fg-muted">
                     Last name
                     <input
                       required
@@ -417,24 +417,24 @@ function SettingsPage() {
                           lastName: event.target.value,
                         }))
                       }
-                      className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand"
                     />
                   </label>
                 </div>
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-sm font-medium text-fg-muted">
                   Email address
                   <input
                     disabled
                     value={user?.email ?? ""}
-                    className="mt-2 min-h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500"
+                    className="mt-2 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg-muted"
                   />
-                  <span className="mt-1 block text-xs font-normal text-slate-500">
+                  <span className="mt-1 block text-xs font-normal text-fg-muted">
                     Email changes are not available yet.
                   </span>
                 </label>
                 <button
                   disabled={saving}
-                  className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand hover:bg-brand disabled:opacity-60"
                 >
                   {saving ? "Saving…" : "Save profile"}
                 </button>
@@ -444,34 +444,34 @@ function SettingsPage() {
 
           {tab === "shop" && (
             <>
-              <div className="border-b border-slate-100 pb-5">
-                <h2 className="text-lg font-semibold text-slate-950">
+              <div className="border-b border-line pb-5">
+                <h2 className="text-lg font-semibold text-fg">
                   Shop settings
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-fg-muted">
                   Manage business identity, contact details, tax defaults, and
                   customer-facing documents.
                 </p>
               </div>
               {organizationsLoading || loading ? (
-                <p className="py-8 text-sm text-slate-500">
+                <p className="py-8 text-sm text-fg-muted">
                   Loading shop settings…
                 </p>
               ) : !activeOrganization ? (
-                <p className="py-8 text-sm text-slate-500">
+                <p className="py-8 text-sm text-fg-muted">
                   No shop is connected to this account.
                 </p>
               ) : (
                 <form className="mt-6 space-y-8" onSubmit={submitShop}>
                   {organizations.length > 1 && (
-                    <label className="block max-w-xl text-sm font-medium text-slate-700">
+                    <label className="block max-w-xl text-sm font-medium text-fg-muted">
                       Active shop
                       <select
                         value={activeOrganization.id}
                         onChange={(event) =>
                           selectOrganization(event.target.value)
                         }
-                        className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                        className="mt-2 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm"
                       >
                         {organizations.map((org) => (
                           <option key={org.id} value={org.id}>
@@ -484,16 +484,16 @@ function SettingsPage() {
 
                   <section className="space-y-4">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900">
+                      <h3 className="text-sm font-semibold text-fg">
                         Business identity
                       </h3>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-fg-muted">
                         The details used to identify your shop in StockFlow and
                         on documents.
                       </p>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-fg-muted">
                         Shop / legal business name
                         <input
                           required
@@ -507,10 +507,10 @@ function SettingsPage() {
                               name: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
                       </label>
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-fg-muted">
                         Logo image URL
                         <input
                           type="url"
@@ -524,9 +524,9 @@ function SettingsPage() {
                             }))
                           }
                           placeholder="https://example.com/logo.png"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
-                        <span className="mt-1 block text-xs font-normal text-slate-500">
+                        <span className="mt-1 block text-xs font-normal text-fg-muted">
                           Or upload a PNG, JPEG, or WebP image (maximum 5 MB).
                         </span>
                         <input
@@ -534,7 +534,7 @@ function SettingsPage() {
                           accept="image/png,image/jpeg,image/webp"
                           disabled={!isOwner || saving}
                           aria-label="Upload shop logo"
-                          className="mt-3 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-semibold file:text-indigo-700 disabled:opacity-50"
+                          className="mt-3 block w-full text-xs text-fg-muted file:mr-3 file:rounded-lg file:border-0 file:bg-brand-soft file:px-3 file:py-2 file:font-semibold file:text-brand disabled:opacity-50"
                           onChange={async (event) => {
                             const file = event.target.files?.[0];
                             if (!file || !activeOrganization) return;
@@ -586,31 +586,31 @@ function SettingsPage() {
                       </label>
                     </div>
                     {shop.logoUrl && (
-                      <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
+                      <div className="flex items-center gap-3 rounded-lg border border-line p-3">
                         <img
                           src={shop.logoUrl}
                           alt="Shop logo preview"
                           className="size-14 rounded-md object-contain"
                         />
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-fg-muted">
                           Logo preview
                         </span>
                       </div>
                     )}
                   </section>
 
-                  <section className="space-y-4 border-t border-slate-100 pt-6">
+                  <section className="space-y-4 border-t border-line pt-6">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900">
+                      <h3 className="text-sm font-semibold text-fg">
                         Contact and address
                       </h3>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-fg-muted">
                         Saved as your shop's business contact details for
                         document layouts.
                       </p>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-fg-muted">
                         Business email
                         <input
                           type="email"
@@ -623,10 +623,10 @@ function SettingsPage() {
                               businessEmail: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
                       </label>
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-fg-muted">
                         Business phone
                         <input
                           type="tel"
@@ -639,10 +639,10 @@ function SettingsPage() {
                               businessPhone: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
                       </label>
-                      <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
+                      <label className="block text-sm font-medium text-fg-muted sm:col-span-2">
                         Website
                         <input
                           type="url"
@@ -656,10 +656,10 @@ function SettingsPage() {
                             }))
                           }
                           placeholder="https://yourshop.example"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
                       </label>
-                      <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
+                      <label className="block text-sm font-medium text-fg-muted sm:col-span-2">
                         Address line 1
                         <input
                           maxLength={200}
@@ -671,10 +671,10 @@ function SettingsPage() {
                               addressLine1: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
                       </label>
-                      <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
+                      <label className="block text-sm font-medium text-fg-muted sm:col-span-2">
                         Address line 2
                         <input
                           maxLength={200}
@@ -686,10 +686,10 @@ function SettingsPage() {
                               addressLine2: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
                       </label>
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-fg-muted">
                         City / town
                         <input
                           maxLength={120}
@@ -701,10 +701,10 @@ function SettingsPage() {
                               city: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
                       </label>
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-fg-muted">
                         State / province
                         <input
                           maxLength={120}
@@ -716,10 +716,10 @@ function SettingsPage() {
                               region: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
                       </label>
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-fg-muted">
                         Postal code
                         <input
                           maxLength={24}
@@ -731,10 +731,10 @@ function SettingsPage() {
                               postalCode: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
                       </label>
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-fg-muted">
                         Country code (2 letters)
                         <input
                           maxLength={2}
@@ -747,25 +747,25 @@ function SettingsPage() {
                             }))
                           }
                           placeholder="NP"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm uppercase disabled:bg-surface"
                         />
                       </label>
                     </div>
                   </section>
 
-                  <section className="space-y-4 border-t border-slate-100 pt-6">
+                  <section className="space-y-4 border-t border-line pt-6">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900">
+                      <h3 className="text-sm font-semibold text-fg">
                         Regional and tax settings
                       </h3>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-fg-muted">
                         These defaults describe how prices and tax should be
                         represented. Confirm tax rules with your local tax
                         authority.
                       </p>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-fg-muted">
                         Currency code
                         <input
                           required
@@ -779,10 +779,10 @@ function SettingsPage() {
                               currencyCode: event.target.value.toUpperCase(),
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm uppercase disabled:bg-surface"
                         />
                       </label>
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-fg-muted">
                         Reporting timezone
                         <input
                           required
@@ -795,10 +795,10 @@ function SettingsPage() {
                             }))
                           }
                           placeholder="Asia/Kathmandu"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
                       </label>
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-fg-muted">
                         Tax registration number
                         <input
                           maxLength={80}
@@ -810,10 +810,10 @@ function SettingsPage() {
                               taxRegistrationNumber: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
                       </label>
-                      <label className="block text-sm font-medium text-slate-700">
+                      <label className="block text-sm font-medium text-fg-muted">
                         Default tax rate (%)
                         <input
                           type="number"
@@ -830,11 +830,11 @@ function SettingsPage() {
                               ),
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm disabled:bg-slate-50"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
                         />
                       </label>
                     </div>
-                    <label className="flex items-start gap-3 text-sm text-slate-700">
+                    <label className="flex items-start gap-3 text-sm text-fg-muted">
                       <input
                         type="checkbox"
                         disabled={!isOwner}
@@ -845,11 +845,11 @@ function SettingsPage() {
                             taxInclusive: event.target.checked,
                           }))
                         }
-                        className="mt-0.5 size-4 rounded border-slate-300"
+                        className="mt-0.5 size-4 rounded border-line"
                       />
                       <span>
                         <span className="font-medium">Prices include tax</span>
-                        <span className="mt-1 block text-xs text-slate-500">
+                        <span className="mt-1 block text-xs text-fg-muted">
                           A display preference for tax-inclusive pricing. This
                           setting does not yet change sale calculations.
                         </span>
@@ -857,17 +857,17 @@ function SettingsPage() {
                     </label>
                   </section>
 
-                  <section className="space-y-4 border-t border-slate-100 pt-6">
+                  <section className="space-y-4 border-t border-line pt-6">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900">
+                      <h3 className="text-sm font-semibold text-fg">
                         Invoice and receipt defaults
                       </h3>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-fg-muted">
                         Save numbering and footer defaults for future invoice
                         and receipt layouts.
                       </p>
                     </div>
-                    <label className="block max-w-sm text-sm font-medium text-slate-700">
+                    <label className="block max-w-sm text-sm font-medium text-fg-muted">
                       Invoice number prefix
                       <input
                         required
@@ -881,10 +881,10 @@ function SettingsPage() {
                           }))
                         }
                         placeholder="INV"
-                        className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm uppercase disabled:bg-slate-50"
+                        className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm uppercase disabled:bg-surface"
                       />
                     </label>
-                    <label className="block text-sm font-medium text-slate-700">
+                    <label className="block text-sm font-medium text-fg-muted">
                       Receipt footer
                       <textarea
                         rows={3}
@@ -898,10 +898,10 @@ function SettingsPage() {
                           }))
                         }
                         placeholder="Thank you for shopping with us."
-                        className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+                        className="mt-2 w-full rounded-lg border border-line px-3 py-2 text-sm disabled:bg-surface"
                       />
                     </label>
-                    <label className="block text-sm font-medium text-slate-700">
+                    <label className="block text-sm font-medium text-fg-muted">
                       Invoice footer / terms
                       <textarea
                         rows={3}
@@ -915,22 +915,22 @@ function SettingsPage() {
                           }))
                         }
                         placeholder="Payment terms, returns policy, or other notes."
-                        className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+                        className="mt-2 w-full rounded-lg border border-line px-3 py-2 text-sm disabled:bg-surface"
                       />
                     </label>
                   </section>
 
                   {isOwner ? (
-                    <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
+                    <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
                       <button
                         disabled={saving}
-                        className="min-h-11 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                        className="min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand hover:bg-brand disabled:opacity-60"
                       >
                         {saving ? "Saving…" : "Save shop settings"}
                       </button>
                     </div>
                   ) : (
-                    <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">
+                    <p className="rounded-lg bg-surface p-3 text-sm text-fg-muted">
                       Only shop owners can edit shop settings.
                     </p>
                   )}
@@ -941,17 +941,17 @@ function SettingsPage() {
 
           {tab === "team" && (
             <>
-              <div className="border-b border-slate-100 pb-5">
-                <h2 className="text-lg font-semibold text-slate-950">
+              <div className="border-b border-line pb-5">
+                <h2 className="text-lg font-semibold text-fg">
                   Team members
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-fg-muted">
                   Manage who has access to{" "}
                   {activeOrganization?.name ?? "this shop"}.
                 </p>
               </div>
               {loading ? (
-                <p className="py-8 text-sm text-slate-500">Loading team…</p>
+                <p className="py-8 text-sm text-fg-muted">Loading team…</p>
               ) : (
                 <>
                   {isOwner && (
@@ -959,7 +959,7 @@ function SettingsPage() {
                       onSubmit={addMember}
                       className="mt-6 flex flex-col gap-3 sm:flex-row"
                     >
-                      <label className="min-w-0 flex-1 text-sm font-medium text-slate-700">
+                      <label className="min-w-0 flex-1 text-sm font-medium text-fg-muted">
                         Invite by email (new or existing account)
                         <input
                           type="email"
@@ -969,12 +969,12 @@ function SettingsPage() {
                             setMemberEmail(event.target.value)
                           }
                           placeholder="teammate@example.com"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm"
                         />
                       </label>
                       <button
                         disabled={saving}
-                        className="min-h-11 self-end rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                        className="min-h-11 self-end rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand hover:bg-brand disabled:opacity-60"
                       >
                         {saving ? "Sending…" : "Send invitation"}
                       </button>
@@ -982,25 +982,25 @@ function SettingsPage() {
                   )}
                   {isOwner && (
                     <div className="mt-7">
-                      <h3 className="text-sm font-semibold text-slate-900">
+                      <h3 className="text-sm font-semibold text-fg">
                         Pending invitations
                       </h3>
                       {invitations.length === 0 ? (
-                        <p className="mt-2 text-sm text-slate-500">
+                        <p className="mt-2 text-sm text-fg-muted">
                           No pending invitations.
                         </p>
                       ) : (
-                        <div className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
+                        <div className="mt-2 divide-y divide-line rounded-xl border border-line">
                           {invitations.map((invitation) => (
                             <div
                               key={invitation.id}
                               className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
                             >
                               <div className="min-w-0">
-                                <p className="truncate text-sm font-medium text-slate-800">
+                                <p className="truncate text-sm font-medium text-fg">
                                   {invitation.email}
                                 </p>
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-fg-muted">
                                   Expires{" "}
                                   {new Date(
                                     invitation.expiresAt,
@@ -1032,7 +1032,7 @@ function SettingsPage() {
                                       setSaving(false);
                                     }
                                   }}
-                                  className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                                  className="min-h-9 rounded-lg border border-line px-3 text-xs font-semibold text-fg-muted disabled:opacity-50"
                                 >
                                   Resend
                                 </button>
@@ -1067,7 +1067,7 @@ function SettingsPage() {
                                       setSaving(false);
                                     }
                                   }}
-                                  className="min-h-9 rounded-lg px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                                  className="min-h-9 rounded-lg px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:opacity-50"
                                 >
                                   Revoke
                                 </button>
@@ -1078,30 +1078,30 @@ function SettingsPage() {
                       )}
                     </div>
                   )}
-                  <div className="mt-6 divide-y divide-slate-100">
+                  <div className="mt-6 divide-y divide-line">
                     {members.map((member) => (
                       <div
                         key={member.id}
                         className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-semibold text-indigo-700">
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">
                             {(member.firstName[0] ?? "") +
                               (member.lastName[0] ?? "")}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-slate-900">
+                            <p className="truncate text-sm font-semibold text-fg">
                               {member.firstName} {member.lastName}
                               {member.userId === user?.id ? " (you)" : ""}
                             </p>
-                            <p className="truncate text-xs text-slate-500">
+                            <p className="truncate text-xs text-fg-muted">
                               {member.email}
                             </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
                           <span
-                            className={`rounded-full px-2.5 py-1 text-xs font-medium ${member.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}
+                            className={`rounded-full px-2.5 py-1 text-xs font-medium ${member.status === "active" ? "bg-success-soft text-success-text" : "bg-surface text-fg-muted"}`}
                           >
                             {member.status}
                           </span>
@@ -1119,7 +1119,7 @@ function SettingsPage() {
                                     event.target.value as "owner" | "staff",
                                   )
                                 }
-                                className="min-h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                                className="min-h-9 rounded-lg border border-line bg-surface px-2 text-xs"
                               >
                                 <option value="staff">Staff</option>
                                 <option value="owner">Owner</option>
@@ -1128,13 +1128,13 @@ function SettingsPage() {
                                 type="button"
                                 disabled={saving}
                                 onClick={() => void removeMember(member)}
-                                className="min-h-9 rounded-lg px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                                className="min-h-9 rounded-lg px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:opacity-50"
                               >
                                 Remove
                               </button>
                             </>
                           ) : (
-                            <span className="text-xs font-medium text-slate-500">
+                            <span className="text-xs font-medium text-fg-muted">
                               {member.role}
                             </span>
                           )}
@@ -1142,12 +1142,12 @@ function SettingsPage() {
                       </div>
                     ))}
                     {members.length === 0 && (
-                      <p className="py-8 text-center text-sm text-slate-500">
+                      <p className="py-8 text-center text-sm text-fg-muted">
                         No team members yet.
                       </p>
                     )}
                   </div>
-                  <p className="mt-4 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-500">
+                  <p className="mt-4 rounded-lg bg-surface p-3 text-xs leading-5 text-fg-muted">
                     Invitation links are single-use and expire after 7 days.
                     Recipients can create an account or sign in with the invited
                     email address. Owners can manage roles and remove access;
@@ -1240,18 +1240,18 @@ function DangerZone() {
   return (
     <section
       aria-labelledby="danger-zone-title"
-      className="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm sm:p-7"
+      className="rounded-2xl border border-danger-text bg-surface p-5 shadow-sm sm:p-7"
     >
-      <p className="text-xs font-bold tracking-[0.16em] text-rose-700">
+      <p className="text-xs font-bold tracking-[0.16em] text-danger-text">
         DANGER ZONE
       </p>
       <h2
         id="danger-zone-title"
-        className="mt-2 text-xl font-semibold text-slate-950"
+        className="mt-2 text-xl font-semibold text-fg"
       >
         Permanent deletion
       </h2>
-      <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+      <p className="mt-2 max-w-3xl text-sm leading-6 text-fg-muted">
         Deleting a shop permanently removes that shop’s inventory, sales
         history, and team access, but keeps your StockFlow account and any other
         shops. Deleting your account is separate. You must delete or transfer
@@ -1261,7 +1261,7 @@ function DangerZone() {
       {error && (
         <p
           role="alert"
-          className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-800"
+          className="mt-4 rounded-lg bg-danger-soft p-3 text-sm text-danger-text"
         >
           {error}
         </p>
@@ -1272,7 +1272,7 @@ function DangerZone() {
             type="button"
             disabled={working}
             onClick={() => void deleteShop()}
-            className="min-h-11 rounded-xl border border-rose-300 px-4 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+            className="min-h-11 rounded-xl border border-danger-text px-4 text-sm font-semibold text-danger-text hover:bg-danger-soft disabled:opacity-50"
           >
             {working ? "Working…" : "Permanently delete this shop"}
           </button>
@@ -1281,7 +1281,7 @@ function DangerZone() {
           type="button"
           disabled={working}
           onClick={() => void deleteAccount()}
-          className="min-h-11 rounded-xl bg-rose-700 px-4 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+          className="min-h-11 rounded-xl bg-danger-solid px-4 text-sm font-semibold text-on-brand hover:bg-danger-solid disabled:opacity-50"
         >
           {working ? "Working…" : "Delete my account"}
         </button>

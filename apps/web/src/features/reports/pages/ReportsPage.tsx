@@ -111,20 +111,20 @@ function ReportsPage() {
   return (
     <div className="min-w-0 space-y-6">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
           Business intelligence
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-fg sm:text-4xl">
           Reports
         </h1>
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-sm text-fg-muted">
           Review completed sales and low-stock products for a selected date
           range.
         </p>
       </header>
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-fg-muted">
             Quick range
           </span>
           {[7, 30, 90].map((days) => (
@@ -132,14 +132,14 @@ function ReportsPage() {
               key={days}
               type="button"
               onClick={() => setPreset(days)}
-              className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+              className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-fg-muted transition hover:border-brand hover:bg-brand-soft hover:text-brand"
             >
               Last {days} days
             </button>
           ))}
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs font-medium text-fg-muted">
             From
             <input
               aria-label="Report start date"
@@ -147,10 +147,10 @@ function ReportsPage() {
               value={startDate}
               max={endDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="mt-1 block min-h-10 rounded-lg border border-slate-200 px-2 text-sm"
+              className="mt-1 block min-h-10 rounded-lg border border-line px-2 text-sm"
             />
           </label>
-          <label className="text-xs font-medium text-slate-600">
+          <label className="text-xs font-medium text-fg-muted">
             To
             <input
               aria-label="Report end date"
@@ -159,14 +159,14 @@ function ReportsPage() {
               min={startDate}
               max={today}
               onChange={(e) => setEndDate(e.target.value)}
-              className="mt-1 block min-h-10 rounded-lg border border-slate-200 px-2 text-sm"
+              className="mt-1 block min-h-10 rounded-lg border border-line px-2 text-sm"
             />
           </label>
           <button
             type="button"
             onClick={() => void refresh().catch(() => undefined)}
             disabled={loading || !startDate || !endDate}
-            className="min-h-10 rounded-lg border border-slate-200 px-4 text-xs font-semibold text-slate-700 disabled:opacity-50"
+            className="min-h-10 rounded-lg border border-line px-4 text-xs font-semibold text-fg-muted disabled:opacity-50"
           >
             {loading ? "Loading…" : "Apply dates"}
           </button>
@@ -174,7 +174,7 @@ function ReportsPage() {
             type="button"
             onClick={() => void exportCsv()}
             disabled={exporting || loading || !report}
-            className="min-h-10 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white disabled:opacity-50"
+            className="min-h-10 rounded-lg bg-brand px-4 text-xs font-semibold text-on-brand disabled:opacity-50"
           >
             {exporting ? "Exporting…" : "Export CSV"}
           </button>
@@ -182,7 +182,7 @@ function ReportsPage() {
             type="button"
             onClick={() => void exportPdf()}
             disabled={exportingPdf || exporting || loading || !report}
-            className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            className="min-h-10 rounded-lg border border-line bg-surface px-4 text-xs font-semibold text-fg-muted transition hover:bg-surface disabled:opacity-50"
           >
             {exportingPdf ? "Preparing PDF…" : "Export PDF"}
           </button>
@@ -190,7 +190,7 @@ function ReportsPage() {
         {error && (
           <p
             role="alert"
-            className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700"
+            className="mt-4 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-text"
           >
             {error}
           </p>
@@ -212,10 +212,10 @@ function ReportsPage() {
           ].map(([label, value]) => (
             <article
               key={label}
-              className="rounded-xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white p-4"
+              className="rounded-xl border border-line bg-gradient-to-br from-surface to-surface p-4"
             >
-              <p className="text-xs text-slate-500">{label}</p>
-              <p className="mt-2 text-2xl font-semibold text-slate-950">
+              <p className="text-xs text-fg-muted">{label}</p>
+              <p className="mt-2 text-2xl font-semibold text-fg">
                 {loading && !report ? "…" : value}
               </p>
             </article>
@@ -223,10 +223,10 @@ function ReportsPage() {
         </div>
       </section>
       <section className="grid gap-6 lg:grid-cols-2">
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="font-semibold text-slate-950">Daily sales</h2>
+        <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+          <h2 className="font-semibold text-fg">Daily sales</h2>
           {!report?.dailySales.length ? (
-            <p className="py-6 text-sm text-slate-500">
+            <p className="py-6 text-sm text-fg-muted">
               {loading ? "Loading report…" : "No sales in this date range."}
             </p>
           ) : (
@@ -234,9 +234,9 @@ function ReportsPage() {
               {report.dailySales.map((day) => (
                 <li
                   key={day.date}
-                  className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 text-sm"
+                  className="flex items-center justify-between gap-3 border-b border-line pb-3 text-sm"
                 >
-                  <span className="text-slate-600">
+                  <span className="text-fg-muted">
                     {day.date} · {day.saleCount} sales
                   </span>
                   <strong className="tabular-nums">
@@ -247,38 +247,38 @@ function ReportsPage() {
             </ul>
           )}
         </article>
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-semibold text-slate-950">Low-stock products</h2>
+            <h2 className="font-semibold text-fg">Low-stock products</h2>
             <Link
               to="/inventory"
-              className="text-xs font-semibold text-indigo-700"
+              className="text-xs font-semibold text-brand"
             >
               View inventory
             </Link>
           </div>
           {!report?.lowStockProducts.length ? (
-            <p className="py-6 text-sm text-slate-500">
+            <p className="py-6 text-sm text-fg-muted">
               {loading
                 ? "Loading inventory…"
                 : "No products are below their reorder level."}
             </p>
           ) : (
-            <ul className="mt-4 divide-y divide-slate-100">
+            <ul className="mt-4 divide-y divide-line">
               {report.lowStockProducts.map((product) => (
                 <li
                   key={product.id}
                   className="flex items-center justify-between gap-3 py-3"
                 >
                   <div>
-                    <p className="text-sm font-medium text-slate-800">
+                    <p className="text-sm font-medium text-fg">
                       {product.name}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-fg-muted">
                       {product.sku ?? "No SKU"}
                     </p>
                   </div>
-                  <span className="text-xs font-semibold text-amber-700">
+                  <span className="text-xs font-semibold text-warning-text">
                     {product.onHandQuantity} / {product.reorderLevel}{" "}
                     {product.unit}
                   </span>

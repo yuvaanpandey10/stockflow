@@ -3,30 +3,30 @@ import { Link } from "react-router";
 function TermsPage() {
   return (
     <main
-      className="min-h-screen bg-slate-50 px-5 py-12 sm:px-8 sm:py-16"
+      className="min-h-screen bg-surface px-5 py-12 sm:px-8 sm:py-16"
       id="main-content"
       tabIndex={-1}
     >
-      <article className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white px-6 py-9 shadow-sm sm:px-10 sm:py-12">
+      <article className="mx-auto max-w-3xl rounded-3xl border border-line bg-surface px-6 py-9 shadow-sm sm:px-10 sm:py-12">
         <Link
-          className="text-sm font-semibold text-indigo-700 hover:text-indigo-800"
+          className="text-sm font-semibold text-brand hover:text-brand"
           to="/welcome"
         >
           ← StockFlow
         </Link>
-        <p className="mt-8 text-xs font-semibold tracking-[0.18em] text-indigo-700 uppercase">
+        <p className="mt-8 text-xs font-semibold tracking-[0.18em] text-brand uppercase">
           Legal
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
           Terms of Use
         </h1>
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-sm text-fg-muted">
           Last updated: December 26, 2026
         </p>
 
-        <div className="mt-9 space-y-7 text-sm leading-7 text-slate-600">
+        <div className="mt-9 space-y-7 text-sm leading-7 text-fg-muted">
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-fg">
               Using StockFlow
             </h2>
             <p className="mt-2">
@@ -38,7 +38,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-fg">
               Demo use only
             </h2>
             <p className="mt-2">
@@ -51,7 +51,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-fg">
               Your responsibilities
             </h2>
             <ul className="mt-2 list-disc space-y-2 pl-5">
@@ -69,7 +69,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-fg">
               Availability and changes
             </h2>
             <p className="mt-2">
@@ -81,7 +81,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">Ownership</h2>
+            <h2 className="text-lg font-semibold text-fg">Ownership</h2>
             <p className="mt-2">
               The StockFlow name, application design, and project materials
               remain subject to their applicable intellectual-property rights
@@ -91,7 +91,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">Disclaimer</h2>
+            <h2 className="text-lg font-semibold text-fg">Disclaimer</h2>
             <p className="mt-2">
               To the extent permitted by applicable law, StockFlow is provided
               “as is” and “as available”, without warranties of any kind. You
@@ -102,7 +102,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">Limitation</h2>
+            <h2 className="text-lg font-semibold text-fg">Limitation</h2>
             <p className="mt-2">
               To the extent permitted by applicable law, the project maintainers
               are not liable for indirect, incidental, special, consequential,
@@ -113,7 +113,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-fg">
               Updates and contact
             </h2>
             <p className="mt-2">
@@ -122,7 +122,7 @@ function TermsPage() {
               terms to the extent permitted by law. Questions can be sent
               through the channels listed on the{" "}
               <Link
-                className="font-semibold text-indigo-700 hover:underline"
+                className="font-semibold text-brand hover:underline"
                 to="/contact"
               >
                 Contact page
