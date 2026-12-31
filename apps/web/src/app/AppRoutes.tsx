@@ -96,9 +96,7 @@ function SettingsSectionRoute() {
 function withThemeSwitcher(page: ReactNode, themeSwitcher: ReactNode) {
   return (
     <>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">
-        {themeSwitcher}
-      </div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       {page}
     </>
   );
@@ -202,10 +200,7 @@ export default function AppRoutes({
                 path="/reset-password"
               />
               <Route
-                element={withThemeSwitcher(
-                  <VerifyEmailPage />,
-                  themeSwitcher,
-                )}
+                element={withThemeSwitcher(<VerifyEmailPage />, themeSwitcher)}
                 path="/verify-email"
               />
 
@@ -243,10 +238,7 @@ export default function AppRoutes({
                   path="/onboarding"
                   element={
                     <OrganizationGate mode="onboarding">
-                      {withThemeSwitcher(
-                        <ShopOnboardingPage />,
-                        themeSwitcher,
-                      )}
+                      {withThemeSwitcher(<ShopOnboardingPage />, themeSwitcher)}
                     </OrganizationGate>
                   }
                 />
