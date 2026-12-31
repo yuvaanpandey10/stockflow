@@ -150,7 +150,7 @@ function OverviewPage() {
         ))}
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
+      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
         <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
