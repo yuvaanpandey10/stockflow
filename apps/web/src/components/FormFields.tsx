@@ -1,4 +1,10 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from "react";
 
 type FieldChromeProps = {
   label: string;
@@ -19,20 +25,29 @@ function FieldChrome({
 }: FieldChromeProps) {
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
+
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="block text-sm font-medium text-slate-700">
         {label}
-        {required && <span aria-hidden="true" className="ml-1 text-rose-600">*</span>}
+        {required && (
+          <span aria-hidden="true" className="ml-1 text-rose-600">
+            *
+          </span>
+        )}
       </label>
       {description && (
         <p id={descriptionId} className="mt-1 text-xs leading-5 text-slate-500">
           {description}
         </p>
       )}
-      <div className={description ? "mt-2" : "mt-2"}>{children}</div>
+      <div className="mt-2">{children}</div>
       {error && (
-        <p id={errorId} role="alert" className="mt-1.5 text-xs font-medium text-rose-700">
+        <p
+          id={errorId}
+          role="alert"
+          className="mt-1.5 text-xs font-medium text-rose-700"
+        >
           {error}
         </p>
       )}
@@ -40,11 +55,19 @@ function FieldChrome({
   );
 }
 
-function describedBy(description: string | undefined, error: string | undefined, id: string) {
-  return [
-    description ? `${id}-description` : null,
-    error ? `${id}-error` : null,
-  ].filter(Boolean).join(" ") || undefined;
+function describedBy(
+  description: string | undefined,
+  error: string | undefined,
+  id: string,
+) {
+  return (
+    [
+      description ? `${id}-description` : null,
+      error ? `${id}-error` : null,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined
+  );
 }
 
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
@@ -65,8 +88,15 @@ export function TextField({
 }: TextFieldProps) {
   const generatedId = useId();
   const id = suppliedId ?? generatedId;
+
   return (
-    <FieldChrome label={label} description={description} error={error} required={required} id={id}>
+    <FieldChrome
+      label={label}
+      description={description}
+      error={error}
+      required={required}
+      id={id}
+    >
       <input
         {...inputProps}
         id={id}
@@ -79,7 +109,10 @@ export function TextField({
   );
 }
 
-type TextAreaFieldProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id"> & {
+type TextAreaFieldProps = Omit<
+  TextareaHTMLAttributes<HTMLTextAreaElement>,
+  "id"
+> & {
   label: string;
   description?: string;
   error?: string;
@@ -97,8 +130,15 @@ export function TextAreaField({
 }: TextAreaFieldProps) {
   const generatedId = useId();
   const id = suppliedId ?? generatedId;
+
   return (
-    <FieldChrome label={label} description={description} error={error} required={required} id={id}>
+    <FieldChrome
+      label={label}
+      description={description}
+      error={error}
+      required={required}
+      id={id}
+    >
       <textarea
         {...textareaProps}
         id={id}
@@ -130,8 +170,15 @@ export function SelectField({
 }: SelectFieldProps) {
   const generatedId = useId();
   const id = suppliedId ?? generatedId;
+
   return (
-    <FieldChrome label={label} description={description} error={error} required={required} id={id}>
+    <FieldChrome
+      label={label}
+      description={description}
+      error={error}
+      required={required}
+      id={id}
+    >
       <select
         {...selectProps}
         id={id}
@@ -146,13 +193,21 @@ export function SelectField({
   );
 }
 
-export function FormErrorSummary({ message, title = "Please check the form" }: {
+export function FormErrorSummary({
+  message,
+  title = "Please check the form",
+}: {
   message?: string | null;
   title?: string;
 }) {
   if (!message) return null;
+
   return (
-    <div role="alert" aria-live="assertive" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+    <div
+      role="alert"
+      aria-live="assertive"
+      className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+    >
       <p className="font-semibold">{title}</p>
       <p className="mt-1">{message}</p>
     </div>
