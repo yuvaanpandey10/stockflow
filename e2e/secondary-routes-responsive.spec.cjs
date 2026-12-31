@@ -295,3 +295,48 @@ for (const theme of ["light", "dark"]) {
     },
   );
 }
+
+for (const theme of ["light", "dark"]) {
+  test(
+    `public pages fit the responsive viewport matrix (${theme} theme)`,
+    async ({ page }, testInfo) => {
+      await page.addInitScript((preference) => {
+        window.localStorage.setItem("stockflow-theme", preference);
+      }, theme);
+
+      const routes = [
+        ["/", "A clearer way to run your business."],
+        ["/features", "StockFlow features"],
+        ["/about", "About StockFlow"],
+        ["/contact", "Contact"],
+        ["/privacy", "Privacy Policy"],
+        ["/terms", "Terms of Use"],
+        ["/this-route-does-not-exist", "This page is off the map."],
+      ];
+
+      for (const [path, heading] of routes) {
+        await page.goto(path);
+        await expect(
+          page.getByRole("heading", { name: heading }),
+        ).toBeVisible();
+
+        for (const viewport of viewports) {
+          await page.setViewportSize(viewport);
+          await expectNoHorizontalOverflow(page, viewport.width);
+        }
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        const screenshotName =
+          path === "/"
+            ? "landing"
+            : path.slice(1).replaceAll("/", "-");
+        await page.screenshot({
+          path: testInfo.outputPath(
+            `${theme}-public-${screenshotName}-390x844.png`,
+          ),
+          fullPage: true,
+        });
+      }
+    },
+  );
+}
