@@ -74,6 +74,8 @@ function DashboardLayout() {
         ) ?? [],
       ).filter((element) => element.offsetParent !== null);
 
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     getFocusable()[0]?.focus();
 
     function handleMenuKeyDown(event: KeyboardEvent) {
@@ -102,6 +104,7 @@ function DashboardLayout() {
     document.addEventListener("keydown", handleMenuKeyDown);
     return () => {
       document.removeEventListener("keydown", handleMenuKeyDown);
+      document.body.style.overflow = previousBodyOverflow;
       mobileMenuTriggerRef.current?.focus();
     };
   }, [mobileMenuOpen]);
@@ -150,7 +153,7 @@ function DashboardLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-surface text-fg">
+    <div className="min-h-dvh bg-surface text-fg">
       {mobileMenuOpen && (
         <button
           aria-label="Close navigation menu"
@@ -166,7 +169,7 @@ function DashboardLayout() {
         role={mobileMenuOpen ? "dialog" : undefined}
         aria-modal={mobileMenuOpen || undefined}
         className={[
-          "fixed inset-y-0 left-0 z-50 w-72 flex-col border-r border-line bg-surface shadow-xl transition-transform duration-200 lg:z-30 lg:flex lg:w-64 lg:translate-x-0 lg:shadow-none",
+          "fixed inset-y-0 left-0 z-50 w-[min(18rem,calc(100vw-2rem))] flex-col border-r border-line bg-surface pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-xl transition-transform duration-200 lg:z-30 lg:flex lg:w-64 lg:translate-x-0 lg:shadow-none",
           mobileMenuOpen ? "flex translate-x-0" : "hidden -translate-x-full",
         ].join(" ")}
       >
@@ -186,7 +189,7 @@ function DashboardLayout() {
           </Link>
           <button
             aria-label="Close navigation menu"
-            className="flex size-9 items-center justify-center rounded-lg text-xl text-fg-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-focus-ring lg:hidden"
+            className="flex size-11 items-center justify-center rounded-lg text-xl text-fg-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-focus-ring lg:hidden"
             onClick={() => setMobileMenuOpen(false)}
             type="button"
           >
@@ -213,8 +216,8 @@ function DashboardLayout() {
         </div>
       </aside>
 
-      <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
+      <div className="flex min-h-dvh flex-col lg:pl-64">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface/95 pt-[env(safe-area-inset-top)] backdrop-blur">
           <div className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
@@ -222,7 +225,7 @@ function DashboardLayout() {
                 aria-controls="dashboard-sidebar"
                 aria-expanded={mobileMenuOpen}
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-line text-lg text-fg-muted transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:hidden"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-line text-lg text-fg-muted transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:hidden"
                 onClick={() => setMobileMenuOpen((open) => !open)}
                 type="button"
               >
@@ -256,7 +259,7 @@ function DashboardLayout() {
                   <span className="hidden sm:inline">Shop</span>
                   <select
                     aria-label="Active shop"
-                    className="min-h-10 min-w-0 max-w-32 max-[380px]:max-w-20 rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-fg-muted outline-none transition focus-visible:border-focus-ring focus-visible:ring-2 focus-visible:ring-focus-ring/20 sm:max-w-44"
+                    className="min-h-11 min-w-0 max-w-32 max-[380px]:max-w-20 rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-fg-muted outline-none transition focus-visible:border-focus-ring focus-visible:ring-2 focus-visible:ring-focus-ring/20 sm:max-w-44"
                     onChange={(event) => selectOrganization(event.target.value)}
                     value={activeOrganization?.id ?? ""}
                   >
@@ -293,7 +296,7 @@ function DashboardLayout() {
                 {`${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase()}
               </span>
               <button
-                className="min-h-9 shrink-0 rounded-lg border border-line px-3 max-[380px]:px-2 text-sm font-semibold text-fg-muted transition hover:border-line hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-60"
+                className="min-h-11 shrink-0 rounded-lg border border-line px-3 max-[380px]:px-2 text-sm font-semibold text-fg-muted transition hover:border-line hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-60"
                 disabled={signingOut}
                 onClick={() => void handleLogout()}
                 type="button"
@@ -358,7 +361,7 @@ function DashboardLayout() {
           )}
         </main>
 
-        <footer className="border-t border-line bg-surface px-5 py-5 text-xs text-fg-muted sm:px-8">
+        <footer className="border-t border-line bg-surface px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-xs text-fg-muted sm:px-8">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <span>StockFlow · Inventory, in control</span>
             <nav

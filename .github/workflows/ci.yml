@@ -208,3 +208,14 @@ jobs:
         run: >-
           "$RUNNER_TEMP/stockflow-playwright/node_modules/.bin/playwright"
           test --config=e2e/playwright.config.cjs
+
+      - name: Upload responsive browser screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stockflow-responsive-browser-artifacts
+          path: |
+            test-results/**/*.png
+            test-results/**/*.zip
+          if-no-files-found: warn
+          retention-days: 7

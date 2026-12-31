@@ -50,6 +50,11 @@ async function expectAccessiblePage(page, name) {
   // Lazy route chunks can briefly leave the Suspense loading screen mounted
   // after navigation. Run axe only against the settled page, not the fallback.
   await expect(page.locator('main[aria-busy="true"]')).toHaveCount(0);
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".sf-page-loading") === null &&
+      document.querySelector('main[aria-busy="true"]') === null,
+  );
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations, `Accessibility violations on ${name}`).toEqual([]);
 }
