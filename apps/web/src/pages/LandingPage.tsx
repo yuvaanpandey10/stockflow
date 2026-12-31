@@ -118,7 +118,7 @@ function LandingPage() {
         </div>
       </header>
 
-      <main id="main-content" tabIndex={-1}>
+      <main>
         <section
           aria-labelledby="hero-title"
           className="relative isolate overflow-hidden bg-slate-950 text-white"
