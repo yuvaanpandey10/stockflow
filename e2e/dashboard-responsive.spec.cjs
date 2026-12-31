@@ -49,20 +49,34 @@ async function installAuthenticatedSession(page, theme) {
     });
   });
 
-  // The server protects dashboard document requests with a real session.
-  // Reuse the public SSR document as the application shell, then let the
-  // browser app restore the mocked authenticated session through /auth/me.
-  const response = await page.request.get("/");
-  expect(response.ok()).toBeTruthy();
-  const html = await response.text();
-  await page.route("**/dashboard", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "text/html",
-      body: html,
-    }),
-  );
+  // Start from a public document so the server-side auth guard does not
+  // redirect before the mocked browser session has been restored.
 }
+
+async function openAuthenticatedDashboard(page) {
+  const authResponse = page.waitForResponse(
+    (response) =>
+      response.url().includes("/api/v1/auth/me") && response.ok(),
+  );
+  const organizationResponse = page.waitForResponse(
+    (response) =>
+      response.url().includes("/api/v1/organizations/") && response.ok(),
+  );
+
+  await page.goto("/");
+  await authResponse;
+  await organizationResponse;
+
+  // Navigate with the client router after AuthProvider has accepted the
+  // mocked user and ActiveOrganizationProvider has loaded the mocked shop.
+  await page.evaluate(() => {
+    window.history.pushState({}, "", "/dashboard");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(
+    page.getByRole("button", { name: "Open menu" }),
+  ).toBeVisible();
+
 
 async function expectNoHorizontalOverflow(page, width) {
   const dimensions = await page.evaluate(() => ({
@@ -95,10 +109,7 @@ for (const theme of ["light", "dark"]) {
 
     for (const { width, height } of viewports) {
       await page.setViewportSize({ width, height });
-      await page.goto("/dashboard");
-      await expect(
-        page.getByRole("button", { name: "Open menu" }),
-      ).toBeVisible();
+      await openAuthenticatedDashboard(page);
       await expect(
         page.getByRole("navigation", { name: "Main navigation" }),
       ).toHaveCount(1);
