@@ -136,23 +136,38 @@ export default function AppRoutes({
                 path="/"
               />
               <Route
-                element={withThemeSwitcher(<FeaturesPage />, themeSwitcher)}
+                element={withThemeSwitcher(
+                  <FeaturesPage />,
+                  themeSwitcher,
+                )}
                 path="/features"
               />
               <Route
-                element={withThemeSwitcher(<AboutPage />, themeSwitcher)}
+                element={withThemeSwitcher(
+                  <AboutPage />,
+                  themeSwitcher,
+                )}
                 path="/about"
               />
               <Route
-                element={withThemeSwitcher(<PrivacyPolicyPage />, themeSwitcher)}
+                element={withThemeSwitcher(
+                  <PrivacyPolicyPage />,
+                  themeSwitcher,
+                )}
                 path="/privacy"
               />
               <Route
-                element={withThemeSwitcher(<TermsPage />, themeSwitcher)}
+                element={withThemeSwitcher(
+                  <TermsPage />,
+                  themeSwitcher,
+                )}
                 path="/terms"
               />
               <Route
-                element={withThemeSwitcher(<ContactPage />, themeSwitcher)}
+                element={withThemeSwitcher(
+                  <ContactPage />,
+                  themeSwitcher,
+                )}
                 path="/contact"
               />
               <Route element={<ServerRedirect to="/" />} path="/welcome" />
