@@ -169,7 +169,7 @@ function DashboardLayout() {
         role={mobileMenuOpen ? "dialog" : undefined}
         aria-modal={mobileMenuOpen || undefined}
         className={[
-          "fixed inset-y-0 left-0 z-50 w-[min(18rem,calc(100vw-2rem))] flex-col border-r border-line bg-surface pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-xl transition-transform duration-200 lg:z-30 lg:flex lg:w-64 lg:translate-x-0 lg:shadow-none",
+          "fixed inset-y-0 left-0 z-50 w-[min(18rem,calc(100vw-2rem))] flex-col border-r border-line bg-surface pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] shadow-xl transition-transform duration-200 lg:z-30 lg:flex lg:w-64 lg:translate-x-0 lg:shadow-none",
           mobileMenuOpen ? "flex translate-x-0" : "hidden -translate-x-full",
         ].join(" ")}
       >
