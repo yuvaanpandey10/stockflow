@@ -245,7 +245,10 @@ for (const theme of ["light", "dark"]) {
       await expect(
         page.getByRole("button", { name: "View" }).first(),
       ).toBeVisible();
-      const productCard = page.locator("article").filter({ hasText: longName }).first();
+      const productCard = page
+        .locator("article")
+        .filter({ hasText: longName })
+        .first();
       for (const actionName of ["View", "Edit", "Archive"]) {
         const action = productCard.getByRole("button", {
           name: actionName,
