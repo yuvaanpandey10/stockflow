@@ -8,7 +8,7 @@ import {
 } from "../components/AuthStatus";
 import OrganizationGate from "../components/OrganizationGate";
 import ServerRedirect from "../components/ServerRedirect";
-import { PageLoading } from "../components/PageStates";
+import { PageLoading, StateMessage } from "../components/PageStates";
 
 const AuthPage = lazy(() => import("../features/auth/pages/AuthPage"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
@@ -82,7 +82,15 @@ function SettingsSectionRoute() {
     );
   }
 
-  return <NotFoundPage />;
+  return (
+    <section className="mx-auto max-w-3xl">
+      <StateMessage
+        title="Settings section not found"
+        description="Choose profile, shop, or team settings."
+        tone="error"
+      />
+    </section>
+  );
 }
 
 type AppRoutesProps = {
