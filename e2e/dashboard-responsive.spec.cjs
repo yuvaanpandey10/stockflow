@@ -1,4 +1,4 @@
-const { expect, test } = require("playwright/test");
+const { expect, test } = require("@playwright/test");
 
 const authenticatedUser = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -153,7 +153,7 @@ for (const theme of ["light", "dark"]) {
         await menuTrigger.click();
         await expect(drawer).toBeVisible();
         await drawer.getByRole("link", { name: "Products" }).click();
-        await expect(page).toHaveURL(/\\/products$/);
+        await expect(page).toHaveURL(/\/products$/);
         await expect(drawer).toBeHidden();
         await expect(menuTrigger).toBeFocused();
       } else {
