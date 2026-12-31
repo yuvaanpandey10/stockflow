@@ -245,7 +245,7 @@ for (const theme of ["light", "dark"]) {
     await expect(
       page.getByRole("heading", { name: "Business overview" }),
     ).toBeVisible();
-    await expect(page.getByText(longProductName)).toBeVisible();
+    await expect(page.getByText(longProductName, { exact: true })).toBeVisible();
 
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
@@ -261,7 +261,7 @@ for (const theme of ["light", "dark"]) {
 
     await openRoute(page, "/reports");
     await expect(page.getByRole("heading", { name: "Reports" })).toBeVisible();
-    await expect(page.getByText(longProductName)).toBeVisible();
+    await expect(page.getByText(longProductName, { exact: true })).toBeVisible();
 
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
@@ -271,6 +271,10 @@ for (const theme of ["light", "dark"]) {
         const input = page.getByLabel(label);
         const box = await input.boundingBox();
         expect(box?.height, label).toBeGreaterThanOrEqual(44);
+        const fontSize = await input.evaluate((element) =>
+          Number.parseFloat(getComputedStyle(element).fontSize),
+        );
+        expect(fontSize, label).toBeGreaterThanOrEqual(16);
       }
     }
 
