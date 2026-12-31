@@ -22,44 +22,55 @@ async function installAuthenticatedSession(page, theme) {
     window.localStorage.setItem("stockflow-theme", preference);
   }, theme);
 
-  await page.route("**/api/v1/auth/me", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ success: true, user: authenticatedUser }),
-    }),
-  );
+  // The Pages SSR function runs before browser route mocks can intercept API
+  // calls. Supply a deterministic authenticated SSR bootstrap in the document
+  // itself so the client router starts with the same session and shop state.
+  await page.route(/\\/$/, async (route) => {
+    const requestUrl = new URL(route.request().url());
+    if (requestUrl.pathname !== "/") return route.fallback();
 
-  await page.route("**/api/v1/organizations**", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ success: true, organizations: [organization] }),
-    }),
-  );
+    const response = await route.fetch();
+    const html = await response.text();
+    const bootstrap = {
+      user: authenticatedUser,
+      authStatus: "authenticated",
+      authError: null,
+      organizations: [organization],
+      selectedOrganizationId: organization.id,
+      organizationLoadComplete: true,
+      pageData: { demoMode: false },
+    };
+    const bootstrapScript =
+      "<script>window.__STOCKFLOW_SSR__=" +
+      JSON.stringify(bootstrap) +
+      ";</script>";
+    const updatedHtml = html.replace(
+      /<script>window\\.__STOCKFLOW_SSR__=.*?<\\/script>/,
+      bootstrapScript,
+    );
 
-  await page.route("**/api/v1/**", (route) => {
-    if (route.request().url().includes("/auth/me")) return route.fallback();
-    if (route.request().url().includes("/organizations")) {
-      return route.fallback();
+    if (updatedHtml === html) {
+      throw new Error("Could not replace the server-rendered auth bootstrap.");
     }
-    return route.fulfill({
+
+    await route.fulfill({ response, body: updatedHtml });
+  });
+
+  await page.route("**/api/v1/**", (route) =>
+    route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({ success: true, data: [] }),
-    });
-  });
+    }),
+  );
 }
 
 async function openAuthenticatedDashboard(page) {
-  const authResponse = page.waitForResponse(
-    (response) => response.url().includes("/api/v1/auth/me") && response.ok(),
-  );
   await page.goto("/");
-  await authResponse;
   await page.waitForLoadState("networkidle");
 
-  // Navigate after the mocked browser session and active organization load.
+  // The injected SSR bootstrap gives the client router an authenticated
+  // session before navigating to a protected dashboard route.
   await page.evaluate(() => {
     window.history.pushState({}, "", "/dashboard");
     window.dispatchEvent(new PopStateEvent("popstate"));
