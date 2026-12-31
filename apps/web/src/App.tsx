@@ -386,23 +386,37 @@ const THEME_STORAGE_KEY = "stockflow-theme";
 
 function ThemeControl() {
   const [theme, setTheme] = useState<ThemePreference>("system");
+  const [preferenceLoaded, setPreferenceLoaded] = useState(false);
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === "light" || saved === "dark") setTheme(saved);
+      if (saved === "light" || saved === "dark" || saved === "system") {
+        setTheme(saved);
+      }
     } catch {
-      // The system theme remains active when storage is unavailable.
+      // The HTML bootstrap has already applied the system preference.
+    } finally {
+      setPreferenceLoaded(true);
     }
   }, []);
 
   useEffect(() => {
+    if (!preferenceLoaded) return;
+
     const root = document.documentElement;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const applyTheme = () => {
-      root.setAttribute(
-        "data-theme",
-        theme === "system" ? (media.matches ? "dark" : "light") : theme,
+      const activeTheme =
+        theme === "system" ? (media.matches ? "dark" : "light") : theme;
+      root.setAttribute("data-theme", activeTheme);
+      root.style.colorScheme = activeTheme;
+      const themeColor = document.querySelector<HTMLMetaElement>(
+        'meta[name="theme-color"]',
+      );
+      themeColor?.setAttribute(
+        "content",
+        getComputedStyle(root).getPropertyValue("--sf-canvas").trim(),
       );
     };
 
