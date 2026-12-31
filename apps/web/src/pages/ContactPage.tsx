@@ -63,10 +63,7 @@ function ContactPage() {
             Privacy Policy
           </Link>{" "}
           and{" "}
-          <Link
-            className="font-semibold text-link hover:underline"
-            to="/terms"
-          >
+          <Link className="font-semibold text-link hover:underline" to="/terms">
             Terms of Use
           </Link>
           .

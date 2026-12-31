@@ -136,10 +136,7 @@ export default function VerifyEmailPage() {
           {busy ? "Sending…" : "Resend verification email"}
         </button>
         <p className="mt-7 text-center text-sm text-fg-muted">
-          <Link
-            to="/login"
-            className="font-semibold text-link hover:text-link"
-          >
+          <Link to="/login" className="font-semibold text-link hover:text-link">
             Back to sign in
           </Link>
         </p>
