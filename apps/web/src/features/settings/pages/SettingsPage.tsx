@@ -1024,7 +1024,7 @@ function SettingsPage() {
                                       setSaving(false);
                                     }
                                   }}
-                                  className="min-h-9 rounded-lg border border-line px-3 text-xs font-semibold text-fg-muted disabled:opacity-50"
+                                  className="min-h-11 rounded-lg border border-line px-3 text-xs font-semibold text-fg-muted disabled:opacity-50"
                                 >
                                   Resend
                                 </button>
@@ -1059,7 +1059,7 @@ function SettingsPage() {
                                       setSaving(false);
                                     }
                                   }}
-                                  className="min-h-9 rounded-lg px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:opacity-50"
+                                  className="min-h-11 rounded-lg px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:opacity-50"
                                 >
                                   Revoke
                                 </button>
@@ -1082,11 +1082,11 @@ function SettingsPage() {
                               (member.lastName[0] ?? "")}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-fg">
+                            <p className="break-words text-sm font-semibold text-fg">
                               {member.firstName} {member.lastName}
                               {member.userId === user?.id ? " (you)" : ""}
                             </p>
-                            <p className="truncate text-xs text-fg-muted">
+                            <p className="break-all text-xs text-fg-muted">
                               {member.email}
                             </p>
                           </div>
@@ -1111,7 +1111,7 @@ function SettingsPage() {
                                     event.target.value as "owner" | "staff",
                                   )
                                 }
-                                className="min-h-9 rounded-lg border border-line bg-surface px-2 text-xs"
+                                className="min-h-11 rounded-lg border border-line bg-surface px-2 text-xs"
                               >
                                 <option value="staff">Staff</option>
                                 <option value="owner">Owner</option>
@@ -1120,7 +1120,7 @@ function SettingsPage() {
                                 type="button"
                                 disabled={saving}
                                 onClick={() => void removeMember(member)}
-                                className="min-h-9 rounded-lg px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:opacity-50"
+                                className="min-h-11 rounded-lg px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:opacity-50"
                               >
                                 Remove
                               </button>
