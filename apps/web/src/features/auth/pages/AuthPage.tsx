@@ -139,7 +139,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
 
   return (
     <main
-      className="relative isolate min-h-dvh bg-surface px-4 py-6 text-fg sm:px-6 sm:py-10 lg:px-8"
+      className="auth-page relative isolate min-h-dvh bg-surface px-4 py-6 text-fg sm:px-6 sm:py-10 lg:px-8"
       id="main-content"
       tabIndex={-1}
     >
