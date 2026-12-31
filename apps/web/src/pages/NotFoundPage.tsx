@@ -13,11 +13,11 @@ function NotFoundPage() {
       >
         <div
           aria-hidden="true"
-          className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-brand-soft text-3xl font-bold tracking-tight text-brand"
+          className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-brand-soft text-3xl font-bold tracking-tight text-link"
         >
           404
         </div>
-        <p className="mt-7 text-xs font-semibold tracking-[0.18em] text-brand uppercase">
+        <p className="mt-7 text-xs font-semibold tracking-[0.18em] text-link uppercase">
           Page not found
         </p>
         <h1 id="not-found-title" className="mt-3 text-fg sf-page-title">
@@ -28,7 +28,7 @@ function NotFoundPage() {
           StockFlow and continue from your workspace.
         </p>
         <Link
-          className="mt-8 inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          className="mt-8 inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           to="/"
         >
           Back to overview

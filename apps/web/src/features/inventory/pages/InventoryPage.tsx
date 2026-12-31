@@ -269,12 +269,12 @@ function InventoryPage() {
   }
 
   const inputClass =
-    "mt-1.5 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg outline-none focus:border-brand focus:ring-4 focus:ring-brand/10";
+    "mt-1.5 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg outline-none focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10";
 
   return (
     <div className="min-w-0 space-y-8">
       <header>
-        <p className="text-sm font-medium text-brand">INVENTORY CONTROL</p>
+        <p className="text-sm font-medium text-link">INVENTORY CONTROL</p>
         <h1 className="mt-2 text-fg sf-page-title">Inventory</h1>
         <p className="mt-2 text-sm text-fg-muted">
           {canAdjustStock

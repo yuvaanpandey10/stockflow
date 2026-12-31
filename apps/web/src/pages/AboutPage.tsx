@@ -8,10 +8,10 @@ function AboutPage() {
       className="min-h-screen bg-surface px-5 py-14 sm:px-8"
     >
       <article className="mx-auto max-w-3xl">
-        <Link to="/" className="text-sm font-semibold text-brand">
+        <Link to="/" className="text-sm font-semibold text-link">
           ← StockFlow
         </Link>
-        <p className="mt-10 text-xs font-bold tracking-[0.18em] text-brand">
+        <p className="mt-10 text-xs font-bold tracking-[0.18em] text-link">
           ABOUT THE PROJECT
         </p>
         <h1 className="mt-3 text-fg sf-page-title">About StockFlow</h1>

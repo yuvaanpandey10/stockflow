@@ -87,13 +87,13 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             className="hidden items-center gap-8 md:flex"
           >
             <Link
-              className="text-sm font-medium text-fg-muted transition hover:text-brand"
+              className="text-sm font-medium text-fg-muted transition hover:text-link"
               to="/features"
             >
               Features
             </Link>
             <Link
-              className="text-sm font-medium text-fg-muted transition hover:text-brand"
+              className="text-sm font-medium text-fg-muted transition hover:text-link"
               to="/about"
             >
               About
@@ -110,7 +110,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             </Link>
             {!demoMode && (
               <Link
-                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-1.5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-4 sm:text-sm"
+                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-1.5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-4 sm:text-sm"
                 to="/signup"
               >
                 Get started
@@ -133,7 +133,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
 
           <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.85fr)] lg:gap-16 lg:py-32">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-brand">
+              <p className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-link">
                 <span
                   aria-hidden="true"
                   className="size-1.5 rounded-full bg-brand-soft"
@@ -145,7 +145,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                 id="hero-title"
               >
                 A clearer way to
-                <span className="block text-brand">run your business.</span>
+                <span className="block text-link">run your business.</span>
               </h1>
               <p className="mt-6 max-w-xl text-base leading-8 text-fg-subtle sm:text-lg">
                 Keep products, stock, and sales connected in one practical
@@ -165,7 +165,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                   </Link>
                 )}
                 <Link
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-brand/30 bg-brand-soft px-6 py-3 text-sm font-semibold text-brand transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-brand/30 bg-brand-soft px-6 py-3 text-sm font-semibold text-link transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
                   to="/login"
                 >
                   Sign in to StockFlow
@@ -208,7 +208,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                     >
                       <span
                         aria-hidden="true"
-                        className="flex size-8 items-center justify-center rounded-lg bg-brand-soft text-base text-brand"
+                        className="flex size-8 items-center justify-center rounded-lg bg-brand-soft text-base text-link"
                       >
                         {item.icon}
                       </span>
@@ -225,7 +225,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                   ))}
                 </div>
                 <div className="rounded-xl bg-hero px-4 py-3 text-on-brand">
-                  <p className="text-xs font-semibold tracking-[0.12em] text-brand">
+                  <p className="text-xs font-semibold tracking-[0.12em] text-link">
                     ONE CONNECTED WORKSPACE
                   </p>
                   <p className="mt-1 text-xs text-fg-subtle">
@@ -243,7 +243,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
           id="features"
         >
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.18em] text-brand">
+            <p className="text-xs font-bold tracking-[0.18em] text-link">
               THE ESSENTIALS, CONNECTED
             </p>
             <h2 className="mt-4 text-fg sf-section-title" id="features-title">
@@ -264,7 +264,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                 <div className="flex items-center justify-between">
                   <span
                     aria-hidden="true"
-                    className="flex size-11 items-center justify-center rounded-xl bg-brand-soft text-xl font-semibold text-brand"
+                    className="flex size-11 items-center justify-center rounded-xl bg-brand-soft text-xl font-semibold text-link"
                   >
                     {feature.icon}
                   </span>
@@ -288,7 +288,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
         >
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[0.8fr_1.2fr] md:items-center">
             <div>
-              <p className="text-xs font-bold tracking-[0.18em] text-brand">
+              <p className="text-xs font-bold tracking-[0.18em] text-link">
                 LESS GUESSWORK
               </p>
               <h2 className="mt-4 text-fg sf-section-title" id="why-title">
@@ -310,13 +310,13 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
               <h2 className="sf-section-title">
                 Bring your business into focus.
               </h2>
-              <p className="mt-3 text-sm leading-6 text-brand sm:text-base">
+              <p className="mt-3 text-sm leading-6 text-on-brand sm:text-base">
                 Sign in to your workspace and keep your products, stock, and
                 sales moving together.
               </p>
             </div>
             <Link
-              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-surface px-6 py-3 text-sm font-semibold text-brand transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-surface px-6 py-3 text-sm font-semibold text-link transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
               to="/login"
             >
               Open StockFlow{" "}
@@ -349,26 +349,26 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             aria-label="Footer navigation"
             className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-fg-muted"
           >
-            <Link className="transition hover:text-brand" to="/features">
+            <Link className="transition hover:text-link" to="/features">
               Features
             </Link>
-            <Link className="transition hover:text-brand" to="/about">
+            <Link className="transition hover:text-link" to="/about">
               About
             </Link>
-            <Link className="transition hover:text-brand" to="/privacy">
+            <Link className="transition hover:text-link" to="/privacy">
               Privacy Policy
             </Link>
-            <Link className="transition hover:text-brand" to="/terms">
+            <Link className="transition hover:text-link" to="/terms">
               Terms
             </Link>
-            <Link className="transition hover:text-brand" to="/contact">
+            <Link className="transition hover:text-link" to="/contact">
               Contact
             </Link>
-            <Link className="transition hover:text-brand" to="/login">
+            <Link className="transition hover:text-link" to="/login">
               Sign in
             </Link>
             {!demoMode && (
-              <Link className="transition hover:text-brand" to="/signup">
+              <Link className="transition hover:text-link" to="/signup">
                 Create account
               </Link>
             )}

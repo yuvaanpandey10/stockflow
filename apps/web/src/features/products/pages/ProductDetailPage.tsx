@@ -53,7 +53,7 @@ export default function ProductDetailPage() {
     return (
       <div className="mx-auto max-w-3xl space-y-5">
         <Link
-          className="text-sm font-semibold text-brand hover:text-brand"
+          className="text-sm font-semibold text-link hover:text-link"
           to="/products"
         >
           ← Back to products
@@ -88,7 +88,7 @@ export default function ProductDetailPage() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          className="text-sm font-semibold text-brand hover:text-brand"
+          className="text-sm font-semibold text-link hover:text-link"
           to="/products"
         >
           ← Back to products

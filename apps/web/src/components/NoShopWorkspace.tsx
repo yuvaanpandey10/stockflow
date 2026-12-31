@@ -62,7 +62,7 @@ function NoShopWorkspace() {
       >
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-brand bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand bg-brand-soft px-3 py-1 text-xs font-semibold text-link">
               <span
                 aria-hidden="true"
                 className="size-2 rounded-full bg-success-solid"
@@ -127,7 +127,7 @@ function NoShopWorkspace() {
                 <span className="mt-1 block text-sm leading-5 text-fg-muted">
                   {item.description}
                 </span>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand">
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-link">
                   Requires a shop <span aria-hidden="true">→</span>
                 </span>
               </span>

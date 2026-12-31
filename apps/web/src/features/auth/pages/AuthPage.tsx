@@ -176,7 +176,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             </div>
 
             <div className="relative max-w-xl py-12">
-              <p className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft/10 px-3 py-1.5 text-xs font-bold tracking-[0.18em] text-brand">
+              <p className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft/10 px-3 py-1.5 text-xs font-bold tracking-[0.18em] text-link">
                 <span
                   aria-hidden="true"
                   className="size-1.5 rounded-full bg-brand-soft"
@@ -202,7 +202,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                       className="rounded-2xl border border-line/10 bg-surface/[0.06] px-3 py-4 text-xs leading-5 text-fg-subtle backdrop-blur-sm"
                       key={item}
                     >
-                      <span className="mb-4 flex size-7 items-center justify-center rounded-lg bg-brand-soft/15 text-xs font-bold text-brand">
+                      <span className="mb-4 flex size-7 items-center justify-center rounded-lg bg-brand-soft/15 text-xs font-bold text-link">
                         0{index + 1}
                       </span>
                       {item}
@@ -238,13 +238,13 @@ function AuthPage({ mode }: { mode: AuthMode }) {
             <div className="w-full max-w-md">
               <div className="mb-10 flex items-center justify-between gap-4 lg:hidden">
                 <BrandMark />
-                <span className="rounded-full border border-brand bg-brand-soft px-3 py-1.5 text-xs font-bold tracking-wider text-brand">
+                <span className="rounded-full border border-brand bg-brand-soft px-3 py-1.5 text-xs font-bold tracking-wider text-link">
                   STOCKFLOW
                 </span>
               </div>
 
               <div>
-                <p className="text-xs font-bold tracking-[0.18em] text-brand">
+                <p className="text-xs font-bold tracking-[0.18em] text-link">
                   {isRegister ? "GET STARTED" : "WELCOME BACK"}
                 </p>
                 <h2 className="mt-3 text-fg sm:text-[2.1rem] sf-section-title">
@@ -258,7 +258,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
               </div>
 
               {demoMode && (
-                <p className="mt-6 rounded-2xl border border-brand bg-brand-soft px-4 py-3 text-sm leading-6 text-brand">
+                <p className="mt-6 rounded-2xl border border-brand bg-brand-soft px-4 py-3 text-sm leading-6 text-link">
                   Portfolio demo access. Sign in with the reviewer account
                   provided by the maintainer. Public registration is disabled.
                 </p>
@@ -358,7 +358,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
                       }
-                      className="absolute inset-y-0 right-3 my-auto rounded-md px-2 text-sm font-semibold text-fg-muted transition hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
+                      className="absolute inset-y-0 right-3 my-auto rounded-md px-2 text-sm font-semibold text-fg-muted transition hover:text-link focus-visible:outline-2 focus-visible:outline-focus-ring"
                       onClick={() => setShowPassword((current) => !current)}
                       type="button"
                     >
@@ -396,7 +396,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
               {!isRegister && !demoMode && (
                 <p className="mt-6 text-center text-sm">
                   <Link
-                    className="font-semibold text-brand hover:text-brand"
+                    className="font-semibold text-link hover:text-link"
                     to="/forgot-password"
                   >
                     Forgot your password?
@@ -410,7 +410,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                     ? "Already have an account?"
                     : "New to StockFlow?"}{" "}
                   <Link
-                    className="font-semibold text-brand transition hover:text-brand"
+                    className="font-semibold text-link transition hover:text-link"
                     to={
                       isRegister
                         ? "/login"

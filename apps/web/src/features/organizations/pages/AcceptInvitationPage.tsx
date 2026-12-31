@@ -76,7 +76,7 @@ function AcceptInvitationPage() {
       className="flex min-h-screen items-center justify-center bg-surface px-5 py-12"
     >
       <section className="w-full max-w-lg rounded-3xl border border-line bg-surface p-8 text-center shadow-sm">
-        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-xl text-brand">
+        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-xl text-link">
           S
         </span>
         <h1 className="mt-6 text-fg sf-page-title">Shop invitation</h1>

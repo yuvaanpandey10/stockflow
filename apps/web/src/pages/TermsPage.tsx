@@ -9,12 +9,12 @@ function TermsPage() {
     >
       <article className="mx-auto max-w-3xl rounded-3xl border border-line bg-surface px-6 py-9 shadow-sm sm:px-10 sm:py-12">
         <Link
-          className="text-sm font-semibold text-brand hover:text-brand"
+          className="text-sm font-semibold text-link hover:text-link"
           to="/welcome"
         >
           ← StockFlow
         </Link>
-        <p className="mt-8 text-xs font-semibold tracking-[0.18em] text-brand uppercase">
+        <p className="mt-8 text-xs font-semibold tracking-[0.18em] text-link uppercase">
           Legal
         </p>
         <h1 className="mt-3 text-fg sf-page-title">Terms of Use</h1>
@@ -112,7 +112,7 @@ function TermsPage() {
               terms to the extent permitted by law. Questions can be sent
               through the channels listed on the{" "}
               <Link
-                className="font-semibold text-brand hover:underline"
+                className="font-semibold text-link hover:underline"
                 to="/contact"
               >
                 Contact page

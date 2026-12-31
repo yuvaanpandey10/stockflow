@@ -93,14 +93,14 @@ export default function VerifyEmailPage() {
       >
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-brand"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-link"
         >
           <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-on-brand">
             S
           </span>
           StockFlow
         </Link>
-        <p className="mt-9 text-xs font-bold tracking-[0.18em] text-brand">
+        <p className="mt-9 text-xs font-bold tracking-[0.18em] text-link">
           EMAIL VERIFICATION
         </p>
         <h1 id="verify-title" className="mt-3 sf-page-title">
@@ -136,10 +136,7 @@ export default function VerifyEmailPage() {
           {busy ? "Sending…" : "Resend verification email"}
         </button>
         <p className="mt-7 text-center text-sm text-fg-muted">
-          <Link
-            to="/login"
-            className="font-semibold text-brand hover:text-brand"
-          >
+          <Link to="/login" className="font-semibold text-link hover:text-link">
             Back to sign in
           </Link>
         </p>

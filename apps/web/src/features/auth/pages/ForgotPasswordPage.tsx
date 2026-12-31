@@ -41,14 +41,14 @@ export default function ForgotPasswordPage() {
       >
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-brand"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-link"
         >
           <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-on-brand">
             S
           </span>
           StockFlow
         </Link>
-        <p className="mt-9 text-xs font-bold tracking-[0.18em] text-brand">
+        <p className="mt-9 text-xs font-bold tracking-[0.18em] text-link">
           ACCOUNT RECOVERY
         </p>
         <h1 id="forgot-title" className="mt-3 sf-page-title">
@@ -97,10 +97,7 @@ export default function ForgotPasswordPage() {
           </button>
         </form>
         <p className="mt-7 text-center text-sm text-fg-muted">
-          <Link
-            to="/login"
-            className="font-semibold text-brand hover:text-brand"
-          >
+          <Link to="/login" className="font-semibold text-link hover:text-link">
             Back to sign in
           </Link>
         </p>

@@ -130,9 +130,9 @@ function DashboardLayout() {
           key={item.to}
           className={({ isActive }) =>
             [
-              "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+              "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
               isActive
-                ? "bg-brand-soft text-brand"
+                ? "bg-brand text-on-brand"
                 : "text-fg-muted hover:bg-surface hover:text-fg",
             ].join(" ")
           }
@@ -173,7 +173,7 @@ function DashboardLayout() {
         <div className="flex h-20 shrink-0 items-center justify-between border-b border-line px-6">
           <Link
             aria-label="StockFlow home"
-            className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+            className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
             onClick={() => setMobileMenuOpen(false)}
             to="/dashboard"
           >
@@ -186,7 +186,7 @@ function DashboardLayout() {
           </Link>
           <button
             aria-label="Close navigation menu"
-            className="flex size-9 items-center justify-center rounded-lg text-xl text-fg-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand lg:hidden"
+            className="flex size-9 items-center justify-center rounded-lg text-xl text-fg-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-focus-ring lg:hidden"
             onClick={() => setMobileMenuOpen(false)}
             type="button"
           >
@@ -222,7 +222,7 @@ function DashboardLayout() {
                 aria-controls="dashboard-sidebar"
                 aria-expanded={mobileMenuOpen}
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-line text-lg text-fg-muted transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:hidden"
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-line text-lg text-fg-muted transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:hidden"
                 onClick={() => setMobileMenuOpen((open) => !open)}
                 type="button"
               >
@@ -256,7 +256,7 @@ function DashboardLayout() {
                   <span className="hidden sm:inline">Shop</span>
                   <select
                     aria-label="Active shop"
-                    className="min-h-10 min-w-0 max-w-32 max-[380px]:max-w-20 rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-fg-muted outline-none transition focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 sm:max-w-44"
+                    className="min-h-10 min-w-0 max-w-32 max-[380px]:max-w-20 rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-fg-muted outline-none transition focus-visible:border-focus-ring focus-visible:ring-2 focus-visible:ring-focus-ring/20 sm:max-w-44"
                     onChange={(event) => selectOrganization(event.target.value)}
                     value={activeOrganization?.id ?? ""}
                   >
@@ -287,13 +287,13 @@ function DashboardLayout() {
               </span>
               <span
                 aria-label={`${user?.firstName ?? "Account"} profile`}
-                className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand sm:flex"
+                className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-link sm:flex"
                 role="img"
               >
                 {`${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase()}
               </span>
               <button
-                className="min-h-9 shrink-0 rounded-lg border border-line px-3 max-[380px]:px-2 text-sm font-semibold text-fg-muted transition hover:border-line hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
+                className="min-h-9 shrink-0 rounded-lg border border-line px-3 max-[380px]:px-2 text-sm font-semibold text-fg-muted transition hover:border-line hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-60"
                 disabled={signingOut}
                 onClick={() => void handleLogout()}
                 type="button"
@@ -314,7 +314,7 @@ function DashboardLayout() {
                 <>
                   <li className="shrink-0">
                     <Link
-                      className="inline-flex min-h-8 items-center gap-1.5 rounded-md font-medium text-fg-muted transition hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                      className="inline-flex min-h-8 items-center gap-1.5 rounded-md font-medium text-fg-muted transition hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                       to="/dashboard"
                     >
                       <span aria-hidden="true">⌂</span>
@@ -365,13 +365,13 @@ function DashboardLayout() {
               aria-label="Footer navigation"
               className="flex flex-wrap gap-x-5 gap-y-2"
             >
-              <Link className="transition hover:text-brand" to="/privacy">
+              <Link className="transition hover:text-link" to="/privacy">
                 Privacy Policy
               </Link>
-              <Link className="transition hover:text-brand" to="/terms">
+              <Link className="transition hover:text-link" to="/terms">
                 Terms
               </Link>
-              <Link className="transition hover:text-brand" to="/contact">
+              <Link className="transition hover:text-link" to="/contact">
                 Contact
               </Link>
             </nav>

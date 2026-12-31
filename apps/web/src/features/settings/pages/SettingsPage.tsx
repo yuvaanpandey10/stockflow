@@ -295,7 +295,7 @@ function SettingsPage() {
   return (
     <div className="min-w-0 space-y-8">
       <header>
-        <p className="text-sm font-medium text-brand">WORKSPACE</p>
+        <p className="text-sm font-medium text-link">WORKSPACE</p>
         <h1 className="mt-2 text-fg sf-page-title">Settings</h1>
         <p className="mt-3 text-sm text-fg-muted">
           Manage your account, shop information, and team access.
@@ -356,7 +356,7 @@ function SettingsPage() {
                 tabs[nextIndex]?.focus();
                 tabs[nextIndex]?.click();
               }}
-              className={`min-w-36 rounded-xl px-4 py-3 text-left transition lg:min-w-0 ${tab === item.id ? "bg-brand-soft text-brand ring-1 ring-brand" : "text-fg-muted hover:bg-surface"}`}
+              className={`min-w-36 rounded-xl px-4 py-3 text-left transition lg:min-w-0 ${tab === item.id ? "bg-brand text-on-brand ring-1 ring-focus-ring" : "text-fg-muted hover:bg-surface"}`}
             >
               <span className="block text-sm font-semibold">{item.label}</span>
               <span className="mt-1 hidden text-xs text-fg-muted lg:block">
@@ -398,7 +398,7 @@ function SettingsPage() {
                           firstName: event.target.value,
                         }))
                       }
-                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand"
+                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring"
                     />
                   </label>
                   <label className="block text-sm font-medium text-fg-muted">
@@ -413,7 +413,7 @@ function SettingsPage() {
                           lastName: event.target.value,
                         }))
                       }
-                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand"
+                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring"
                     />
                   </label>
                 </div>
@@ -528,7 +528,7 @@ function SettingsPage() {
                           accept="image/png,image/jpeg,image/webp"
                           disabled={!isOwner || saving}
                           aria-label="Upload shop logo"
-                          className="mt-3 block w-full text-xs text-fg-muted file:mr-3 file:rounded-lg file:border-0 file:bg-brand-soft file:px-3 file:py-2 file:font-semibold file:text-brand disabled:opacity-50"
+                          className="mt-3 block w-full text-xs text-fg-muted file:mr-3 file:rounded-lg file:border-0 file:bg-brand-soft file:px-3 file:py-2 file:font-semibold file:text-link disabled:opacity-50"
                           onChange={async (event) => {
                             const file = event.target.files?.[0];
                             if (!file || !activeOrganization) return;
@@ -1077,7 +1077,7 @@ function SettingsPage() {
                         className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-link">
                             {(member.firstName[0] ?? "") +
                               (member.lastName[0] ?? "")}
                           </span>
@@ -1270,7 +1270,7 @@ function DangerZone() {
           type="button"
           disabled={working}
           onClick={() => void deleteAccount()}
-          className="min-h-11 rounded-xl bg-danger-solid px-4 text-sm font-semibold text-danger-on-solid hover:brightness-110 disabled:opacity-50"
+          className="min-h-11 rounded-xl bg-danger-solid px-4 text-sm font-semibold text-danger-on-solid hover:bg-danger-hover disabled:opacity-50"
         >
           {working ? "Working…" : "Delete my account"}
         </button>
