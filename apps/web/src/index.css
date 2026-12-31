@@ -72,7 +72,9 @@
 html { min-width: 320px; min-height: 100%; scroll-behavior: smooth; scroll-padding-top: 5rem; }
 body { min-width: 320px; min-height: 100vh; margin: 0; overflow-x: clip; background: var(--sf-canvas); color: var(--sf-text); }
 button, a { -webkit-tap-highlight-color: transparent; }
-a { color: var(--sf-link); }
+@layer base {
+  a { color: var(--sf-link); }
+}
 button { font: inherit; }
 ::selection { color: var(--sf-brand); background: var(--sf-brand-soft); }
 :focus-visible { outline: 3px solid var(--sf-focus-ring); outline-offset: 3px; }
