@@ -1,4 +1,3 @@
-
 import { Link } from "react-router";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { dashboardApi, type DashboardData } from "../lib/dashboard-api";
