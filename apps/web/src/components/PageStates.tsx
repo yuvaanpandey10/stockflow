@@ -7,7 +7,7 @@ const wakeUpDescription =
   "Waking it can take up to a minute. Please keep this page open.";
 
 const toneClasses: Record<StateTone, string> = {
-  info: "border-brand bg-brand-soft text-brand",
+  info: "border-info-text bg-info-soft text-info-text",
   success: "border-success-text bg-success-soft text-success-text",
   warning: "border-warning-text bg-warning-soft text-warning-text",
   error: "border-danger-text bg-danger-soft text-danger-text",
@@ -51,7 +51,7 @@ export function PageLoading({
         </div>
         <div className="sf-loading-panel rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-fg-subtle/[0.04] sm:p-8">
           <div aria-live="polite" role="status">
-            <h1 className="text-sm font-semibold text-brand">
+            <h1 className="text-sm font-semibold text-link">
               {slowStart ? "Waking up StockFlow…" : title}
             </h1>
             <p className="mt-1 text-sm text-fg-muted">
@@ -128,7 +128,7 @@ export function EmptyState({
     <section className="rounded-2xl border border-dashed border-line bg-surface/80 px-6 py-12 text-center">
       <span
         aria-hidden="true"
-        className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-surface text-xl text-brand shadow-sm"
+        className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-surface text-xl text-link shadow-sm"
       >
         ✦
       </span>
