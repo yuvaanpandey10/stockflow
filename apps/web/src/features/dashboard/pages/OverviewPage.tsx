@@ -206,7 +206,7 @@ function OverviewPage() {
                         style={{ width: `${width}%` }}
                       />
                     </div>
-                    <span className="max-w-full text-right font-medium tabular-nums text-fg-muted sm:w-24">
+                    <span className="max-w-[45%] break-all text-right font-medium tabular-nums text-fg-muted sm:max-w-none sm:w-24 sm:break-normal">
                       {money(day.totalMinor, currency)}
                     </span>
                   </div>
