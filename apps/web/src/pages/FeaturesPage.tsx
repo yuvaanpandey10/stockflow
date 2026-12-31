@@ -46,12 +46,8 @@ function FeaturesPage() {
               key={title}
               className="rounded-2xl border border-line bg-surface p-6 shadow-sm"
             >
-              <span className="text-sm font-bold text-brand">
-                0{index + 1}
-              </span>
-              <h2 className="mt-4 text-xl font-semibold text-fg">
-                {title}
-              </h2>
+              <span className="text-sm font-bold text-brand">0{index + 1}</span>
+              <h2 className="mt-4 text-xl font-semibold text-fg">{title}</h2>
               <p className="mt-3 text-sm leading-7 text-fg-muted">
                 {description}
               </p>

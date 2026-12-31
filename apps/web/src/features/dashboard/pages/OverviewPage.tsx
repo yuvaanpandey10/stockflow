@@ -138,10 +138,7 @@ function OverviewPage() {
             </p>
             <p className="mt-2 text-xs leading-5 text-fg-muted">
               {item.href ? (
-                <Link
-                  className="text-brand hover:underline"
-                  to={item.href}
-                >
+                <Link className="text-brand hover:underline" to={item.href}>
                   {item.note}
                 </Link>
               ) : (

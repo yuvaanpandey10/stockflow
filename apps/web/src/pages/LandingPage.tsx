@@ -143,9 +143,7 @@ function LandingPage() {
                 id="hero-title"
               >
                 A clearer way to
-                <span className="block text-brand">
-                  run your business.
-                </span>
+                <span className="block text-brand">run your business.</span>
               </h1>
               <p className="mt-6 max-w-xl text-base leading-8 text-fg-subtle sm:text-lg">
                 Keep products, stock, and sales connected in one practical

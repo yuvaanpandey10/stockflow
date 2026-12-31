@@ -935,9 +935,7 @@ function ProductPage() {
           </dl>
           <div className="mt-6 border-t border-line pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold text-fg">
-                Stock movement history
-              </h3>
+              <h3 className="font-semibold text-fg">Stock movement history</h3>
               <span className="text-xs text-fg-muted">
                 Most recent 100 movements
               </span>

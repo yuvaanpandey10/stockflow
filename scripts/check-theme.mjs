@@ -26,9 +26,7 @@ async function walk(directory) {
         pattern.lastIndex = 0;
         for (const match of source.matchAll(pattern)) {
           const line = source.slice(0, match.index).split("\n").length;
-          violations.push(
-            `${path}:${line}: ${kind}: ${match[0]}`,
-          );
+          violations.push(`${path}:${line}: ${kind}: ${match[0]}`);
         }
       }
     }

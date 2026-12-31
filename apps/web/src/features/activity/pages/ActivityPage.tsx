@@ -9,9 +9,7 @@ type Filter = "all" | "sales" | "inventory";
 function filterButtonClass(active: boolean) {
   return [
     "min-h-9 rounded-lg px-3 text-xs font-semibold capitalize transition",
-    active
-      ? "bg-surface text-brand shadow-sm"
-      : "text-fg-muted hover:text-fg",
+    active ? "bg-surface text-brand shadow-sm" : "text-fg-muted hover:text-fg",
   ].join(" ");
 }
 

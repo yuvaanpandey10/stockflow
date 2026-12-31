@@ -49,9 +49,7 @@ function ContactPage() {
         </section>
 
         <section className="mt-7">
-          <h2 className="text-lg font-semibold text-fg">
-            Security concerns
-          </h2>
+          <h2 className="text-lg font-semibold text-fg">Security concerns</h2>
           <p className="mt-2 text-sm leading-7 text-fg-muted">
             Please do not publish vulnerability details in a public issue. If
             the repository's GitHub Security tab offers private vulnerability

@@ -26,9 +26,7 @@ function TermsPage() {
 
         <div className="mt-9 space-y-7 text-sm leading-7 text-fg-muted">
           <section>
-            <h2 className="text-lg font-semibold text-fg">
-              Using StockFlow
-            </h2>
+            <h2 className="text-lg font-semibold text-fg">Using StockFlow</h2>
             <p className="mt-2">
               StockFlow is a portfolio and demonstration application. By
               accessing it, you agree to use it lawfully and in a way that does
@@ -38,9 +36,7 @@ function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-fg">
-              Demo use only
-            </h2>
+            <h2 className="text-lg font-semibold text-fg">Demo use only</h2>
             <p className="mt-2">
               The application is provided for evaluation and demonstration, not
               as a production system for managing live business operations. Use

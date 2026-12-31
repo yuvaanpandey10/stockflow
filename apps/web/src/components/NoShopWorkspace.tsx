@@ -93,9 +93,7 @@ function NoShopWorkspace() {
             className="mt-7 rounded-2xl border border-brand bg-surface/90 p-4 sm:p-5"
             role="status"
           >
-            <p className="text-sm font-semibold text-fg">
-              {section.title}
-            </p>
+            <p className="text-sm font-semibold text-fg">{section.title}</p>
             <p className="mt-1 text-sm leading-6 text-fg-muted">
               {section.description}
             </p>
@@ -105,10 +103,7 @@ function NoShopWorkspace() {
 
       <section aria-labelledby="workspace-title">
         <div className="mb-4">
-          <h2
-            id="workspace-title"
-            className="text-lg font-semibold text-fg"
-          >
+          <h2 id="workspace-title" className="text-lg font-semibold text-fg">
             Your workspace
           </h2>
           <p className="mt-1 text-sm text-fg-muted">
@@ -153,9 +148,7 @@ function NoShopWorkspace() {
             ✓
           </span>
           <div>
-            <h2 className="font-semibold text-fg">
-              Your account is all set
-            </h2>
+            <h2 className="font-semibold text-fg">Your account is all set</h2>
             <p className="mt-1 text-sm leading-6 text-fg-muted">
               Update your profile and account preferences without creating a
               shop.
@@ -172,9 +165,7 @@ function NoShopWorkspace() {
 
       <section className="rounded-2xl border border-brand bg-brand-soft/70 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
         <div>
-          <h2 className="font-semibold text-fg">
-            Ready to manage a business?
-          </h2>
+          <h2 className="font-semibold text-fg">Ready to manage a business?</h2>
           <p className="mt-1 text-sm leading-6 text-fg-muted">
             Set up a shop to unlock products, inventory, sales, and reports. You
             can do this later.

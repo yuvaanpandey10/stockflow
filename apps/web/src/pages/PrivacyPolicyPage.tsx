@@ -26,9 +26,7 @@ function PrivacyPolicyPage() {
 
         <div className="mt-9 space-y-7 text-sm leading-7 text-fg-muted">
           <section>
-            <h2 className="text-lg font-semibold text-fg">
-              About this policy
-            </h2>
+            <h2 className="text-lg font-semibold text-fg">About this policy</h2>
             <p className="mt-2">
               StockFlow is a portfolio and demonstration project. This policy
               describes information handled by the application as it is
@@ -74,9 +72,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-fg">
-              Browser storage
-            </h2>
+            <h2 className="text-lg font-semibold text-fg">Browser storage</h2>
             <p className="mt-2">
               The web app uses browser local storage for your display theme
               preference and the ID of your last selected shop. These values
@@ -111,9 +107,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-fg">
-              Account emails
-            </h2>
+            <h2 className="text-lg font-semibold text-fg">Account emails</h2>
             <p className="mt-2">
               When you register, StockFlow sends an email verification link
               through Resend. The link expires after 24 hours and must be used
@@ -140,9 +134,7 @@ function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-fg">
-              Service providers
-            </h2>
+            <h2 className="text-lg font-semibold text-fg">Service providers</h2>
             <p className="mt-2">
               The project uses external services for hosting, database
               infrastructure, account email delivery, and (when configured)

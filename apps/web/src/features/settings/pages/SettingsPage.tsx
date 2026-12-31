@@ -445,9 +445,7 @@ function SettingsPage() {
           {tab === "shop" && (
             <>
               <div className="border-b border-line pb-5">
-                <h2 className="text-lg font-semibold text-fg">
-                  Shop settings
-                </h2>
+                <h2 className="text-lg font-semibold text-fg">Shop settings</h2>
                 <p className="mt-1 text-sm text-fg-muted">
                   Manage business identity, contact details, tax defaults, and
                   customer-facing documents.
@@ -942,9 +940,7 @@ function SettingsPage() {
           {tab === "team" && (
             <>
               <div className="border-b border-line pb-5">
-                <h2 className="text-lg font-semibold text-fg">
-                  Team members
-                </h2>
+                <h2 className="text-lg font-semibold text-fg">Team members</h2>
                 <p className="mt-1 text-sm text-fg-muted">
                   Manage who has access to{" "}
                   {activeOrganization?.name ?? "this shop"}.
@@ -1245,10 +1241,7 @@ function DangerZone() {
       <p className="text-xs font-bold tracking-[0.16em] text-danger-text">
         DANGER ZONE
       </p>
-      <h2
-        id="danger-zone-title"
-        className="mt-2 text-xl font-semibold text-fg"
-      >
+      <h2 id="danger-zone-title" className="mt-2 text-xl font-semibold text-fg">
         Permanent deletion
       </h2>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-fg-muted">

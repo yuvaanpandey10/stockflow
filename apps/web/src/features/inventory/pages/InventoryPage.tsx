@@ -396,9 +396,7 @@ function InventoryPage() {
         <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           {canAdjustStock ? (
             <>
-              <h2 className="font-semibold text-fg">
-                Record a stock movement
-              </h2>
+              <h2 className="font-semibold text-fg">Record a stock movement</h2>
               {selected ? (
                 <>
                   <p className="mt-1 text-sm text-fg-muted">
