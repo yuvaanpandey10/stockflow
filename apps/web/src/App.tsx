@@ -132,7 +132,7 @@ function DashboardLayout() {
             [
               "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
               isActive
-                ? "bg-brand-soft text-brand"
+                ? "bg-brand text-on-brand"
                 : "text-fg-muted hover:bg-surface hover:text-fg",
             ].join(" ")
           }
@@ -287,7 +287,7 @@ function DashboardLayout() {
               </span>
               <span
                 aria-label={`${user?.firstName ?? "Account"} profile`}
-                className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand sm:flex"
+                className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-link sm:flex"
                 role="img"
               >
                 {`${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase()}
