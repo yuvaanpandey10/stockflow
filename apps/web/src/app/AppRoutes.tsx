@@ -1,11 +1,5 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import {
-  Outlet,
-  Route,
-  Routes,
-  useLocation,
-  useParams,
-} from "react-router";
+import { Outlet, Route, Routes, useLocation, useParams } from "react-router";
 import AppErrorBoundary from "../components/AppErrorBoundary";
 import {
   GuestRoute,
@@ -43,9 +37,7 @@ const TermsPage = lazy(() => import("../pages/TermsPage"));
 const ContactPage = lazy(() => import("../pages/ContactPage"));
 const FeaturesPage = lazy(() => import("../pages/FeaturesPage"));
 const AboutPage = lazy(() => import("../pages/AboutPage"));
-const ReportsPage = lazy(
-  () => import("../features/reports/pages/ReportsPage"),
-);
+const ReportsPage = lazy(() => import("../features/reports/pages/ReportsPage"));
 const SettingsPage = lazy(
   () => import("../features/settings/pages/SettingsPage"),
 );
@@ -66,9 +58,7 @@ function RouteErrorBoundary({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   return (
-    <AppErrorBoundary resetKey={location.pathname}>
-      {children}
-    </AppErrorBoundary>
+    <AppErrorBoundary resetKey={location.pathname}>{children}</AppErrorBoundary>
   );
 }
 
@@ -152,18 +142,9 @@ export default function AppRoutes({
                 element={<ServerRedirect to="/signup" />}
                 path="/register"
               />
-              <Route
-                element={<ForgotPasswordPage />}
-                path="/forgot-password"
-              />
-              <Route
-                element={<ResetPasswordPage />}
-                path="/reset-password"
-              />
-              <Route
-                element={<VerifyEmailPage />}
-                path="/verify-email"
-              />
+              <Route element={<ForgotPasswordPage />} path="/forgot-password" />
+              <Route element={<ResetPasswordPage />} path="/reset-password" />
+              <Route element={<VerifyEmailPage />} path="/verify-email" />
 
               <Route element={<ProtectedOutlet />}>
                 <Route
