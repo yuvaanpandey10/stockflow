@@ -349,9 +349,7 @@ test("all public pages remain usable at the required responsive viewports", asyn
   for (const [path, heading] of routes) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);
-    await expect(
-      page.getByRole("heading", { name: heading }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
     await expectAccessiblePage(page, `public route ${path}`);
 
     for (const viewport of viewports) {
