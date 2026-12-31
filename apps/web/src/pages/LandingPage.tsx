@@ -163,7 +163,7 @@ function LandingPage() {
                   </Link>
                 )}
                 <Link
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line/20 bg-surface/5 px-6 py-3 text-sm font-semibold text-on-brand transition hover:bg-surface/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-brand/30 bg-brand-soft px-6 py-3 text-sm font-semibold text-brand transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
                   to="/login"
                 >
                   Sign in to StockFlow
