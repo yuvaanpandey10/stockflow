@@ -5,17 +5,19 @@ import {
   useEffect,
   useRef,
   useState,
-  type ReactNode,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 
 export type ThemePreference = "system" | "light" | "dark";
 
 const THEME_STORAGE_KEY = "stockflow-theme";
+
 type ThemeContextValue = {
   theme: ThemePreference;
   setTheme: (theme: ThemePreference) => void;
 };
+
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -55,11 +57,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     applyTheme();
     if (theme === "system") media.addEventListener("change", applyTheme);
+
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // Theme still applies for this session when storage is unavailable.
     }
+
     return () => media.removeEventListener("change", applyTheme);
   }, [theme, preferenceLoaded]);
 
@@ -76,7 +80,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
 function useThemePreference() {
   const context = useContext(ThemeContext);
-  if (!context) throw new Error("ThemeSwitcher must be used within ThemeProvider");
+  if (!context) {
+    throw new Error("ThemeSwitcher must be used within ThemeProvider");
+  }
   return context;
 }
 
@@ -86,14 +92,62 @@ const options: { value: ThemePreference; label: string }[] = [
   { value: "dark", label: "Dark" },
 ];
 
-function ThemeIcon({ theme, className = "size-5" }: { theme: ThemePreference; className?: string }) {
+function ThemeIcon({
+  theme,
+  className = "size-5",
+}: {
+  theme: ThemePreference;
+  className?: string;
+}) {
   if (theme === "light") {
-    return <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>;
+    return (
+      <svg
+        aria-hidden="true"
+        className={className}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      >
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+      </svg>
+    );
   }
+
   if (theme === "dark") {
-    return <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" /></svg>;
+    return (
+      <svg
+        aria-hidden="true"
+        className={className}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+      </svg>
+    );
   }
-  return <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8m-4-4v4" /></svg>;
+
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="4" width="18" height="13" rx="2" />
+      <path d="M8 21h8m-4-4v4" />
+    </svg>
+  );
 }
 
 export default function ThemeSwitcher() {
@@ -105,32 +159,56 @@ export default function ThemeSwitcher() {
 
   const closeMenu = useCallback((restoreFocus = false) => {
     setOpen(false);
-    if (restoreFocus) requestAnimationFrame(() => buttonRef.current?.focus());
+    if (restoreFocus) {
+      requestAnimationFrame(() => buttonRef.current?.focus());
+    }
   }, []);
 
   useEffect(() => {
     if (!open) return;
+
     const handlePointerDown = (event: PointerEvent) => {
-      if (!menuRef.current?.contains(event.target as Node) && !buttonRef.current?.contains(event.target as Node)) closeMenu(true);
+      const target = event.target as Node;
+      if (
+        !menuRef.current?.contains(target) &&
+        !buttonRef.current?.contains(target)
+      ) {
+        closeMenu(true);
+      }
     };
+
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [open, closeMenu]);
 
   function handleMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const focusedIndex = itemRefs.current.findIndex((item) => item === document.activeElement);
-    const current = focusedIndex >= 0 ? focusedIndex : options.findIndex((option) => option.value === theme);
+    const focusedIndex = itemRefs.current.findIndex(
+      (item) => item === document.activeElement,
+    );
+    const current =
+      focusedIndex >= 0
+        ? focusedIndex
+        : options.findIndex((option) => option.value === theme);
     let next = current;
+
     if (event.key === "Escape") {
       event.preventDefault();
       closeMenu(true);
       return;
     }
-    if (event.key === "ArrowDown") next = (current + 1) % options.length;
-    else if (event.key === "ArrowUp") next = (current - 1 + options.length) % options.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = options.length - 1;
-    else return;
+
+    if (event.key === "ArrowDown") {
+      next = (current + 1) % options.length;
+    } else if (event.key === "ArrowUp") {
+      next = (current - 1 + options.length) % options.length;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = options.length - 1;
+    } else {
+      return;
+    }
+
     event.preventDefault();
     itemRefs.current[next]?.focus();
   }
@@ -146,16 +224,26 @@ export default function ThemeSwitcher() {
         className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-fg-muted transition hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         onClick={() => setOpen((value) => !value)}
         onKeyDown={(event) => {
-          if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+          if (
+            event.key === "ArrowDown" ||
+            event.key === "Enter" ||
+            event.key === " "
+          ) {
             event.preventDefault();
             setOpen(true);
-            requestAnimationFrame(() => itemRefs.current[options.findIndex((option) => option.value === theme)]?.focus());
+            requestAnimationFrame(() => {
+              const selectedIndex = options.findIndex(
+                (option) => option.value === theme,
+              );
+              itemRefs.current[selectedIndex]?.focus();
+            });
           }
         }}
         type="button"
       >
         <ThemeIcon theme={theme} />
       </button>
+
       {open && (
         <div
           id="theme-switcher-menu"
@@ -168,7 +256,9 @@ export default function ThemeSwitcher() {
           {options.map((option, index) => (
             <button
               key={option.value}
-              ref={(element) => { itemRefs.current[index] = element; }}
+              ref={(element) => {
+                itemRefs.current[index] = element;
+              }}
               aria-checked={theme === option.value}
               role="menuitemradio"
               className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-fg-muted transition hover:bg-surface-muted hover:text-fg focus-visible:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand"
@@ -181,7 +271,20 @@ export default function ThemeSwitcher() {
             >
               <ThemeIcon theme={option.value} className="size-4" />
               <span className="flex-1 text-left">{option.label}</span>
-              {theme === option.value && <svg aria-hidden="true" className="size-4 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg>}
+              {theme === option.value && (
+                <svg
+                  aria-hidden="true"
+                  className="size-4 text-brand"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+              )}
             </button>
           ))}
         </div>
