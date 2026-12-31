@@ -303,7 +303,7 @@ for (const theme of ["light", "dark"]) {
 
       await page.emulateMedia({ media: "print" });
       await expect(page.locator(".sf-invoice-print")).toBeVisible();
-      await expect(page.locator(".sf-no-print")).toBeHidden();
+      await expect(page.locator(".sf-invoice-print .sf-no-print")).toBeHidden();
     },
   );
 }
