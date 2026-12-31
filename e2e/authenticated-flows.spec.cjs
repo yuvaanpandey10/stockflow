@@ -379,18 +379,22 @@ test("password reset covers invalid and valid codes", async ({ page }) => {
     page.getByText(`Set a new password for ${firebase.email}`),
   ).toBeVisible();
   await page.getByLabel("New password").fill("NewSecurePassword123!");
-  await page.getByLabel("Confirm new password").fill("DifferentPassword123!");
-  await page.getByRole("button", { name: "Reset password" }).click();
-  await expect(page.getByRole("alert")).toHaveText(
-    "The passwords do not match.",
-  );
-
   await page.getByLabel("Confirm new password").fill("NewSecurePassword123!");
   await page.getByRole("button", { name: "Reset password" }).click();
   await expect(page.getByRole("status")).toContainText(
     "Your password has been reset",
   );
   expect(firebase.resetPassword).toBe("NewSecurePassword123!");
+
+  await page.goto(
+    `/reset-password?mode=resetPassword&oobCode=${firebase.resetCode}`,
+  );
+  await page.getByLabel("New password").fill("NewSecurePassword123!");
+  await page.getByLabel("Confirm new password").fill("DifferentPassword123!");
+  await page.getByRole("button", { name: "Reset password" }).click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "The passwords do not match.",
+  );
 });
 
 test("registration and email verification flow", async ({ page }) => {
