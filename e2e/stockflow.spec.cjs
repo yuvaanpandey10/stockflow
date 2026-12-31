@@ -4,16 +4,21 @@ const postgres = postgresModule.default ?? postgresModule;
 const { expect, test } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 
-async function clickAndExpectServerNavigation(page, locator, pathname, marker) {
-  const responsePromise = page.waitForResponse((response) => {
-    const request = response.request();
-    return (
-      request.isNavigationRequest() &&
-      new URL(response.url()).pathname === pathname
-    );
-  });
+async function clickAndExpectServerRenderedRoute(
+  page,
+  locator,
+  pathname,
+  marker,
+) {
+  // React Router links intentionally navigate client-side. Verify that behavior
+  // first, then request the same URL directly to cover the SSR response too.
   await locator.click();
-  const response = await responsePromise;
+  await expect.poll(() => new URL(page.url()).pathname).toBe(pathname);
+
+  const response = await page.request.get(
+    new URL(pathname, page.url()).toString(),
+  );
+  expect(response.status()).toBe(200);
   expect(response.headers()["x-stockflow-render"]).toBe("server");
   expect(await response.text()).toContain(marker);
   return response;
@@ -120,7 +125,7 @@ test("public landing page is accessible and responsive", async ({ page }) => {
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expectAccessiblePage(page, "public landing page");
   await expectMobileWidths(page);
-  await clickAndExpectServerNavigation(
+  await clickAndExpectServerRenderedRoute(
     page,
     page.getByRole("link", { name: "Sign in", exact: true }).first(),
     "/login",
@@ -132,7 +137,7 @@ test("public landing page is accessible and responsive", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("every public-page navigation link requests a server-rendered route", async ({
+test("public-page links navigate client-side and their routes support server rendering", async ({
   page,
 }) => {
   await page.goto("/");
@@ -143,7 +148,7 @@ test("every public-page navigation link requests a server-rendered route", async
   await expect(footer.getByRole("link", { name: "Terms" })).toBeVisible();
   await expect(footer.getByRole("link", { name: "Contact" })).toBeVisible();
 
-  await clickAndExpectServerNavigation(
+  await clickAndExpectServerRenderedRoute(
     page,
     page
       .getByRole("navigation", { name: "Main navigation" })
@@ -157,7 +162,7 @@ test("every public-page navigation link requests a server-rendered route", async
   await expectAccessiblePage(page, "features");
 
   await page.goto("/");
-  await clickAndExpectServerNavigation(
+  await clickAndExpectServerRenderedRoute(
     page,
     page
       .getByRole("navigation", { name: "Main navigation" })
@@ -174,7 +179,7 @@ test("every public-page navigation link requests a server-rendered route", async
   const landingFooter = page.getByRole("navigation", {
     name: "Footer navigation",
   });
-  await clickAndExpectServerNavigation(
+  await clickAndExpectServerRenderedRoute(
     page,
     landingFooter.getByRole("link", { name: "Privacy Policy" }),
     "/privacy",
@@ -187,7 +192,7 @@ test("every public-page navigation link requests a server-rendered route", async
   await expectMobileWidths(page);
 
   await page.goto("/");
-  await clickAndExpectServerNavigation(
+  await clickAndExpectServerRenderedRoute(
     page,
     page
       .getByRole("navigation", { name: "Footer navigation" })
@@ -202,7 +207,7 @@ test("every public-page navigation link requests a server-rendered route", async
   await expectMobileWidths(page);
 
   await page.goto("/");
-  await clickAndExpectServerNavigation(
+  await clickAndExpectServerRenderedRoute(
     page,
     page
       .getByRole("navigation", { name: "Footer navigation" })
