@@ -88,7 +88,7 @@ function OverviewPage() {
     <div className="min-w-0 space-y-8">
       <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-medium text-brand">
+          <p className="text-sm font-medium text-link">
             YOUR BUSINESS, IN VIEW
           </p>
           <h1 className="mt-2 text-fg sf-page-title">Business overview</h1>
