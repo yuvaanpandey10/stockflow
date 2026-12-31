@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { reportsApi, type ShopReport } from "../lib/reports-api";
 import { useSSRData } from "../ssr/SSRDataContext";
+import { useApiQuery } from "../lib/useApiQuery";
 
 function money(minor: number, currency: string) {
   try {
@@ -18,7 +19,6 @@ function money(minor: number, currency: string) {
 function ReportsPage() {
   const { activeOrganization } = useActiveOrganization();
   const initialReport = useSSRData<ShopReport>("report");
-  const skipInitialFetch = useRef(Boolean(initialReport));
   const today = new Date().toISOString().slice(0, 10);
   const monthAgo = new Date(Date.now() - 29 * 86400000)
     .toISOString()
@@ -27,43 +27,31 @@ function ReportsPage() {
     initialReport?.range.startDate ?? monthAgo,
   );
   const [endDate, setEndDate] = useState(initialReport?.range.endDate ?? today);
-  const [report, setReport] = useState<ShopReport | null>(initialReport);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const currency = activeOrganization?.currencyCode ?? "USD";
+  const query = useApiQuery<ShopReport>(
+    activeOrganization
+      ? `report:${activeOrganization.id}:${startDate}:${endDate}`
+      : "report:none",
+    () => reportsApi.get(activeOrganization!.id, startDate, endDate),
+    {
+      enabled: Boolean(activeOrganization && startDate && endDate),
+      initialData: initialReport ?? undefined,
+      staleTime: 30_000,
+    },
+  );
+  const report = query.data ?? null;
+  const loading = query.loading;
+  const error = query.error ?? exportError;
+  const refresh = query.refetch;
 
-  const refresh = useCallback(async () => {
-    if (!activeOrganization) return;
-    setLoading(true);
-    setError(null);
-    try {
-      setReport(
-        await reportsApi.get(activeOrganization.id, startDate, endDate),
-      );
-    } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Unable to load report.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [activeOrganization, startDate, endDate]);
-
-  useEffect(() => {
-    if (skipInitialFetch.current) {
-      skipInitialFetch.current = false;
-      return;
-    }
-    setReport(null);
-    void refresh();
-  }, [refresh]);
 
   async function exportCsv() {
     if (!activeOrganization || !report) return;
     setExporting(true);
-    setError(null);
+    setExportError(null);
     try {
       const blob = await reportsApi.exportSales(
         activeOrganization.id,
@@ -77,7 +65,7 @@ function ReportsPage() {
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (caught) {
-      setError(
+      setExportError(
         caught instanceof Error ? caught.message : "Unable to export sales.",
       );
     } finally {
@@ -176,7 +164,7 @@ function ReportsPage() {
           </label>
           <button
             type="button"
-            onClick={() => void refresh()}
+            onClick={() => void refresh().catch(() => undefined)}
             disabled={loading || !startDate || !endDate}
             className="min-h-10 rounded-lg border border-slate-200 px-4 text-xs font-semibold text-slate-700 disabled:opacity-50"
           >
