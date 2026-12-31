@@ -361,6 +361,10 @@ async function loadRequestState(
   }
 
   const cookie = request.headers.get("Cookie") ?? "";
+  if (!cookie) {
+    return { bootstrap: empty, selectedCookie: null };
+  }
+
   const headers = new Headers();
   if (cookie) headers.set("Cookie", cookie);
 
