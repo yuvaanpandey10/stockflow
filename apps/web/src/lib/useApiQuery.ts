@@ -93,8 +93,10 @@ export function useApiQuery<T>(
   const seedData = initialKey.current === key ? initialData : undefined;
   const requestVersion = useRef(0);
   const mounted = useRef(false);
+  const [stateKey, setStateKey] = useState(key);
+  const cachedForKey = queryCache.get(key) as CacheEntry<T> | undefined;
   const [state, setState] = useState<QueryState<T>>(() => {
-    const cached = queryCache.get(key) as CacheEntry<T> | undefined;
+    const cached = cachedForKey;
     return {
       data: cached?.data ?? seedData,
       loading: enabled && !cached && seedData === undefined,
@@ -167,6 +169,16 @@ export function useApiQuery<T>(
 
   useEffect(() => {
     mounted.current = true;
+    setStateKey(key);
+
+    if (!enabled) {
+      setState({ data: undefined, loading: false, error: null });
+      return () => {
+        mounted.current = false;
+        requestVersion.current += 1;
+      };
+    }
+
     const cached = queryCache.get(key) as CacheEntry<T> | undefined;
     if (!cached && seedData !== undefined) {
       queryCache.set(key, { data: seedData, updatedAt: Date.now() });
@@ -174,10 +186,10 @@ export function useApiQuery<T>(
     } else {
       setState({
         data: cached?.data,
-        loading: enabled && !cached,
+        loading: !cached,
         error: null,
       });
-      if (enabled) void execute(false).catch(() => undefined);
+      void execute(false).catch(() => undefined);
     }
 
     const unsubscribe = subscribe(key, () => {
@@ -185,7 +197,7 @@ export function useApiQuery<T>(
       if (latest) {
         setState((previous) => ({ ...previous, data: latest.data }));
       }
-      if (enabled) void execute(true).catch(() => undefined);
+      void execute(true).catch(() => undefined);
     });
 
     return () => {
@@ -213,5 +225,14 @@ export function useApiQuery<T>(
 
   const refetch = useCallback(() => execute(true), [execute]);
 
-  return { ...state, refetch };
+  const visibleState =
+    stateKey === key
+      ? state
+      : {
+          data: cachedForKey?.data ?? seedData,
+          loading: enabled && !cachedForKey && seedData === undefined,
+          error: null,
+        };
+
+  return { ...visibleState, refetch };
 }
