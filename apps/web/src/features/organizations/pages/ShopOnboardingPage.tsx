@@ -1,6 +1,11 @@
 ﻿import { useEffect, useState, type FormEvent } from "react";
-import { useActiveOrganization } from "../../../auth/ActiveOrganizationProvider";
-import { OrganizationApiError, organizationApi } from "../../../lib/organization-api";
+import {
+  useActiveOrganization,
+} from "../../../auth/ActiveOrganizationProvider";
+import {
+  OrganizationApiError,
+  organizationApi,
+} from "../../../lib/organization-api";
 
 function createSlug(value: string): string {
   return value
