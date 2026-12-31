@@ -958,7 +958,8 @@ function ProductPage() {
                 No stock movements have been recorded for this product.
               </p>
             ) : (
-              <div className="mt-3 space-y-3 md:hidden">
+              <>
+                <div className="mt-3 space-y-3 md:hidden">
                 {movements.map((movement) => (
                   <article className="min-w-0 rounded-lg border border-line p-3" key={movement.id}>
                     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1028,6 +1029,7 @@ function ProductPage() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </div>
         </section>
@@ -1166,7 +1168,8 @@ function ProductPage() {
             </button>
           </div>
         ) : !error ? (
-          <div className="space-y-3 px-4 py-4 md:hidden">
+          <>
+            <div className="space-y-3 px-4 py-4 md:hidden">
             {filteredProducts.map((product) => {
               const low = product.onHandQuantity <= product.reorderLevel;
               const imageUrl = getSafeProductImageUrl(product.imageUrl);
@@ -1344,6 +1347,7 @@ function ProductPage() {
               </tbody>
             </table>
           </div>
+          </>
         ) : null}
         {!loading && !error && pagination.totalPages > 0 && (
           <div className="flex flex-col gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
