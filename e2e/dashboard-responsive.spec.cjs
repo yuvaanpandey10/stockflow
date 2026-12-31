@@ -22,14 +22,14 @@ async function installAuthenticatedSession(page, theme) {
     window.localStorage.setItem("stockflow-theme", preference);
   }, theme);
 
-  // The Pages SSR function runs before browser route mocks can intercept API
-  // calls. Supply a deterministic authenticated SSR bootstrap in the document
-  // itself so the client router starts with the same session and shop state.
-  await page.route(/\/$/, async (route) => {
-    const requestUrl = new URL(route.request().url());
-    if (requestUrl.pathname !== "/") return route.fallback();
-
-    const response = await route.fetch();
+  // Serve the public document shell at the protected URL, with an authenticated
+  // SSR bootstrap. This exercises the real /dashboard route without depending
+  // on a CI session cookie or bypassing the application's route guards.
+  await page.route("**/dashboard", async (route) => {
+    const dashboardUrl = new URL(route.request().url());
+    const response = await route.fetch({
+      url: new URL("/", dashboardUrl).toString(),
+    });
     const html = await response.text();
     const bootstrap = {
       user: authenticatedUser,
@@ -45,7 +45,7 @@ async function installAuthenticatedSession(page, theme) {
       JSON.stringify(bootstrap) +
       ";</script>";
     const updatedHtml = html.replace(
-      /<script>window\.__STOCKFLOW_SSR__=.*?<\/script>/,
+      /<script>window\\.__STOCKFLOW_SSR__=.*?<\\/script>/,
       bootstrapScript,
     );
 
@@ -66,15 +66,8 @@ async function installAuthenticatedSession(page, theme) {
 }
 
 async function openAuthenticatedDashboard(page) {
-  await page.goto("/");
+  await page.goto("/dashboard");
   await page.waitForLoadState("networkidle");
-
-  // The injected SSR bootstrap gives the client router an authenticated
-  // session before navigating to a protected dashboard route.
-  await page.evaluate(() => {
-    window.history.pushState({}, "", "/dashboard");
-    window.dispatchEvent(new PopStateEvent("popstate"));
-  });
   await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
 }
 
