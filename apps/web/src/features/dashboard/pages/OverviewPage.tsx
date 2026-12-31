@@ -136,7 +136,10 @@ function OverviewPage() {
             </p>
             <p className="mt-2 text-xs leading-5 text-fg-muted">
               {item.href ? (
-                <Link className="inline-flex min-h-11 items-center text-link hover:underline" to={item.href}>
+                <Link
+                  className="inline-flex min-h-11 items-center text-link hover:underline"
+                  to={item.href}
+                >
                   {item.note}
                 </Link>
               ) : (
@@ -258,7 +261,8 @@ function OverviewPage() {
                   className="flex items-center justify-between gap-3 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="break-words text-sm font-medium text-fg"
+                    <p
+                      className="break-words text-sm font-medium text-fg"
                       title={`${sale.createdByFirstName} ${sale.createdByLastName}`}
                     >
                       {sale.createdByFirstName} {sale.createdByLastName}
@@ -311,7 +315,8 @@ function OverviewPage() {
                   className="flex items-center justify-between gap-3 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="break-words text-sm font-medium text-fg"
+                    <p
+                      className="break-words text-sm font-medium text-fg"
                       title={product.name}
                     >
                       {product.name}
@@ -366,7 +371,8 @@ function OverviewPage() {
                   className="flex items-start justify-between gap-3 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="break-words text-sm font-medium text-fg"
+                    <p
+                      className="break-words text-sm font-medium text-fg"
                       title={`${activityLabel(activity.type)} · ${activity.productName}`}
                     >
                       {activityLabel(activity.type)} · {activity.productName}
@@ -380,7 +386,8 @@ function OverviewPage() {
                       })}
                     </p>
                     {activity.reason && (
-                      <p className="mt-1 break-words text-xs text-fg-muted"
+                      <p
+                        className="mt-1 break-words text-xs text-fg-muted"
                         title={activity.reason ?? undefined}
                       >
                         {activity.reason}
