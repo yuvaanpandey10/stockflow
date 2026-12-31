@@ -136,7 +136,7 @@ function OverviewPage() {
             </p>
             <p className="mt-2 text-xs leading-5 text-fg-muted">
               {item.href ? (
-                <Link className="text-brand hover:underline" to={item.href}>
+                <Link className="text-link hover:underline" to={item.href}>
                   {item.note}
                 </Link>
               ) : (
@@ -159,7 +159,7 @@ function OverviewPage() {
               </p>
             </div>
             <Link
-              className="text-xs font-semibold text-brand hover:underline"
+              className="text-xs font-semibold text-link hover:underline"
               to="/sales"
             >
               View sales
@@ -240,7 +240,7 @@ function OverviewPage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-fg sf-section-title">Recent sales</h2>
             <Link
-              className="text-xs font-semibold text-brand hover:underline"
+              className="text-xs font-semibold text-link hover:underline"
               to="/sales"
             >
               All sales
@@ -289,7 +289,7 @@ function OverviewPage() {
               </p>
             </div>
             <Link
-              className="text-xs font-semibold text-brand hover:underline"
+              className="text-xs font-semibold text-link hover:underline"
               to="/inventory"
             >
               Manage stock
@@ -342,7 +342,7 @@ function OverviewPage() {
               </p>
             </div>
             <Link
-              className="text-xs font-semibold text-brand hover:underline"
+              className="text-xs font-semibold text-link hover:underline"
               to="/inventory"
             >
               Inventory history
