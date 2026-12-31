@@ -22,8 +22,7 @@ async function fulfillJson(route, status, payload) {
     status,
     contentType: "application/json",
     body: JSON.stringify(payload),
-    },
-  );
+  });
 }
 
 async function installAuthenticatedApp(page, apiState, theme = "light") {
@@ -156,9 +155,7 @@ async function interceptDashboardNavigation(page) {
   });
 }
 
-test(
-  "authenticated invitation acceptance activates the invited shop",
-  async ({ page }) => {
+test("valid invitation acceptance activates the invited shop", async ({ page }) => {
   const apiState = {
     organizations: [],
     invitations: {
@@ -180,16 +177,13 @@ test(
   await expect
     .poll(() => page.evaluate(() => document.cookie))
     .toContain(`stockflow.active-organization=${organization.id}`);
-  },
-);
+});
 
 for (const [label, token, message] of [
   ["invalid", "b".repeat(64), "This invitation is invalid or expired."],
   ["expired", "c".repeat(64), "This invitation is invalid or expired."],
 ]) {
-  test(
-    `authenticated ${label} invitation displays the API error`,
-    async ({ page }) => {
+  test(`authenticated ${label} invitation error`, async ({ page }) => {
     const apiState = {
       organizations: [],
       invitations: {
@@ -202,13 +196,10 @@ for (const [label, token, message] of [
     await expect(
       page.getByRole("link", { name: "Go to StockFlow" }),
     ).toBeVisible();
-    },
-  );
+  });
 }
 
-test(
-  "authenticated onboarding validates and creates a shop",
-  async ({ page }) => {
+test("onboarding validates and creates a shop", async ({ page }) => {
   const apiState = { organizations: [], invitations: {} };
   await installAuthenticatedApp(page, apiState);
   await interceptDashboardNavigation(page);
@@ -234,8 +225,7 @@ test(
     currencyCode: "NPR",
     timezone: "Asia/Kathmandu",
   });
-  },
-);
+});
 
 async function installFirebaseMocks(page) {
   const state = {
@@ -270,9 +260,7 @@ async function installFirebaseMocks(page) {
     await fulfillJson(route, 200, { success: true, data: [] });
   });
 
-  await page.route(
-    "https://identitytoolkit.googleapis.com/**",
-    async (route) => {
+  await page.route("https://identitytoolkit.googleapis.com/**", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     const action = url.pathname.split(":").at(-1);
@@ -347,9 +335,8 @@ async function installFirebaseMocks(page) {
       return;
     }
 
-      await fulfillJson(route, 200, {});
-    },
-  );
+    await fulfillJson(route, 200, {});
+  });
 
   await page.route("https://securetoken.googleapis.com/**", async (route) => {
     await fulfillJson(route, 200, {
@@ -366,9 +353,7 @@ async function installFirebaseMocks(page) {
   return state;
 }
 
-test(
-  "password recovery sends a reset email and completes a valid reset",
-  async ({ page }) => {
+test("password recovery handles invalid and valid reset codes", async ({ page }) => {
   const firebase = await installFirebaseMocks(page);
   await page.goto("/forgot-password");
   await page.getByLabel("Email address").fill(firebase.email);
@@ -403,12 +388,9 @@ test(
     "Your password has been reset",
   );
   expect(firebase.resetPassword).toBe("NewSecurePassword123!");
-  },
-);
+});
 
-test(
-  "registration, verification email resend, and verified-session completion",
-  async ({ page }) => {
+test("registration and email verification flow", async ({ page }) => {
   const firebase = await installFirebaseMocks(page);
   await interceptDashboardNavigation(page);
   await page.goto("/signup");
@@ -441,8 +423,7 @@ test(
     "Your email is verified. You’re signed in to StockFlow.",
   );
   await expect(page).toHaveURL(/\/dashboard$/);
-  },
-);
+});
 
 async function expectNoHorizontalOverflow(page, width) {
   const dimensions = await page.evaluate(() => ({
