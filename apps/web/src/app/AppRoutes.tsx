@@ -169,10 +169,7 @@ export default function AppRoutes({
               <Route element={<VerifyEmailPage />} path="/verify-email" />
 
               <Route element={<ProtectedOutlet />}>
-                <Route
-                  path="/accept-invitation"
-                  element={<AcceptInvitationPage />}
-                />
+                <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
 
                 <Route element={dashboardRouteLayout}>
                   <Route path="/dashboard" element={<OverviewPage />} />
