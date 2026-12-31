@@ -131,7 +131,7 @@ function OverviewPage() {
             className="rounded-2xl border border-line bg-surface p-5 shadow-sm shadow-fg-subtle/[0.02]"
           >
             <p className="text-sm font-medium text-fg-muted">{item.label}</p>
-            <p className="mt-5 text-3xl font-semibold tracking-tight text-fg">
+            <p className="mt-5 break-words text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
               {loading && !data ? "…" : item.value}
             </p>
             <p className="mt-2 text-xs leading-5 text-fg-muted">
@@ -189,9 +189,9 @@ function OverviewPage() {
                 return (
                   <div
                     key={day.date}
-                    className="grid grid-cols-[76px_minmax(0,1fr)_auto] items-center gap-3 text-xs"
+                    className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-xs sm:grid-cols-[76px_minmax(0,1fr)_auto]"
                   >
-                    <span className="text-fg-muted">
+                    <span className="min-w-0 text-fg-muted sm:whitespace-nowrap">
                       {new Date(`${day.date}T00:00:00Z`).toLocaleDateString(
                         "en-US",
                         { weekday: "short", day: "numeric", timeZone: "UTC" },
@@ -203,7 +203,7 @@ function OverviewPage() {
                         style={{ width: `${width}%` }}
                       />
                     </div>
-                    <span className="w-24 text-right font-medium tabular-nums text-fg-muted">
+                    <span className="max-w-full text-right font-medium tabular-nums text-fg-muted sm:w-24">
                       {money(day.totalMinor, currency)}
                     </span>
                   </div>
@@ -258,7 +258,9 @@ function OverviewPage() {
                   className="flex items-center justify-between gap-3 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-fg">
+                    <p className="break-words text-sm font-medium text-fg"
+                      title={`${sale.createdByFirstName} ${sale.createdByLastName}`}
+                    >
                       {sale.createdByFirstName} {sale.createdByLastName}
                     </p>
                     <p className="mt-1 text-xs text-fg-muted">
@@ -309,7 +311,9 @@ function OverviewPage() {
                   className="flex items-center justify-between gap-3 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-fg">
+                    <p className="break-words text-sm font-medium text-fg"
+                      title={product.name}
+                    >
                       {product.name}
                     </p>
                     <p className="mt-1 text-xs text-fg-muted">
@@ -317,7 +321,7 @@ function OverviewPage() {
                       {product.reorderLevel} {product.unit}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-lg bg-warning-soft px-3 py-2 text-sm font-semibold tabular-nums text-warning-text">
+                  <span className="max-w-[45%] shrink rounded-lg bg-warning-soft px-2 py-2 text-right text-xs font-semibold tabular-nums text-warning-text sm:max-w-none sm:px-3 sm:text-sm">
                     {product.onHandQuantity} {product.unit} left
                   </span>
                 </li>
@@ -362,7 +366,9 @@ function OverviewPage() {
                   className="flex items-start justify-between gap-3 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-fg">
+                    <p className="break-words text-sm font-medium text-fg"
+                      title={`${activityLabel(activity.type)} · ${activity.productName}`}
+                    >
                       {activityLabel(activity.type)} · {activity.productName}
                     </p>
                     <p className="mt-1 text-xs text-fg-muted">
@@ -374,7 +380,9 @@ function OverviewPage() {
                       })}
                     </p>
                     {activity.reason && (
-                      <p className="mt-1 truncate text-xs text-fg-muted">
+                      <p className="mt-1 break-words text-xs text-fg-muted"
+                        title={activity.reason ?? undefined}
+                      >
                         {activity.reason}
                       </p>
                     )}
