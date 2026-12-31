@@ -130,9 +130,6 @@ button { font: inherit; }
   .sf-workspace table tbody tr:hover { background: var(--sf-surface-muted); }
   .sf-workspace [role="alert"], .sf-workspace [role="status"] { border-radius: 0.875rem; }
 }
-.sf-theme-control { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 30; display: inline-flex; align-items: center; gap: 0.45rem; border: 1px solid var(--sf-border); border-radius: 999px; background: var(--sf-surface-raised); padding: 0.45rem 0.7rem; color: var(--sf-text); box-shadow: var(--sf-shadow-card); font-size: 0.75rem; }
-.sf-theme-control select { max-width: 6rem; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 650; outline-offset: 3px; }
-.sf-theme-control select option { background: var(--sf-surface); color: var(--sf-text); }
 .sf-surface-dots { background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--sf-text-muted) 12%, transparent) 1px, transparent 0); background-size: 26px 26px; opacity: 0.4; }
 .hover\:bg-brand:hover { background-color: var(--sf-brand-hover); }
 .hover\:text-brand:hover { color: var(--sf-brand-hover); }
