@@ -130,7 +130,7 @@ function ReportsPage() {
               key={days}
               type="button"
               onClick={() => setPreset(days)}
-              className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-fg-muted transition hover:border-brand hover:bg-brand-soft hover:text-link"
+              className="min-h-11 rounded-full border border-line px-4 py-2 text-xs font-semibold text-fg-muted transition hover:border-brand hover:bg-brand-soft hover:text-link"
             >
               Last {days} days
             </button>
@@ -145,7 +145,7 @@ function ReportsPage() {
               value={startDate}
               max={endDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="mt-1 block min-h-10 rounded-lg border border-line px-2 text-sm"
+              className="mt-1 block min-h-11 rounded-lg border border-line bg-surface px-3 text-base text-fg"
             />
           </label>
           <label className="text-sm font-medium text-fg-muted">
@@ -157,14 +157,14 @@ function ReportsPage() {
               min={startDate}
               max={today}
               onChange={(e) => setEndDate(e.target.value)}
-              className="mt-1 block min-h-10 rounded-lg border border-line px-2 text-sm"
+              className="mt-1 block min-h-11 rounded-lg border border-line bg-surface px-3 text-base text-fg"
             />
           </label>
           <button
             type="button"
             onClick={() => void refresh().catch(() => undefined)}
             disabled={loading || !startDate || !endDate}
-            className="min-h-10 rounded-lg border border-line px-4 text-xs font-semibold text-fg-muted disabled:opacity-50"
+            className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-fg-muted disabled:opacity-50"
           >
             {loading ? "Loading…" : "Apply dates"}
           </button>
@@ -172,7 +172,7 @@ function ReportsPage() {
             type="button"
             onClick={() => void exportCsv()}
             disabled={exporting || loading || !report}
-            className="min-h-10 rounded-lg bg-brand px-4 text-xs font-semibold text-on-brand disabled:opacity-50"
+            className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-on-brand disabled:opacity-50"
           >
             {exporting ? "Exporting…" : "Export CSV"}
           </button>
@@ -180,7 +180,7 @@ function ReportsPage() {
             type="button"
             onClick={() => void exportPdf()}
             disabled={exportingPdf || exporting || loading || !report}
-            className="min-h-10 rounded-lg border border-line bg-surface px-4 text-xs font-semibold text-fg-muted transition hover:bg-surface disabled:opacity-50"
+            className="min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-fg-muted transition hover:bg-surface disabled:opacity-50"
           >
             {exportingPdf ? "Preparing PDF…" : "Export PDF"}
           </button>
@@ -213,7 +213,7 @@ function ReportsPage() {
               className="rounded-xl border border-line bg-gradient-to-br from-surface to-surface p-4"
             >
               <p className="text-xs text-fg-muted">{label}</p>
-              <p className="mt-2 text-2xl font-semibold text-fg">
+              <p className="mt-2 break-words text-xl font-semibold text-fg sm:text-2xl">
                 {loading && !report ? "…" : value}
               </p>
             </article>
@@ -232,12 +232,12 @@ function ReportsPage() {
               {report.dailySales.map((day) => (
                 <li
                   key={day.date}
-                  className="flex items-center justify-between gap-3 border-b border-line pb-3 text-sm"
+                  className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line pb-3 text-sm"
                 >
                   <span className="text-fg-muted">
                     {day.date} · {day.saleCount} sales
                   </span>
-                  <strong className="tabular-nums">
+                  <strong className="max-w-full break-all text-right tabular-nums">
                     {money(day.totalMinor, currency)}
                   </strong>
                 </li>
@@ -248,7 +248,10 @@ function ReportsPage() {
         <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-fg sf-section-title">Low-stock products</h2>
-            <Link to="/inventory" className="text-xs font-semibold text-link">
+            <Link
+              to="/inventory"
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-link"
+            >
               View inventory
             </Link>
           </div>
@@ -263,17 +266,20 @@ function ReportsPage() {
               {report.lowStockProducts.map((product) => (
                 <li
                   key={product.id}
-                  className="flex items-center justify-between gap-3 py-3"
+                  className="flex min-w-0 items-start justify-between gap-3 py-3"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-fg">
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className="break-words text-sm font-medium text-fg"
+                      title={product.name}
+                    >
                       {product.name}
                     </p>
                     <p className="text-xs text-fg-muted">
                       {product.sku ?? "No SKU"}
                     </p>
                   </div>
-                  <span className="text-xs font-semibold text-warning-text">
+                  <span className="max-w-[45%] shrink-0 break-words text-right text-xs font-semibold text-warning-text sm:max-w-none">
                     {product.onHandQuantity} / {product.reorderLevel}{" "}
                     {product.unit}
                   </span>

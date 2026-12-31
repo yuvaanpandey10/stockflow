@@ -24,11 +24,8 @@ export function createCloudinaryUpload(
   contentType: SupportedLogoContentType,
   publicIdPrefix = "logo",
 ) {
-  const {
-    CLOUDINARY_CLOUD_NAME,
-    CLOUDINARY_API_KEY,
-    CLOUDINARY_API_SECRET,
-  } = env;
+  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } =
+    env;
   if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
     throw new AppError(
       "Cloudinary uploads are not configured. Set the Cloudinary environment variables.",
