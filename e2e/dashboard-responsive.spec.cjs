@@ -52,6 +52,36 @@ async function installAuthenticatedSession(page, theme) {
     await route.fulfill({ response, body: updatedHtml });
   });
 
+  // Protected routes are server-rendered on direct navigation. Preserve the
+  // same authenticated bootstrap when the real Products link is exercised.
+  await page.route("**/products", async (route) => {
+    const response = await route.fetch({
+      url: new URL("/", route.request().url()).toString(),
+    });
+    const html = await response.text();
+    const bootstrap = {
+      user: authenticatedUser,
+      authStatus: "authenticated",
+      authError: null,
+      organizations: [organization],
+      selectedOrganizationId: organization.id,
+      organizationLoadComplete: true,
+      pageData: { demoMode: false },
+    };
+    const bootstrapScript =
+      "<script>window.__STOCKFLOW_SSR__=" +
+      JSON.stringify(bootstrap) +
+      ";</script>";
+    const updatedHtml = html.replace(
+      /<script>window\\.__STOCKFLOW_SSR__=.*?<\\/script>/,
+      bootstrapScript,
+    );
+    if (updatedHtml === html) {
+      throw new Error("Could not restore the authenticated Products bootstrap.");
+    }
+    await route.fulfill({ response, body: updatedHtml });
+  });
+
   await page.route("**/api/v1/**", (route) => {
     const request = route.request();
     const pathname = new URL(request.url()).pathname;
