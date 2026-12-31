@@ -17,6 +17,7 @@ import OrganizationGate from "./components/OrganizationGate";
 import NoShopWorkspace from "./components/NoShopWorkspace";
 import { SSRDataProvider } from "./ssr/SSRDataContext";
 import AppRoutes from "./app/AppRoutes";
+import ThemeSwitcher, { ThemeProvider } from "./components/ThemeSwitcher";
 
 const navigationItems = [
   { label: "Dashboard", to: "/dashboard", icon: "◫" },
@@ -280,6 +281,7 @@ function DashboardLayout() {
                   Shop list unavailable
                 </span>
               )}
+              <ThemeSwitcher />
               <span className="hidden max-w-48 truncate text-sm text-fg-muted sm:inline">
                 {user?.firstName} {user?.lastName}
               </span>
@@ -380,76 +382,6 @@ function DashboardLayout() {
   );
 }
 
-type ThemePreference = "light" | "dark" | "system";
-
-const THEME_STORAGE_KEY = "stockflow-theme";
-
-function ThemeControl() {
-  const [theme, setTheme] = useState<ThemePreference>("system");
-  const [preferenceLoaded, setPreferenceLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === "light" || saved === "dark" || saved === "system") {
-        setTheme(saved);
-      }
-    } catch {
-      // The HTML bootstrap has already applied the system preference.
-    } finally {
-      setPreferenceLoaded(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!preferenceLoaded) return;
-
-    const root = document.documentElement;
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const applyTheme = () => {
-      const activeTheme =
-        theme === "system" ? (media.matches ? "dark" : "light") : theme;
-      root.setAttribute("data-theme", activeTheme);
-      root.style.colorScheme = activeTheme;
-      const themeColor = document.querySelector<HTMLMetaElement>(
-        'meta[name="theme-color"]',
-      );
-      themeColor?.setAttribute(
-        "content",
-        getComputedStyle(root).getPropertyValue("--sf-canvas").trim(),
-      );
-    };
-
-    applyTheme();
-    if (theme === "system") {
-      media.addEventListener("change", applyTheme);
-    }
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Theme still applies for this session when storage is unavailable.
-    }
-
-    return () => media.removeEventListener("change", applyTheme);
-  }, [theme, preferenceLoaded]);
-
-  return (
-    <label className="sf-theme-control">
-      <span aria-hidden="true">◐</span>
-      <span className="sr-only">Color theme</span>
-      <select
-        aria-label="Color theme"
-        onChange={(event) => setTheme(event.target.value as ThemePreference)}
-        value={theme}
-      >
-        <option value="system">System</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </label>
-  );
-}
-
 function DashboardRouteLayout() {
   return (
     <OrganizationGate mode="dashboard">
@@ -475,6 +407,7 @@ export type AppProps = {
 
 function App({ url, bootstrap }: AppProps) {
   const content = (
+    <ThemeProvider>
     <SSRDataProvider value={bootstrap?.pageData ?? {}}>
       <AuthProvider
         initialUser={bootstrap?.user ?? null}
@@ -488,11 +421,7 @@ function App({ url, bootstrap }: AppProps) {
         >
           <AppErrorBoundary>
             <AppRoutes
-              themeControl={
-                <aside aria-label="Display preferences">
-                  <ThemeControl />
-                </aside>
-              }
+              themeSwitcher={<ThemeSwitcher />}
               dashboardLayout={<DashboardLayout />}
               dashboardRouteLayout={<DashboardRouteLayout />}
             />
@@ -500,6 +429,7 @@ function App({ url, bootstrap }: AppProps) {
         </ActiveOrganizationProvider>
       </AuthProvider>
     </SSRDataProvider>
+    </ThemeProvider>
   );
 
   return url === undefined ? (
