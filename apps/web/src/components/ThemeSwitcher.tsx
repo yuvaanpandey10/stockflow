@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type KeyboardEvent,
 } from "react";
 
 export type ThemePreference = "system" | "light" | "dark";
@@ -116,8 +117,9 @@ export default function ThemeSwitcher() {
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [open, closeMenu]);
 
-  function handleMenuKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    const current = options.findIndex((option) => option.value === theme);
+  function handleMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const focusedIndex = itemRefs.current.findIndex((item) => item === document.activeElement);
+    const current = focusedIndex >= 0 ? focusedIndex : options.findIndex((option) => option.value === theme);
     let next = current;
     if (event.key === "Escape") {
       event.preventDefault();
