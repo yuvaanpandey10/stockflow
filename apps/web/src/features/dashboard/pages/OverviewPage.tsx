@@ -395,7 +395,7 @@ function OverviewPage() {
                     )}
                   </div>
                   <span
-                    className={`shrink-0 text-sm font-semibold tabular-nums ${activity.quantityDelta < 0 ? "text-fg-muted" : "text-success-text"}`}
+                    className={`max-w-[40%] shrink-0 break-words text-right text-sm font-semibold tabular-nums sm:max-w-none ${activity.quantityDelta < 0 ? "text-fg-muted" : "text-success-text"}`}
                   >
                     {activity.quantityDelta > 0 ? "+" : ""}
                     {activity.quantityDelta} {activity.productUnit}
