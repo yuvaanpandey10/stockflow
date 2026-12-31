@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { Outlet, Route, Routes, useParams } from "react-router";
+import { Outlet, Route, Routes, useLocation, useParams } from "react-router";
+import AppErrorBoundary from "../components/AppErrorBoundary";
 import {
   GuestRoute,
   OrganizationRoleRoute,
@@ -32,6 +33,15 @@ const VerifyEmailPage = lazy(() => import("../features/auth/pages/VerifyEmailPag
 const AcceptInvitationPage = lazy(
   () => import("../features/organizations/pages/AcceptInvitationPage"),
 );
+
+function RouteErrorBoundary({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  return (
+    <AppErrorBoundary resetKey={location.pathname}>
+      {children}
+    </AppErrorBoundary>
+  );
+}
 
 function ProtectedOutlet() {
   return (
@@ -76,15 +86,16 @@ export default function AppRoutes({
       </nav>
       {themeControl}
       <div>
-        <Suspense
-          fallback={
-            <PageLoading
-              title="Loading page"
-              description="Preparing the next part of your workspace."
-            />
-          }
-        >
-          <Routes>
+        <RouteErrorBoundary>
+          <Suspense
+            fallback={
+              <PageLoading
+                title="Loading page"
+                description="Preparing the next part of your workspace."
+              />
+            }
+          >
+            <Routes>
             <Route element={<LandingPage />} path="/" />
             <Route element={<FeaturesPage />} path="/features" />
             <Route element={<AboutPage />} path="/about" />
@@ -150,8 +161,9 @@ export default function AppRoutes({
               />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
+            </Routes>
+          </Suspense>
+        </RouteErrorBoundary>
       </div>
     </>
   );
