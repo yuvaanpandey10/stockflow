@@ -88,7 +88,6 @@ jobs:
             "apps/web/src/pages/LandingPage.tsx",
             "apps/web/src/pages/PrivacyPolicyPage.tsx",
             "apps/web/src/pages/TermsPage.tsx",
-            "e2e/authenticated-flows.spec.cjs",
             "scripts/check-theme.mjs"
           ];
 
