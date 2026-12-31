@@ -273,7 +273,7 @@ export default function SalesPage() {
   }
 
   const inputClass =
-    "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/10";
+    "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10";
 
   return (
     <div className="space-y-8">
