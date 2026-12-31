@@ -375,7 +375,11 @@ function DashboardLayout() {
           </div>
         )}
 
-        <main className="sf-workspace mx-auto min-w-0 w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 sm:py-9">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="sf-workspace mx-auto min-w-0 w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 sm:py-9"
+        >
           {!activeOrganization && location.pathname !== "/settings" ? (
             <NoShopWorkspace />
           ) : (
