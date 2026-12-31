@@ -14,7 +14,7 @@ function ContactPage() {
         >
           ← StockFlow
         </Link>
-        <p className="mt-8 text-xs font-semibold tracking-[0.18em] text-brand uppercase">
+        <p className="mt-8 text-xs font-semibold tracking-[0.18em] text-link uppercase">
           Get in touch
         </p>
         <h1 className="mt-3 text-fg sf-page-title">Contact</h1>
