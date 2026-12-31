@@ -3,7 +3,7 @@ import { Link } from "react-router";
 function NotFoundPage() {
   return (
     <main
-      className="flex min-h-screen items-center justify-center bg-surface px-5 py-12"
+      className="flex min-h-dvh items-center justify-center bg-surface px-5 py-12"
       id="main-content"
       tabIndex={-1}
     >

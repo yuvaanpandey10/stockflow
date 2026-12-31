@@ -24,7 +24,7 @@ function FeaturesPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen bg-surface px-5 py-14 sm:px-8"
+      className="min-h-dvh bg-surface px-5 py-14 sm:px-8"
     >
       <div className="mx-auto max-w-5xl">
         <Link to="/" className="text-sm font-semibold text-link">

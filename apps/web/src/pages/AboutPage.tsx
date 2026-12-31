@@ -5,7 +5,7 @@ function AboutPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen bg-surface px-5 py-14 sm:px-8"
+      className="min-h-dvh bg-surface px-5 py-14 sm:px-8"
     >
       <article className="mx-auto max-w-3xl">
         <Link to="/" className="text-sm font-semibold text-link">

@@ -66,9 +66,9 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
     import.meta.env?.VITE_DEMO_MODE === "true";
 
   return (
-    <div className="min-h-screen overflow-hidden bg-surface text-fg">
+    <div className="min-h-dvh bg-surface text-fg">
       <header className="relative z-10 border-b border-line/80 bg-surface">
-        <div className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
+        <div className="mx-auto flex min-h-[4.5rem] max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
           <Link
             aria-label="StockFlow landing page"
             className="flex shrink-0 items-center gap-2 rounded-lg"
@@ -84,7 +84,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
 
           <nav
             aria-label="Main navigation"
-            className="hidden items-center gap-8 md:flex"
+            className="order-3 flex basis-full items-center justify-center gap-5 border-t border-line/70 py-3 md:order-none md:w-auto md:basis-auto md:border-0 md:py-0 md:gap-8"
           >
             <Link
               className="text-sm font-medium text-fg-muted transition hover:text-link"
@@ -103,14 +103,14 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {themeSwitcher}
             <Link
-              className="rounded-lg px-1 py-2.5 text-xs font-semibold text-fg-muted transition hover:bg-surface sm:px-3 sm:text-sm"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg px-2 py-2.5 text-xs font-semibold text-fg-muted transition hover:bg-surface sm:px-3 sm:text-sm"
               to="/login"
             >
               Sign in
             </Link>
             {!demoMode && (
               <Link
-                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-1.5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-4 sm:text-sm"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-2 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-4 sm:text-sm"
                 to="/signup"
               >
                 Get started
