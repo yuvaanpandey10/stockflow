@@ -6,11 +6,16 @@ import {
   useRef,
   useState,
 } from "react";
-import { useActiveOrganization } from "../../../auth/ActiveOrganizationProvider";
+import {
+  useActiveOrganization,
+} from "../../../auth/ActiveOrganizationProvider";
 import { EmptyState } from "../../../components/PageStates";
 import { productApi, type Product } from "../../../lib/product-api";
 import { salesApi, type Sale } from "../../../lib/sales-api";
-import { organizationApi, type ShopSettings } from "../../../lib/organization-api";
+import {
+  organizationApi,
+  type ShopSettings,
+} from "../../../lib/organization-api";
 import { useSSRData } from "../../../ssr/SSRDataContext";
 
 type CartLine = { productId: string; quantity: number };
