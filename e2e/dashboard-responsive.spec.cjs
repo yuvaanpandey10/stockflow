@@ -136,6 +136,21 @@ for (const theme of ["light", "dark"]) {
       await openAuthenticatedDashboard(page);
       await expectNoHorizontalOverflow(page, width);
 
+      const headerGroups = page.locator("header > div > div");
+      const leftHeaderBounds = await headerGroups.nth(0).boundingBox();
+      const rightHeaderBounds = await headerGroups.nth(1).boundingBox();
+      expect(leftHeaderBounds, "Dashboard header identity and menu group").not.toBeNull();
+      expect(rightHeaderBounds, "Dashboard header account controls").not.toBeNull();
+      const headerGroupsOverlap =
+        leftHeaderBounds.x < rightHeaderBounds.x + rightHeaderBounds.width &&
+        leftHeaderBounds.x + leftHeaderBounds.width > rightHeaderBounds.x &&
+        leftHeaderBounds.y < rightHeaderBounds.y + rightHeaderBounds.height &&
+        leftHeaderBounds.y + leftHeaderBounds.height > rightHeaderBounds.y;
+      expect(
+        headerGroupsOverlap,
+        `Dashboard header groups overlap at ${width}px`,
+      ).toBe(false);
+
       if (width < 1024) {
         const menuTrigger = page.getByRole("button", { name: "Open menu" });
         const triggerBox = await menuTrigger.boundingBox();
