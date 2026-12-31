@@ -23,7 +23,8 @@ const shop = {
   businessPhone: "+977-9800000000",
   website: "https://example-stockflow.test",
   logoUrl: null,
-  addressLine1: "A long business address that needs to wrap correctly on small screens",
+  addressLine1:
+    "A long business address that needs to wrap correctly on small screens",
   addressLine2: "",
   city: "Kathmandu",
   region: "Bagmati",
@@ -53,8 +54,10 @@ const activities = [
     id: "00000000-0000-4000-8000-000000000045",
     kind: "sale",
     action: "Sale completed",
-    description: "A very long product and transaction description that must wrap without forcing horizontal page scrolling on narrow phones.",
-    actor: "VeryLongFirstNameForResponsiveTesting VeryLongLastNameForResponsiveTesting",
+    description:
+      "A very long product and transaction description that must wrap without forcing horizontal page scrolling on narrow phones.",
+    actor:
+      "VeryLongFirstNameForResponsiveTesting VeryLongLastNameForResponsiveTesting",
     createdAt: "2026-12-30T10:30:00.000Z",
     amountMinor: 987654321,
     currencyCode: "NPR",
@@ -134,7 +137,10 @@ async function installSession(page, theme, options = {}) {
         contentType: "application/json",
         body: JSON.stringify(
           failSettings
-            ? { success: false, message: "Settings service temporarily unavailable." }
+            ? {
+                success: false,
+                message: "Settings service temporarily unavailable.",
+              }
             : { success: true, shop },
         ),
       });
@@ -146,7 +152,10 @@ async function installSession(page, theme, options = {}) {
         contentType: "application/json",
         body: JSON.stringify(
           failSettings
-            ? { success: false, message: "Team service temporarily unavailable." }
+            ? {
+                success: false,
+                message: "Team service temporarily unavailable.",
+              }
             : { success: true, members: options.emptyTeam ? [] : [member] },
         ),
       });
@@ -214,7 +223,10 @@ for (const theme of ["light", "dark"]) {
     await expect(filters).toHaveCount(3);
     for (const filter of await filters.all()) {
       const bounds = await filter.boundingBox();
-      expect(bounds?.height, "Activity filter touch target").toBeGreaterThanOrEqual(44);
+      expect(
+        bounds?.height,
+        "Activity filter touch target",
+      ).toBeGreaterThanOrEqual(44);
     }
 
     await page.getByRole("button", { name: "sales", exact: true }).click();
@@ -227,7 +239,12 @@ for (const theme of ["light", "dark"]) {
       await expectNoOverflow(page, viewport.width);
       await page.screenshot({
         path: testInfo.outputPath(
-          theme + "-activity-" + viewport.width + "x" + viewport.height + ".png",
+          theme +
+            "-activity-" +
+            viewport.width +
+            "x" +
+            viewport.height +
+            ".png",
         ),
         fullPage: true,
       });
@@ -235,12 +252,17 @@ for (const theme of ["light", "dark"]) {
 
     await openRoute(page, "/settings/profile");
     await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Personal profile" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Personal profile" }),
+    ).toBeVisible();
     const settingsTabs = page.getByRole("tab");
     await expect(settingsTabs).toHaveCount(3);
     for (const tab of await settingsTabs.all()) {
       const bounds = await tab.boundingBox();
-      expect(bounds?.height, "Settings tab touch target").toBeGreaterThanOrEqual(44);
+      expect(
+        bounds?.height,
+        "Settings tab touch target",
+      ).toBeGreaterThanOrEqual(44);
     }
 
     for (const viewport of viewports) {
@@ -248,36 +270,57 @@ for (const theme of ["light", "dark"]) {
       await expectNoOverflow(page, viewport.width);
       await page.screenshot({
         path: testInfo.outputPath(
-          theme + "-settings-profile-" + viewport.width + "x" + viewport.height + ".png",
+          theme +
+            "-settings-profile-" +
+            viewport.width +
+            "x" +
+            viewport.height +
+            ".png",
         ),
         fullPage: true,
       });
     }
 
     await openRoute(page, "/settings/shop");
-    await expect(page.getByRole("heading", { name: "Shop settings" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Shop settings" }),
+    ).toBeVisible();
     const shopName = page.getByLabel("Shop name");
     if (await shopName.count()) {
-      const fontSize = await shopName.evaluate((element) => getComputedStyle(element).fontSize);
-      expect(Number.parseFloat(fontSize), "Shop input font size").toBeGreaterThanOrEqual(16);
+      const fontSize = await shopName.evaluate(
+        (element) => getComputedStyle(element).fontSize,
+      );
+      expect(
+        Number.parseFloat(fontSize),
+        "Shop input font size",
+      ).toBeGreaterThanOrEqual(16);
     }
 
     await openRoute(page, "/settings/team");
-    await expect(page.getByRole("heading", { name: "Team members" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Team members" }),
+    ).toBeVisible();
     await expect(page.getByText(member.email)).toBeVisible();
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
       await expectNoOverflow(page, viewport.width);
       await page.screenshot({
         path: testInfo.outputPath(
-          theme + "-settings-team-" + viewport.width + "x" + viewport.height + ".png",
+          theme +
+            "-settings-team-" +
+            viewport.width +
+            "x" +
+            viewport.height +
+            ".png",
         ),
         fullPage: true,
       });
     }
   });
 
-  test("activity and team empty states fit narrow screens (" + theme + " theme)", async ({
+  test(
+    "activity and team empty states fit narrow screens (" + theme + " theme)",
+    async ({
     page,
   }) => {
     await installSession(page, theme, { emptyActivity: true, emptyTeam: true });
@@ -286,7 +329,9 @@ for (const theme of ["light", "dark"]) {
       page.getByText("No activity recorded for this filter yet."),
     ).toBeVisible();
     await openRoute(page, "/settings/team");
-    await expect(page.getByRole("heading", { name: "Team members" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Team members" }),
+    ).toBeVisible();
     await expect(page.getByText("No team members yet.")).toBeVisible();
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
@@ -295,7 +340,9 @@ for (const theme of ["light", "dark"]) {
   });
 }
 
-test("settings API errors remain readable on narrow screens", async ({ page }) => {
+test(
+  "settings API errors remain readable on narrow screens",
+  async ({ page }) => {
   await installSession(page, "light", { failSettings: true });
   await openRoute(page, "/settings/shop");
   await expect(
