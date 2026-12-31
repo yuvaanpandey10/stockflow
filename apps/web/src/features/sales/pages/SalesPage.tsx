@@ -345,7 +345,7 @@ export default function SalesPage() {
           </div>
           <div className="mx-auto max-w-3xl">
             <div className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-link">
                   {documentType === "invoice" ? "Invoice" : "Receipt"}
                 </p>
