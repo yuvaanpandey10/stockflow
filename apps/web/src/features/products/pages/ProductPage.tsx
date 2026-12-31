@@ -846,7 +846,7 @@ function ProductPage() {
               </p>
             </div>
             <button
-              className="min-h-10 rounded-lg border border-line px-3 text-sm font-semibold text-fg-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-fg-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               onClick={() => {
                 setViewingProduct(null);
                 setMovements([]);
@@ -857,7 +857,7 @@ function ProductPage() {
               Close details
             </button>
             <Link
-              className="inline-flex min-h-10 items-center rounded-lg bg-brand px-3 text-sm font-semibold text-on-brand hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="inline-flex min-h-11 items-center rounded-lg bg-brand px-3 text-sm font-semibold text-on-brand hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               to={`/products/${viewingProduct.id}`}
             >
               Open full details
@@ -1047,7 +1047,7 @@ function ProductPage() {
               Search products
               <input
                 aria-label="Search products"
-                className="mt-1.5 min-h-10 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10"
+                className="mt-1.5 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10"
                 onChange={(event) => {
                   const nextSearch = event.target.value;
                   setSearch(nextSearch);
@@ -1068,7 +1068,7 @@ function ProductPage() {
               Stock status
               <select
                 aria-label="Filter products by stock status"
-                className="mt-1.5 min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10"
+                className="mt-1.5 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10"
                 onChange={(event) => {
                   setStockFilter(
                     event.target.value as "all" | "low" | "in-stock",
@@ -1086,7 +1086,7 @@ function ProductPage() {
               Category
               <select
                 aria-label="Filter products by category"
-                className="mt-1.5 min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm"
+                className="mt-1.5 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm"
                 onChange={(event) => {
                   setCategoryFilter(event.target.value);
                   setPage(1);
@@ -1105,7 +1105,7 @@ function ProductPage() {
               Sort by
               <select
                 aria-label="Sort products"
-                className="mt-1.5 min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10"
+                className="mt-1.5 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10"
                 onChange={(event) => {
                   setSortBy(event.target.value as typeof sortBy);
                   setPage(1);
@@ -1351,7 +1351,7 @@ function ProductPage() {
               <label htmlFor="products-page-size">Rows per page</label>
               <select
                 id="products-page-size"
-                className="min-h-9 rounded-lg border border-line bg-surface px-2 text-sm"
+                className="min-h-11 rounded-lg border border-line bg-surface px-2 text-sm"
                 onChange={(event) => {
                   setPageSize(Number(event.target.value));
                   setPage(1);
@@ -1368,7 +1368,7 @@ function ProductPage() {
               className="flex items-center justify-between gap-3 sm:justify-end"
             >
               <button
-                className="min-h-9 rounded-lg border border-line px-3 text-sm font-medium text-fg-muted hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 rounded-lg border border-line px-3 text-sm font-medium text-fg-muted hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={page <= 1 || loading}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 type="button"
@@ -1382,7 +1382,7 @@ function ProductPage() {
                 Page {pagination.page} of {pagination.totalPages}
               </span>
               <button
-                className="min-h-9 rounded-lg border border-line px-3 text-sm font-medium text-fg-muted hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 rounded-lg border border-line px-3 text-sm font-medium text-fg-muted hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={page >= pagination.totalPages || loading}
                 onClick={() =>
                   setPage((current) =>
