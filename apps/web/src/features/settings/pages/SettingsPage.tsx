@@ -398,7 +398,7 @@ function SettingsPage() {
                           firstName: event.target.value,
                         }))
                       }
-                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand"
+                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring"
                     />
                   </label>
                   <label className="block text-sm font-medium text-fg-muted">
@@ -413,7 +413,7 @@ function SettingsPage() {
                           lastName: event.target.value,
                         }))
                       }
-                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand"
+                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring"
                     />
                   </label>
                 </div>
