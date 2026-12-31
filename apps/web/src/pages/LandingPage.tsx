@@ -77,7 +77,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             <span className="flex size-8 items-center justify-center rounded-xl bg-brand text-sm font-bold text-on-brand shadow-sm shadow-brand/20 sm:size-9">
               S
             </span>
-            <span className="text-base font-semibold tracking-tight sm:text-lg">
+            <span className="text-sm font-semibold tracking-tight min-[380px]:text-base sm:text-lg">
               StockFlow
             </span>
           </Link>
@@ -103,14 +103,14 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {themeSwitcher}
             <Link
-              className="rounded-lg px-1.5 py-2.5 text-xs font-semibold text-fg-muted transition hover:bg-surface sm:px-3 sm:text-sm"
+              className="rounded-lg px-1 py-2.5 text-xs font-semibold text-fg-muted transition hover:bg-surface sm:px-3 sm:text-sm"
               to="/login"
             >
               Sign in
             </Link>
             {!demoMode && (
               <Link
-                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-2.5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-4 sm:text-sm"
+                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-1.5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-4 sm:text-sm"
                 to="/signup"
               >
                 Get started
