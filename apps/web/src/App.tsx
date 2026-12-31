@@ -408,27 +408,27 @@ export type AppProps = {
 function App({ url, bootstrap }: AppProps) {
   const content = (
     <ThemeProvider>
-    <SSRDataProvider value={bootstrap?.pageData ?? {}}>
-      <AuthProvider
-        initialUser={bootstrap?.user ?? null}
-        initialStatus={bootstrap?.authStatus ?? "loading"}
-        initialError={bootstrap?.authError ?? null}
-      >
-        <ActiveOrganizationProvider
-          initialOrganizations={bootstrap?.organizations ?? []}
-          initialSelectedId={bootstrap?.selectedOrganizationId ?? null}
-          initialLoadComplete={bootstrap?.organizationLoadComplete ?? false}
+      <SSRDataProvider value={bootstrap?.pageData ?? {}}>
+        <AuthProvider
+          initialUser={bootstrap?.user ?? null}
+          initialStatus={bootstrap?.authStatus ?? "loading"}
+          initialError={bootstrap?.authError ?? null}
         >
-          <AppErrorBoundary>
-            <AppRoutes
-              themeSwitcher={<ThemeSwitcher />}
-              dashboardLayout={<DashboardLayout />}
-              dashboardRouteLayout={<DashboardRouteLayout />}
-            />
-          </AppErrorBoundary>
-        </ActiveOrganizationProvider>
-      </AuthProvider>
-    </SSRDataProvider>
+          <ActiveOrganizationProvider
+            initialOrganizations={bootstrap?.organizations ?? []}
+            initialSelectedId={bootstrap?.selectedOrganizationId ?? null}
+            initialLoadComplete={bootstrap?.organizationLoadComplete ?? false}
+          >
+            <AppErrorBoundary>
+              <AppRoutes
+                themeSwitcher={<ThemeSwitcher />}
+                dashboardLayout={<DashboardLayout />}
+                dashboardRouteLayout={<DashboardRouteLayout />}
+              />
+            </AppErrorBoundary>
+          </ActiveOrganizationProvider>
+        </AuthProvider>
+      </SSRDataProvider>
     </ThemeProvider>
   );
 
