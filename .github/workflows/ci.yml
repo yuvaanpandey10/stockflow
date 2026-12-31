@@ -105,18 +105,6 @@ jobs:
         run: |
           pnpm exec prettier --write apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts
           git diff -- apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts
-          node --input-type=module <<'NODE'
-          import { readFile } from "node:fs/promises";
-          import prettier from "prettier";
-          for (const path of [
-            "apps/web/src/features/sales/pages/SalesPage.tsx",
-            "e2e/sales-checkout-invoice-responsive.spec.cjs"
-          ]) {
-            const source = await readFile(path, "utf8");
-            const formatted = await prettier.format(source, { filepath: path });
-            console.log("SALES_FORMAT_" + path + ":" + Buffer.from(formatted, "utf8").toString("base64"));
-          }
-          NODE
           pnpm format:check
 
       - name: Lint TypeScript source
