@@ -25,16 +25,18 @@ export function invalidateApiQuery(key?: string) {
 export function useApiQuery<T>(
   key: string,
   query: () => Promise<T>,
-  options: { enabled?: boolean; staleTime?: number } = {},
+  options: { enabled?: boolean; staleTime?: number; initialData?: T } = {},
 ) {
-  const { enabled = true, staleTime = 30_000 } = options;
+  const { enabled = true, staleTime = 30_000, initialData } = options;
   const queryRef = useRef(query);
   queryRef.current = query;
 
+  const initialKey = useRef(key);
   const cached = queryCache.get(key) as CacheEntry<T> | undefined;
+  const seedData = initialKey.current === key ? initialData : undefined;
   const [state, setState] = useState<QueryState<T>>(() => ({
-    data: cached?.data,
-    loading: enabled && !cached,
+    data: cached?.data ?? seedData,
+    loading: enabled && !cached && seedData === undefined,
     error: null,
   }));
   const requestVersion = useRef(0);
@@ -100,6 +102,13 @@ export function useApiQuery<T>(
 
   useEffect(() => {
     const current = queryCache.get(key) as CacheEntry<T> | undefined;
+    if (!current && seedData !== undefined) {
+      queryCache.set(key, { data: seedData, updatedAt: Date.now() });
+      setState({ data: seedData, loading: false, error: null });
+      return () => {
+        requestVersion.current += 1;
+      };
+    }
     setState({
       data: current?.data,
       loading: enabled && !current,
@@ -109,7 +118,7 @@ export function useApiQuery<T>(
     return () => {
       requestVersion.current += 1;
     };
-  }, [enabled, execute, key]);
+  }, [enabled, execute, key, seedData]);
 
   const refetch = useCallback(() => execute(true), [execute]);
 
