@@ -11,15 +11,49 @@ type QueryState<T> = {
   error: string | null;
 };
 
+type QueryListener = () => void;
+
 const queryCache = new Map<string, CacheEntry<unknown>>();
 const inFlightQueries = new Map<string, Promise<unknown>>();
+const queryListeners = new Map<string, Set<QueryListener>>();
 
+function publish(key: string) {
+  queryListeners.get(key)?.forEach((listener) => listener());
+}
+
+function subscribe(key: string, listener: QueryListener) {
+  const listeners = queryListeners.get(key) ?? new Set<QueryListener>();
+  listeners.add(listener);
+  queryListeners.set(key, listeners);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) queryListeners.delete(key);
+  };
+}
+
+/**
+ * Invalidates one query key, or the entire query cache when no key is given.
+ * Active subscribers are notified immediately and refetch using their own query
+ * function. Query keys should include every tenant/organization identifier.
+ */
 export function invalidateApiQuery(key?: string) {
-  if (key) {
-    queryCache.delete(key);
+  if (key === undefined) {
+    for (const cachedKey of queryCache.keys()) {
+      const entry = queryCache.get(cachedKey);
+      if (entry) entry.updatedAt = 0;
+      publish(cachedKey);
+    }
     return;
   }
+
+  const entry = queryCache.get(key);
+  if (entry) entry.updatedAt = 0;
+  publish(key);
+}
+
+export function clearApiQueryCache() {
   queryCache.clear();
+  for (const key of queryListeners.keys()) publish(key);
 }
 
 export function useApiQuery<T>(
@@ -29,58 +63,78 @@ export function useApiQuery<T>(
     enabled?: boolean;
     staleTime?: number;
     initialData?: T | undefined;
+    refetchOnWindowFocus?: boolean;
+    refetchOnReconnect?: boolean;
+    refetchInterval?: number;
   } = {},
 ) {
-  const { enabled = true, staleTime = 30_000, initialData } = options;
+  const {
+    enabled = true,
+    staleTime = 30_000,
+    initialData,
+    refetchOnWindowFocus = true,
+    refetchOnReconnect = true,
+    refetchInterval,
+  } = options;
   const queryRef = useRef(query);
   queryRef.current = query;
-
   const initialKey = useRef(key);
-  const cached = queryCache.get(key) as CacheEntry<T> | undefined;
   const seedData = initialKey.current === key ? initialData : undefined;
-  const [state, setState] = useState<QueryState<T>>(() => ({
-    data: cached?.data ?? seedData,
-    loading: enabled && !cached && seedData === undefined,
-    error: null,
-  }));
   const requestVersion = useRef(0);
+  const mounted = useRef(false);
+  const [state, setState] = useState<QueryState<T>>(() => {
+    const cached = queryCache.get(key) as CacheEntry<T> | undefined;
+    return {
+      data: cached?.data ?? seedData,
+      loading: enabled && !cached && seedData === undefined,
+      error: null,
+    };
+  });
 
   const execute = useCallback(
     async (force: boolean) => {
       if (!enabled) {
-        setState({ data: undefined, loading: false, error: null });
+        if (mounted.current) {
+          setState({ data: undefined, loading: false, error: null });
+        }
         return undefined;
       }
 
       const current = queryCache.get(key) as CacheEntry<T> | undefined;
       if (!force && current && Date.now() - current.updatedAt < staleTime) {
-        setState({ data: current.data, loading: false, error: null });
+        if (mounted.current) {
+          setState({ data: current.data, loading: false, error: null });
+        }
         return current.data;
       }
 
       const version = ++requestVersion.current;
-      setState((previous) => ({
-        data: previous.data,
-        loading: true,
-        error: null,
-      }));
+      if (mounted.current) {
+        setState((previous) => ({
+          data: current?.data ?? previous.data,
+          loading: true,
+          error: null,
+        }));
+      }
 
-      let pending: Promise<T> | undefined;
+      let pending = inFlightQueries.get(key) as Promise<T> | undefined;
+      if (!pending) {
+        pending = Promise.resolve().then(() => queryRef.current());
+        inFlightQueries.set(key, pending);
+      }
+
       try {
-        pending = inFlightQueries.get(key) as Promise<T> | undefined;
-        if (!pending) {
-          pending = queryRef.current();
-          inFlightQueries.set(key, pending);
-        }
-
         const data = await pending;
-        queryCache.set(key, { data, updatedAt: Date.now() });
-        if (requestVersion.current === version) {
+        // Only the latest request may replace cache data. A forced request that
+        // joined an older in-flight request still resolves to that shared value.
+        const latest = inFlightQueries.get(key) === pending;
+        if (latest) queryCache.set(key, { data, updatedAt: Date.now() });
+        if (mounted.current && requestVersion.current === version) {
           setState({ data, loading: false, error: null });
         }
         return data;
       } catch (caught) {
-        if (requestVersion.current === version) {
+        if (mounted.current && requestVersion.current === version) {
           setState((previous) => ({
             data: previous.data,
             loading: false,
@@ -92,7 +146,7 @@ export function useApiQuery<T>(
         }
         throw caught;
       } finally {
-        if (pending && inFlightQueries.get(key) === pending) {
+        if (inFlightQueries.get(key) === pending) {
           inFlightQueries.delete(key);
         }
       }
@@ -101,24 +155,50 @@ export function useApiQuery<T>(
   );
 
   useEffect(() => {
-    const current = queryCache.get(key) as CacheEntry<T> | undefined;
-    if (!current && seedData !== undefined) {
+    mounted.current = true;
+    const cached = queryCache.get(key) as CacheEntry<T> | undefined;
+    if (!cached && seedData !== undefined) {
       queryCache.set(key, { data: seedData, updatedAt: Date.now() });
       setState({ data: seedData, loading: false, error: null });
-      return () => {
-        requestVersion.current += 1;
-      };
+    } else {
+      setState({
+        data: cached?.data,
+        loading: enabled && !cached,
+        error: null,
+      });
+      if (enabled) void execute(false).catch(() => undefined);
     }
-    setState({
-      data: current?.data,
-      loading: enabled && !current,
-      error: null,
+
+    const unsubscribe = subscribe(key, () => {
+      const latest = queryCache.get(key) as CacheEntry<T> | undefined;
+      if (latest) {
+        setState((previous) => ({ ...previous, data: latest.data }));
+      }
+      if (enabled) void execute(true).catch(() => undefined);
     });
-    void execute(false).catch(() => undefined);
+
     return () => {
+      mounted.current = false;
       requestVersion.current += 1;
+      unsubscribe();
     };
   }, [enabled, execute, key, seedData]);
+
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
+    const refresh = () => void execute(true).catch(() => undefined);
+    if (refetchOnWindowFocus) window.addEventListener("focus", refresh);
+    if (refetchOnReconnect) window.addEventListener("online", refresh);
+    const interval =
+      refetchInterval && refetchInterval > 0
+        ? window.setInterval(refresh, refetchInterval)
+        : undefined;
+    return () => {
+      if (refetchOnWindowFocus) window.removeEventListener("focus", refresh);
+      if (refetchOnReconnect) window.removeEventListener("online", refresh);
+      if (interval !== undefined) window.clearInterval(interval);
+    };
+  }, [enabled, execute, refetchInterval, refetchOnReconnect, refetchOnWindowFocus]);
 
   const refetch = useCallback(() => execute(true), [execute]);
 
