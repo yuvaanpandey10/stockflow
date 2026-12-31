@@ -1,10 +1,9 @@
-import { apiUrl } from "./api-url";
+import { apiRequest } from "./api-client";
 import type {
   CreateSaleRequest,
   SaleDto,
   SaleItemDto,
 } from "@stockflow/contracts";
-import { ProductApiError } from "./product-api";
 
 export type SaleItem = SaleItemDto;
 export type Sale = SaleDto;
@@ -14,42 +13,15 @@ async function request<T>(
   organizationId: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const headers = new Headers(init.headers);
-  headers.set("X-Organization-Id", organizationId);
-  if (init.body) headers.set("Content-Type", "application/json");
-
-  let response: Response;
-  try {
-    response = await fetch(apiUrl(`/api/v1/sales${path}`), {
-      ...init,
-      headers,
-      credentials: "include",
-    });
-  } catch {
-    throw new ProductApiError(
-      "Unable to reach StockFlow. Check your connection and try again.",
-      0,
-    );
-  }
-
-  const payload = (await response.json().catch(() => null)) as {
-    message?: unknown;
+  const payload = await apiRequest<{
     sales?: T;
     sale?: T;
-    errors?: Record<string, string[]>;
-  } | null;
+  }>(`/api/v1/sales${path}`, {
+    ...init,
+    organizationId,
+  });
 
-  if (!response.ok) {
-    throw new ProductApiError(
-      typeof payload?.message === "string"
-        ? payload.message
-        : "Something went wrong. Please try again.",
-      response.status,
-      payload?.errors ?? {},
-    );
-  }
-
-  return (payload?.sale ?? payload?.sales) as T;
+  return (payload.sale ?? payload.sales) as T;
 }
 
 export const salesApi = {
