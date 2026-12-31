@@ -58,7 +58,7 @@ export function PageLoading({
               {slowStart ? wakeUpDescription : description}
             </p>
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          <div aria-hidden="true" className="mt-8 grid gap-4 sm:grid-cols-3">
             {[0, 1, 2].map((item) => (
               <div
                 key={item}
@@ -70,7 +70,7 @@ export function PageLoading({
               </div>
             ))}
           </div>
-          <div className="mt-5 space-y-3">
+          <div aria-hidden="true" className="mt-5 space-y-3">
             {[0, 1, 2].map((item) => (
               <div
                 key={item}
