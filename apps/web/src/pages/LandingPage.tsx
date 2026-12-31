@@ -87,13 +87,13 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             className="hidden items-center gap-8 md:flex"
           >
             <Link
-              className="text-sm font-medium text-fg-muted transition hover:text-brand"
+              className="text-sm font-medium text-fg-muted transition hover:text-link"
               to="/features"
             >
               Features
             </Link>
             <Link
-              className="text-sm font-medium text-fg-muted transition hover:text-brand"
+              className="text-sm font-medium text-fg-muted transition hover:text-link"
               to="/about"
             >
               About
@@ -110,7 +110,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             </Link>
             {!demoMode && (
               <Link
-                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-1.5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-4 sm:text-sm"
+                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-1.5 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-4 sm:text-sm"
                 to="/signup"
               >
                 Get started
@@ -165,7 +165,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                   </Link>
                 )}
                 <Link
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-brand/30 bg-brand-soft px-6 py-3 text-sm font-semibold text-brand transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-brand/30 bg-brand-soft px-6 py-3 text-sm font-semibold text-link transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
                   to="/login"
                 >
                   Sign in to StockFlow
@@ -316,7 +316,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
               </p>
             </div>
             <Link
-              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-surface px-6 py-3 text-sm font-semibold text-brand transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-surface px-6 py-3 text-sm font-semibold text-link transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
               to="/login"
             >
               Open StockFlow{" "}
@@ -349,26 +349,26 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             aria-label="Footer navigation"
             className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-fg-muted"
           >
-            <Link className="transition hover:text-brand" to="/features">
+            <Link className="transition hover:text-link" to="/features">
               Features
             </Link>
-            <Link className="transition hover:text-brand" to="/about">
+            <Link className="transition hover:text-link" to="/about">
               About
             </Link>
-            <Link className="transition hover:text-brand" to="/privacy">
+            <Link className="transition hover:text-link" to="/privacy">
               Privacy Policy
             </Link>
-            <Link className="transition hover:text-brand" to="/terms">
+            <Link className="transition hover:text-link" to="/terms">
               Terms
             </Link>
-            <Link className="transition hover:text-brand" to="/contact">
+            <Link className="transition hover:text-link" to="/contact">
               Contact
             </Link>
-            <Link className="transition hover:text-brand" to="/login">
+            <Link className="transition hover:text-link" to="/login">
               Sign in
             </Link>
             {!demoMode && (
-              <Link className="transition hover:text-brand" to="/signup">
+              <Link className="transition hover:text-link" to="/signup">
                 Create account
               </Link>
             )}
