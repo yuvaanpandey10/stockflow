@@ -111,7 +111,7 @@ function ReportsPage() {
   return (
     <div className="min-w-0 space-y-6">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-link">
           Business intelligence
         </p>
         <h1 className="mt-2 text-fg sf-page-title">Reports</h1>
@@ -130,7 +130,7 @@ function ReportsPage() {
               key={days}
               type="button"
               onClick={() => setPreset(days)}
-              className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-fg-muted transition hover:border-brand hover:bg-brand-soft hover:text-brand"
+              className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-fg-muted transition hover:border-brand hover:bg-brand-soft hover:text-link"
             >
               Last {days} days
             </button>
@@ -248,7 +248,7 @@ function ReportsPage() {
         <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-fg sf-section-title">Low-stock products</h2>
-            <Link to="/inventory" className="text-xs font-semibold text-brand">
+            <Link to="/inventory" className="text-xs font-semibold text-link">
               View inventory
             </Link>
           </div>
