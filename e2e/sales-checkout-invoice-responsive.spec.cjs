@@ -261,12 +261,7 @@ for (const theme of ["light", "dark"]) {
         await expectNoHorizontalOverflow(page, viewport.width);
         await page.screenshot({
           path: testInfo.outputPath(
-            theme +
-              "-cart-" +
-              viewport.width +
-              "x" +
-              viewport.height +
-              ".png",
+            theme + "-cart-" + viewport.width + "x" + viewport.height + ".png",
           ),
           fullPage: true,
         });
