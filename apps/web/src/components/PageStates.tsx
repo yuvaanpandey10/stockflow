@@ -29,6 +29,8 @@ export function PageLoading({
 
   return (
     <main
+      id="main-content"
+      tabIndex={-1}
       aria-busy="true"
       className="sf-page-loading flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-5 py-10 sm:py-14"
     >
