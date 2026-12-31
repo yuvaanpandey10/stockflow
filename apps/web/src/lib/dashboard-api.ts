@@ -9,10 +9,7 @@ export const dashboardApi = {
     const payload = await apiRequest<{
       dashboard?: DashboardData;
       message?: string;
-    }>(
-      "/api/v1/dashboard",
-      { organizationId },
-    );
+    }>("/api/v1/dashboard", { organizationId });
 
     if (!payload.dashboard) {
       throw new Error(payload.message ?? "Unable to load dashboard metrics.");
