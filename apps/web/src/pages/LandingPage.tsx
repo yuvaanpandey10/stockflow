@@ -131,7 +131,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             <div className="absolute inset-0 sf-hero-dots bg-[size:28px_28px] opacity-40" />
           </div>
 
-          <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.85fr)] lg:gap-16 lg:py-32">
+          <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-16 lg:py-32">
             <div className="max-w-2xl">
               <p className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-link">
                 <span
