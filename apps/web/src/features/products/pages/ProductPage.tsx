@@ -463,7 +463,7 @@ function ProductPage() {
   const filteredProducts = products;
 
   const inputClass =
-    "mt-1.5 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg outline-none transition placeholder:text-fg-muted focus:border-brand focus:ring-4 focus:ring-brand/10";
+    "mt-1.5 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg outline-none transition placeholder:text-fg-muted focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10";
 
   return (
     <div className="min-w-0 space-y-8">
@@ -673,7 +673,7 @@ function ProductPage() {
             </label>
             <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-4">
               <button
-                className="min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
+                className="min-h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={submitting || loading || !activeOrganization}
                 type="submit"
               >
@@ -846,7 +846,7 @@ function ProductPage() {
               </p>
             </div>
             <button
-              className="min-h-10 rounded-lg border border-line px-3 text-sm font-semibold text-fg-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="min-h-10 rounded-lg border border-line px-3 text-sm font-semibold text-fg-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               onClick={() => {
                 setViewingProduct(null);
                 setMovements([]);
@@ -857,7 +857,7 @@ function ProductPage() {
               Close details
             </button>
             <Link
-              className="inline-flex min-h-10 items-center rounded-lg bg-brand px-3 text-sm font-semibold text-on-brand hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="inline-flex min-h-10 items-center rounded-lg bg-brand px-3 text-sm font-semibold text-on-brand hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               to={`/products/${viewingProduct.id}`}
             >
               Open full details
@@ -1031,7 +1031,7 @@ function ProductPage() {
               Search products
               <input
                 aria-label="Search products"
-                className="mt-1.5 min-h-10 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
+                className="mt-1.5 min-h-10 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10"
                 onChange={(event) => {
                   const nextSearch = event.target.value;
                   setSearch(nextSearch);
@@ -1052,7 +1052,7 @@ function ProductPage() {
               Stock status
               <select
                 aria-label="Filter products by stock status"
-                className="mt-1.5 min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
+                className="mt-1.5 min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10"
                 onChange={(event) => {
                   setStockFilter(
                     event.target.value as "all" | "low" | "in-stock",
@@ -1089,7 +1089,7 @@ function ProductPage() {
               Sort by
               <select
                 aria-label="Sort products"
-                className="mt-1.5 min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
+                className="mt-1.5 min-h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10"
                 onChange={(event) => {
                   setSortBy(event.target.value as typeof sortBy);
                   setPage(1);
