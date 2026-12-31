@@ -70,7 +70,11 @@ function AcceptInvitationPage() {
   }, [location.search, refreshOrganizations]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-12">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-12"
+    >
       <section className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
         <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-xl text-indigo-700">
           S
