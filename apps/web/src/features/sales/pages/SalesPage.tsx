@@ -766,7 +766,7 @@ export default function SalesPage() {
             role="region"
             tabIndex={0}
           >
-            <div className="space-y-3 p-3 lg:hidden">
+            <div className="space-y-3 p-3 xl:hidden">
               {sales.map((sale) => (
                 <article
                   key={sale.id}
@@ -884,7 +884,7 @@ export default function SalesPage() {
                 </article>
               ))}
             </div>
-            <div className="hidden overflow-x-auto lg:block">
+            <div className="hidden overflow-x-auto xl:block">
               <table className="w-full min-w-[760px] text-left text-sm">
                 <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
                   <tr>
