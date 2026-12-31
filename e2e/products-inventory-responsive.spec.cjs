@@ -277,7 +277,10 @@ for (const theme of ["light", "dark"]) {
         page.getByRole("heading", { name: "All stock movement history" }),
       ).toBeVisible();
       await expect(
-        page.getByText(movement.reason, { exact: true }),
+        page
+          .getByText(movement.reason, { exact: true })
+          .filter({ visible: true })
+          .first(),
       ).toBeVisible();
       await expect(page.getByText("Recorded by").first()).toBeVisible();
       await expect(
