@@ -58,8 +58,7 @@ const shop = {
 
 function createSale(index = 0) {
   return {
-    id:
-      "00000000-0000-4000-8000-" + String(44 + index).padStart(12, "0"),
+    id: "00000000-0000-4000-8000-" + String(44 + index).padStart(12, "0"),
     organizationId: organization.id,
     status: "completed",
     subtotalMinor: 25000,
@@ -74,8 +73,7 @@ function createSale(index = 0) {
     createdAt: "2026-12-30T10:30:00.000Z",
     items: [
       {
-        id:
-          "00000000-0000-4000-8000-" + String(145 + index).padStart(12, "0"),
+        id: "00000000-0000-4000-8000-" + String(145 + index).padStart(12, "0"),
         productId: product.id,
         productName: product.name,
         sku: product.sku,
@@ -226,9 +224,7 @@ for (const theme of ["light", "dark"]) {
     async ({ page }, testInfo) => {
       await installSalesApp(page, theme);
       await page.setViewportSize({ width: 390, height: 844 });
-      await expect(
-        page.getByText("Your sales history is ready"),
-      ).toBeVisible();
+      await expect(page.getByText("Your sales history is ready")).toBeVisible();
 
       const addButton = page.getByRole("button", {
         name: "Add",
