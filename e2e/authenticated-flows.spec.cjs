@@ -264,80 +264,80 @@ async function installFirebaseMocks(page) {
     "https://identitytoolkit.googleapis.com/**",
     async (route) => {
       const request = route.request();
-    const url = new URL(request.url());
-    const action = url.pathname.split(":").at(-1);
-    const body = request.postDataJSON?.() ?? {};
-
-    if (action === "signUp") {
-      state.email = body.email;
-      state.password = body.password;
-      await fulfillJson(route, 200, {
-        localId: "firebase-user-001",
-        email: state.email,
-        displayName: "",
-        idToken: "mock-firebase-id-token",
-        refreshToken: "mock-firebase-refresh-token",
-        expiresIn: "3600",
-        registered: true,
-      });
-      return;
-    }
-
-    if (action === "update") {
-      state.displayName = body.displayName ?? state.displayName;
-      await fulfillJson(route, 200, {
-        localId: "firebase-user-001",
-        email: state.email,
-        displayName: state.displayName,
-        idToken: "mock-firebase-id-token",
-        refreshToken: "mock-firebase-refresh-token",
-        expiresIn: "3600",
-      });
-      return;
-    }
-
-    if (action === "lookup") {
-      await fulfillJson(route, 200, {
-        users: [
-          {
-            localId: "firebase-user-001",
-            email: state.email,
-            emailVerified: state.emailVerified,
-            displayName: state.displayName,
-            providerUserInfo: [],
-            lastLoginAt: "1767225600000",
-            createdAt: "1767225600000",
-            validSince: "1767225600",
-          },
-        ],
-      });
-      return;
-    }
-
-    if (action === "sendOobCode") {
-      const type = body.requestType;
-      if (type === "VERIFY_EMAIL") state.verificationEmails += 1;
-      if (type === "PASSWORD_RESET") state.passwordResetEmails += 1;
-      await fulfillJson(route, 200, { email: body.email ?? state.email });
-      return;
-    }
-
-    if (action === "resetPassword") {
-      if (body.oobCode !== state.resetCode) {
-        await fulfillJson(route, 400, {
-          error: { code: 400, message: "INVALID_OOB_CODE" },
+      const url = new URL(request.url());
+      const action = url.pathname.split(":").at(-1);
+      const body = request.postDataJSON?.() ?? {};
+  
+      if (action === "signUp") {
+        state.email = body.email;
+        state.password = body.password;
+        await fulfillJson(route, 200, {
+          localId: "firebase-user-001",
+          email: state.email,
+          displayName: "",
+          idToken: "mock-firebase-id-token",
+          refreshToken: "mock-firebase-refresh-token",
+          expiresIn: "3600",
+          registered: true,
         });
         return;
       }
-      if (body.newPassword) state.resetPassword = body.newPassword;
-      await fulfillJson(route, 200, {
-        email: state.email,
-        requestType: "PASSWORD_RESET",
-      });
-      return;
-    }
-
-      await fulfillJson(route, 200, {});
+  
+      if (action === "update") {
+        state.displayName = body.displayName ?? state.displayName;
+        await fulfillJson(route, 200, {
+          localId: "firebase-user-001",
+          email: state.email,
+          displayName: state.displayName,
+          idToken: "mock-firebase-id-token",
+          refreshToken: "mock-firebase-refresh-token",
+          expiresIn: "3600",
+        });
+        return;
+      }
+  
+      if (action === "lookup") {
+        await fulfillJson(route, 200, {
+          users: [
+            {
+              localId: "firebase-user-001",
+              email: state.email,
+              emailVerified: state.emailVerified,
+              displayName: state.displayName,
+              providerUserInfo: [],
+              lastLoginAt: "1767225600000",
+              createdAt: "1767225600000",
+              validSince: "1767225600",
+            },
+          ],
+        });
+        return;
+      }
+  
+      if (action === "sendOobCode") {
+        const type = body.requestType;
+        if (type === "VERIFY_EMAIL") state.verificationEmails += 1;
+        if (type === "PASSWORD_RESET") state.passwordResetEmails += 1;
+        await fulfillJson(route, 200, { email: body.email ?? state.email });
+        return;
+      }
+  
+      if (action === "resetPassword") {
+        if (body.oobCode !== state.resetCode) {
+          await fulfillJson(route, 400, {
+            error: { code: 400, message: "INVALID_OOB_CODE" },
+          });
+          return;
+        }
+        if (body.newPassword) state.resetPassword = body.newPassword;
+        await fulfillJson(route, 200, {
+          email: state.email,
+          requestType: "PASSWORD_RESET",
+        });
+        return;
+      }
+  
+        await fulfillJson(route, 200, {});
     },
   );
 
