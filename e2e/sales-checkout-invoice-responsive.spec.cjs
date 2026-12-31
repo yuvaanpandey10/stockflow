@@ -221,6 +221,7 @@ for (const theme of ["light", "dark"]) {
     "sales checkout and invoice remain responsive (" + theme + " theme)",
     async ({ page }, testInfo) => {
       await installSalesApp(page, theme);
+      await page.setViewportSize({ width: 390, height: 844 });
 
       const addButton = page.getByRole("button", {
         name: "Add",
@@ -250,6 +251,25 @@ for (const theme of ["light", "dark"]) {
           bounds?.height,
           "Cart quantity control touch target",
         ).toBeGreaterThanOrEqual(44);
+      }
+
+      for (const viewport of [
+        { width: 320, height: 568 },
+        { width: 390, height: 844 },
+      ]) {
+        await page.setViewportSize(viewport);
+        await expectNoHorizontalOverflow(page, viewport.width);
+        await page.screenshot({
+          path: testInfo.outputPath(
+            theme +
+              "-cart-" +
+              viewport.width +
+              "x" +
+              viewport.height +
+              ".png",
+          ),
+          fullPage: true,
+        });
       }
 
       const checkoutButton = page.getByRole("button", {
