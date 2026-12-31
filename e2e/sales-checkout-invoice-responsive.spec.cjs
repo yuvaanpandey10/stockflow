@@ -69,21 +69,24 @@ function createSale() {
     createdByFirstName: "VeryLongSalesOperatorFirstName",
     createdByLastName: "VeryLongSalesOperatorLastName",
     createdAt: "2026-12-30T10:30:00.000Z",
-    items: [{
-      id: "00000000-0000-4000-8000-000000000045",
-      productId: product.id,
-      productName: product.name,
-      sku: product.sku,
-      quantity: 1,
-      unit: product.unit,
-      unitPriceMinor: product.sellingPriceMinor,
-      lineTotalMinor: product.sellingPriceMinor,
-    }],
+    items: [
+      {
+        id: "00000000-0000-4000-8000-000000000045",
+        productId: product.id,
+        productName: product.name,
+        sku: product.sku,
+        quantity: 1,
+        unit: product.unit,
+        unitPriceMinor: product.sellingPriceMinor,
+        lineTotalMinor: product.sellingPriceMinor,
+      },
+    ],
   };
 }
 
 async function installSalesApp(page, theme) {
   const state = { sales: [] };
+
   await page.addInitScript((preference) => {
     window.localStorage.setItem("stockflow-theme", preference);
   }, theme);
@@ -104,9 +107,19 @@ async function installSalesApp(page, theme) {
         sales: [],
       },
     };
-    const script = "<script>window.__STOCKFLOW_SSR__=" + JSON.stringify(bootstrap) + ";</script>";
-    const updatedHtml = html.replace(/<script>window\.__STOCKFLOW_SSR__=.*?<\/script>/, script);
-    if (updatedHtml === html) throw new Error("Could not install sales responsive bootstrap.");
+    const script =
+      "<script>window.__STOCKFLOW_SSR__=" +
+      JSON.stringify(bootstrap) +
+      ";</script>";
+    const updatedHtml = html.replace(
+      /<script>window\.__STOCKFLOW_SSR__=.*?<\/script>/,
+      script,
+    );
+
+    if (updatedHtml === html) {
+      throw new Error("Could not install sales responsive bootstrap.");
+    }
+
     await route.fulfill({ response, body: updatedHtml });
   });
 
@@ -115,19 +128,37 @@ async function installSalesApp(page, theme) {
     const url = new URL(request.url());
     const method = request.method();
 
-    if (url.pathname === "/api/v1/organizations/current" && method === "GET") {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, shop }) });
+    if (
+      url.pathname === "/api/v1/organizations/current" &&
+      method === "GET"
+    ) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ success: true, shop }),
+      });
       return;
     }
+
     if (url.pathname === "/api/v1/sales" && method === "POST") {
       state.sales = [createSale()];
-      await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ success: true, sale: state.sales[0] }) });
+      await route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({ success: true, sale: state.sales[0] }),
+      });
       return;
     }
+
     if (url.pathname === "/api/v1/sales" && method === "GET") {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, sales: state.sales }) });
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ success: true, sales: state.sales }),
+      });
       return;
     }
+
     if (url.pathname === "/api/v1/products" && method === "GET") {
       await route.fulfill({
         status: 200,
@@ -140,7 +171,12 @@ async function installSalesApp(page, theme) {
       });
       return;
     }
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: [] }) });
+
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: true, data: [] }),
+    });
   });
 
   await page.goto("/");
@@ -148,7 +184,9 @@ async function installSalesApp(page, theme) {
     window.history.pushState({}, "", "/sales");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
-  await expect(page.getByRole("heading", { name: "Sales & checkout" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Sales & checkout" }),
+  ).toBeVisible();
 }
 
 async function expectNoHorizontalOverflow(page, width) {
@@ -158,8 +196,15 @@ async function expectNoHorizontalOverflow(page, width) {
     mainWidth: document.querySelector("main")?.scrollWidth ?? 0,
     mainClientWidth: document.querySelector("main")?.clientWidth ?? 0,
   }));
-  expect(dimensions.documentWidth, "Page overflow at " + width + "px: " + JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewportWidth);
-  expect(dimensions.mainWidth, "Main overflow at " + width + "px: " + JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.mainClientWidth);
+
+  expect(
+    dimensions.documentWidth,
+    "Page overflow at " + width + "px: " + JSON.stringify(dimensions),
+  ).toBeLessThanOrEqual(dimensions.viewportWidth);
+  expect(
+    dimensions.mainWidth,
+    "Main overflow at " + width + "px: " + JSON.stringify(dimensions),
+  ).toBeLessThanOrEqual(dimensions.mainClientWidth);
 }
 
 const viewports = [
@@ -175,48 +220,94 @@ const viewports = [
 ];
 
 for (const theme of ["light", "dark"]) {
-  test("sales checkout and invoice remain responsive (" + theme + " theme)", async ({ page }, testInfo) => {
-    await installSalesApp(page, theme);
+  test(
+    "sales checkout and invoice remain responsive (" + theme + " theme)",
+    async ({ page }, testInfo) => {
+      await installSalesApp(page, theme);
 
-    await expect(page.getByRole("button", { name: "Add", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Add", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Current sale" })).toBeVisible();
-
-    const decrease = page.getByRole("button", { name: /Decrease .* quantity/ });
-    const increase = page.getByRole("button", { name: /Increase .* quantity/ });
-    for (const control of [decrease, increase]) {
-      const bounds = await control.boundingBox();
-      expect(bounds?.height, "Cart quantity control touch target").toBeGreaterThanOrEqual(44);
-    }
-
-    await expect(page.getByRole("button", { name: "Complete sale" })).toBeEnabled();
-    await page.getByRole("button", { name: "Complete sale" }).click();
-    await expect(page.getByRole("region", { name: "Invoice line items" })).toBeVisible();
-    await expect(page.getByText("INV-00000000")).toBeVisible();
-    await expect(
-      page.locator('[aria-label="Recent sales history"] article').first(),
-    ).toBeVisible();
-
-    for (const viewport of viewports) {
-      await page.setViewportSize(viewport);
-      await expectNoHorizontalOverflow(page, viewport.width);
-      if (viewport.width < 768) {
-        await expect(page.locator('[aria-label="Recent sales history"] table:visible')).toHaveCount(0);
-        await expect(page.getByRole("region", { name: "Invoice line items" })).toBeVisible();
-      } else {
-        await expect(page.locator("table:visible").first()).toBeVisible();
-      }
-      await page.screenshot({
-        path: testInfo.outputPath(theme + "-sales-" + viewport.width + "x" + viewport.height + ".png"),
-        fullPage: true,
+      const addButton = page.getByRole("button", {
+        name: "Add",
+        exact: true,
       });
-    }
+      await expect(addButton).toBeVisible();
+      const addBounds = await addButton.boundingBox();
+      expect(addBounds?.height, "Add button touch target").toBeGreaterThanOrEqual(
+        44,
+      );
 
-    await page.setViewportSize({ width: 390, height: 844 });
-    const invoiceButtons = page.getByRole("button", { name: "Print invoice" });
-    await expect(invoiceButtons).toBeVisible();
-    await page.emulateMedia({ media: "print" });
-    await expect(page.locator(".sf-invoice-print")).toBeVisible();
-    await expect(page.locator(".sf-no-print")).toBeHidden();
-  });
+      await addButton.click();
+      await expect(
+        page.getByRole("heading", { name: "Current sale" }),
+      ).toBeVisible();
+
+      const decrease = page.getByRole("button", {
+        name: /Decrease .* quantity/,
+      });
+      const increase = page.getByRole("button", {
+        name: /Increase .* quantity/,
+      });
+      for (const control of [decrease, increase]) {
+        const bounds = await control.boundingBox();
+        expect(
+          bounds?.height,
+          "Cart quantity control touch target",
+        ).toBeGreaterThanOrEqual(44);
+      }
+
+      const checkoutButton = page.getByRole("button", {
+        name: "Complete sale",
+      });
+      await expect(checkoutButton).toBeEnabled();
+      await checkoutButton.click();
+
+      await expect(
+        page.getByRole("region", { name: "Invoice line items" }),
+      ).toBeVisible();
+      await expect(page.getByText("INV-00000000")).toBeVisible();
+      await expect(
+        page.locator('[aria-label="Recent sales history"] article').first(),
+      ).toBeVisible();
+
+      for (const viewport of viewports) {
+        await page.setViewportSize(viewport);
+        await expectNoHorizontalOverflow(page, viewport.width);
+
+        if (viewport.width < 768) {
+          await expect(
+            page.locator('[aria-label="Recent sales history"] table:visible'),
+          ).toHaveCount(0);
+          await expect(
+            page.locator('[aria-label="Recent sales history"] article').first(),
+          ).toBeVisible();
+        } else {
+          await expect(
+            page.locator('[aria-label="Recent sales history"] table:visible'),
+          ).toBeVisible();
+        }
+
+        await page.screenshot({
+          path: testInfo.outputPath(
+            theme +
+              "-sales-" +
+              viewport.width +
+              "x" +
+              viewport.height +
+              ".png",
+          ),
+          fullPage: true,
+        });
+      }
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(
+        page.getByRole("button", { name: "Print invoice" }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Switch to receipt" }).click();
+      await expect(page.getByRole("button", { name: "Print receipt" })).toBeVisible();
+
+      await page.emulateMedia({ media: "print" });
+      await expect(page.locator(".sf-invoice-print")).toBeVisible();
+      await expect(page.locator(".sf-no-print")).toBeHidden();
+    },
+  );
 }
