@@ -66,7 +66,7 @@ function ShopOnboardingPage() {
   }
 
   const inputClass =
-    "mt-2 min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-sm text-fg outline-none transition placeholder:text-fg-muted focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10";
+    "mt-2 min-h-12 w-full rounded-xl border border-line bg-surface px-2 py-3 text-base text-fg outline-none transition placeholder:text-fg-muted focus:border-focus-ring focus:ring-4 focus:ring-focus-ring/10";
 
   function fieldError(field: string) {
     const message = fieldErrors[field]?.[0];
@@ -77,7 +77,7 @@ function ShopOnboardingPage() {
 
   return (
     <main
-      className="flex min-h-screen items-center justify-center bg-surface px-4 py-10 sm:px-6"
+      className="flex min-h-dvh items-center justify-center bg-surface px-4 py-8 sm:px-6 sm:py-10"
       id="main-content"
       tabIndex={-1}
     >
