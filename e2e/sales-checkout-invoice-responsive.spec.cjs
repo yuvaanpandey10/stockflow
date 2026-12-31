@@ -193,6 +193,9 @@ for (const theme of ["light", "dark"]) {
     await page.getByRole("button", { name: "Complete sale" }).click();
     await expect(page.getByRole("region", { name: "Invoice line items" })).toBeVisible();
     await expect(page.getByText("INV-00000000")).toBeVisible();
+    await expect(
+      page.locator('[aria-label="Recent sales history"] article').first(),
+    ).toBeVisible();
 
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
