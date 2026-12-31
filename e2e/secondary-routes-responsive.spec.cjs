@@ -63,7 +63,8 @@ const settingsMembers = [
   {
     id: "member-responsive-1",
     userId: "00000000-0000-4000-8000-000000000099",
-    email: "avery.long.team.member.address.for.responsive.testing@example-stockflow.test",
+    email:
+      "avery.long.team.member.address.for.responsive.testing@example-stockflow.test",
     firstName: "Alexandria Extremely Long First Name",
     lastName: "Demonstration Member With A Long Surname",
     role: "staff",
@@ -207,136 +208,125 @@ async function expectVisibleButtonsReachable(page) {
 }
 
 for (const theme of ["light", "dark"]) {
-  test(
-    `activity, settings, and product detail remain responsive with long content (${theme} theme)`,
-    async ({ page }, testInfo) => {
-      await installWorkspace(page, theme, true);
+  test(`activity, settings, and product detail remain responsive with long content (${theme} theme)`, async ({
+    page,
+  }, testInfo) => {
+    await installWorkspace(page, theme, true);
 
-      const routes = [
-        ["/activity", "Activity log"],
-        ["/settings", "Settings"],
-        ["/settings/shop", "Settings"],
-        ["/settings/team", "Settings"],
-        ["/products/product-responsive-detail", product.name],
-      ];
+    const routes = [
+      ["/activity", "Activity log"],
+      ["/settings", "Settings"],
+      ["/settings/shop", "Settings"],
+      ["/settings/team", "Settings"],
+      ["/products/product-responsive-detail", product.name],
+    ];
 
-      for (const [path, heading] of routes) {
-        await openRoute(page, path);
+    for (const [path, heading] of routes) {
+      await openRoute(page, path);
+      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+
+      if (path === "/activity") {
+        await expect(page.getByText(activity[0].description)).toBeVisible();
+      }
+      if (path === "/settings/team") {
         await expect(
-          page.getByRole("heading", { name: heading }),
+          page.getByText(settingsMembers[0].email, { exact: true }),
         ).toBeVisible();
+      }
+      if (path === "/products/product-responsive-detail") {
+        await expect(page.getByText(product.description)).toBeVisible();
+      }
 
-        if (path === "/activity") {
-          await expect(page.getByText(activity[0].description)).toBeVisible();
-        }
-        if (path === "/settings/team") {
-          await expect(
-            page.getByText(settingsMembers[0].email, { exact: true }),
-          ).toBeVisible();
-        }
-        if (path === "/products/product-responsive-detail") {
-          await expect(page.getByText(product.description)).toBeVisible();
-        }
+      for (const viewport of viewports) {
+        await page.setViewportSize(viewport);
+        await expectNoHorizontalOverflow(page, viewport.width);
+        await expectVisibleButtonsReachable(page);
 
-        for (const viewport of viewports) {
-          await page.setViewportSize(viewport);
-          await expectNoHorizontalOverflow(page, viewport.width);
-          await expectVisibleButtonsReachable(page);
-
-          if (viewport.width < 768) {
-            const inputs = page.locator(
-              "main input:visible, main select:visible, main textarea:visible",
-            );
-            for (let index = 0; index < (await inputs.count()); index += 1) {
-              const fontSize = await inputs
-                .nth(index)
-                .evaluate((element) =>
-                  Number.parseFloat(getComputedStyle(element).fontSize),
-                );
-              expect(
-                fontSize,
-                `Input font size on ${path}`,
-              ).toBeGreaterThanOrEqual(16);
-            }
+        if (viewport.width < 768) {
+          const inputs = page.locator(
+            "main input:visible, main select:visible, main textarea:visible",
+          );
+          for (let index = 0; index < (await inputs.count()); index += 1) {
+            const fontSize = await inputs
+              .nth(index)
+              .evaluate((element) =>
+                Number.parseFloat(getComputedStyle(element).fontSize),
+              );
+            expect(
+              fontSize,
+              `Input font size on ${path}`,
+            ).toBeGreaterThanOrEqual(16);
           }
         }
-
-        await page.setViewportSize({ width: 390, height: 844 });
-        await page.screenshot({
-          path: testInfo.outputPath(
-            `${theme}-${path.slice(1).replaceAll("/", "-")}-390x844.png`,
-          ),
-          fullPage: true,
-        });
       }
-    },
-  );
 
-  test(
-    `onboarding and invitation empty/error states remain responsive (${theme} theme)`,
-    async ({ page }) => {
-      await installWorkspace(page, theme, false);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.screenshot({
+        path: testInfo.outputPath(
+          `${theme}-${path.slice(1).replaceAll("/", "-")}-390x844.png`,
+        ),
+        fullPage: true,
+      });
+    }
+  });
 
-      for (const [path, heading] of [
-        ["/onboarding", "Create your shop"],
-        ["/accept-invitation", "Shop invitation"],
-      ]) {
-        await openRoute(page, path);
-        await expect(
-          page.getByRole("heading", { name: heading }),
-        ).toBeVisible();
+  test(`onboarding and invitation empty/error states remain responsive (${theme} theme)`, async ({
+    page,
+  }) => {
+    await installWorkspace(page, theme, false);
 
-        for (const viewport of viewports) {
-          await page.setViewportSize(viewport);
-          await expectNoHorizontalOverflow(page, viewport.width);
-          await expectVisibleButtonsReachable(page);
-        }
+    for (const [path, heading] of [
+      ["/onboarding", "Create your shop"],
+      ["/accept-invitation", "Shop invitation"],
+    ]) {
+      await openRoute(page, path);
+      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+
+      for (const viewport of viewports) {
+        await page.setViewportSize(viewport);
+        await expectNoHorizontalOverflow(page, viewport.width);
+        await expectVisibleButtonsReachable(page);
       }
-    },
-  );
+    }
+  });
 }
 
 for (const theme of ["light", "dark"]) {
-  test(
-    `public pages fit the responsive viewport matrix (${theme} theme)`,
-    async ({ page }, testInfo) => {
-      await page.addInitScript((preference) => {
-        window.localStorage.setItem("stockflow-theme", preference);
-      }, theme);
+  test(`public pages fit the responsive viewport matrix (${theme} theme)`, async ({
+    page,
+  }, testInfo) => {
+    await page.addInitScript((preference) => {
+      window.localStorage.setItem("stockflow-theme", preference);
+    }, theme);
 
-      const routes = [
-        ["/", "A clearer way to run your business."],
-        ["/features", "StockFlow features"],
-        ["/about", "About StockFlow"],
-        ["/contact", "Contact"],
-        ["/privacy", "Privacy Policy"],
-        ["/terms", "Terms of Use"],
-        ["/this-route-does-not-exist", "This page is off the map."],
-      ];
+    const routes = [
+      ["/", "A clearer way to run your business."],
+      ["/features", "StockFlow features"],
+      ["/about", "About StockFlow"],
+      ["/contact", "Contact"],
+      ["/privacy", "Privacy Policy"],
+      ["/terms", "Terms of Use"],
+      ["/this-route-does-not-exist", "This page is off the map."],
+    ];
 
-      for (const [path, heading] of routes) {
-        await page.goto(path);
-        await expect(
-          page.getByRole("heading", { name: heading }),
-        ).toBeVisible();
+    for (const [path, heading] of routes) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
 
-        for (const viewport of viewports) {
-          await page.setViewportSize(viewport);
-          await expectNoHorizontalOverflow(page, viewport.width);
-        }
-
-        await page.setViewportSize({ width: 390, height: 844 });
-        const screenshotName =
-          path === "/"
-            ? "landing"
-            : path.slice(1).replaceAll("/", "-");
-        await page.screenshot({
-          path: testInfo.outputPath(
-            `${theme}-public-${screenshotName}-390x844.png`,
-          ),
-          fullPage: true,
-        });
+      for (const viewport of viewports) {
+        await page.setViewportSize(viewport);
+        await expectNoHorizontalOverflow(page, viewport.width);
       }
-    },
-  );
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      const screenshotName =
+        path === "/" ? "landing" : path.slice(1).replaceAll("/", "-");
+      await page.screenshot({
+        path: testInfo.outputPath(
+          `${theme}-public-${screenshotName}-390x844.png`,
+        ),
+        fullPage: true,
+      });
+    }
+  });
 }
