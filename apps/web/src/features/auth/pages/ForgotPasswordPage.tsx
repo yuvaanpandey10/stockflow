@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
       >
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-brand"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-link"
         >
           <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-on-brand">
             S
@@ -99,7 +99,7 @@ export default function ForgotPasswordPage() {
         <p className="mt-7 text-center text-sm text-fg-muted">
           <Link
             to="/login"
-            className="font-semibold text-brand hover:text-brand"
+            className="font-semibold text-link hover:text-link"
           >
             Back to sign in
           </Link>
