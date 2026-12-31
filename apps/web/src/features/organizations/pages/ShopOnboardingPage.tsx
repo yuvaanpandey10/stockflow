@@ -92,7 +92,7 @@ function ShopOnboardingPage() {
         </div>
 
         <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-9">
-          <p className="text-xs font-semibold tracking-[0.16em] text-brand uppercase">
+          <p className="text-xs font-semibold tracking-[0.16em] text-link uppercase">
             First-time setup
           </p>
           <h1 className="mt-3 text-fg sf-page-title">Create your shop</h1>
