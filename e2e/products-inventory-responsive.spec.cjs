@@ -282,7 +282,9 @@ for (const theme of ["light", "dark"]) {
           .filter({ visible: true })
           .first(),
       ).toBeVisible();
-      await expect(page.getByText("Recorded by").first()).toBeVisible();
+      await expect(
+        page.getByText("Recorded by").filter({ visible: true }).first(),
+      ).toBeVisible();
       await expect(
         page.getByRole("button", {
           name: /Record (receipt|adjustment|stock out)/,
