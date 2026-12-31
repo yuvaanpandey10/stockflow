@@ -196,7 +196,9 @@ async function expectResponsiveRoute(
   hasTable = true,
 ) {
   await openRoute(page, path);
-  await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: heading, exact: true }),
+  ).toBeVisible();
 
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
