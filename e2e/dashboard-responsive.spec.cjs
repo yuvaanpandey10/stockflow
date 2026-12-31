@@ -25,7 +25,7 @@ async function installAuthenticatedSession(page, theme) {
   // The Pages SSR function runs before browser route mocks can intercept API
   // calls. Supply a deterministic authenticated SSR bootstrap in the document
   // itself so the client router starts with the same session and shop state.
-  await page.route(/\\/$/, async (route) => {
+  await page.route(/\/$/, async (route) => {
     const requestUrl = new URL(route.request().url());
     if (requestUrl.pathname !== "/") return route.fallback();
 
@@ -45,7 +45,7 @@ async function installAuthenticatedSession(page, theme) {
       JSON.stringify(bootstrap) +
       ";</script>";
     const updatedHtml = html.replace(
-      /<script>window\\.__STOCKFLOW_SSR__=.*?<\\/script>/,
+      /<script>window\.__STOCKFLOW_SSR__=.*?<\/script>/,
       bootstrapScript,
     );
 
