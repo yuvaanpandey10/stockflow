@@ -221,7 +221,7 @@ export default function ThemeSwitcher() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls="theme-switcher-menu"
-        className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-fg-muted transition hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-fg-muted transition hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         onClick={() => setOpen((value) => !value)}
         onKeyDown={(event) => {
           if (event.key === "Escape" && open) {
@@ -267,7 +267,7 @@ export default function ThemeSwitcher() {
               }}
               aria-checked={theme === option.value}
               role="menuitemradio"
-              className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-fg-muted transition hover:bg-surface-muted hover:text-fg focus-visible:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand"
+              className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-fg-muted transition hover:bg-surface-muted hover:text-fg focus-visible:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring"
               onClick={() => {
                 setTheme(option.value);
                 closeMenu(true);
