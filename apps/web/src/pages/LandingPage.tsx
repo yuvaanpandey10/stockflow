@@ -133,7 +133,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
 
           <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.85fr)] lg:gap-16 lg:py-32">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-brand">
+              <p className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-soft/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-link">
                 <span
                   aria-hidden="true"
                   className="size-1.5 rounded-full bg-brand-soft"
@@ -145,7 +145,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                 id="hero-title"
               >
                 A clearer way to
-                <span className="block text-brand">run your business.</span>
+                <span className="block text-link">run your business.</span>
               </h1>
               <p className="mt-6 max-w-xl text-base leading-8 text-fg-subtle sm:text-lg">
                 Keep products, stock, and sales connected in one practical
@@ -208,7 +208,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                     >
                       <span
                         aria-hidden="true"
-                        className="flex size-8 items-center justify-center rounded-lg bg-brand-soft text-base text-brand"
+                        className="flex size-8 items-center justify-center rounded-lg bg-brand-soft text-base text-link"
                       >
                         {item.icon}
                       </span>
@@ -225,7 +225,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                   ))}
                 </div>
                 <div className="rounded-xl bg-hero px-4 py-3 text-on-brand">
-                  <p className="text-xs font-semibold tracking-[0.12em] text-brand">
+                  <p className="text-xs font-semibold tracking-[0.12em] text-link">
                     ONE CONNECTED WORKSPACE
                   </p>
                   <p className="mt-1 text-xs text-fg-subtle">
@@ -243,7 +243,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
           id="features"
         >
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.18em] text-brand">
+            <p className="text-xs font-bold tracking-[0.18em] text-link">
               THE ESSENTIALS, CONNECTED
             </p>
             <h2 className="mt-4 text-fg sf-section-title" id="features-title">
@@ -264,7 +264,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                 <div className="flex items-center justify-between">
                   <span
                     aria-hidden="true"
-                    className="flex size-11 items-center justify-center rounded-xl bg-brand-soft text-xl font-semibold text-brand"
+                    className="flex size-11 items-center justify-center rounded-xl bg-brand-soft text-xl font-semibold text-link"
                   >
                     {feature.icon}
                   </span>
@@ -288,7 +288,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
         >
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[0.8fr_1.2fr] md:items-center">
             <div>
-              <p className="text-xs font-bold tracking-[0.18em] text-brand">
+              <p className="text-xs font-bold tracking-[0.18em] text-link">
                 LESS GUESSWORK
               </p>
               <h2 className="mt-4 text-fg sf-section-title" id="why-title">
@@ -310,7 +310,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
               <h2 className="sf-section-title">
                 Bring your business into focus.
               </h2>
-              <p className="mt-3 text-sm leading-6 text-brand sm:text-base">
+              <p className="mt-3 text-sm leading-6 text-link sm:text-base">
                 Sign in to your workspace and keep your products, stock, and
                 sales moving together.
               </p>
