@@ -271,7 +271,7 @@ for (const theme of ["light", "dark"]) {
         await page.setViewportSize(viewport);
         await expectNoHorizontalOverflow(page, viewport.width);
 
-        if (viewport.width < 768) {
+        if (viewport.width < 1024) {
           await expect(
             page.locator('[aria-label="Recent sales history"] table:visible'),
           ).toHaveCount(0);
