@@ -208,13 +208,20 @@ async function expectResponsiveRoute(
     } else if (hasTable) {
       await expect(page.locator("table:visible").first()).toBeVisible();
     }
+    await page.screenshot({
+      path: testInfo.outputPath(
+        theme +
+          "-" +
+          path.slice(1) +
+          "-" +
+          viewport.width +
+          "x" +
+          viewport.height +
+          ".png",
+      ),
+      fullPage: true,
+    });
   }
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({
-    path: testInfo.outputPath(theme + "-" + path.slice(1) + "-390x844.png"),
-    fullPage: true,
-  });
 }
 
 for (const theme of ["light", "dark"]) {
@@ -238,9 +245,12 @@ for (const theme of ["light", "dark"]) {
       await expect(
         page.getByRole("button", { name: "View" }).first(),
       ).toBeVisible();
-      await expect(
-        page.getByRole("button", { name: "Edit" }).first(),
-      ).toBeVisible();
+      for (const actionName of ["View", "Edit", "Archive"]) {
+        const action = page.getByRole("button", { name: actionName }).first();
+        await expect(action).toBeVisible();
+        const bounds = await action.boundingBox();
+        expect(bounds?.height, actionName + " touch target height").toBeGreaterThanOrEqual(44);
+      }
 
       await expectResponsiveRoute(
         page,
@@ -255,6 +265,9 @@ for (const theme of ["light", "dark"]) {
       await expect(
         page.getByRole("heading", { name: "All stock movement history" }),
       ).toBeVisible();
+      await expect(page.getByText(movement.reason, { exact: true })).toBeVisible();
+      await expect(page.getByText("Recorded by").first()).toBeVisible();
+      await expect(page.getByRole("button", { name: /Record (receipt|adjustment|stock out)/ })).toBeVisible();
     },
   );
 }
