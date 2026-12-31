@@ -245,8 +245,12 @@ for (const theme of ["light", "dark"]) {
       await expect(
         page.getByRole("button", { name: "View" }).first(),
       ).toBeVisible();
+      const productCard = page.locator("article").filter({ hasText: longName }).first();
       for (const actionName of ["View", "Edit", "Archive"]) {
-        const action = page.getByRole("button", { name: actionName }).first();
+        const action = productCard.getByRole("button", {
+          name: actionName,
+          exact: true,
+        });
         await expect(action).toBeVisible();
         const bounds = await action.boundingBox();
         expect(
