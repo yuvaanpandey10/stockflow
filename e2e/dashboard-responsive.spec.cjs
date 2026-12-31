@@ -57,6 +57,7 @@ async function openAuthenticatedDashboard(page) {
   );
   await page.goto("/");
   await authResponse;
+  await page.waitForLoadState("networkidle");
 
   // Navigate after the mocked browser session and active organization load.
   await page.evaluate(() => {
