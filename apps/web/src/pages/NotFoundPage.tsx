@@ -13,11 +13,11 @@ function NotFoundPage() {
       >
         <div
           aria-hidden="true"
-          className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-brand-soft text-3xl font-bold tracking-tight text-brand"
+          className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-brand-soft text-3xl font-bold tracking-tight text-link"
         >
           404
         </div>
-        <p className="mt-7 text-xs font-semibold tracking-[0.18em] text-brand uppercase">
+        <p className="mt-7 text-xs font-semibold tracking-[0.18em] text-link uppercase">
           Page not found
         </p>
         <h1 id="not-found-title" className="mt-3 text-fg sf-page-title">
