@@ -76,7 +76,7 @@ function ReportsPage() {
   async function exportPdf() {
     if (!activeOrganization || !report) return;
     setExportingPdf(true);
-    setError(null);
+    setExportError(null);
     try {
       const blob = await reportsApi.exportPdf(
         activeOrganization.id,
@@ -92,7 +92,7 @@ function ReportsPage() {
       anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (caught) {
-      setError(
+      setExportError(
         caught instanceof Error ? caught.message : "Unable to export PDF.",
       );
     } finally {
