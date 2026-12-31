@@ -153,7 +153,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
       </div>
 
       <div className="mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-7xl items-center justify-center sm:min-h-[calc(100vh-5rem)]">
-        <div className="grid w-full overflow-hidden rounded-[2rem] border border-line/80 bg-surface shadow-2xl shadow-card/10 lg:min-h-[min(48rem,calc(100vh-5rem))] lg:grid-cols-[minmax(0,1.05fr)_minmax(25rem,0.95fr)]">
+        <div className="grid w-full overflow-hidden rounded-[2rem] border border-line/80 bg-surface shadow-2xl shadow-fg-subtle/10 lg:min-h-[min(48rem,calc(100vh-5rem))] lg:grid-cols-[minmax(0,1.05fr)_minmax(25rem,0.95fr)]">
           <section
             aria-labelledby="auth-story-title"
             className="relative hidden overflow-hidden bg-hero px-10 py-10 text-hero lg:flex lg:flex-col lg:justify-between xl:px-14 xl:py-12"

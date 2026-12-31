@@ -49,7 +49,7 @@ export function PageLoading({
             <span />
           </span>
         </div>
-        <div className="sf-loading-panel rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-card/[0.04] sm:p-8">
+        <div className="sf-loading-panel rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-fg-subtle/[0.04] sm:p-8">
           <div aria-live="polite" role="status">
             <h1 className="text-sm font-semibold text-brand">
               {slowStart ? "Waking up StockFlow…" : title}

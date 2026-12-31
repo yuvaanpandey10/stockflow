@@ -130,7 +130,7 @@ function OverviewPage() {
         {summaryItems.map((item) => (
           <article
             key={item.label}
-            className="rounded-2xl border border-line bg-surface p-5 shadow-sm shadow-card/[0.02]"
+            className="rounded-2xl border border-line bg-surface p-5 shadow-sm shadow-fg-subtle/[0.02]"
           >
             <p className="text-sm font-medium text-fg-muted">{item.label}</p>
             <p className="mt-5 text-3xl font-semibold tracking-tight text-fg">

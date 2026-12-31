@@ -37,7 +37,7 @@ export default function ForgotPasswordPage() {
     >
       <section
         aria-labelledby="forgot-title"
-        className="w-full max-w-md rounded-3xl border border-line bg-surface p-7 shadow-xl shadow-card/5 sm:p-10"
+        className="w-full max-w-md rounded-3xl border border-line bg-surface p-7 shadow-xl shadow-fg-subtle/5 sm:p-10"
       >
         <Link
           to="/"

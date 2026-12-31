@@ -186,7 +186,7 @@ function LandingPage() {
                 aria-hidden="true"
                 className="absolute -inset-5 rounded-[2rem] bg-brand-soft/10 blur-2xl"
               />
-              <div className="relative rounded-2xl border border-line/15 bg-surface p-3 shadow-2xl shadow-card/30 sm:p-4">
+              <div className="relative rounded-2xl border border-line/15 bg-surface p-3 shadow-2xl shadow-fg-subtle/30 sm:p-4">
                 <div className="flex items-center justify-between border-b border-line px-2 pb-4">
                   <div className="flex items-center gap-2">
                     <span className="flex size-7 items-center justify-center rounded-lg bg-brand text-xs font-bold text-on-brand">
@@ -261,7 +261,7 @@ function LandingPage() {
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {features.map((feature) => (
               <article
-                className="rounded-2xl border border-line bg-surface p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-card/60"
+                className="rounded-2xl border border-line bg-surface p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-fg-subtle/60"
                 key={feature.number}
               >
                 <div className="flex items-center justify-between">
