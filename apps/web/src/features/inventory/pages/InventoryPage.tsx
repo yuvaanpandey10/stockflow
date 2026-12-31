@@ -514,60 +514,18 @@ function InventoryPage() {
         ) : (
           <>
             <div className="space-y-3 px-4 py-4 md:hidden">
-            {movements.map((movement) => (
-              <article className="min-w-0 rounded-xl border border-line p-4" key={movement.id}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="text-sm font-semibold capitalize text-fg">{movement.type.replaceAll("_", " ")}</p>
-                  <p className={"text-sm font-semibold tabular-nums " + (movement.quantityDelta > 0 ? "text-success-text" : "text-danger-text")}>{movement.quantityDelta > 0 ? "+" : ""}{movement.quantityDelta}</p>
-                </div>
-                <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                  <div><dt className="text-xs text-fg-muted">Date</dt><dd className="break-words text-fg">{new Date(movement.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })}</dd></div>
-                  <div><dt className="text-xs text-fg-muted">Balance after</dt><dd className="tabular-nums text-fg">{movement.quantityAfter}</dd></div>
-                  <div className="col-span-2"><dt className="text-xs text-fg-muted">Reason</dt><dd className="break-words text-fg">{movement.reason ?? "—"}</dd></div>
-                  <div className="col-span-2"><dt className="text-xs text-fg-muted">Recorded by</dt><dd className="break-words text-fg">{movement.actorFirstName} {movement.actorLastName}</dd></div>
-                </dl>
-              </article>
-            ))}
-          </div>
-          <div
-            aria-label={`Stock movement history for ${selected.name}`}
-            className="hidden overflow-x-auto md:block"
-            role="region"
-            tabIndex={0}
-          >
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
-                <tr>
-                  <th className="px-5 py-3">Date</th>
-                  <th className="px-5 py-3">Movement</th>
-                  <th className="px-5 py-3 text-right">Change</th>
-                  <th className="px-5 py-3 text-right">Balance</th>
-                  <th className="px-5 py-3">Recorded by</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {movements.map((movement) => (
-                  <tr key={movement.id}>
-                    <td className="px-5 py-4 text-fg-muted">
-                      {new Date(movement.createdAt).toLocaleString("en-US", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                        timeZone: "UTC",
-                      })}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className="font-medium capitalize text-fg">
-                        {movement.type.replaceAll("_", " ")}
-                      </span>
-                      {movement.reason && (
-                        <p className="mt-0.5 text-xs text-fg-muted">
-                          {movement.reason}
-                        </p>
-                      )}
-                    </td>
-                    <td
+              {movements.map((movement) => (
+                <article
+                  className="min-w-0 rounded-xl border border-line p-4"
+                  key={movement.id}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="text-sm font-semibold capitalize text-fg">
+                      {movement.type.replaceAll("_", " ")}
+                    </p>
+                    <p
                       className={
-                        "px-5 py-4 text-right font-semibold tabular-nums " +
+                        "text-sm font-semibold tabular-nums " +
                         (movement.quantityDelta > 0
                           ? "text-success-text"
                           : "text-danger-text")
@@ -575,18 +533,99 @@ function InventoryPage() {
                     >
                       {movement.quantityDelta > 0 ? "+" : ""}
                       {movement.quantityDelta}
-                    </td>
-                    <td className="px-5 py-4 text-right tabular-nums text-fg-muted">
-                      {movement.quantityAfter}
-                    </td>
-                    <td className="px-5 py-4 text-fg-muted">
-                      {movement.actorFirstName} {movement.actorLastName}
-                    </td>
+                    </p>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <dt className="text-xs text-fg-muted">Date</dt>
+                      <dd className="break-words text-fg">
+                        {new Date(movement.createdAt).toLocaleString("en-US", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                          timeZone: "UTC",
+                        })}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-fg-muted">Balance after</dt>
+                      <dd className="tabular-nums text-fg">
+                        {movement.quantityAfter}
+                      </dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="text-xs text-fg-muted">Reason</dt>
+                      <dd className="break-words text-fg">
+                        {movement.reason ?? "—"}
+                      </dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="text-xs text-fg-muted">Recorded by</dt>
+                      <dd className="break-words text-fg">
+                        {movement.actorFirstName} {movement.actorLastName}
+                      </dd>
+                    </div>
+                  </dl>
+                </article>
+              ))}
+            </div>
+            <div
+              aria-label={`Stock movement history for ${selected.name}`}
+              className="hidden overflow-x-auto md:block"
+              role="region"
+              tabIndex={0}
+            >
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
+                  <tr>
+                    <th className="px-5 py-3">Date</th>
+                    <th className="px-5 py-3">Movement</th>
+                    <th className="px-5 py-3 text-right">Change</th>
+                    <th className="px-5 py-3 text-right">Balance</th>
+                    <th className="px-5 py-3">Recorded by</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {movements.map((movement) => (
+                    <tr key={movement.id}>
+                      <td className="px-5 py-4 text-fg-muted">
+                        {new Date(movement.createdAt).toLocaleString("en-US", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                          timeZone: "UTC",
+                        })}
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="font-medium capitalize text-fg">
+                          {movement.type.replaceAll("_", " ")}
+                        </span>
+                        {movement.reason && (
+                          <p className="mt-0.5 text-xs text-fg-muted">
+                            {movement.reason}
+                          </p>
+                        )}
+                      </td>
+                      <td
+                        className={
+                          "px-5 py-4 text-right font-semibold tabular-nums " +
+                          (movement.quantityDelta > 0
+                            ? "text-success-text"
+                            : "text-danger-text")
+                        }
+                      >
+                        {movement.quantityDelta > 0 ? "+" : ""}
+                        {movement.quantityDelta}
+                      </td>
+                      <td className="px-5 py-4 text-right tabular-nums text-fg-muted">
+                        {movement.quantityAfter}
+                      </td>
+                      <td className="px-5 py-4 text-fg-muted">
+                        {movement.actorFirstName} {movement.actorLastName}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         )}
       </section>
@@ -658,64 +697,23 @@ function InventoryPage() {
         ) : (
           <>
             <div className="space-y-3 px-4 py-4 md:hidden">
-            {history.map((movement) => (
-              <article className="min-w-0 rounded-xl border border-line p-4" key={movement.id}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0"><p className="break-words font-semibold text-fg">{movement.productName}</p><p className="break-all text-xs text-fg-muted">{movement.sku ?? "No SKU"}</p></div>
-                  <p className={"text-sm font-semibold tabular-nums " + (movement.quantityDelta > 0 ? "text-success-text" : "text-danger-text")}>{movement.quantityDelta > 0 ? "+" : ""}{movement.quantityDelta} {movement.unit}</p>
-                </div>
-                <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                  <div><dt className="text-xs text-fg-muted">Date</dt><dd className="break-words text-fg">{new Date(movement.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })}</dd></div>
-                  <div><dt className="text-xs text-fg-muted">Balance after</dt><dd className="tabular-nums text-fg">{movement.quantityAfter} {movement.unit}</dd></div>
-                  <div><dt className="text-xs text-fg-muted">Movement</dt><dd className="break-words capitalize text-fg">{movement.type.replaceAll("_", " ")}</dd></div>
-                  <div><dt className="text-xs text-fg-muted">Recorded by</dt><dd className="break-words text-fg">{movement.actorFirstName} {movement.actorLastName}</dd></div>
-                  <div className="col-span-2"><dt className="text-xs text-fg-muted">Reason</dt><dd className="break-words text-fg">{movement.reason ?? "—"}</dd></div>
-                </dl>
-              </article>
-            ))}
-          </div>
-          <div
-            aria-label="All stock movement history"
-            className="hidden overflow-x-auto md:block"
-            role="region"
-            tabIndex={0}
-          >
-            <table className="w-full min-w-[850px] text-left text-sm">
-              <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
-                <tr>
-                  <th className="px-5 py-3">Date</th>
-                  <th className="px-5 py-3">Product</th>
-                  <th className="px-5 py-3">Movement</th>
-                  <th className="px-5 py-3 text-right">Change</th>
-                  <th className="px-5 py-3 text-right">Balance</th>
-                  <th className="px-5 py-3">Reason</th>
-                  <th className="px-5 py-3">Recorded by</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {history.map((movement) => (
-                  <tr key={movement.id}>
-                    <td className="whitespace-nowrap px-5 py-4 text-fg-muted">
-                      {new Date(movement.createdAt).toLocaleString("en-US", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                        timeZone: "UTC",
-                      })}
-                    </td>
-                    <td className="px-5 py-4">
-                      <p className="font-semibold text-fg">
+              {history.map((movement) => (
+                <article
+                  className="min-w-0 rounded-xl border border-line p-4"
+                  key={movement.id}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="break-words font-semibold text-fg">
                         {movement.productName}
                       </p>
-                      <p className="text-xs text-fg-muted">
+                      <p className="break-all text-xs text-fg-muted">
                         {movement.sku ?? "No SKU"}
                       </p>
-                    </td>
-                    <td className="px-5 py-4 font-medium capitalize text-fg">
-                      {movement.type.replaceAll("_", " ")}
-                    </td>
-                    <td
+                    </div>
+                    <p
                       className={
-                        "px-5 py-4 text-right font-semibold tabular-nums " +
+                        "text-sm font-semibold tabular-nums " +
                         (movement.quantityDelta > 0
                           ? "text-success-text"
                           : "text-danger-text")
@@ -723,21 +721,111 @@ function InventoryPage() {
                     >
                       {movement.quantityDelta > 0 ? "+" : ""}
                       {movement.quantityDelta} {movement.unit}
-                    </td>
-                    <td className="px-5 py-4 text-right tabular-nums text-fg-muted">
-                      {movement.quantityAfter} {movement.unit}
-                    </td>
-                    <td className="max-w-56 px-5 py-4 text-fg-muted">
-                      {movement.reason ?? "—"}
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-4 text-fg-muted">
-                      {movement.actorFirstName} {movement.actorLastName}
-                    </td>
+                    </p>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <dt className="text-xs text-fg-muted">Date</dt>
+                      <dd className="break-words text-fg">
+                        {new Date(movement.createdAt).toLocaleString("en-US", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                          timeZone: "UTC",
+                        })}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-fg-muted">Balance after</dt>
+                      <dd className="tabular-nums text-fg">
+                        {movement.quantityAfter} {movement.unit}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-fg-muted">Movement</dt>
+                      <dd className="break-words capitalize text-fg">
+                        {movement.type.replaceAll("_", " ")}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-fg-muted">Recorded by</dt>
+                      <dd className="break-words text-fg">
+                        {movement.actorFirstName} {movement.actorLastName}
+                      </dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="text-xs text-fg-muted">Reason</dt>
+                      <dd className="break-words text-fg">
+                        {movement.reason ?? "—"}
+                      </dd>
+                    </div>
+                  </dl>
+                </article>
+              ))}
+            </div>
+            <div
+              aria-label="All stock movement history"
+              className="hidden overflow-x-auto md:block"
+              role="region"
+              tabIndex={0}
+            >
+              <table className="w-full min-w-[850px] text-left text-sm">
+                <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
+                  <tr>
+                    <th className="px-5 py-3">Date</th>
+                    <th className="px-5 py-3">Product</th>
+                    <th className="px-5 py-3">Movement</th>
+                    <th className="px-5 py-3 text-right">Change</th>
+                    <th className="px-5 py-3 text-right">Balance</th>
+                    <th className="px-5 py-3">Reason</th>
+                    <th className="px-5 py-3">Recorded by</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {history.map((movement) => (
+                    <tr key={movement.id}>
+                      <td className="whitespace-nowrap px-5 py-4 text-fg-muted">
+                        {new Date(movement.createdAt).toLocaleString("en-US", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                          timeZone: "UTC",
+                        })}
+                      </td>
+                      <td className="px-5 py-4">
+                        <p className="font-semibold text-fg">
+                          {movement.productName}
+                        </p>
+                        <p className="text-xs text-fg-muted">
+                          {movement.sku ?? "No SKU"}
+                        </p>
+                      </td>
+                      <td className="px-5 py-4 font-medium capitalize text-fg">
+                        {movement.type.replaceAll("_", " ")}
+                      </td>
+                      <td
+                        className={
+                          "px-5 py-4 text-right font-semibold tabular-nums " +
+                          (movement.quantityDelta > 0
+                            ? "text-success-text"
+                            : "text-danger-text")
+                        }
+                      >
+                        {movement.quantityDelta > 0 ? "+" : ""}
+                        {movement.quantityDelta} {movement.unit}
+                      </td>
+                      <td className="px-5 py-4 text-right tabular-nums text-fg-muted">
+                        {movement.quantityAfter} {movement.unit}
+                      </td>
+                      <td className="max-w-56 px-5 py-4 text-fg-muted">
+                        {movement.reason ?? "—"}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-4 text-fg-muted">
+                        {movement.actorFirstName} {movement.actorLastName}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         )}
         {!historyLoading &&

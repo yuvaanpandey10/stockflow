@@ -127,7 +127,9 @@ async function installAuthenticatedPage(page, theme, withData = true) {
       script,
     );
     if (updatedHtml === html) {
-      throw new Error("Could not install the products/inventory test bootstrap.");
+      throw new Error(
+        "Could not install the products/inventory test bootstrap.",
+      );
     }
     await route.fulfill({ response, body: updatedHtml });
   });
@@ -185,7 +187,14 @@ async function expectNoHorizontalOverflow(page, width) {
   ).toBeLessThanOrEqual(dimensions.mainClientWidth);
 }
 
-async function expectResponsiveRoute(page, path, heading, theme, testInfo, hasTable = true) {
+async function expectResponsiveRoute(
+  page,
+  path,
+  heading,
+  theme,
+  testInfo,
+  hasTable = true,
+) {
   await openRoute(page, path);
   await expect(page.getByRole("heading", { name: heading })).toBeVisible();
 
@@ -207,34 +216,71 @@ async function expectResponsiveRoute(page, path, heading, theme, testInfo, hasTa
 }
 
 for (const theme of ["light", "dark"]) {
-  test("products and inventory populated layouts are responsive (" + theme + " theme)", async ({
-    page,
-  }, testInfo) => {
-    await installAuthenticatedPage(page, theme, true);
+  test(
+    "products and inventory populated layouts are responsive (" +
+      theme +
+      " theme)",
+    async ({ page }, testInfo) => {
+      await installAuthenticatedPage(page, theme, true);
 
-    await expectResponsiveRoute(page, "/products", "Products", theme, testInfo);
-    await expect(page.getByText(longName, { exact: true }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: "View" }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: "Edit" }).first()).toBeVisible();
+      await expectResponsiveRoute(
+        page,
+        "/products",
+        "Products",
+        theme,
+        testInfo,
+      );
+      await expect(
+        page.getByText(longName, { exact: true }).first(),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "View" }).first(),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Edit" }).first(),
+      ).toBeVisible();
 
-    await expectResponsiveRoute(page, "/inventory", "Inventory", theme, testInfo);
-    await expect(page.getByText(longName, { exact: true }).first()).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "All stock movement history" }),
-    ).toBeVisible();
-  });
+      await expectResponsiveRoute(
+        page,
+        "/inventory",
+        "Inventory",
+        theme,
+        testInfo,
+      );
+      await expect(
+        page.getByText(longName, { exact: true }).first(),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "All stock movement history" }),
+      ).toBeVisible();
+    },
+  );
 }
 
 test("products and inventory empty states remain usable on narrow screens", async ({
   page,
 }, testInfo) => {
   await installAuthenticatedPage(page, "light", false);
-  await expectResponsiveRoute(page, "/products", "Products", "light", testInfo, false);
+  await expectResponsiveRoute(
+    page,
+    "/products",
+    "Products",
+    "light",
+    testInfo,
+    false,
+  );
   await expect(
     page.getByText("Your catalogue is ready for its first product"),
   ).toBeVisible();
 
-  await expectResponsiveRoute(page, "/inventory", "Inventory", "light", testInfo, false);
+  await expectResponsiveRoute(
+    page,
+    "/inventory",
+    "Inventory",
+    "light",
+    testInfo,
+    false,
+  );
   await expect(
     page.getByText("Your inventory starts with a product"),
   ).toBeVisible();

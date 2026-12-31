@@ -960,75 +960,110 @@ function ProductPage() {
             ) : (
               <>
                 <div className="mt-3 space-y-3 md:hidden">
-                {movements.map((movement) => (
-                  <article className="min-w-0 rounded-lg border border-line p-3" key={movement.id}>
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <span className="font-medium capitalize text-fg">{movement.type.replaceAll("_", " ")}</span>
-                      <span className="font-semibold tabular-nums text-fg">{movement.quantityDelta > 0 ? "+" : ""}{movement.quantityDelta}</span>
-                    </div>
-                    <dl className="mt-2 grid grid-cols-2 gap-3 text-sm">
-                      <div><dt className="text-xs text-fg-muted">Date</dt><dd className="break-words text-fg">{new Date(movement.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })}</dd></div>
-                      <div><dt className="text-xs text-fg-muted">Balance</dt><dd className="tabular-nums text-fg">{movement.quantityAfter}</dd></div>
-                      <div className="col-span-2"><dt className="text-xs text-fg-muted">Reason</dt><dd className="break-words text-fg">{movement.reason ?? "—"}</dd></div>
-                      <div className="col-span-2"><dt className="text-xs text-fg-muted">Recorded by</dt><dd className="break-words text-fg">{movement.actorFirstName} {movement.actorLastName}</dd></div>
-                    </dl>
-                  </article>
-                ))}
-              </div>
-              <div
-                aria-label={`Stock movement history for ${viewingProduct.name}`}
-                className="mt-3 hidden overflow-x-auto md:block"
-                role="region"
-                tabIndex={0}
-              >
-                <table className="w-full min-w-[620px] text-left text-sm">
-                  <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
-                    <tr>
-                      <th className="px-3 py-2">Date</th>
-                      <th className="px-3 py-2">Movement</th>
-                      <th className="px-3 py-2 text-right">Change</th>
-                      <th className="px-3 py-2 text-right">Balance</th>
-                      <th className="px-3 py-2">Recorded by</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {movements.map((movement) => (
-                      <tr key={movement.id}>
-                        <td className="px-3 py-3 text-fg-muted">
-                          {new Date(movement.createdAt).toLocaleString(
-                            "en-US",
-                            {
-                              dateStyle: "medium",
-                              timeStyle: "short",
-                              timeZone: "UTC",
-                            },
-                          )}
-                        </td>
-                        <td className="px-3 py-3">
-                          <span className="font-medium capitalize text-fg">
-                            {movement.type.replaceAll("_", " ")}
-                          </span>
-                          {movement.reason && (
-                            <p className="mt-0.5 text-xs text-fg-muted">
-                              {movement.reason}
-                            </p>
-                          )}
-                        </td>
-                        <td className="px-3 py-3 text-right font-semibold tabular-nums text-fg-muted">
+                  {movements.map((movement) => (
+                    <article
+                      className="min-w-0 rounded-lg border border-line p-3"
+                      key={movement.id}
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <span className="font-medium capitalize text-fg">
+                          {movement.type.replaceAll("_", " ")}
+                        </span>
+                        <span className="font-semibold tabular-nums text-fg">
                           {movement.quantityDelta > 0 ? "+" : ""}
                           {movement.quantityDelta}
-                        </td>
-                        <td className="px-3 py-3 text-right tabular-nums text-fg-muted">
-                          {movement.quantityAfter}
-                        </td>
-                        <td className="px-3 py-3 text-fg-muted">
-                          {movement.actorFirstName} {movement.actorLastName}
-                        </td>
+                        </span>
+                      </div>
+                      <dl className="mt-2 grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <dt className="text-xs text-fg-muted">Date</dt>
+                          <dd className="break-words text-fg">
+                            {new Date(movement.createdAt).toLocaleString(
+                              "en-US",
+                              {
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                                timeZone: "UTC",
+                              },
+                            )}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-fg-muted">Balance</dt>
+                          <dd className="tabular-nums text-fg">
+                            {movement.quantityAfter}
+                          </dd>
+                        </div>
+                        <div className="col-span-2">
+                          <dt className="text-xs text-fg-muted">Reason</dt>
+                          <dd className="break-words text-fg">
+                            {movement.reason ?? "—"}
+                          </dd>
+                        </div>
+                        <div className="col-span-2">
+                          <dt className="text-xs text-fg-muted">Recorded by</dt>
+                          <dd className="break-words text-fg">
+                            {movement.actorFirstName} {movement.actorLastName}
+                          </dd>
+                        </div>
+                      </dl>
+                    </article>
+                  ))}
+                </div>
+                <div
+                  aria-label={`Stock movement history for ${viewingProduct.name}`}
+                  className="mt-3 hidden overflow-x-auto md:block"
+                  role="region"
+                  tabIndex={0}
+                >
+                  <table className="w-full min-w-[620px] text-left text-sm">
+                    <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
+                      <tr>
+                        <th className="px-3 py-2">Date</th>
+                        <th className="px-3 py-2">Movement</th>
+                        <th className="px-3 py-2 text-right">Change</th>
+                        <th className="px-3 py-2 text-right">Balance</th>
+                        <th className="px-3 py-2">Recorded by</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {movements.map((movement) => (
+                        <tr key={movement.id}>
+                          <td className="px-3 py-3 text-fg-muted">
+                            {new Date(movement.createdAt).toLocaleString(
+                              "en-US",
+                              {
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                                timeZone: "UTC",
+                              },
+                            )}
+                          </td>
+                          <td className="px-3 py-3">
+                            <span className="font-medium capitalize text-fg">
+                              {movement.type.replaceAll("_", " ")}
+                            </span>
+                            {movement.reason && (
+                              <p className="mt-0.5 text-xs text-fg-muted">
+                                {movement.reason}
+                              </p>
+                            )}
+                          </td>
+                          <td className="px-3 py-3 text-right font-semibold tabular-nums text-fg-muted">
+                            {movement.quantityDelta > 0 ? "+" : ""}
+                            {movement.quantityDelta}
+                          </td>
+                          <td className="px-3 py-3 text-right tabular-nums text-fg-muted">
+                            {movement.quantityAfter}
+                          </td>
+                          <td className="px-3 py-3 text-fg-muted">
+                            {movement.actorFirstName} {movement.actorLastName}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </>
             )}
           </div>
@@ -1170,183 +1205,242 @@ function ProductPage() {
         ) : !error ? (
           <>
             <div className="space-y-3 px-4 py-4 md:hidden">
-            {filteredProducts.map((product) => {
-              const low = product.onHandQuantity <= product.reorderLevel;
-              const imageUrl = getSafeProductImageUrl(product.imageUrl);
-              return (
-                <article
-                  className="min-w-0 rounded-xl border border-line p-4"
-                  key={product.id}
-                >
-                  <div className="flex min-w-0 items-start gap-3">
-                    {imageUrl ? (
-                      <img alt="" className="size-12 shrink-0 rounded-lg object-cover" src={imageUrl} />
-                    ) : (
-                      <div aria-hidden="true" className="size-12 shrink-0 rounded-lg bg-surface" />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="break-words font-semibold text-fg">{product.name}</p>
-                      <p className="mt-1 break-all text-xs text-fg-muted">{product.sku ?? "No SKU"} · per {product.unit}</p>
-                    </div>
-                  </div>
-                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-                    <div className="min-w-0">
-                      <dt className="text-xs text-fg-muted">Category</dt>
-                      <dd className="break-words font-medium text-fg">{categories.find((category) => category.id === product.categoryId)?.name ?? "—"}</dd>
-                    </div>
-                    <div className="min-w-0">
-                      <dt className="text-xs text-fg-muted">Selling price</dt>
-                      <dd className="break-words font-medium tabular-nums text-fg">{formatMoney(product.sellingPriceMinor, activeOrganization?.currencyCode ?? "USD")}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-fg-muted">In stock</dt>
-                      <dd className="font-medium tabular-nums text-fg">{product.onHandQuantity} {product.unit}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-fg-muted">Reorder at</dt>
-                      <dd className="font-medium tabular-nums text-fg">{product.reorderLevel}</dd>
-                    </div>
-                  </dl>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                    <span className={low ? "rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning-text" : "rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success-text"}>
-                      {low ? "Low stock" : "In stock"}
-                    </span>
-                    {canManageCatalog && (
-                      <div className="flex flex-wrap gap-2">
-                        <button className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-fg-muted" onClick={() => void viewProduct(product)} type="button">View</button>
-                        <button className="min-h-11 rounded-lg border border-brand px-3 text-sm font-semibold text-link" onClick={() => startEditing(product)} type="button">Edit</button>
-                        <button className="min-h-11 rounded-lg border border-danger-text px-3 text-sm font-semibold text-danger-text disabled:cursor-not-allowed disabled:opacity-50" disabled={product.onHandQuantity !== 0 || archivingProductId === product.id} onClick={() => void handleArchive(product)} title={product.onHandQuantity !== 0 ? "Reduce stock to zero before archiving" : "Archive product"} type="button">{archivingProductId === product.id ? "Archiving…" : "Archive"}</button>
+              {filteredProducts.map((product) => {
+                const low = product.onHandQuantity <= product.reorderLevel;
+                const imageUrl = getSafeProductImageUrl(product.imageUrl);
+                return (
+                  <article
+                    className="min-w-0 rounded-xl border border-line p-4"
+                    key={product.id}
+                  >
+                    <div className="flex min-w-0 items-start gap-3">
+                      {imageUrl ? (
+                        <img
+                          alt=""
+                          className="size-12 shrink-0 rounded-lg object-cover"
+                          src={imageUrl}
+                        />
+                      ) : (
+                        <div
+                          aria-hidden="true"
+                          className="size-12 shrink-0 rounded-lg bg-surface"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words font-semibold text-fg">
+                          {product.name}
+                        </p>
+                        <p className="mt-1 break-all text-xs text-fg-muted">
+                          {product.sku ?? "No SKU"} · per {product.unit}
+                        </p>
                       </div>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          <div
-            aria-label="Product catalogue"
-            className="hidden overflow-x-auto md:block"
-            role="region"
-            tabIndex={0}
-          >
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
-                <tr>
-                  <th className="px-5 py-3">Product</th>
-                  <th className="px-5 py-3">SKU</th>
-                  <th className="px-5 py-3">Category</th>
-                  <th className="px-5 py-3 text-right">Selling price</th>
-                  <th className="px-5 py-3 text-right">In stock</th>
-                  <th className="px-5 py-3 text-right">Reorder at</th>
-                  <th className="px-5 py-3">Stock status</th>
-                  {canManageCatalog && <th className="px-5 py-3">Actions</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {filteredProducts.map((product) => {
-                  const low = product.onHandQuantity <= product.reorderLevel;
-                  const imageUrl = getSafeProductImageUrl(product.imageUrl);
-                  return (
-                    <tr className="hover:bg-surface/70" key={product.id}>
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          {imageUrl ? (
-                            <img
-                              alt=""
-                              className="h-10 w-10 rounded-lg object-cover"
-                              src={imageUrl}
-                            />
-                          ) : (
-                            <div
-                              aria-hidden="true"
-                              className="h-10 w-10 rounded-lg bg-surface"
-                            />
+                    </div>
+                    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                      <div className="min-w-0">
+                        <dt className="text-xs text-fg-muted">Category</dt>
+                        <dd className="break-words font-medium text-fg">
+                          {categories.find(
+                            (category) => category.id === product.categoryId,
+                          )?.name ?? "—"}
+                        </dd>
+                      </div>
+                      <div className="min-w-0">
+                        <dt className="text-xs text-fg-muted">Selling price</dt>
+                        <dd className="break-words font-medium tabular-nums text-fg">
+                          {formatMoney(
+                            product.sellingPriceMinor,
+                            activeOrganization?.currencyCode ?? "USD",
                           )}
-                          <div>
-                            <p className="font-semibold text-fg">
-                              {product.name}
-                            </p>
-                            <p className="mt-0.5 text-xs text-fg-muted">
-                              per {product.unit}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-5 py-4 text-fg-muted">
-                        {product.sku ?? "—"}
-                      </td>
-                      <td className="px-5 py-4 text-fg-muted">
-                        {categories.find(
-                          (category) => category.id === product.categoryId,
-                        )?.name ?? "—"}
-                      </td>
-                      <td className="px-5 py-4 text-right font-medium tabular-nums text-fg">
-                        {formatMoney(
-                          product.sellingPriceMinor,
-                          activeOrganization?.currencyCode ?? "USD",
-                        )}
-                      </td>
-                      <td className="px-5 py-4 text-right tabular-nums text-fg-muted">
-                        {product.onHandQuantity}
-                      </td>
-                      <td className="px-5 py-4 text-right tabular-nums text-fg-muted">
-                        {product.reorderLevel}
-                      </td>
-                      <td className="px-5 py-4">
-                        <span
-                          className={
-                            low
-                              ? "rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning-text"
-                              : "rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success-text"
-                          }
-                        >
-                          {low ? "Low stock" : "In stock"}
-                        </span>
-                      </td>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-fg-muted">In stock</dt>
+                        <dd className="font-medium tabular-nums text-fg">
+                          {product.onHandQuantity} {product.unit}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-fg-muted">Reorder at</dt>
+                        <dd className="font-medium tabular-nums text-fg">
+                          {product.reorderLevel}
+                        </dd>
+                      </div>
+                    </dl>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                      <span
+                        className={
+                          low
+                            ? "rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning-text"
+                            : "rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success-text"
+                        }
+                      >
+                        {low ? "Low stock" : "In stock"}
+                      </span>
                       {canManageCatalog && (
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold text-fg-muted"
+                            onClick={() => void viewProduct(product)}
+                            type="button"
+                          >
+                            View
+                          </button>
+                          <button
+                            className="min-h-11 rounded-lg border border-brand px-3 text-sm font-semibold text-link"
+                            onClick={() => startEditing(product)}
+                            type="button"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            className="min-h-11 rounded-lg border border-danger-text px-3 text-sm font-semibold text-danger-text disabled:cursor-not-allowed disabled:opacity-50"
+                            disabled={
+                              product.onHandQuantity !== 0 ||
+                              archivingProductId === product.id
+                            }
+                            onClick={() => void handleArchive(product)}
+                            title={
+                              product.onHandQuantity !== 0
+                                ? "Reduce stock to zero before archiving"
+                                : "Archive product"
+                            }
+                            type="button"
+                          >
+                            {archivingProductId === product.id
+                              ? "Archiving…"
+                              : "Archive"}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <div
+              aria-label="Product catalogue"
+              className="hidden overflow-x-auto md:block"
+              role="region"
+              tabIndex={0}
+            >
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
+                  <tr>
+                    <th className="px-5 py-3">Product</th>
+                    <th className="px-5 py-3">SKU</th>
+                    <th className="px-5 py-3">Category</th>
+                    <th className="px-5 py-3 text-right">Selling price</th>
+                    <th className="px-5 py-3 text-right">In stock</th>
+                    <th className="px-5 py-3 text-right">Reorder at</th>
+                    <th className="px-5 py-3">Stock status</th>
+                    {canManageCatalog && <th className="px-5 py-3">Actions</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {filteredProducts.map((product) => {
+                    const low = product.onHandQuantity <= product.reorderLevel;
+                    const imageUrl = getSafeProductImageUrl(product.imageUrl);
+                    return (
+                      <tr className="hover:bg-surface/70" key={product.id}>
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
-                            <button
-                              className="text-sm font-semibold text-fg-muted hover:underline"
-                              onClick={() => void viewProduct(product)}
-                              type="button"
-                            >
-                              View
-                            </button>
-                            <button
-                              className="text-sm font-semibold text-link hover:underline"
-                              onClick={() => startEditing(product)}
-                              type="button"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              className="text-sm font-semibold text-danger-text hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                              disabled={
-                                product.onHandQuantity !== 0 ||
-                                archivingProductId === product.id
-                              }
-                              onClick={() => void handleArchive(product)}
-                              title={
-                                product.onHandQuantity !== 0
-                                  ? "Reduce stock to zero before archiving"
-                                  : "Archive product"
-                              }
-                              type="button"
-                            >
-                              {archivingProductId === product.id
-                                ? "Archiving…"
-                                : "Archive"}
-                            </button>
+                            {imageUrl ? (
+                              <img
+                                alt=""
+                                className="h-10 w-10 rounded-lg object-cover"
+                                src={imageUrl}
+                              />
+                            ) : (
+                              <div
+                                aria-hidden="true"
+                                className="h-10 w-10 rounded-lg bg-surface"
+                              />
+                            )}
+                            <div>
+                              <p className="font-semibold text-fg">
+                                {product.name}
+                              </p>
+                              <p className="mt-0.5 text-xs text-fg-muted">
+                                per {product.unit}
+                              </p>
+                            </div>
                           </div>
                         </td>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        <td className="px-5 py-4 text-fg-muted">
+                          {product.sku ?? "—"}
+                        </td>
+                        <td className="px-5 py-4 text-fg-muted">
+                          {categories.find(
+                            (category) => category.id === product.categoryId,
+                          )?.name ?? "—"}
+                        </td>
+                        <td className="px-5 py-4 text-right font-medium tabular-nums text-fg">
+                          {formatMoney(
+                            product.sellingPriceMinor,
+                            activeOrganization?.currencyCode ?? "USD",
+                          )}
+                        </td>
+                        <td className="px-5 py-4 text-right tabular-nums text-fg-muted">
+                          {product.onHandQuantity}
+                        </td>
+                        <td className="px-5 py-4 text-right tabular-nums text-fg-muted">
+                          {product.reorderLevel}
+                        </td>
+                        <td className="px-5 py-4">
+                          <span
+                            className={
+                              low
+                                ? "rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning-text"
+                                : "rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success-text"
+                            }
+                          >
+                            {low ? "Low stock" : "In stock"}
+                          </span>
+                        </td>
+                        {canManageCatalog && (
+                          <td className="px-5 py-4">
+                            <div className="flex items-center gap-3">
+                              <button
+                                className="text-sm font-semibold text-fg-muted hover:underline"
+                                onClick={() => void viewProduct(product)}
+                                type="button"
+                              >
+                                View
+                              </button>
+                              <button
+                                className="text-sm font-semibold text-link hover:underline"
+                                onClick={() => startEditing(product)}
+                                type="button"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                className="text-sm font-semibold text-danger-text hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                                disabled={
+                                  product.onHandQuantity !== 0 ||
+                                  archivingProductId === product.id
+                                }
+                                onClick={() => void handleArchive(product)}
+                                title={
+                                  product.onHandQuantity !== 0
+                                    ? "Reduce stock to zero before archiving"
+                                    : "Archive product"
+                                }
+                                type="button"
+                              >
+                                {archivingProductId === product.id
+                                  ? "Archiving…"
+                                  : "Archive"}
+                              </button>
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </>
         ) : null}
         {!loading && !error && pagination.totalPages > 0 && (
