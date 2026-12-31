@@ -55,14 +55,8 @@ async function openAuthenticatedDashboard(page) {
   const authResponse = page.waitForResponse(
     (response) => response.url().includes("/api/v1/auth/me") && response.ok(),
   );
-  const organizationResponse = page.waitForResponse(
-    (response) =>
-      response.url().includes("/api/v1/organizations") && response.ok(),
-  );
-
   await page.goto("/");
   await authResponse;
-  await organizationResponse;
 
   // Navigate after the mocked browser session and active organization load.
   await page.evaluate(() => {
