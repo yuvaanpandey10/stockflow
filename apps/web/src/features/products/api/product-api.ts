@@ -38,15 +38,10 @@ async function request<T>(
   organizationId: string,
   init: RequestInit = {},
 ): Promise<T> {
-  try {
-    return await apiRequest<T>(
-      `/api/v1/products${path}`,
-      {
-        ...init,
-        organizationId,
-      },
-    );
-  } catch (error) {
+  return apiRequest<T>(`/api/v1/products${path}`, {
+    ...init,
+    organizationId,
+  }).catch((error: unknown) => {
     if (error instanceof ApiClientError) {
       throw new ProductApiError(
         error.message,
@@ -55,7 +50,7 @@ async function request<T>(
       );
     }
     throw error;
-  }
+  });
 }
 
 export type StockMovement = StockMovementDto;
