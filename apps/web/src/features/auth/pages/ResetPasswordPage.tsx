@@ -64,7 +64,7 @@ export default function ResetPasswordPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex min-h-screen items-center justify-center bg-surface px-4 py-10 text-fg"
+      className="flex min-h-dvh items-center justify-center bg-surface px-4 py-8 text-fg sm:py-10"
     >
       <section
         aria-labelledby="reset-title"
@@ -116,7 +116,7 @@ export default function ResetPasswordPage() {
               maxLength={128}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="sf-input mt-2 min-h-12 rounded-xl px-4 text-sm"
+              className="sf-input mt-2 min-h-12 rounded-xl px-4 text-base"
             />
           </label>
           <label className="block text-sm font-semibold text-fg-muted">
@@ -129,7 +129,7 @@ export default function ResetPasswordPage() {
               maxLength={128}
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
-              className="sf-input mt-2 min-h-12 rounded-xl px-4 text-sm"
+              className="sf-input mt-2 min-h-12 rounded-xl px-4 text-base"
             />
           </label>
           <button
