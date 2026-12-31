@@ -37,7 +37,8 @@ const product = {
 const shop = {
   ...organization,
   name: "Kathmandu Himalayan Wholesale and Retail Operations Center",
-  businessEmail: "billing.department.operations.kathmandu@example.stockflow.test",
+  businessEmail:
+    "billing.department.operations.kathmandu@example.stockflow.test",
   businessPhone: "+977 9800000000",
   website: "https://example.test",
   logoUrl: null,
@@ -57,7 +58,8 @@ const shop = {
 
 function createSale(index = 0) {
   return {
-    id: "00000000-0000-4000-8000-" + String(44 + index).padStart(12, "0"),
+    id:
+      "00000000-0000-4000-8000-" + String(44 + index).padStart(12, "0"),
     organizationId: organization.id,
     status: "completed",
     subtotalMinor: 25000,
@@ -72,7 +74,8 @@ function createSale(index = 0) {
     createdAt: "2026-12-30T10:30:00.000Z",
     items: [
       {
-        id: "00000000-0000-4000-8000-" + String(145 + index).padStart(12, "0"),
+        id:
+          "00000000-0000-4000-8000-" + String(145 + index).padStart(12, "0"),
         productId: product.id,
         productName: product.name,
         sku: product.sku,
@@ -223,7 +226,9 @@ for (const theme of ["light", "dark"]) {
     async ({ page }, testInfo) => {
       await installSalesApp(page, theme);
       await page.setViewportSize({ width: 390, height: 844 });
-      await expect(page.getByText("Your sales history is ready")).toBeVisible();
+      await expect(
+        page.getByText("Your sales history is ready"),
+      ).toBeVisible();
 
       const addButton = page.getByRole("button", {
         name: "Add",
@@ -284,22 +289,32 @@ for (const theme of ["light", "dark"]) {
         page.getByText(shop.businessEmail, { exact: true }),
       ).toBeVisible();
       await page.setViewportSize({ width: 390, height: 844 });
-      const saleCards = page.locator('[aria-label="Recent sales history"] article');
+      const saleCards = page.locator(
+        '[aria-label="Recent sales history"] article',
+      );
       await expect(saleCards).toHaveCount(8);
       const firstSaleCard = saleCards.first();
       await expect(firstSaleCard).toBeVisible();
       const saleToggle = firstSaleCard.getByRole("button").first();
       const saleToggleBounds = await saleToggle.boundingBox();
-      expect(saleToggleBounds?.height, "Sale details touch target").toBeGreaterThanOrEqual(44);
+      expect(
+        saleToggleBounds?.height,
+        "Sale details touch target",
+      ).toBeGreaterThanOrEqual(44);
       await saleToggle.click();
-      await expect(firstSaleCard.getByText("Sale item breakdown")).toBeVisible();
+      await expect(
+        firstSaleCard.getByText("Sale item breakdown"),
+      ).toBeVisible();
       for (const actionName of ["Invoice", "Cancel sale"]) {
         const action = firstSaleCard.getByRole("button", {
           name: actionName,
           exact: true,
         });
         const bounds = await action.boundingBox();
-        expect(bounds?.height, actionName + " touch target").toBeGreaterThanOrEqual(44);
+        expect(
+          bounds?.height,
+          actionName + " touch target",
+        ).toBeGreaterThanOrEqual(44);
       }
 
       for (const viewport of viewports) {
@@ -318,10 +333,15 @@ for (const theme of ["light", "dark"]) {
             page.locator('[aria-label="Recent sales history"] table:visible'),
           ).toBeVisible();
           const saleToggle = page
-            .locator('[aria-label="Recent sales history"] table:visible tbody button')
+            .locator(
+              '[aria-label="Recent sales history"] table:visible tbody button',
+            )
             .first();
           const bounds = await saleToggle.boundingBox();
-          expect(bounds?.height, "Desktop sale details touch target").toBeGreaterThanOrEqual(44);
+          expect(
+            bounds?.height,
+            "Desktop sale details touch target",
+          ).toBeGreaterThanOrEqual(44);
         }
 
         await page.screenshot({
@@ -344,7 +364,10 @@ for (const theme of ["light", "dark"]) {
         });
         await expect(action).toBeVisible();
         const bounds = await action.boundingBox();
-        expect(bounds?.height, actionName + " touch target").toBeGreaterThanOrEqual(44);
+        expect(
+          bounds?.height,
+          actionName + " touch target",
+        ).toBeGreaterThanOrEqual(44);
       }
       await page.getByRole("button", { name: "Switch to receipt" }).click();
       await expect(
