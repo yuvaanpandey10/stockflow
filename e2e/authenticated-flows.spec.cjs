@@ -451,9 +451,7 @@ test("registration and email verification flow", async ({ page }) => {
   );
   expect(firebase.verificationEmails).toBe(1);
 
-  await page
-    .getByRole("button", { name: "Resend verification email" })
-    .click();
+  await page.getByRole("button", { name: "Resend verification email" }).click();
   await expect(page.getByRole("status")).toContainText(
     "A new verification email has been sent",
   );
@@ -479,93 +477,20 @@ async function expectNoHorizontalOverflow(page, width) {
 }
 
 for (const theme of ["light", "dark"]) {
-  test(
-    `onboarding and invitation layouts fit target viewports (${theme} theme)`,
-    async ({ page }, testInfo) => {
-      const apiState = {
-        organizations: [],
-        invitations: {
-          ["d".repeat(64)]: {
-            status: 400,
-            message: "This invitation is invalid or expired.",
-          },
+  test(`onboarding and invitation layouts fit target viewports (${theme} theme)`, async ({
+    page,
+  }, testInfo) => {
+    const apiState = {
+      organizations: [],
+      invitations: {
+        ["d".repeat(64)]: {
+          status: 400,
+          message: "This invitation is invalid or expired.",
         },
-      };
-      await installAuthenticatedApp(page, apiState, theme);
+      },
+    };
+    await installAuthenticatedApp(page, apiState, theme);
 
-      const viewports = [
-        { width: 320, height: 568 },
-        { width: 360, height: 800 },
-        { width: 390, height: 844 },
-        { width: 430, height: 932 },
-        { width: 768, height: 1024 },
-        { width: 1024, height: 768 },
-        { width: 1280, height: 800 },
-        { width: 1440, height: 900 },
-        { width: 844, height: 390 },
-      ];
-
-      for (const [path, heading, screenshot] of [
-        ["/onboarding", "Create your shop", "onboarding"],
-        [
-          `/accept-invitation?token=${"d".repeat(64)}`,
-          "Shop invitation",
-          "invitation-error",
-        ],
-      ]) {
-        await openProtectedRoute(page, path);
-        await expect(
-          page.getByRole("heading", { name: heading }),
-        ).toBeVisible();
-
-        for (const viewport of viewports) {
-          await page.setViewportSize(viewport);
-          await expectNoHorizontalOverflow(page, viewport.width);
-        }
-
-        await page.setViewportSize({ width: 390, height: 844 });
-        if (screenshot === "onboarding") {
-          const inputs = page.locator("main input");
-          for (let index = 0; index < (await inputs.count()); index += 1) {
-            const fontSize = await inputs
-              .nth(index)
-              .evaluate((element) =>
-                Number.parseFloat(getComputedStyle(element).fontSize),
-              );
-            expect(
-              fontSize,
-              `Onboarding input ${index}`,
-            ).toBeGreaterThanOrEqual(16);
-          }
-          const submit = await page
-            .getByRole("button", { name: "Create shop" })
-            .boundingBox();
-          expect(submit?.height).toBeGreaterThanOrEqual(44);
-        }
-
-        await page.screenshot({
-          path: testInfo.outputPath(`${theme}-${screenshot}-390x844.png`),
-          fullPage: true,
-        });
-      }
-    },
-  );
-}
-
-test(
-  "authentication and recovery pagesauthentication and recovery pages remain responsive in the dark theme",
-  async ({ page }, testInfo) => {
-    await page.addInitScript(() => {
-      window.localStorage.setItem("stockflow-theme", "dark");
-    });
-
-    const routes = [
-      ["/login", "Sign in to StockFlow"],
-      ["/signup", "Create your account"],
-      ["/forgot-password", "Forgot your password?"],
-      ["/reset-password", "Choose a new password"],
-      ["/verify-email", "Verify your email"],
-    ];
     const viewports = [
       { width: 320, height: 568 },
       { width: 360, height: 800 },
@@ -578,11 +503,16 @@ test(
       { width: 844, height: 390 },
     ];
 
-    for (const [path, heading] of routes) {
-      await page.goto(path);
-      await expect(
-        page.getByRole("heading", { name: heading }),
-      ).toBeVisible();
+    for (const [path, heading, screenshot] of [
+      ["/onboarding", "Create your shop", "onboarding"],
+      [
+        `/accept-invitation?token=${"d".repeat(64)}`,
+        "Shop invitation",
+        "invitation-error",
+      ],
+    ]) {
+      await openProtectedRoute(page, path);
+      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
 
       for (const viewport of viewports) {
         await page.setViewportSize(viewport);
@@ -590,24 +520,81 @@ test(
       }
 
       await page.setViewportSize({ width: 390, height: 844 });
-      const inputs = page.locator("main input");
-      for (let index = 0; index < (await inputs.count()); index += 1) {
-        const fontSize = await inputs
-          .nth(index)
-          .evaluate((element) =>
-            Number.parseFloat(getComputedStyle(element).fontSize),
+      if (screenshot === "onboarding") {
+        const inputs = page.locator("main input");
+        for (let index = 0; index < (await inputs.count()); index += 1) {
+          const fontSize = await inputs
+            .nth(index)
+            .evaluate((element) =>
+              Number.parseFloat(getComputedStyle(element).fontSize),
+            );
+          expect(fontSize, `Onboarding input ${index}`).toBeGreaterThanOrEqual(
+            16,
           );
-        expect(
-          fontSize,
-          `Auth input on ${path}`,
-        ).toBeGreaterThanOrEqual(16);
+        }
+        const submit = await page
+          .getByRole("button", { name: "Create shop" })
+          .boundingBox();
+        expect(submit?.height).toBeGreaterThanOrEqual(44);
       }
 
       await page.screenshot({
-        path: testInfo.outputPath(`dark-${path.slice(1)}-390x844.png`),
+        path: testInfo.outputPath(`${theme}-${screenshot}-390x844.png`),
         fullPage: true,
       });
     }
-  },
-);
+  });
+}
 
+test("authentication and recovery pagesauthentication and recovery pages remain responsive in the dark theme", async ({
+  page,
+}, testInfo) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem("stockflow-theme", "dark");
+  });
+
+  const routes = [
+    ["/login", "Sign in to StockFlow"],
+    ["/signup", "Create your account"],
+    ["/forgot-password", "Forgot your password?"],
+    ["/reset-password", "Choose a new password"],
+    ["/verify-email", "Verify your email"],
+  ];
+  const viewports = [
+    { width: 320, height: 568 },
+    { width: 360, height: 800 },
+    { width: 390, height: 844 },
+    { width: 430, height: 932 },
+    { width: 768, height: 1024 },
+    { width: 1024, height: 768 },
+    { width: 1280, height: 800 },
+    { width: 1440, height: 900 },
+    { width: 844, height: 390 },
+  ];
+
+  for (const [path, heading] of routes) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      await expectNoHorizontalOverflow(page, viewport.width);
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const inputs = page.locator("main input");
+    for (let index = 0; index < (await inputs.count()); index += 1) {
+      const fontSize = await inputs
+        .nth(index)
+        .evaluate((element) =>
+          Number.parseFloat(getComputedStyle(element).fontSize),
+        );
+      expect(fontSize, `Auth input on ${path}`).toBeGreaterThanOrEqual(16);
+    }
+
+    await page.screenshot({
+      path: testInfo.outputPath(`dark-${path.slice(1)}-390x844.png`),
+      fullPage: true,
+    });
+  }
+});
