@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+
 import { Link } from "react-router";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { dashboardApi, type DashboardData } from "../lib/dashboard-api";
 import { useSSRData } from "../ssr/SSRDataContext";
+import { useApiQuery } from "../lib/useApiQuery";
 
 function money(minor: number, currency: string) {
   try {
@@ -35,28 +36,20 @@ function activityLabel(type: DashboardData["recentActivity"][number]["type"]) {
 function OverviewPage() {
   const { activeOrganization } = useActiveOrganization();
   const initialData = useSSRData<DashboardData>("dashboard");
-  const [data, setData] = useState<DashboardData | null>(initialData);
-  const [loading, setLoading] = useState(!initialData);
-  const [error, setError] = useState<string | null>(null);
-
-  const refresh = useCallback(async () => {
-    if (!activeOrganization) return;
-    setLoading(true);
-    setError(null);
-    try {
-      setData(await dashboardApi.get(activeOrganization.id));
-    } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Unable to load dashboard.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [activeOrganization]);
-
-  useEffect(() => {
-    if (!initialData) void refresh();
-  }, [refresh, initialData]);
+  const query = useApiQuery<DashboardData>(
+    activeOrganization
+      ? `dashboard:${activeOrganization.id}`
+      : "dashboard:none",
+    () => dashboardApi.get(activeOrganization!.id),
+    {
+      enabled: Boolean(activeOrganization),
+      initialData: initialData ?? undefined,
+    },
+  );
+  const data = query.data ?? null;
+  const loading = query.loading;
+  const error = query.error;
+  const refresh = query.refetch;
 
   const currency =
     data?.currencyCode ?? activeOrganization?.currencyCode ?? "USD";
@@ -113,7 +106,7 @@ function OverviewPage() {
         </div>
         <button
           type="button"
-          onClick={() => void refresh()}
+          onClick={() => void refresh().catch(() => undefined)}
           disabled={loading}
           className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
         >
