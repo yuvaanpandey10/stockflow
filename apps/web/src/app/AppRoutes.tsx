@@ -1,5 +1,11 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { Outlet, Route, Routes, useLocation, useParams } from "react-router";
+import {
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useParams,
+} from "react-router";
 import AppErrorBoundary from "../components/AppErrorBoundary";
 import {
   GuestRoute,
@@ -12,12 +18,24 @@ import { PageLoading } from "../components/PageStates";
 
 const AuthPage = lazy(() => import("../features/auth/pages/AuthPage"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
-const OverviewPage = lazy(() => import("../features/dashboard/pages/OverviewPage"));
-const ActivityPage = lazy(() => import("../features/activity/pages/ActivityPage"));
-const ShopOnboardingPage = lazy(() => import("../features/organizations/pages/ShopOnboardingPage"));
-const ProductPage = lazy(() => import("../features/products/pages/ProductPage"));
-const ProductDetailPage = lazy(() => import("../features/products/pages/ProductDetailPage"));
-const InventoryPage = lazy(() => import("../features/inventory/pages/InventoryPage"));
+const OverviewPage = lazy(
+  () => import("../features/dashboard/pages/OverviewPage"),
+);
+const ActivityPage = lazy(
+  () => import("../features/activity/pages/ActivityPage"),
+);
+const ShopOnboardingPage = lazy(
+  () => import("../features/organizations/pages/ShopOnboardingPage"),
+);
+const ProductPage = lazy(
+  () => import("../features/products/pages/ProductPage"),
+);
+const ProductDetailPage = lazy(
+  () => import("../features/products/pages/ProductDetailPage"),
+);
+const InventoryPage = lazy(
+  () => import("../features/inventory/pages/InventoryPage"),
+);
 const SalesPage = lazy(() => import("../features/sales/pages/SalesPage"));
 const LandingPage = lazy(() => import("../pages/LandingPage"));
 const PrivacyPolicyPage = lazy(() => import("../pages/PrivacyPolicyPage"));
@@ -25,17 +43,28 @@ const TermsPage = lazy(() => import("../pages/TermsPage"));
 const ContactPage = lazy(() => import("../pages/ContactPage"));
 const FeaturesPage = lazy(() => import("../pages/FeaturesPage"));
 const AboutPage = lazy(() => import("../pages/AboutPage"));
-const ReportsPage = lazy(() => import("../features/reports/pages/ReportsPage"));
-const SettingsPage = lazy(() => import("../features/settings/pages/SettingsPage"));
-const ForgotPasswordPage = lazy(() => import("../features/auth/pages/ForgotPasswordPage"));
-const ResetPasswordPage = lazy(() => import("../features/auth/pages/ResetPasswordPage"));
-const VerifyEmailPage = lazy(() => import("../features/auth/pages/VerifyEmailPage"));
+const ReportsPage = lazy(
+  () => import("../features/reports/pages/ReportsPage"),
+);
+const SettingsPage = lazy(
+  () => import("../features/settings/pages/SettingsPage"),
+);
+const ForgotPasswordPage = lazy(
+  () => import("../features/auth/pages/ForgotPasswordPage"),
+);
+const ResetPasswordPage = lazy(
+  () => import("../features/auth/pages/ResetPasswordPage"),
+);
+const VerifyEmailPage = lazy(
+  () => import("../features/auth/pages/VerifyEmailPage"),
+);
 const AcceptInvitationPage = lazy(
   () => import("../features/organizations/pages/AcceptInvitationPage"),
 );
 
 function RouteErrorBoundary({ children }: { children: ReactNode }) {
   const location = useLocation();
+
   return (
     <AppErrorBoundary resetKey={location.pathname}>
       {children}
@@ -96,71 +125,83 @@ export default function AppRoutes({
             }
           >
             <Routes>
-            <Route element={<LandingPage />} path="/" />
-            <Route element={<FeaturesPage />} path="/features" />
-            <Route element={<AboutPage />} path="/about" />
-            <Route element={<PrivacyPolicyPage />} path="/privacy" />
-            <Route element={<TermsPage />} path="/terms" />
-            <Route element={<ContactPage />} path="/contact" />
-            <Route element={<ServerRedirect to="/" />} path="/welcome" />
-            <Route
-              element={
-                <GuestRoute>
-                  <AuthPage mode="login" />
-                </GuestRoute>
-              }
-              path="/login"
-            />
-            <Route
-              element={
-                <GuestRoute>
-                  <AuthPage mode="register" />
-                </GuestRoute>
-              }
-              path="/signup"
-            />
-            <Route element={<ServerRedirect to="/signup" />} path="/register" />
-            <Route element={<ForgotPasswordPage />} path="/forgot-password" />
-            <Route element={<ResetPasswordPage />} path="/reset-password" />
-            <Route element={<VerifyEmailPage />} path="/verify-email" />
-
-            <Route element={<ProtectedOutlet />}>
+              <Route element={<LandingPage />} path="/" />
+              <Route element={<FeaturesPage />} path="/features" />
+              <Route element={<AboutPage />} path="/about" />
+              <Route element={<PrivacyPolicyPage />} path="/privacy" />
+              <Route element={<TermsPage />} path="/terms" />
+              <Route element={<ContactPage />} path="/contact" />
+              <Route element={<ServerRedirect to="/" />} path="/welcome" />
               <Route
-                path="/accept-invitation"
-                element={<AcceptInvitationPage />}
-              />
-
-              <Route element={dashboardRouteLayout}>
-                <Route path="/dashboard" element={<OverviewPage />} />
-                <Route path="/products" element={<ProductPage />} />
-                <Route
-                  path="/products/:productId"
-                  element={<ProductDetailPage />}
-                />
-                <Route path="/inventory" element={<InventoryPage />} />
-                <Route path="/sales" element={<SalesPage />} />
-                <Route path="/reports" element={<ReportsPage />} />
-                <Route path="/activity" element={<ActivityPage />} />
-              </Route>
-
-              <Route element={dashboardLayout}>
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route
-                  path="/settings/:section"
-                  element={<SettingsSectionRoute />}
-                />
-              </Route>
-
-              <Route
-                path="/onboarding"
                 element={
-                  <OrganizationGate mode="onboarding">
-                    <ShopOnboardingPage />
-                  </OrganizationGate>
+                  <GuestRoute>
+                    <AuthPage mode="login" />
+                  </GuestRoute>
                 }
+                path="/login"
               />
-            </Route>
-            <Route path="*" element={<NotFoundPage />} />
+              <Route
+                element={
+                  <GuestRoute>
+                    <AuthPage mode="register" />
+                  </GuestRoute>
+                }
+                path="/signup"
+              />
+              <Route
+                element={<ServerRedirect to="/signup" />}
+                path="/register"
+              />
+              <Route
+                element={<ForgotPasswordPage />}
+                path="/forgot-password"
+              />
+              <Route
+                element={<ResetPasswordPage />}
+                path="/reset-password"
+              />
+              <Route
+                element={<VerifyEmailPage />}
+                path="/verify-email"
+              />
+
+              <Route element={<ProtectedOutlet />}>
+                <Route
+                  path="/accept-invitation"
+                  element={<AcceptInvitationPage />}
+                />
+
+                <Route element={dashboardRouteLayout}>
+                  <Route path="/dashboard" element={<OverviewPage />} />
+                  <Route path="/products" element={<ProductPage />} />
+                  <Route
+                    path="/products/:productId"
+                    element={<ProductDetailPage />}
+                  />
+                  <Route path="/inventory" element={<InventoryPage />} />
+                  <Route path="/sales" element={<SalesPage />} />
+                  <Route path="/reports" element={<ReportsPage />} />
+                  <Route path="/activity" element={<ActivityPage />} />
+                </Route>
+
+                <Route element={dashboardLayout}>
+                  <Route path="/settings" element={<SettingsPage />} />
+                  <Route
+                    path="/settings/:section"
+                    element={<SettingsSectionRoute />}
+                  />
+                </Route>
+
+                <Route
+                  path="/onboarding"
+                  element={
+                    <OrganizationGate mode="onboarding">
+                      <ShopOnboardingPage />
+                    </OrganizationGate>
+                  }
+                />
+              </Route>
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </RouteErrorBoundary>
