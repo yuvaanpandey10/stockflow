@@ -298,7 +298,9 @@ for (const theme of ["light", "dark"]) {
 test("settings API errors remain readable on narrow screens", async ({ page }) => {
   await installSession(page, "light", { failSettings: true });
   await openRoute(page, "/settings/shop");
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(
+    page.getByText("We couldn’t save or load these settings"),
+  ).toBeVisible();
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
     await expectNoOverflow(page, viewport.width);
