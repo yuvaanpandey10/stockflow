@@ -7,6 +7,33 @@ import type {
 export type AuthUser = AuthUserDto;
 export type RegisterInput = RegisterRequest;
 export type LoginInput = LoginRequest;
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly fieldErrors: Record<string, string[]>;
+
+  constructor(
+    message: string,
+    status: number,
+    fieldErrors: Record<string, string[]> = {},
+  ) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.fieldErrors = fieldErrors;
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  try {
+    return await apiRequest<T>(`/api/v1${path}`, init);
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ApiError(error.message, error.status, error.fieldErrors);
+    }
+    throw error;
+  }
+}
 export const authApi = {
   async me(): Promise<AuthUser> {
     const result = await request<{ success: boolean; user: AuthUser }>(
