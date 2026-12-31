@@ -745,7 +745,7 @@ function InventoryPage() {
               </span>
               <div className="flex gap-2">
                 <button
-                  className="min-h-9 rounded-lg border border-line px-3 text-sm disabled:opacity-50"
+                  className="min-h-11 rounded-lg border border-line px-3 text-sm disabled:opacity-50"
                   disabled={historyPage <= 1}
                   onClick={() =>
                     setHistoryPage((current) => Math.max(1, current - 1))
@@ -755,7 +755,7 @@ function InventoryPage() {
                   Previous
                 </button>
                 <button
-                  className="min-h-9 rounded-lg border border-line px-3 text-sm disabled:opacity-50"
+                  className="min-h-11 rounded-lg border border-line px-3 text-sm disabled:opacity-50"
                   disabled={historyPage >= historyPagination.totalPages}
                   onClick={() =>
                     setHistoryPage((current) =>
