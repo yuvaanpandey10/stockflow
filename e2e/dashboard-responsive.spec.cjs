@@ -80,8 +80,20 @@ for (const theme of ["light", "dark"]) {
   }, testInfo) => {
     await installAuthenticatedSession(page, theme);
 
-    for (const width of [320, 390, 768, 1280]) {
-      await page.setViewportSize({ width, height: 844 });
+    const viewports = [
+      { width: 320, height: 568 },
+      { width: 360, height: 800 },
+      { width: 390, height: 844 },
+      { width: 430, height: 932 },
+      { width: 768, height: 1024 },
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+      { width: 844, height: 390 },
+    ];
+
+    for (const { width, height } of viewports) {
+      await page.setViewportSize({ width, height });
       await page.goto("/dashboard");
       await expect(
         page.getByRole("button", { name: "Open menu" }),
