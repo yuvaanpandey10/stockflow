@@ -30,7 +30,7 @@ function FeaturesPage() {
         <Link to="/" className="text-sm font-semibold text-link">
           ← StockFlow
         </Link>
-        <p className="mt-10 text-xs font-bold tracking-[0.18em] text-brand">
+        <p className="mt-10 text-xs font-bold tracking-[0.18em] text-link">
           WHAT YOU CAN DO
         </p>
         <h1 className="mt-3 text-fg sf-page-title">StockFlow features</h1>
@@ -44,7 +44,7 @@ function FeaturesPage() {
               key={title}
               className="rounded-2xl border border-line bg-surface p-6 shadow-sm"
             >
-              <span className="text-sm font-bold text-brand">0{index + 1}</span>
+              <span className="text-sm font-bold text-link">0{index + 1}</span>
               <h2 className="mt-4 text-fg sf-section-title">{title}</h2>
               <p className="mt-3 text-sm leading-7 text-fg-muted">
                 {description}
