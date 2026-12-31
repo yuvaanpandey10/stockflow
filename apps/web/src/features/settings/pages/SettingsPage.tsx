@@ -356,7 +356,7 @@ function SettingsPage() {
                 tabs[nextIndex]?.focus();
                 tabs[nextIndex]?.click();
               }}
-              className={`min-w-36 rounded-xl px-4 py-3 text-left transition lg:min-w-0 ${tab === item.id ? "bg-brand text-on-brand ring-1 ring-focus-ring" : "text-fg-muted hover:bg-surface"}`}
+              className={`min-h-11 min-w-36 rounded-xl px-4 py-3 text-left transition lg:min-w-0 ${tab === item.id ? "bg-brand text-on-brand ring-1 ring-focus-ring" : "text-fg-muted hover:bg-surface"}`}
             >
               <span className="block text-sm font-semibold">{item.label}</span>
               <span className="mt-1 hidden text-xs text-fg-muted lg:block">
@@ -398,7 +398,7 @@ function SettingsPage() {
                           firstName: event.target.value,
                         }))
                       }
-                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring"
+                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring"
                     />
                   </label>
                   <label className="block text-sm font-medium text-fg-muted">
@@ -413,7 +413,7 @@ function SettingsPage() {
                           lastName: event.target.value,
                         }))
                       }
-                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring"
+                      className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring"
                     />
                   </label>
                 </div>
@@ -422,7 +422,7 @@ function SettingsPage() {
                   <input
                     disabled
                     value={user?.email ?? ""}
-                    className="mt-2 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg-muted"
+                    className="mt-2 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base text-fg-muted"
                   />
                   <span className="mt-1 block text-xs font-normal text-fg-muted">
                     Email changes are not available yet.
@@ -465,7 +465,7 @@ function SettingsPage() {
                         onChange={(event) =>
                           selectOrganization(event.target.value)
                         }
-                        className="mt-2 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm"
+                        className="mt-2 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base"
                       >
                         {organizations.map((org) => (
                           <option key={org.id} value={org.id}>
@@ -501,7 +501,7 @@ function SettingsPage() {
                               name: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                       </label>
                       <label className="block text-sm font-medium text-fg-muted">
@@ -518,7 +518,7 @@ function SettingsPage() {
                             }))
                           }
                           placeholder="https://example.com/logo.png"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                         <span className="mt-1 block text-xs font-normal text-fg-muted">
                           Or upload a PNG, JPEG, or WebP image (maximum 5 MB).
@@ -617,7 +617,7 @@ function SettingsPage() {
                               businessEmail: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                       </label>
                       <label className="block text-sm font-medium text-fg-muted">
@@ -633,7 +633,7 @@ function SettingsPage() {
                               businessPhone: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                       </label>
                       <label className="block text-sm font-medium text-fg-muted sm:col-span-2">
@@ -650,7 +650,7 @@ function SettingsPage() {
                             }))
                           }
                           placeholder="https://yourshop.example"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                       </label>
                       <label className="block text-sm font-medium text-fg-muted sm:col-span-2">
@@ -665,7 +665,7 @@ function SettingsPage() {
                               addressLine1: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                       </label>
                       <label className="block text-sm font-medium text-fg-muted sm:col-span-2">
@@ -680,7 +680,7 @@ function SettingsPage() {
                               addressLine2: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                       </label>
                       <label className="block text-sm font-medium text-fg-muted">
@@ -695,7 +695,7 @@ function SettingsPage() {
                               city: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                       </label>
                       <label className="block text-sm font-medium text-fg-muted">
@@ -710,7 +710,7 @@ function SettingsPage() {
                               region: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                       </label>
                       <label className="block text-sm font-medium text-fg-muted">
@@ -725,7 +725,7 @@ function SettingsPage() {
                               postalCode: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                       </label>
                       <label className="block text-sm font-medium text-fg-muted">
@@ -741,7 +741,7 @@ function SettingsPage() {
                             }))
                           }
                           placeholder="NP"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm uppercase disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base uppercase disabled:bg-surface"
                         />
                       </label>
                     </div>
@@ -773,7 +773,7 @@ function SettingsPage() {
                               currencyCode: event.target.value.toUpperCase(),
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm uppercase disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base uppercase disabled:bg-surface"
                         />
                       </label>
                       <label className="block text-sm font-medium text-fg-muted">
@@ -789,7 +789,7 @@ function SettingsPage() {
                             }))
                           }
                           placeholder="Asia/Kathmandu"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                       </label>
                       <label className="block text-sm font-medium text-fg-muted">
@@ -804,7 +804,7 @@ function SettingsPage() {
                               taxRegistrationNumber: event.target.value,
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                       </label>
                       <label className="block text-sm font-medium text-fg-muted">
@@ -824,7 +824,7 @@ function SettingsPage() {
                               ),
                             }))
                           }
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm disabled:bg-surface"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base disabled:bg-surface"
                         />
                       </label>
                     </div>
@@ -875,7 +875,7 @@ function SettingsPage() {
                           }))
                         }
                         placeholder="INV"
-                        className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm uppercase disabled:bg-surface"
+                        className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base uppercase disabled:bg-surface"
                       />
                     </label>
                     <label className="block text-sm font-medium text-fg-muted">
@@ -892,7 +892,7 @@ function SettingsPage() {
                           }))
                         }
                         placeholder="Thank you for shopping with us."
-                        className="mt-2 w-full rounded-lg border border-line px-3 py-2 text-sm disabled:bg-surface"
+                        className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 py-2 text-base disabled:bg-surface"
                       />
                     </label>
                     <label className="block text-sm font-medium text-fg-muted">
@@ -909,7 +909,7 @@ function SettingsPage() {
                           }))
                         }
                         placeholder="Payment terms, returns policy, or other notes."
-                        className="mt-2 w-full rounded-lg border border-line px-3 py-2 text-sm disabled:bg-surface"
+                        className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 py-2 text-base disabled:bg-surface"
                       />
                     </label>
                   </section>
@@ -961,7 +961,7 @@ function SettingsPage() {
                             setMemberEmail(event.target.value)
                           }
                           placeholder="teammate@example.com"
-                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-sm"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-line px-3 text-base"
                         />
                       </label>
                       <button
@@ -989,7 +989,7 @@ function SettingsPage() {
                               className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
                             >
                               <div className="min-w-0">
-                                <p className="truncate text-sm font-medium text-fg">
+                                <p className="break-words text-sm font-medium text-fg">
                                   {invitation.email}
                                 </p>
                                 <p className="text-xs text-fg-muted">
@@ -1024,7 +1024,7 @@ function SettingsPage() {
                                       setSaving(false);
                                     }
                                   }}
-                                  className="min-h-9 rounded-lg border border-line px-3 text-xs font-semibold text-fg-muted disabled:opacity-50"
+                                  className="min-h-11 rounded-lg border border-line px-3 text-xs font-semibold text-fg-muted disabled:opacity-50"
                                 >
                                   Resend
                                 </button>
@@ -1059,7 +1059,7 @@ function SettingsPage() {
                                       setSaving(false);
                                     }
                                   }}
-                                  className="min-h-9 rounded-lg px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:opacity-50"
+                                  className="min-h-11 rounded-lg px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:opacity-50"
                                 >
                                   Revoke
                                 </button>
@@ -1082,11 +1082,11 @@ function SettingsPage() {
                               (member.lastName[0] ?? "")}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-fg">
+                            <p className="break-words text-sm font-semibold text-fg">
                               {member.firstName} {member.lastName}
                               {member.userId === user?.id ? " (you)" : ""}
                             </p>
-                            <p className="truncate text-xs text-fg-muted">
+                            <p className="break-all text-xs text-fg-muted">
                               {member.email}
                             </p>
                           </div>
@@ -1111,7 +1111,7 @@ function SettingsPage() {
                                     event.target.value as "owner" | "staff",
                                   )
                                 }
-                                className="min-h-9 rounded-lg border border-line bg-surface px-2 text-xs"
+                                className="min-h-11 rounded-lg border border-line bg-surface px-2 text-xs"
                               >
                                 <option value="staff">Staff</option>
                                 <option value="owner">Owner</option>
@@ -1120,7 +1120,7 @@ function SettingsPage() {
                                 type="button"
                                 disabled={saving}
                                 onClick={() => void removeMember(member)}
-                                className="min-h-9 rounded-lg px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:opacity-50"
+                                className="min-h-11 rounded-lg px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:opacity-50"
                               >
                                 Remove
                               </button>
