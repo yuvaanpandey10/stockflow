@@ -387,7 +387,10 @@ export default function SalesPage() {
                 ]
                   .filter(Boolean)
                   .map((line, index) => (
-                    <p key={index} className="mt-1 break-words text-xs text-fg-muted">
+                    <p
+                      key={index}
+                      className="mt-1 break-words text-xs text-fg-muted"
+                    >
                       {line}
                     </p>
                   ))}
