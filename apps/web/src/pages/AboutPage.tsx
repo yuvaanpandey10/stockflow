@@ -2,7 +2,11 @@ import { Link } from "react-router";
 
 function AboutPage() {
   return (
-    <main className="min-h-screen bg-white px-5 py-14 sm:px-8">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="min-h-screen bg-white px-5 py-14 sm:px-8"
+    >
       <article className="mx-auto max-w-3xl">
         <Link to="/" className="text-sm font-semibold text-indigo-700">
           ← StockFlow
