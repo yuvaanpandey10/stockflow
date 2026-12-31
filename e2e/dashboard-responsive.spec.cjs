@@ -1,4 +1,4 @@
-const { expect, test } = require("@playwright/test");
+const { expect, test } = require("playwright/test");
 
 const authenticatedUser = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -40,17 +40,15 @@ async function installAuthenticatedSession(page, theme) {
 
   await page.route("**/api/v1/**", (route) => {
     if (route.request().url().includes("/auth/me")) return route.fallback();
-    if (route.request().url().includes("/organizations/"))
+    if (route.request().url().includes("/organizations/")) {
       return route.fallback();
+    }
     return route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({ success: true, data: [] }),
     });
   });
-
-  // Start from a public document so the server-side auth guard does not
-  // redirect before the mocked browser session has been restored.
 }
 
 async function openAuthenticatedDashboard(page) {
@@ -67,8 +65,7 @@ async function openAuthenticatedDashboard(page) {
   await authResponse;
   await organizationResponse;
 
-  // Navigate with the client router after AuthProvider has accepted the
-  // mocked user and ActiveOrganizationProvider has loaded the mocked shop.
+  // Navigate after the mocked browser session and active organization load.
   await page.evaluate(() => {
     window.history.pushState({}, "", "/dashboard");
     window.dispatchEvent(new PopStateEvent("popstate"));
@@ -156,7 +153,7 @@ for (const theme of ["light", "dark"]) {
         await menuTrigger.click();
         await expect(drawer).toBeVisible();
         await drawer.getByRole("link", { name: "Products" }).click();
-        await expect(page).toHaveURL(/\/products$/);
+        await expect(page).toHaveURL(/\\/products$/);
         await expect(drawer).toBeHidden();
         await expect(menuTrigger).toBeFocused();
       } else {
