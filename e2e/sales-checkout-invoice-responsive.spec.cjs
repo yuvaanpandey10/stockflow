@@ -105,7 +105,7 @@ async function installSalesApp(page, theme) {
       },
     };
     const script = "<script>window.__STOCKFLOW_SSR__=" + JSON.stringify(bootstrap) + ";</script>";
-    const updatedHtml = html.replace(/<script>window\\.__STOCKFLOW_SSR__=.*?<\\/script>/, script);
+    const updatedHtml = html.replace(/<script>window\.__STOCKFLOW_SSR__=.*?<\/script>/, script);
     if (updatedHtml === html) throw new Error("Could not install sales responsive bootstrap.");
     await route.fulfill({ response, body: updatedHtml });
   });
