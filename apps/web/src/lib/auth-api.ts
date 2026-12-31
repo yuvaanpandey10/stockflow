@@ -1,1 +1,1 @@
-export * from "../features/auth/api/auth-api.ts";
+export * from "../features/auth/api/auth-api";

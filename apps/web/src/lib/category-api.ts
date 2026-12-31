@@ -1,1 +1,1 @@
-export * from "../features/categories/api/category-api.ts";
+export * from "../features/categories/api/category-api";
