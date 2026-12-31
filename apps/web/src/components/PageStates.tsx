@@ -30,9 +30,7 @@ export function PageLoading({
   return (
     <main
       aria-busy="true"
-      aria-live="polite"
       className="sf-page-loading flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-5 py-10 sm:py-14"
-      role="status"
     >
       <div className="w-full max-w-3xl">
         <div className="mb-8 flex items-center gap-3">
@@ -50,12 +48,14 @@ export function PageLoading({
           </span>
         </div>
         <div className="sf-loading-panel rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/[0.04] sm:p-8">
-          <p className="text-sm font-semibold text-indigo-700">
-            {slowStart ? "Waking up StockFlow…" : title}
-          </p>
-          <p className="mt-1 text-sm text-slate-500">
-            {slowStart ? wakeUpDescription : description}
-          </p>
+          <div aria-live="polite" role="status">
+            <h1 className="text-sm font-semibold text-indigo-700">
+              {slowStart ? "Waking up StockFlow…" : title}
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              {slowStart ? wakeUpDescription : description}
+            </p>
+          </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {[0, 1, 2].map((item) => (
               <div
