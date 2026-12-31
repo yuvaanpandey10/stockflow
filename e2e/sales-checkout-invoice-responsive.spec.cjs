@@ -128,10 +128,7 @@ async function installSalesApp(page, theme) {
     const url = new URL(request.url());
     const method = request.method();
 
-    if (
-      url.pathname === "/api/v1/organizations/current" &&
-      method === "GET"
-    ) {
+    if (url.pathname === "/api/v1/organizations/current" && method === "GET") {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -231,9 +228,10 @@ for (const theme of ["light", "dark"]) {
       });
       await expect(addButton).toBeVisible();
       const addBounds = await addButton.boundingBox();
-      expect(addBounds?.height, "Add button touch target").toBeGreaterThanOrEqual(
-        44,
-      );
+      expect(
+        addBounds?.height,
+        "Add button touch target",
+      ).toBeGreaterThanOrEqual(44);
 
       await addButton.click();
       await expect(
@@ -288,12 +286,7 @@ for (const theme of ["light", "dark"]) {
 
         await page.screenshot({
           path: testInfo.outputPath(
-            theme +
-              "-sales-" +
-              viewport.width +
-              "x" +
-              viewport.height +
-              ".png",
+            theme + "-sales-" + viewport.width + "x" + viewport.height + ".png",
           ),
           fullPage: true,
         });
@@ -304,7 +297,9 @@ for (const theme of ["light", "dark"]) {
         page.getByRole("button", { name: "Print invoice" }),
       ).toBeVisible();
       await page.getByRole("button", { name: "Switch to receipt" }).click();
-      await expect(page.getByRole("button", { name: "Print receipt" })).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Print receipt" }),
+      ).toBeVisible();
 
       await page.emulateMedia({ media: "print" });
       await expect(page.locator(".sf-invoice-print")).toBeVisible();
