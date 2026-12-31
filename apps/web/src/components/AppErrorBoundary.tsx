@@ -36,7 +36,7 @@ export default class AppErrorBoundary extends Component<Props, State> {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex min-h-screen items-center justify-center bg-surface px-5 py-12"
+          className="flex min-h-dvh items-center justify-center bg-surface px-5 py-12"
         >
           <section className="w-full max-w-lg rounded-3xl border border-line bg-surface p-8 text-center shadow-xl shadow-card/[0.05] sm:p-10">
             <span
