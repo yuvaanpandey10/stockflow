@@ -148,7 +148,9 @@ function ActivityPage() {
                   <p className="mt-2 text-xs text-fg-muted">By {item.actor}</p>
                 </div>
                 {item.amountMinor !== undefined && item.currencyCode && (
-                  <p className="w-full pl-12 text-sm font-semibold tabular-nums text-fg sm:w-auto sm:pl-0">
+                  <p
+                    className="w-full pl-12 text-sm font-semibold tabular-nums text-fg sm:w-auto sm:pl-0"
+                  >
                     {formatMoney(item.amountMinor, item.currencyCode)}
                   </p>
                 )}
