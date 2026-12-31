@@ -185,11 +185,11 @@ async function expectNoHorizontalOverflow(page, width) {
   }));
   expect(
     dimensions.documentWidth,
-    \`Page overflow at \${width}px: \${JSON.stringify(dimensions)}\`,
+    `Page overflow at ${width}px: ${JSON.stringify(dimensions)}`,
   ).toBeLessThanOrEqual(dimensions.viewportWidth);
   expect(
     dimensions.mainWidth,
-    \`Main overflow at \${width}px: \${JSON.stringify(dimensions)}\`,
+    `Main overflow at ${width}px: ${JSON.stringify(dimensions)}`,
   ).toBeLessThanOrEqual(dimensions.mainClientWidth);
 }
 
@@ -199,14 +199,17 @@ async function expectVisibleButtonsReachable(page) {
     const button = buttons.nth(index);
     if (!(await button.isVisible())) continue;
     const bounds = await button.boundingBox();
-    expect(bounds?.height, \`Visible button \${index} height\`).toBeGreaterThanOrEqual(44);
+    expect(
+      bounds?.height,
+      `Visible button ${index} height`,
+    ).toBeGreaterThanOrEqual(44);
   }
 }
 
 for (const theme of ["light", "dark"]) {
-  test(\`activity, settings, and product detail remain responsive with long content (\${theme} theme)\`, async ({
-    page,
-  }, testInfo) => {
+  test(
+    `activity, settings, and product detail remain responsive with long content (${theme} theme)`,
+    async ({ page }, testInfo) => {
     await installWorkspace(page, theme, true);
 
     const routes = [
@@ -239,12 +242,19 @@ for (const theme of ["light", "dark"]) {
         await expectVisibleButtonsReachable(page);
 
         if (viewport.width < 768) {
-          const inputs = page.locator("main input:visible, main select:visible, main textarea:visible");
+          const inputs = page.locator(
+            "main input:visible, main select:visible, main textarea:visible",
+          );
           for (let index = 0; index < (await inputs.count()); index += 1) {
             const fontSize = await inputs
               .nth(index)
-              .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
-            expect(fontSize, \`Input font size on \${path}\`).toBeGreaterThanOrEqual(16);
+              .evaluate((element) =>
+                Number.parseFloat(getComputedStyle(element).fontSize),
+              );
+            expect(
+              fontSize,
+              `Input font size on ${path}`,
+            ).toBeGreaterThanOrEqual(16);
           }
         }
       }
@@ -252,16 +262,16 @@ for (const theme of ["light", "dark"]) {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.screenshot({
         path: testInfo.outputPath(
-          \`\${theme}-\${path.slice(1).replaceAll("/", "-")}-390x844.png\`,
+          `${theme}-${path.slice(1).replaceAll("/", "-")}-390x844.png`,
         ),
         fullPage: true,
       });
     }
   });
 
-  test(\`onboarding and invitation empty/error states remain responsive (\${theme} theme)\`, async ({
-    page,
-  }) => {
+  test(
+    `onboarding and invitation empty/error states remain responsive (${theme} theme)`,
+    async ({ page }) => {
     await installWorkspace(page, theme, false);
 
     for (const [path, heading] of [
