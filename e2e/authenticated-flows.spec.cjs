@@ -268,6 +268,26 @@ async function installFirebaseMocks(page) {
       const action = url.pathname.split(":").at(-1);
       const body = request.postDataJSON?.() ?? {};
   
+      if (action === "signInWithPassword") {
+        if (body.password !== state.password) {
+          await fulfillJson(route, 400, {
+            error: { code: 400, message: "INVALID_LOGIN_CREDENTIALS" },
+          });
+          return;
+        }
+        await fulfillJson(route, 200, {
+          localId: "firebase-user-001",
+          email: state.email,
+          emailVerified: state.emailVerified,
+          displayName: state.displayName,
+          idToken: "mock-firebase-id-token",
+          refreshToken: "mock-firebase-refresh-token",
+          expiresIn: "3600",
+          registered: true,
+        });
+        return;
+      }
+
       if (action === "signUp") {
         state.email = body.email;
         state.password = body.password;
@@ -355,6 +375,21 @@ async function installFirebaseMocks(page) {
 
   return state;
 }
+
+test("login rejects bad credentials and signs in", async ({ page }) => {
+  const firebase = await installFirebaseMocks(page);
+  firebase.emailVerified = true;
+  await interceptDashboardNavigation(page);
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill(firebase.email);
+  await page.getByLabel("Password").fill("WrongPassword123!");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+
+  await page.getByLabel("Password").fill(firebase.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
 
 test("password reset covers invalid and valid codes", async ({ page }) => {
   const firebase = await installFirebaseMocks(page);
