@@ -369,15 +369,15 @@ function InventoryPage() {
                   }}
                   type="button"
                 >
-                  <span>
-                    <span className="block text-sm font-semibold text-fg">
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words text-sm font-semibold text-fg">
                       {product.name}
                     </span>
                     <span className="mt-0.5 block text-xs text-fg-muted">
                       {product.sku ?? "No SKU"}
                     </span>
                   </span>
-                  <span className="text-right">
+                  <span className="shrink-0 text-right">
                     <span className="block text-sm font-semibold tabular-nums text-fg">
                       {product.onHandQuantity}
                     </span>
@@ -512,9 +512,25 @@ function InventoryPage() {
             </p>
           </div>
         ) : (
+          <div className="space-y-3 px-4 py-4 md:hidden">
+            {movements.map((movement) => (
+              <article className="min-w-0 rounded-xl border border-line p-4" key={movement.id}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <p className="text-sm font-semibold capitalize text-fg">{movement.type.replaceAll("_", " ")}</p>
+                  <p className={"text-sm font-semibold tabular-nums " + (movement.quantityDelta > 0 ? "text-success-text" : "text-danger-text")}>{movement.quantityDelta > 0 ? "+" : ""}{movement.quantityDelta}</p>
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                  <div><dt className="text-xs text-fg-muted">Date</dt><dd className="break-words text-fg">{new Date(movement.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })}</dd></div>
+                  <div><dt className="text-xs text-fg-muted">Balance after</dt><dd className="tabular-nums text-fg">{movement.quantityAfter}</dd></div>
+                  <div className="col-span-2"><dt className="text-xs text-fg-muted">Reason</dt><dd className="break-words text-fg">{movement.reason ?? "—"}</dd></div>
+                  <div className="col-span-2"><dt className="text-xs text-fg-muted">Recorded by</dt><dd className="break-words text-fg">{movement.actorFirstName} {movement.actorLastName}</dd></div>
+                </dl>
+              </article>
+            ))}
+          </div>
           <div
             aria-label={`Stock movement history for ${selected.name}`}
-            className="overflow-x-auto"
+            className="hidden overflow-x-auto md:block"
             role="region"
             tabIndex={0}
           >
@@ -638,9 +654,26 @@ function InventoryPage() {
             No movements match these filters.
           </p>
         ) : (
+          <div className="space-y-3 px-4 py-4 md:hidden">
+            {history.map((movement) => (
+              <article className="min-w-0 rounded-xl border border-line p-4" key={movement.id}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0"><p className="break-words font-semibold text-fg">{movement.productName}</p><p className="break-all text-xs text-fg-muted">{movement.sku ?? "No SKU"}</p></div>
+                  <p className={"text-sm font-semibold tabular-nums " + (movement.quantityDelta > 0 ? "text-success-text" : "text-danger-text")}>{movement.quantityDelta > 0 ? "+" : ""}{movement.quantityDelta} {movement.unit}</p>
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                  <div><dt className="text-xs text-fg-muted">Date</dt><dd className="break-words text-fg">{new Date(movement.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })}</dd></div>
+                  <div><dt className="text-xs text-fg-muted">Balance after</dt><dd className="tabular-nums text-fg">{movement.quantityAfter} {movement.unit}</dd></div>
+                  <div><dt className="text-xs text-fg-muted">Movement</dt><dd className="break-words capitalize text-fg">{movement.type.replaceAll("_", " ")}</dd></div>
+                  <div><dt className="text-xs text-fg-muted">Recorded by</dt><dd className="break-words text-fg">{movement.actorFirstName} {movement.actorLastName}</dd></div>
+                  <div className="col-span-2"><dt className="text-xs text-fg-muted">Reason</dt><dd className="break-words text-fg">{movement.reason ?? "—"}</dd></div>
+                </dl>
+              </article>
+            ))}
+          </div>
           <div
             aria-label="All stock movement history"
-            className="overflow-x-auto"
+            className="hidden overflow-x-auto md:block"
             role="region"
             tabIndex={0}
           >
