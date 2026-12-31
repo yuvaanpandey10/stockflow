@@ -224,6 +224,12 @@ export default function ThemeSwitcher() {
         className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-fg-muted transition hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         onClick={() => setOpen((value) => !value)}
         onKeyDown={(event) => {
+          if (event.key === "Escape" && open) {
+            event.preventDefault();
+            closeMenu(true);
+            return;
+          }
+
           if (
             event.key === "ArrowDown" ||
             event.key === "Enter" ||
