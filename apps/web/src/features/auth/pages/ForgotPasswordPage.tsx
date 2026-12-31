@@ -48,7 +48,7 @@ export default function ForgotPasswordPage() {
           </span>
           StockFlow
         </Link>
-        <p className="mt-9 text-xs font-bold tracking-[0.18em] text-brand">
+        <p className="mt-9 text-xs font-bold tracking-[0.18em] text-link">
           ACCOUNT RECOVERY
         </p>
         <h1 id="forgot-title" className="mt-3 sf-page-title">
