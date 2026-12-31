@@ -4,6 +4,7 @@ import { useActiveOrganization } from "../../../auth/ActiveOrganizationProvider"
 import { reportsApi, type ShopReport } from "../../../lib/reports-api";
 import { useSSRData } from "../../../ssr/SSRDataContext";
 import { useApiQuery } from "../../../lib/useApiQuery";
+import { apiQueryKeys } from "../../../lib/api-query-keys";
 
 function money(minor: number, currency: string) {
   try {
@@ -33,7 +34,7 @@ function ReportsPage() {
   const currency = activeOrganization?.currencyCode ?? "USD";
   const query = useApiQuery<ShopReport>(
     activeOrganization
-      ? `report:${activeOrganization.id}:${startDate}:${endDate}`
+      ? apiQueryKeys.report(activeOrganization.id, startDate, endDate)
       : "report:none",
     () => reportsApi.get(activeOrganization!.id, startDate, endDate),
     {
