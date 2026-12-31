@@ -15,6 +15,7 @@ import {
   type ShopSettings,
 } from "../../../lib/organization-api";
 import { useSSRData } from "../../../ssr/SSRDataContext";
+import { invalidateApiQueries } from "../../../lib/useApiQuery";
 
 type CartLine = { productId: string; quantity: number };
 
@@ -204,6 +205,13 @@ export default function SalesPage() {
         checkoutKey.current,
       );
       checkoutKey.current = null;
+      invalidateApiQueries(`dashboard:${activeOrganization.id}`);
+      invalidateApiQueries(`activity:${activeOrganization.id}`);
+      invalidateApiQueries(`report:${activeOrganization.id}:`);
+      invalidateApiQueries(`product:${activeOrganization.id}:`);
+      invalidateApiQueries(`products:${activeOrganization.id}`);
+      invalidateApiQueries(`inventory:${activeOrganization.id}`);
+
       setCart([]);
       setSelectedInvoice(sale);
       setSuccess(
@@ -244,6 +252,13 @@ export default function SalesPage() {
       setSelectedInvoice((current) =>
         current?.id === sale.id ? cancelledSale : current,
       );
+      invalidateApiQueries(`dashboard:${activeOrganization.id}`);
+      invalidateApiQueries(`activity:${activeOrganization.id}`);
+      invalidateApiQueries(`report:${activeOrganization.id}:`);
+      invalidateApiQueries(`product:${activeOrganization.id}:`);
+      invalidateApiQueries(`products:${activeOrganization.id}`);
+      invalidateApiQueries(`inventory:${activeOrganization.id}`);
+
       setSuccess("Sale cancelled and stock restored.");
       await refresh();
     } catch (caught) {
