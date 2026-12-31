@@ -304,9 +304,9 @@ export default function SalesPage() {
       {selectedInvoice && activeOrganization && (
         <section
           aria-label="Invoice"
-          className="sf-invoice-print rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8"
+          className="sf-invoice-print min-w-0 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-6 lg:p-8"
         >
-          <div className="sf-no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+          <div className="sf-no-print mb-5 flex flex-col items-stretch justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-center">
             <div>
               <p className="text-sm font-semibold text-fg">
                 {documentType === "invoice" ? "Invoice ready" : "Receipt ready"}
@@ -315,7 +315,7 @@ export default function SalesPage() {
                 Print this invoice or save it as a PDF from your browser.
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() =>
@@ -323,21 +323,21 @@ export default function SalesPage() {
                     current === "invoice" ? "receipt" : "invoice",
                   )
                 }
-                className="min-h-10 rounded-lg border border-brand px-3 text-xs font-semibold text-link"
+                className="min-h-11 rounded-lg border border-brand px-3 text-xs font-semibold text-link"
               >
                 Switch to {documentType === "invoice" ? "receipt" : "invoice"}
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="min-h-10 rounded-lg bg-brand px-4 text-sm font-semibold text-on-brand hover:bg-brand"
+                className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-on-brand hover:bg-brand"
               >
                 Print {documentType}
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedInvoice(null)}
-                className="min-h-10 rounded-lg border border-line px-4 text-sm font-semibold text-fg-muted hover:bg-surface"
+                className="min-h-11 rounded-lg border border-line px-4 text-sm font-semibold text-fg-muted hover:bg-surface"
               >
                 Close
               </button>
@@ -389,7 +389,7 @@ export default function SalesPage() {
                     </p>
                   ))}
               </div>
-              <div className="text-left sm:text-right">
+              <div className="min-w-0 break-words text-left sm:text-right">
                 <p className="font-mono text-sm font-semibold text-fg">
                   {documentType === "invoice"
                     ? (shopSettings?.invoicePrefix ?? "INV")
@@ -584,10 +584,10 @@ export default function SalesPage() {
               {filteredProducts.map((product) => (
                 <article
                   key={product.id}
-                  className="flex min-w-0 w-full items-center justify-between gap-3 rounded-xl border border-line p-4"
+                  className="flex min-w-0 w-full items-start justify-between gap-3 rounded-xl border border-line p-4"
                 >
                   <div className="min-w-0">
-                    <h3 className="truncate text-fg sf-card-title">
+                    <h3 className="break-words text-fg sf-card-title">
                       {product.name}
                     </h3>
                     <p className="mt-1 text-xs text-fg-muted">
@@ -602,7 +602,7 @@ export default function SalesPage() {
                     type="button"
                     disabled={product.onHandQuantity < 1}
                     onClick={() => add(product)}
-                    className="min-h-9 shrink-0 rounded-lg bg-brand px-3 text-xs font-semibold text-on-brand transition hover:bg-brand disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-muted"
+                    className="min-h-11 shrink-0 rounded-lg bg-brand px-3 text-xs font-semibold text-on-brand transition hover:bg-brand disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-muted"
                   >
                     Add
                   </button>
@@ -652,7 +652,7 @@ export default function SalesPage() {
                         onClick={() =>
                           changeQuantity(line.productId, line.quantity - 1)
                         }
-                        className="size-7 rounded-md border border-line text-fg-muted"
+                        className="size-11 shrink-0 rounded-lg border border-line text-fg-muted"
                       >
                         −
                       </button>
@@ -666,14 +666,14 @@ export default function SalesPage() {
                         onClick={() =>
                           changeQuantity(line.productId, line.quantity + 1)
                         }
-                        className="size-7 rounded-md border border-line text-fg-muted disabled:opacity-40"
+                        className="size-11 shrink-0 rounded-lg border border-line text-fg-muted disabled:opacity-40"
                       >
                         +
                       </button>
                       <button
                         type="button"
                         onClick={() => changeQuantity(line.productId, 0)}
-                        className="ml-1 text-xs font-medium text-danger-text"
+                        className="min-h-11 rounded-lg px-2 text-xs font-medium text-danger-text"
                       >
                         Remove
                       </button>
@@ -763,6 +763,69 @@ export default function SalesPage() {
             role="region"
             tabIndex={0}
           >
+
+            <div className="space-y-3 p-3 md:hidden">
+              {sales.map((sale) => (
+                <article key={sale.id} className="min-w-0 rounded-xl border border-line p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <button
+                        type="button"
+                        aria-expanded={expandedSaleId === sale.id}
+                        aria-controls={"sale-card-details-" + sale.id}
+                        onClick={() => setExpandedSaleId((current) => current === sale.id ? null : sale.id)}
+                        className="min-h-11 break-all text-left font-mono text-sm font-semibold text-link hover:underline"
+                      >
+                        #{sale.id.slice(0, 8).toUpperCase()}
+                      </button>
+                      <p className="mt-1 text-xs text-fg-muted">
+                        {new Date(sale.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })}
+                      </p>
+                    </div>
+                    <span className={sale.status === "cancelled" ? "rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-fg-muted" : "rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success-text"}>
+                      {sale.status === "cancelled" ? "Cancelled" : "Completed"}
+                    </span>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+                    <div className="min-w-0">
+                      <dt className="text-xs text-fg-muted">Items</dt>
+                      <dd className="font-medium text-fg">{sale.items.reduce((sum, item) => sum + item.quantity, 0)} units</dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-xs text-fg-muted">Recorded by</dt>
+                      <dd className="break-words font-medium text-fg">{sale.createdByFirstName} {sale.createdByLastName}</dd>
+                    </div>
+                    <div className="col-span-2 min-w-0">
+                      <dt className="text-xs text-fg-muted">Total</dt>
+                      <dd className="break-words text-lg font-semibold tabular-nums text-fg">{money(sale.totalMinor, sale.currencyCode)}</dd>
+                    </div>
+                  </dl>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button type="button" onClick={() => setSelectedInvoice(sale)} className="min-h-11 rounded-lg border border-brand px-3 text-xs font-semibold text-link hover:bg-brand-soft">Invoice</button>
+                    {activeOrganization?.role === "owner" && sale.status === "completed" && (
+                      <button type="button" disabled={cancellingSaleId === sale.id} onClick={() => void cancel(sale)} className="min-h-11 rounded-lg border border-danger-text px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50">
+                        {cancellingSaleId === sale.id ? "Cancelling…" : "Cancel sale"}
+                      </button>
+                    )}
+                  </div>
+                  {expandedSaleId === sale.id && (
+                    <div id={"sale-card-details-" + sale.id} className="mt-3 space-y-2 border-t border-line pt-3">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Sale item breakdown</p>
+                      {sale.items.map((item) => (
+                        <div key={item.id} className="flex min-w-0 flex-wrap justify-between gap-2 text-sm">
+                          <div className="min-w-0">
+                            <p className="break-words font-medium text-fg">{item.productName}</p>
+                            <p className="break-words text-xs text-fg-muted">{item.sku ?? "No SKU"} · {item.quantity} {item.unit} × {money(item.unitPriceMinor, sale.currencyCode)}</p>
+                          </div>
+                          <p className="font-semibold tabular-nums text-fg">{money(item.lineTotalMinor, sale.currencyCode)}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-surface text-xs font-semibold uppercase tracking-wide text-fg-muted">
                 <tr>
@@ -832,7 +895,7 @@ export default function SalesPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedInvoice(sale)}
-                            className="min-h-9 rounded-lg border border-brand px-3 text-xs font-semibold text-link hover:bg-brand-soft"
+                            className="min-h-11 rounded-lg border border-brand px-3 text-xs font-semibold text-link hover:bg-brand-soft"
                           >
                             Invoice
                           </button>
@@ -842,7 +905,7 @@ export default function SalesPage() {
                                 type="button"
                                 disabled={cancellingSaleId === sale.id}
                                 onClick={() => void cancel(sale)}
-                                className="min-h-9 rounded-lg border border-danger-text px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
+                                className="min-h-11 rounded-lg border border-danger-text px-3 text-xs font-semibold text-danger-text hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 {cancellingSaleId === sale.id
                                   ? "Cancelling…"
@@ -895,6 +958,7 @@ export default function SalesPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </section>
