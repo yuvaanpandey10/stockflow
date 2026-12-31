@@ -382,11 +382,15 @@ test("login rejects bad credentials and signs in", async ({ page }) => {
   await interceptDashboardNavigation(page);
   await page.goto("/login");
   await page.getByLabel("Email address").fill(firebase.email);
-  await page.locator('input[autocomplete="current-password"]').fill("WrongPassword123!");
+  await page
+    .locator('input[autocomplete="current-password"]')
+    .fill("WrongPassword123!");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).toBeVisible();
 
-  await page.locator('input[autocomplete="current-password"]').fill(firebase.password);
+  await page
+    .locator('input[autocomplete="current-password"]')
+    .fill(firebase.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 });
@@ -447,7 +451,9 @@ test("registration and email verification flow", async ({ page }) => {
   await page.getByLabel("First name").fill("Firebase");
   await page.getByLabel("Last name").fill("Tester");
   await page.getByLabel("Email address").fill(firebase.email);
-  await page.locator('input[autocomplete="new-password"]').fill(firebase.password);
+  await page
+    .locator('input[autocomplete="new-password"]')
+    .fill(firebase.password);
   await page.getByRole("button", { name: "Create account" }).click();
 
   await expect(page).toHaveURL(/\/verify-email/);
@@ -485,73 +491,77 @@ async function expectNoHorizontalOverflow(page, width) {
 }
 
 for (const theme of ["light", "dark"]) {
-  test(`onboarding and invitation layouts fit target viewports (${theme} theme)`, async ({
-    page,
-  }, testInfo) => {
-    const apiState = {
-      organizations: [],
-      invitations: {
-        ["d".repeat(64)]: {
-          status: 400,
-          message: "This invitation is invalid or expired.",
+  test(
+    `onboarding and invitation layouts fit target viewports (${theme} theme)`,
+    async ({ page }, testInfo) => {
+      const apiState = {
+        organizations: [],
+        invitations: {
+          ["d".repeat(64)]: {
+            status: 400,
+            message: "This invitation is invalid or expired.",
+          },
         },
-      },
-    };
-    await installAuthenticatedApp(page, apiState, theme);
+      };
+      await installAuthenticatedApp(page, apiState, theme);
 
-    const viewports = [
-      { width: 320, height: 568 },
-      { width: 360, height: 800 },
-      { width: 390, height: 844 },
-      { width: 430, height: 932 },
-      { width: 768, height: 1024 },
-      { width: 1024, height: 768 },
-      { width: 1280, height: 800 },
-      { width: 1440, height: 900 },
-      { width: 844, height: 390 },
-    ];
+      const viewports = [
+        { width: 320, height: 568 },
+        { width: 360, height: 800 },
+        { width: 390, height: 844 },
+        { width: 430, height: 932 },
+        { width: 768, height: 1024 },
+        { width: 1024, height: 768 },
+        { width: 1280, height: 800 },
+        { width: 1440, height: 900 },
+        { width: 844, height: 390 },
+      ];
 
-    for (const [path, heading, screenshot] of [
-      ["/onboarding", "Create your shop", "onboarding"],
-      [
-        `/accept-invitation?token=${"d".repeat(64)}`,
-        "Shop invitation",
-        "invitation-error",
-      ],
-    ]) {
-      await openProtectedRoute(page, path);
-      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+      for (const [path, heading, screenshot] of [
+        ["/onboarding", "Create your shop", "onboarding"],
+        [
+          `/accept-invitation?token=${"d".repeat(64)}`,
+          "Shop invitation",
+          "invitation-error",
+        ],
+      ]) {
+        await openProtectedRoute(page, path);
+        await expect(
+          page.getByRole("heading", { name: heading }),
+        ).toBeVisible();
 
-      for (const viewport of viewports) {
-        await page.setViewportSize(viewport);
-        await expectNoHorizontalOverflow(page, viewport.width);
-      }
-
-      await page.setViewportSize({ width: 390, height: 844 });
-      if (screenshot === "onboarding") {
-        const inputs = page.locator("main input");
-        for (let index = 0; index < (await inputs.count()); index += 1) {
-          const fontSize = await inputs
-            .nth(index)
-            .evaluate((element) =>
-              Number.parseFloat(getComputedStyle(element).fontSize),
-            );
-          expect(fontSize, `Onboarding input ${index}`).toBeGreaterThanOrEqual(
-            16,
-          );
+        for (const viewport of viewports) {
+          await page.setViewportSize(viewport);
+          await expectNoHorizontalOverflow(page, viewport.width);
         }
-        const submit = await page
-          .getByRole("button", { name: "Create shop" })
-          .boundingBox();
-        expect(submit?.height).toBeGreaterThanOrEqual(44);
-      }
 
-      await page.screenshot({
-        path: testInfo.outputPath(`${theme}-${screenshot}-390x844.png`),
-        fullPage: true,
-      });
-    }
-  });
+        await page.setViewportSize({ width: 390, height: 844 });
+        if (screenshot === "onboarding") {
+          const inputs = page.locator("main input");
+          for (let index = 0; index < (await inputs.count()); index += 1) {
+            const fontSize = await inputs
+              .nth(index)
+              .evaluate((element) =>
+                Number.parseFloat(getComputedStyle(element).fontSize),
+              );
+            expect(
+              fontSize,
+              `Onboarding input ${index}`,
+            ).toBeGreaterThanOrEqual(16);
+          }
+          const submit = await page
+            .getByRole("button", { name: "Create shop" })
+            .boundingBox();
+          expect(submit?.height).toBeGreaterThanOrEqual(44);
+        }
+
+        await page.screenshot({
+          path: testInfo.outputPath(`${theme}-${screenshot}-390x844.png`),
+          fullPage: true,
+        });
+      }
+    },
+  );
 }
 
 test("authentication pages fit responsive viewports in dark theme", async ({
