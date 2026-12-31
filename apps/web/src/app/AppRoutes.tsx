@@ -99,6 +99,16 @@ type AppRoutesProps = {
   dashboardRouteLayout: ReactNode;
 };
 
+function focusMainContent(event: React.MouseEvent<HTMLAnchorElement>) {
+  const main = document.getElementById("main-content");
+  if (!main) return;
+
+  event.preventDefault();
+  window.history.replaceState(null, "", "#main-content");
+  main.focus();
+  main.scrollIntoView({ block: "start" });
+}
+
 export default function AppRoutes({
   themeControl,
   dashboardLayout,
@@ -110,17 +120,7 @@ export default function AppRoutes({
         <a
           className="sf-skip-link"
           href="#main-content"
-          onClick={(event) => {
-            const main = event.currentTarget.ownerDocument.getElementById(
-              "main-content",
-            );
-            if (!main) return;
-
-            event.preventDefault();
-            window.history.replaceState(null, "", "#main-content");
-            main.focus();
-            main.scrollIntoView({ block: "start" });
-          }}
+          onClick={focusMainContent}
         >
           Skip to main content
         </a>
