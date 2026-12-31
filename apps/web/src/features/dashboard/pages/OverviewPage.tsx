@@ -199,7 +199,7 @@ function OverviewPage() {
                     </span>
                     <div className="h-3 overflow-hidden rounded-full bg-surface">
                       <div
-                        className="h-full rounded-full bg-brand"
+                        className="h-full rounded-full bg-link"
                         style={{ width: `${width}%` }}
                       />
                     </div>
