@@ -232,7 +232,10 @@ for (const theme of ["light", "dark"]) {
         // Clicking the backdrop also closes the drawer and restores focus.
         await menuTrigger.click();
         await expect(drawer).toBeVisible();
-        await page.locator("button[aria-label='Close navigation menu']").first().click();
+        await page
+          .locator("button[aria-label='Close navigation menu']")
+          .first()
+          .click({ position: { x: width - 4, y: 100 } });
         await expect(drawer).toBeHidden();
         await expect(menuTrigger).toBeFocused();
         await expect
