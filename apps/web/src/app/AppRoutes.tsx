@@ -107,7 +107,21 @@ export default function AppRoutes({
   return (
     <>
       <nav aria-label="Skip navigation">
-        <a className="sf-skip-link" href="#main-content">
+        <a
+          className="sf-skip-link"
+          href="#main-content"
+          onClick={(event) => {
+            const main = event.currentTarget.ownerDocument.getElementById(
+              "main-content",
+            );
+            if (!main) return;
+
+            event.preventDefault();
+            window.history.replaceState(null, "", "#main-content");
+            main.focus();
+            main.scrollIntoView({ block: "start" });
+          }}
+        >
           Skip to main content
         </a>
       </nav>
