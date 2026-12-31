@@ -236,16 +236,18 @@ const viewports = [
 ];
 
 for (const theme of ["light", "dark"]) {
-  test(`dashboard and reports fit all target viewports with populated data (${theme} theme)`, async ({
-    page,
-  }, testInfo) => {
+  test(
+    `dashboard and reports fit all target viewports with populated data (${theme} theme)`,
+    async ({ page }, testInfo) => {
     await installDashboardMocks(page, theme);
 
     await openRoute(page, "/dashboard");
     await expect(
       page.getByRole("heading", { name: "Business overview" }),
     ).toBeVisible();
-    await expect(page.getByText(longProductName, { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(longProductName, { exact: true }),
+    ).toBeVisible();
 
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
@@ -283,22 +285,34 @@ for (const theme of ["light", "dark"]) {
       path: testInfo.outputPath(`${theme}-reports-390x844.png`),
       fullPage: true,
     });
-  });
+    },
+  );
 }
 
-test("dashboard and reports retain their empty states on narrow screens", async ({
-  page,
-}) => {
+test(
+  "dashboard and reports retain their empty states on narrow screens",
+  async ({ page }) => {
   await installDashboardMocks(page, "light", false);
   await openRoute(page, "/dashboard");
-  await expect(page.getByText("No sales recorded in this period.")).toBeVisible();
+  await expect(
+    page.getByText("No sales recorded in this period."),
+  ).toBeVisible();
   await expect(page.getByText("No sales recorded yet.")).toBeVisible();
-  await expect(page.getByText("No low-stock products. You're all caught up.")).toBeVisible();
-  await expect(page.getByText("No inventory activity recorded yet.")).toBeVisible();
+  await expect(
+    page.getByText("No low-stock products. You're all caught up."),
+  ).toBeVisible();
+  await expect(
+    page.getByText("No inventory activity recorded yet."),
+  ).toBeVisible();
 
   await openRoute(page, "/reports");
-  await expect(page.getByText("No sales in this date range.")).toBeVisible();
-  await expect(page.getByText("No products are below their reorder level.")).toBeVisible();
+  await expect(
+    page.getByText("No sales in this date range."),
+  ).toBeVisible();
+  await expect(
+    page.getByText("No products are below their reorder level."),
+  ).toBeVisible();
   await page.setViewportSize({ width: 320, height: 568 });
   await expectNoHorizontalOverflow(page, 320);
-});
+  },
+);
