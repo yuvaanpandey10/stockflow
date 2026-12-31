@@ -27,7 +27,7 @@
   --sf-danger-soft: #3a1a1a;
   --sf-danger-text: #fda29b;
   --sf-danger-solid: #b42318;
-  --sf-danger-on-solid: #fff1f2;
+  --sf-danger-on-solid: #ffffff;
   --sf-info-soft: #102a45;
   --sf-info-text: #84caff;
   --sf-info-solid: #175cd3;
@@ -42,5 +42,5 @@
   --sf-hero-text: #f2f4f7;
   --sf-hero-muted-text: #c0c7d2;
   --sf-hero-border: #2c374a;
-  --sf-hero-glow: rgb(129 140 248 / 0.16);
+  --sf-hero-glow: rgb(165 180 252 / 0.16);
 }
