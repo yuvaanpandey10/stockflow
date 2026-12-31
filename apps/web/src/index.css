@@ -134,6 +134,8 @@ button { font: inherit; }
 .sf-theme-control select { max-width: 6rem; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 650; outline-offset: 3px; }
 .sf-theme-control select option { background: var(--sf-surface); color: var(--sf-text); }
 .sf-surface-dots { background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--sf-text-muted) 12%, transparent) 1px, transparent 0); background-size: 26px 26px; opacity: 0.4; }
+.hover\:bg-brand:hover { background-color: var(--sf-brand-hover); }
+.hover\:text-brand:hover { color: var(--sf-brand-hover); }
 .sf-hero-dots { background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--sf-hero-muted-text) 14%, transparent) 1px, transparent 0); background-size: 28px 28px; opacity: 0.4; }
 .sf-skip-link { position: fixed; top: 0.75rem; left: 0.75rem; z-index: 100; transform: translateY(-160%); border-radius: 0.625rem; background: var(--sf-brand); padding: 0.75rem 1rem; color: var(--sf-on-brand); font-size: 0.875rem; font-weight: 700; box-shadow: var(--sf-shadow-dialog); }
 .sf-skip-link:focus { transform: translateY(0); }
