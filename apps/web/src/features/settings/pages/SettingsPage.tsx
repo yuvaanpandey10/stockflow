@@ -356,7 +356,7 @@ function SettingsPage() {
                 tabs[nextIndex]?.focus();
                 tabs[nextIndex]?.click();
               }}
-              className={`min-w-36 rounded-xl px-4 py-3 text-left transition lg:min-w-0 ${tab === item.id ? "bg-brand-soft text-link ring-1 ring-brand" : "text-fg-muted hover:bg-surface"}`}
+              className={`min-w-36 rounded-xl px-4 py-3 text-left transition lg:min-w-0 ${tab === item.id ? "bg-brand text-on-brand ring-1 ring-focus-ring" : "text-fg-muted hover:bg-surface"}`}
             >
               <span className="block text-sm font-semibold">{item.label}</span>
               <span className="mt-1 hidden text-xs text-fg-muted lg:block">
