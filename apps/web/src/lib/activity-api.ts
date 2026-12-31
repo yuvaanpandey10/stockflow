@@ -13,10 +13,18 @@ export type ActivityItem = {
 
 export const activityApi = {
   async list(organizationId: string): Promise<ActivityItem[]> {
-    const payload = await apiRequest<{ activities?: ActivityItem[]; message?: string }>("/api/v1/activity", { organizationId });
+    const payload = await apiRequest<{
+      activities?: ActivityItem[];
+      message?: string;
+    }>("/api/v1/activity", { organizationId });
+
     if (!payload.activities) {
-      throw new ApiClientError(payload.message ?? "Unable to load activity.", 502);
+      throw new ApiClientError(
+        payload.message ?? "Unable to load activity.",
+        502,
+      );
     }
+
     return payload.activities;
   },
 };
