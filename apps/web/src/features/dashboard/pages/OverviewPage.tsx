@@ -106,7 +106,7 @@ function OverviewPage() {
           type="button"
           onClick={() => void refresh().catch(() => undefined)}
           disabled={loading}
-          className="min-h-10 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-fg-muted hover:bg-surface disabled:opacity-50"
+          className="min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-fg-muted hover:bg-surface disabled:opacity-50"
         >
           {loading ? "Refreshing…" : "Refresh"}
         </button>
@@ -136,7 +136,7 @@ function OverviewPage() {
             </p>
             <p className="mt-2 text-xs leading-5 text-fg-muted">
               {item.href ? (
-                <Link className="text-link hover:underline" to={item.href}>
+                <Link className="inline-flex min-h-11 items-center text-link hover:underline" to={item.href}>
                   {item.note}
                 </Link>
               ) : (
@@ -159,7 +159,7 @@ function OverviewPage() {
               </p>
             </div>
             <Link
-              className="text-xs font-semibold text-link hover:underline"
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-link hover:underline"
               to="/sales"
             >
               View sales
@@ -240,7 +240,7 @@ function OverviewPage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-fg sf-section-title">Recent sales</h2>
             <Link
-              className="text-xs font-semibold text-link hover:underline"
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-link hover:underline"
               to="/sales"
             >
               All sales
@@ -291,7 +291,7 @@ function OverviewPage() {
               </p>
             </div>
             <Link
-              className="text-xs font-semibold text-link hover:underline"
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-link hover:underline"
               to="/inventory"
             >
               Manage stock
@@ -346,7 +346,7 @@ function OverviewPage() {
               </p>
             </div>
             <Link
-              className="text-xs font-semibold text-link hover:underline"
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-link hover:underline"
               to="/inventory"
             >
               Inventory history
