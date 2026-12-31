@@ -73,7 +73,7 @@ async function installAuthenticatedSession(page, theme) {
       JSON.stringify(bootstrap) +
       ";</script>";
     const updatedHtml = html.replace(
-      /<script>window\\.__STOCKFLOW_SSR__=.*?<\\/script>/,
+      /<script>window\.__STOCKFLOW_SSR__=.*?<\/script>/,
       bootstrapScript,
     );
     if (updatedHtml === html) {
