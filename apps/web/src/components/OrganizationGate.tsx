@@ -17,7 +17,7 @@ function OrganizationGate({ children, mode }: OrganizationGateProps) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12"
+        className="mx-auto flex min-h-dvh max-w-3xl items-center px-5 py-12"
       >
         <div className="w-full">
           <StateMessage

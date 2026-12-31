@@ -85,7 +85,7 @@ export default function VerifyEmailPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex min-h-screen items-center justify-center bg-surface px-4 py-10 text-fg"
+      className="flex min-h-dvh items-center justify-center bg-surface px-4 py-8 text-fg sm:py-10"
     >
       <section
         aria-labelledby="verify-title"

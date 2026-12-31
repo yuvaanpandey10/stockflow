@@ -27,7 +27,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12"
+        className="mx-auto flex min-h-dvh max-w-3xl items-center px-5 py-12"
       >
         <div className="w-full">
           <StateMessage
@@ -73,7 +73,7 @@ export function OrganizationRoleRoute({
 
   if (!activeOrganization || !allowedRoles.includes(activeOrganization.role)) {
     return (
-      <section className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12">
+      <section className="mx-auto flex min-h-dvh max-w-3xl items-center px-5 py-12">
         <div className="w-full">
           <StateMessage
             title="You don’t have permission to open this section"
@@ -105,7 +105,7 @@ export function GuestRoute({ children }: { children: ReactNode }) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-12"
+        className="mx-auto flex min-h-dvh max-w-3xl items-center px-5 py-12"
       >
         <div className="w-full">
           <StateMessage

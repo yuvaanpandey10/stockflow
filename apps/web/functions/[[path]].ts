@@ -35,6 +35,7 @@ const knownRoutes = new Set([
   "/sales",
   "/reports",
   "/settings",
+  "/accept-invitation",
   "/onboarding",
 ]);
 
@@ -82,6 +83,7 @@ const protectedRoutes = new Set([
   "/activity",
   "/reports",
   "/settings",
+  "/accept-invitation",
   "/onboarding",
 ]);
 

@@ -7,7 +7,7 @@ import { TextField } from "../../../components/FormFields";
 
 type AuthMode = "login" | "register";
 
-const inputClass = "sf-input mt-2 min-h-12 rounded-xl px-4 text-sm";
+const inputClass = "sf-input mt-2 min-h-12 rounded-xl px-4 !text-[17px]";
 
 function BrandMark() {
   return (
@@ -139,7 +139,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
 
   return (
     <main
-      className="relative isolate min-h-screen overflow-hidden bg-surface px-4 py-6 text-fg sm:px-6 sm:py-10 lg:px-8"
+      className="auth-page relative isolate min-h-dvh bg-surface px-4 py-6 text-fg sm:px-6 sm:py-10 lg:px-8"
       id="main-content"
       tabIndex={-1}
     >
@@ -152,8 +152,8 @@ function AuthPage({ mode }: { mode: AuthMode }) {
         <div className="absolute inset-0 sf-surface-dots bg-[size:26px_26px] opacity-40" />
       </div>
 
-      <div className="mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-7xl items-center justify-center sm:min-h-[calc(100vh-5rem)]">
-        <div className="grid w-full overflow-hidden rounded-[2rem] border border-line/80 bg-surface shadow-2xl shadow-fg-subtle/10 lg:min-h-[min(48rem,calc(100vh-5rem))] lg:grid-cols-[minmax(0,1.05fr)_minmax(25rem,0.95fr)]">
+      <div className="mx-auto flex min-h-[calc(100dvh-3rem)] w-full max-w-7xl items-center justify-center sm:min-h-[calc(100dvh-5rem)]">
+        <div className="grid w-full overflow-hidden rounded-[2rem] border border-line/80 bg-surface shadow-2xl shadow-fg-subtle/10 lg:min-h-[min(48rem,calc(100dvh-5rem))] lg:grid-cols-[minmax(0,1.05fr)_minmax(25rem,0.95fr)]">
           <section
             aria-labelledby="auth-story-title"
             className="relative hidden overflow-hidden bg-hero px-10 py-10 text-hero lg:flex lg:flex-col lg:justify-between xl:px-14 xl:py-12"
@@ -343,7 +343,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                       autoComplete={
                         isRegister ? "new-password" : "current-password"
                       }
-                      className={`${inputClass} pr-20`}
+                      className={`${inputClass} pr-20 text-base`}
                       maxLength={128}
                       minLength={isRegister ? 12 : 1}
                       onChange={(event) => setPassword(event.target.value)}

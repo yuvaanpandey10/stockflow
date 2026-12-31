@@ -384,3 +384,72 @@ test("skip navigation is the first keyboard stop and focuses main content", asyn
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
 });
+
+test("authentication and account recovery pages remain responsive at required viewports", async ({
+  page,
+}, testInfo) => {
+  const routes = [
+    ["/login", "Sign in to StockFlow"],
+    ["/signup", "Create your account"],
+    ["/forgot-password", "Forgot your password?"],
+    ["/reset-password", "Choose a new password"],
+    ["/verify-email", "Verify your email"],
+  ];
+  const viewports = [
+    { width: 320, height: 568 },
+    { width: 360, height: 800 },
+    { width: 390, height: 844 },
+    { width: 430, height: 932 },
+    { width: 768, height: 1024 },
+    { width: 1024, height: 768 },
+    { width: 1280, height: 800 },
+    { width: 1440, height: 900 },
+    { width: 844, height: 390 },
+  ];
+
+  for (const [path, heading] of routes) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      await expectNoHorizontalOverflow(page, viewport.width);
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const formInputs = page.locator("main input");
+    for (let index = 0; index < (await formInputs.count()); index += 1) {
+      const fontSize = await formInputs
+        .nth(index)
+        .evaluate((element) =>
+          Number.parseFloat(getComputedStyle(element).fontSize),
+        );
+      expect(fontSize, `Input font size on ${path}`).toBeGreaterThanOrEqual(16);
+    }
+
+    const screenshotName = path.slice(1).replaceAll("/", "-");
+    await page.screenshot({
+      path: testInfo.outputPath(`auth-${screenshotName}.png`),
+      fullPage: true,
+    });
+  }
+});
+
+test("invitation and onboarding routes remain protected", async ({ page }) => {
+  await page.goto("/");
+  for (const path of [
+    "/accept-invitation?token=responsive-test",
+    "/onboarding",
+  ]) {
+    const response = await page.request.get(
+      new URL(path, page.url()).toString(),
+      { maxRedirects: 0 },
+    );
+    expect(response.status()).toBe(302);
+    expect(response.headers()["x-stockflow-render"]).toBe("server");
+    expect(response.headers().location).toBe(
+      `/login?returnTo=${encodeURIComponent(path)}`,
+    );
+  }
+});

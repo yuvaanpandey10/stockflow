@@ -73,9 +73,9 @@ function AcceptInvitationPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex min-h-screen items-center justify-center bg-surface px-5 py-12"
+      className="flex min-h-dvh items-center justify-center bg-surface px-4 py-8 sm:px-5 sm:py-12"
     >
-      <section className="w-full max-w-lg rounded-3xl border border-line bg-surface p-8 text-center shadow-sm">
+      <section className="w-full max-w-lg rounded-3xl border border-line bg-surface p-5 text-center shadow-sm sm:p-8">
         <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-xl text-link">
           S
         </span>
