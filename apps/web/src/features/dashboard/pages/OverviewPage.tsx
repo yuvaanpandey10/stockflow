@@ -3,6 +3,7 @@ import { useActiveOrganization } from "../../../auth/ActiveOrganizationProvider"
 import { dashboardApi, type DashboardData } from "../../../lib/dashboard-api";
 import { useSSRData } from "../../../ssr/SSRDataContext";
 import { useApiQuery } from "../../../lib/useApiQuery";
+import { apiQueryKeys } from "../../../lib/api-query-keys";
 
 function money(minor: number, currency: string) {
   try {
@@ -37,7 +38,7 @@ function OverviewPage() {
   const initialData = useSSRData<DashboardData>("dashboard");
   const query = useApiQuery<DashboardData>(
     activeOrganization
-      ? `dashboard:${activeOrganization.id}`
+      ? apiQueryKeys.dashboard(activeOrganization.id)
       : "dashboard:none",
     () => dashboardApi.get(activeOrganization!.id),
     {
