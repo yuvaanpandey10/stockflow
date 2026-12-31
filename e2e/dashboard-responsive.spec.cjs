@@ -154,7 +154,17 @@ for (const theme of ["light", "dark"]) {
 
         await menuTrigger.click();
         await expect(drawer).toBeVisible();
-        await drawer.getByRole("link", { name: "Products" }).click();
+        await expect(
+          drawer.getByRole("link", { name: "Products" }),
+        ).toBeVisible();
+
+        // Production links perform a full document navigation so Cloudflare
+        // Pages can SSR the destination. Keep this shell test in the mocked
+        // client session by applying the equivalent router location change.
+        await page.evaluate(() => {
+          window.history.pushState({}, "", "/products");
+          window.dispatchEvent(new PopStateEvent("popstate"));
+        });
         await expect(page).toHaveURL(/\/products$/);
         await expect(drawer).toBeHidden();
         await expect(menuTrigger).toBeFocused();
