@@ -74,6 +74,8 @@ function DashboardLayout() {
         ) ?? [],
       ).filter((element) => element.offsetParent !== null);
 
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     getFocusable()[0]?.focus();
 
     function handleMenuKeyDown(event: KeyboardEvent) {
@@ -102,6 +104,7 @@ function DashboardLayout() {
     document.addEventListener("keydown", handleMenuKeyDown);
     return () => {
       document.removeEventListener("keydown", handleMenuKeyDown);
+      document.body.style.overflow = previousBodyOverflow;
       mobileMenuTriggerRef.current?.focus();
     };
   }, [mobileMenuOpen]);
@@ -150,7 +153,7 @@ function DashboardLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-surface text-fg">
+    <div className="min-h-dvh bg-surface text-fg">
       {mobileMenuOpen && (
         <button
           aria-label="Close navigation menu"
@@ -166,7 +169,7 @@ function DashboardLayout() {
         role={mobileMenuOpen ? "dialog" : undefined}
         aria-modal={mobileMenuOpen || undefined}
         className={[
-          "fixed inset-y-0 left-0 z-50 w-72 flex-col border-r border-line bg-surface shadow-xl transition-transform duration-200 lg:z-30 lg:flex lg:w-64 lg:translate-x-0 lg:shadow-none",
+          "fixed inset-y-0 left-0 z-50 w-[min(18rem,calc(100vw-2rem))] flex-col border-r border-line bg-surface pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-xl transition-transform duration-200 lg:z-30 lg:flex lg:w-64 lg:translate-x-0 lg:shadow-none",
           mobileMenuOpen ? "flex translate-x-0" : "hidden -translate-x-full",
         ].join(" ")}
       >
@@ -213,7 +216,7 @@ function DashboardLayout() {
         </div>
       </aside>
 
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      <div className="flex min-h-dvh flex-col lg:pl-64">
         <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
           <div className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
             <div className="flex min-w-0 items-center gap-3">
