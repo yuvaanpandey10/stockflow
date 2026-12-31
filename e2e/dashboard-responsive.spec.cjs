@@ -22,9 +22,8 @@ async function installAuthenticatedSession(page, theme) {
     window.localStorage.setItem("stockflow-theme", preference);
   }, theme);
 
-  // Serve the public document shell at the protected URL, with an authenticated
-  // SSR bootstrap. This exercises the real /dashboard route without depending
-  // on a CI session cookie or bypassing the application's route guards.
+  // Inject the authenticated bootstrap into the public document so React can
+  // hydrate the matching server-rendered route before client-side navigation.
   await page.route("**/", async (route) => {
     const response = await route.fetch();
     const html = await response.text();
