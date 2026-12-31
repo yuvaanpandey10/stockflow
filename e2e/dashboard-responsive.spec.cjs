@@ -115,12 +115,12 @@ for (const theme of ["light", "dark"]) {
       ).toHaveCount(1);
       await expectNoHorizontalOverflow(page, width);
 
-      const menuTrigger = page.getByRole("button", { name: "Open menu" });
-      const triggerBox = await menuTrigger.boundingBox();
-      expect(triggerBox?.width).toBeGreaterThanOrEqual(44);
-      expect(triggerBox?.height).toBeGreaterThanOrEqual(44);
-
       if (width < 1024) {
+        const menuTrigger = page.getByRole("button", { name: "Open menu" });
+        const triggerBox = await menuTrigger.boundingBox();
+        expect(triggerBox?.width).toBeGreaterThanOrEqual(44);
+        expect(triggerBox?.height).toBeGreaterThanOrEqual(44);
+
         await menuTrigger.click();
         const drawer = page.locator("#dashboard-sidebar");
         await expect(drawer).toBeVisible();
@@ -160,9 +160,10 @@ for (const theme of ["light", "dark"]) {
         await expect(drawer).toBeHidden();
         await expect(menuTrigger).toBeFocused();
       } else {
+        await expect(page.locator("#dashboard-sidebar")).toBeVisible();
         await expect(
-          page.getByRole("navigation", { name: "Main navigation" }),
-        ).toBeVisible();
+          page.getByRole("button", { name: "Open menu" }),
+        ).toBeHidden();
       }
 
       await page.screenshot({
