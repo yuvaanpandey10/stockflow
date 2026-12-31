@@ -413,8 +413,12 @@ test("password reset covers invalid and valid codes", async ({ page }) => {
   await expect(
     page.getByText(`Set a new password for ${firebase.email}`),
   ).toBeVisible();
-  await page.getByLabel("New password", { exact: true }).fill("NewSecurePassword123!");
-  await page.getByLabel("Confirm new password", { exact: true }).fill("NewSecurePassword123!");
+  await page
+    .getByLabel("New password", { exact: true })
+    .fill("NewSecurePassword123!");
+  await page
+    .getByLabel("Confirm new password", { exact: true })
+    .fill("NewSecurePassword123!");
   await page.getByRole("button", { name: "Reset password" }).click();
   await expect(page.getByRole("status")).toContainText(
     "Your password has been reset",
@@ -425,7 +429,9 @@ test("password reset covers invalid and valid codes", async ({ page }) => {
     `/reset-password?mode=resetPassword&oobCode=${firebase.resetCode}`,
   );
   await page.getByLabel("New password", { exact: true }).fill("NewSecurePassword123!");
-  await page.getByLabel("Confirm new password", { exact: true }).fill("DifferentPassword123!");
+  await page
+    .getByLabel("Confirm new password", { exact: true })
+    .fill("DifferentPassword123!");
   await page.getByRole("button", { name: "Reset password" }).click();
   await expect(page.getByRole("alert")).toHaveText(
     "The passwords do not match.",
@@ -477,9 +483,9 @@ async function expectNoHorizontalOverflow(page, width) {
 }
 
 for (const theme of ["light", "dark"]) {
-  test(`onboarding and invitation layouts fit target viewports (${theme} theme)`, async ({
-    page,
-  }, testInfo) => {
+  test(
+    `onboarding and invitation layouts fit target viewports (${theme} theme)`,
+    async ({ page }, testInfo) => {
     const apiState = {
       organizations: [],
       invitations: {
@@ -543,7 +549,8 @@ for (const theme of ["light", "dark"]) {
         fullPage: true,
       });
     }
-  });
+    },
+  );
 }
 
 test("authentication pages fit responsive viewports in dark theme", async ({
