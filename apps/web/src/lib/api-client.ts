@@ -26,13 +26,19 @@ async function fetchResponse(path: string, options: ApiRequestOptions = {}) {
     ...init
   } = options;
   const headers = new Headers(suppliedHeaders);
+
   if (organizationId) headers.set("X-Organization-Id", organizationId);
-  if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
+  if (
+    init.body &&
+    (typeof FormData === "undefined" || !(init.body instanceof FormData)) &&
+    !headers.has("Content-Type")
+  ) {
     headers.set("Content-Type", "application/json");
   }
 
   const method = (init.method ?? "GET").toUpperCase();
   const canRetry = retryTransient && method === "GET";
+
   for (let attempt = 0; ; attempt += 1) {
     try {
       const response = await fetch(apiUrl(path), {
@@ -40,6 +46,7 @@ async function fetchResponse(path: string, options: ApiRequestOptions = {}) {
         headers,
         credentials: "include",
       });
+
       if (
         !canRetry ||
         ![502, 503, 504].includes(response.status) ||
@@ -47,6 +54,8 @@ async function fetchResponse(path: string, options: ApiRequestOptions = {}) {
       ) {
         return response;
       }
+
+      await response.body?.cancel();
     } catch {
       if (!canRetry || attempt >= transientRetryDelays.length) {
         throw new ApiClientError(
@@ -55,8 +64,9 @@ async function fetchResponse(path: string, options: ApiRequestOptions = {}) {
         );
       }
     }
+
     await new Promise((resolve) =>
-      window.setTimeout(resolve, transientRetryDelays[attempt]),
+      setTimeout(resolve, transientRetryDelays[attempt]),
     );
   }
 }
@@ -72,6 +82,7 @@ async function parseError(response: Response): Promise<ApiClientError> {
     !Array.isArray(payload.errors)
       ? (payload.errors as Record<string, string[]>)
       : {};
+
   return new ApiClientError(
     typeof payload?.message === "string"
       ? payload.message
