@@ -1,4 +1,4 @@
-import { apiUrl } from "./api-url";
+import { ApiClientError, apiRequest } from "./api-client";
 import type {
   AuthUserDto,
   LoginRequest,
@@ -22,71 +22,17 @@ export class ApiError extends Error {
     this.fieldErrors = fieldErrors;
   }
 }
-const transientRetryDelays = [1500, 3000, 6000, 10000, 15000, 15000];
-
-async function fetchWithTransientRetry(
-  url: string,
-  init: RequestInit,
-): Promise<Response> {
-  const retryableMethod = (init.method ?? "GET").toUpperCase() === "GET";
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      const response = await fetch(url, init);
-      if (
-        !retryableMethod ||
-        ![502, 503, 504].includes(response.status) ||
-        attempt >= transientRetryDelays.length
-      ) {
-        return response;
-      }
-    } catch (error) {
-      if (!retryableMethod || attempt >= transientRetryDelays.length) {
-        throw error;
-      }
-    }
-    await new Promise((resolve) =>
-      setTimeout(resolve, transientRetryDelays[attempt]),
-    );
-  }
-}
-
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const headers = new Headers(init.headers);
-  if (init.body && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
-  let response: Response;
   try {
-    response = await fetchWithTransientRetry(apiUrl(`/api/v1${path}`), {
-      ...init,
-      headers,
-      credentials: "include",
-    });
-  } catch {
-    throw new ApiError(
-      "Unable to reach StockFlow. Check your connection and try again.",
-      0,
-    );
+    return await apiRequest<T>(`/api/v1${path}`, init);
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ApiError(error.message, error.status, error.fieldErrors);
+    }
+    throw error;
   }
-  const payload = (await response.json().catch(() => null)) as
-    (ApiErrorPayload & { user?: AuthUser }) | null;
-  if (!response.ok) {
-    const fieldErrors =
-      payload?.errors &&
-      typeof payload.errors === "object" &&
-      !Array.isArray(payload.errors)
-        ? (payload.errors as Record<string, string[]>)
-        : {};
-    throw new ApiError(
-      typeof payload?.message === "string"
-        ? payload.message
-        : "Something went wrong. Please try again.",
-      response.status,
-      fieldErrors,
-    );
-  }
-  return payload as T;
 }
+
 export const authApi = {
   async me(): Promise<AuthUser> {
     const result = await request<{ success: boolean; user: AuthUser }>(
