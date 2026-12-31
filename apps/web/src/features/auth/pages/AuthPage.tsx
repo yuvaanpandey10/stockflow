@@ -287,38 +287,26 @@ function AuthPage({ mode }: { mode: AuthMode }) {
 
                 {isRegister && (
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <label className="block text-sm font-semibold text-slate-700">
-                      First name
-                      <input
-                        autoComplete="given-name"
-                        className={inputClass}
-                        maxLength={80}
-                        onChange={(event) => setFirstName(event.target.value)}
-                        required
-                        value={firstName}
-                      />
-                      {fieldError("firstName") && (
-                        <span className="mt-1 block text-xs font-medium text-rose-700">
-                          {fieldError("firstName")}
-                        </span>
-                      )}
-                    </label>
-                    <label className="block text-sm font-semibold text-slate-700">
-                      Last name
-                      <input
-                        autoComplete="family-name"
-                        className={inputClass}
-                        maxLength={80}
-                        onChange={(event) => setLastName(event.target.value)}
-                        required
-                        value={lastName}
-                      />
-                      {fieldError("lastName") && (
-                        <span className="mt-1 block text-xs font-medium text-rose-700">
-                          {fieldError("lastName")}
-                        </span>
-                      )}
-                    </label>
+                    <TextField
+                      label="First name"
+                      autoComplete="given-name"
+                      className={inputClass}
+                      maxLength={80}
+                      error={fieldError("firstName")}
+                      onChange={(event) => setFirstName(event.target.value)}
+                      required
+                      value={firstName}
+                    />
+                    <TextField
+                      label="Last name"
+                      autoComplete="family-name"
+                      className={inputClass}
+                      maxLength={80}
+                      error={fieldError("lastName")}
+                      onChange={(event) => setLastName(event.target.value)}
+                      required
+                      value={lastName}
+                    />
                   </div>
                 )}
 
