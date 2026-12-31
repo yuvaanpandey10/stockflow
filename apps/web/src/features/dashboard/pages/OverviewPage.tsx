@@ -258,7 +258,7 @@ function OverviewPage() {
               {data.recentSales.map((sale) => (
                 <li
                   key={sale.id}
-                  className="flex items-center justify-between gap-3 py-3"
+                  className="flex min-w-0 flex-col items-start gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <p
