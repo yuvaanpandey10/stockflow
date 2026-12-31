@@ -65,7 +65,7 @@ export function useApiQuery<T>(
 
       try {
         let pending = inFlightQueries.get(key) as Promise<T> | undefined;
-        if (!pending || force) {
+        if (!pending) {
           pending = queryRef.current();
           inFlightQueries.set(key, pending);
         }
@@ -89,7 +89,9 @@ export function useApiQuery<T>(
         }
         throw caught;
       } finally {
-        if (inFlightQueries.has(key)) inFlightQueries.delete(key);
+        if (pending && inFlightQueries.get(key) === pending) {
+          inFlightQueries.delete(key);
+        }
       }
     },
     [enabled, key, staleTime],
