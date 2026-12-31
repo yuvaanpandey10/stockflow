@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { useActiveOrganization } from "../auth/ActiveOrganizationProvider";
 import { activityApi, type ActivityItem } from "../lib/activity-api";
+import { useApiQuery } from "../lib/useApiQuery";
 
 type Filter = "all" | "sales" | "inventory";
 
@@ -35,29 +36,16 @@ function formatMoney(minor: number, currency: string) {
 
 function ActivityPage() {
   const { activeOrganization } = useActiveOrganization();
-  const [items, setItems] = useState<ActivityItem[]>([]);
   const [filter, setFilter] = useState<Filter>("all");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const refresh = useCallback(async () => {
-    if (!activeOrganization) return;
-    setLoading(true);
-    setError(null);
-    try {
-      setItems(await activityApi.list(activeOrganization.id));
-    } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Unable to load activity.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [activeOrganization]);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  const query = useApiQuery<ActivityItem[]>(
+    activeOrganization ? `activity:${activeOrganization.id}` : "activity:none",
+    () => activityApi.list(activeOrganization!.id),
+    { enabled: Boolean(activeOrganization), staleTime: 15_000 },
+  );
+  const items = query.data ?? [];
+  const loading = query.loading;
+  const error = query.error;
+  const refresh = query.refetch;
 
   const visibleItems = items.filter(
     (item) =>
@@ -80,7 +68,7 @@ function ActivityPage() {
         </div>
         <button
           type="button"
-          onClick={() => void refresh()}
+          onClick={() => void refresh().catch(() => undefined)}
           disabled={loading}
           className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
         >
