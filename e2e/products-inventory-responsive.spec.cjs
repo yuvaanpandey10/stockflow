@@ -185,7 +185,7 @@ async function expectNoHorizontalOverflow(page, width) {
   ).toBeLessThanOrEqual(dimensions.mainClientWidth);
 }
 
-async function expectResponsiveRoute(page, path, heading, theme, testInfo) {
+async function expectResponsiveRoute(page, path, heading, theme, testInfo, hasTable = true) {
   await openRoute(page, path);
   await expect(page.getByRole("heading", { name: heading })).toBeVisible();
 
@@ -194,7 +194,7 @@ async function expectResponsiveRoute(page, path, heading, theme, testInfo) {
     await expectNoHorizontalOverflow(page, viewport.width);
     if (viewport.width < 768) {
       await expect(page.locator("table:visible")).toHaveCount(0);
-    } else {
+    } else if (hasTable) {
       await expect(page.locator("table:visible").first()).toBeVisible();
     }
   }
@@ -229,12 +229,12 @@ test("products and inventory empty states remain usable on narrow screens", asyn
   page,
 }, testInfo) => {
   await installAuthenticatedPage(page, "light", false);
-  await expectResponsiveRoute(page, "/products", "Products", "light", testInfo);
+  await expectResponsiveRoute(page, "/products", "Products", "light", testInfo, false);
   await expect(
     page.getByText("Your catalogue is ready for its first product"),
   ).toBeVisible();
 
-  await expectResponsiveRoute(page, "/inventory", "Inventory", "light", testInfo);
+  await expectResponsiveRoute(page, "/inventory", "Inventory", "light", testInfo, false);
   await expect(
     page.getByText("Your inventory starts with a product"),
   ).toBeVisible();
