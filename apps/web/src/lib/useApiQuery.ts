@@ -56,6 +56,16 @@ export function clearApiQueryCache() {
   for (const key of queryListeners.keys()) publish(key);
 }
 
+/** Invalidates every cached query whose key starts with the supplied prefix. */
+export function invalidateApiQueries(prefix: string) {
+  for (const key of queryCache.keys()) {
+    if (!key.startsWith(prefix)) continue;
+    const entry = queryCache.get(key);
+    if (entry) entry.updatedAt = 0;
+    publish(key);
+  }
+}
+
 export function useApiQuery<T>(
   key: string,
   query: () => Promise<T>,
