@@ -8,9 +8,9 @@ import {
 
 type FieldChromeProps = {
   label: string;
-  description?: string;
-  error?: string;
-  required?: boolean;
+  description?: string | undefined;
+  error?: string | undefined;
+  required?: boolean | undefined;
   children: ReactNode;
   id: string;
 };
@@ -69,8 +69,8 @@ function describedBy(
 
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
   label: string;
-  description?: string;
-  error?: string;
+  description?: string | undefined;
+  error?: string | undefined;
   id?: string;
 };
 
@@ -111,8 +111,8 @@ type TextAreaFieldProps = Omit<
   "id"
 > & {
   label: string;
-  description?: string;
-  error?: string;
+  description?: string | undefined;
+  error?: string | undefined;
   id?: string;
 };
 
@@ -150,8 +150,8 @@ export function TextAreaField({
 
 type SelectFieldProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "id"> & {
   label: string;
-  description?: string;
-  error?: string;
+  description?: string | undefined;
+  error?: string | undefined;
   id?: string;
 };
 
