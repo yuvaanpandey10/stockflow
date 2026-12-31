@@ -1,4 +1,4 @@
-import { apiUrl } from "./api-url";
+import { apiRequest } from "./api-client";
 
 export type Category = {
   id: string;
@@ -13,36 +13,10 @@ async function request<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const headers = new Headers(init.headers);
-  headers.set("X-Organization-Id", organizationId);
-  if (init.body && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
-
-  let response: Response;
-  try {
-    response = await fetch(apiUrl(`/api/v1/categories${path}`), {
-      ...init,
-      headers,
-      credentials: "include",
-    });
-  } catch {
-    throw new Error(
-      "Unable to reach StockFlow. Check your connection and try again.",
-    );
-  }
-
-  const payload = (await response.json().catch(() => null)) as {
-    message?: unknown;
-  } | null;
-  if (!response.ok) {
-    throw new Error(
-      typeof payload?.message === "string"
-        ? payload.message
-        : "Something went wrong. Please try again.",
-    );
-  }
-  return payload as T;
+  return apiRequest<T>(`/api/v1/categories${path}`, {
+    ...init,
+    organizationId,
+  });
 }
 
 export const categoryApi = {
