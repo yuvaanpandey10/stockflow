@@ -121,7 +121,7 @@ function LandingPage() {
       <main id="main-content" tabIndex={-1}>
         <section
           aria-labelledby="hero-title"
-          className="relative isolate overflow-hidden bg-hero text-on-brand"
+          className="relative isolate overflow-hidden bg-hero text-hero"
         >
           <div aria-hidden="true" className="absolute inset-0 -z-10">
             <div className="absolute -top-48 right-[-8rem] size-[34rem] rounded-full bg-brand/20 blur-3xl" />

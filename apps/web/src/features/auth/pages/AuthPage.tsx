@@ -149,7 +149,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
       >
         <div className="absolute -left-40 -top-40 size-[30rem] rounded-full bg-brand-soft/50 blur-3xl" />
         <div className="absolute -bottom-48 -right-32 size-[34rem] rounded-full bg-brand-soft/40 blur-3xl" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(100,116,139,0.12)_1px,transparent_0)] bg-[size:26px_26px] opacity-40" />
+        <div className="absolute inset-0 sf-surface-dots bg-[size:26px_26px] opacity-40" />
       </div>
 
       <div className="mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-7xl items-center justify-center sm:min-h-[calc(100vh-5rem)]">
