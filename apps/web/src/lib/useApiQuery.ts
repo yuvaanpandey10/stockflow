@@ -49,11 +49,7 @@ export function useApiQuery<T>(
       }
 
       const current = queryCache.get(key) as CacheEntry<T> | undefined;
-      if (
-        !force &&
-        current &&
-        Date.now() - current.updatedAt < staleTime
-      ) {
+      if (!force && current && Date.now() - current.updatedAt < staleTime) {
         setState({ data: current.data, loading: false, error: null });
         return current.data;
       }
