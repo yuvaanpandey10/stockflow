@@ -1,4 +1,4 @@
-import { apiUrl } from "./api-url";
+import { ApiClientError, apiRequest } from "./api-client";
 import type {
   CreateProductRequest,
   ProductDto,
@@ -38,49 +38,21 @@ async function request<T>(
   organizationId: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const headers = new Headers(init.headers);
-  headers.set("X-Organization-Id", organizationId);
-  if (init.body && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
-
-  let response: Response;
   try {
-    response = await fetch(apiUrl(`/api/v1/products${path}`), {
+    return await apiRequest<T>(`/api/v1/products${path}`, {
       ...init,
-      headers,
-      credentials: "include",
+      organizationId,
     });
-  } catch {
-    throw new ProductApiError(
-      "Unable to reach StockFlow. Check your connection and try again.",
-      0,
-    );
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ProductApiError(
+        error.message,
+        error.status,
+        error.fieldErrors,
+      );
+    }
+    throw error;
   }
-
-  const payload = (await response.json().catch(() => null)) as {
-    message?: unknown;
-    errors?: unknown;
-  } | null;
-
-  if (!response.ok) {
-    const fieldErrors =
-      payload?.errors &&
-      typeof payload.errors === "object" &&
-      !Array.isArray(payload.errors)
-        ? (payload.errors as Record<string, string[]>)
-        : {};
-
-    throw new ProductApiError(
-      typeof payload?.message === "string"
-        ? payload.message
-        : "Something went wrong. Please try again.",
-      response.status,
-      fieldErrors,
-    );
-  }
-
-  return payload as T;
 }
 
 export type StockMovement = StockMovementDto;
