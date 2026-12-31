@@ -128,9 +128,10 @@ export function AuthProvider({
 
   const login = useCallback(
     async (input: LoginInput) => {
-      sessionSequence.current += 1;
+      const requestId = ++sessionSequence.current;
       if (demoMode) {
         const authenticatedUser = await authApi.login(input);
+        if (requestId !== sessionSequence.current) return;
         setUser(authenticatedUser);
         setAuthError(null);
         setStatus("authenticated");
@@ -140,6 +141,7 @@ export function AuthProvider({
         input.email,
         input.password,
       );
+      if (requestId !== sessionSequence.current) return;
       if (!credential.user.emailVerified) {
         throw new ApiError(
           "Please verify your email address before signing in. Check your inbox for the Firebase verification link.",
@@ -153,7 +155,9 @@ export function AuthProvider({
           400,
         );
       await firebaseAuthApi.exchangeSession(names.firstName, names.lastName);
+      if (requestId !== sessionSequence.current) return;
       const authenticatedUser = await authApi.me();
+      if (requestId !== sessionSequence.current) return;
       setUser(authenticatedUser);
       setAuthError(null);
       setStatus("authenticated");
