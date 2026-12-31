@@ -382,11 +382,11 @@ test("login rejects bad credentials and signs in", async ({ page }) => {
   await interceptDashboardNavigation(page);
   await page.goto("/login");
   await page.getByLabel("Email address").fill(firebase.email);
-  await page.getByLabel("Password", { exact: true }).fill("WrongPassword123!");
+  await page.locator('input[autocomplete="current-password"]').fill("WrongPassword123!");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).toBeVisible();
 
-  await page.getByLabel("Password", { exact: true }).fill(firebase.password);
+  await page.locator('input[autocomplete="current-password"]').fill(firebase.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 });
@@ -447,7 +447,7 @@ test("registration and email verification flow", async ({ page }) => {
   await page.getByLabel("First name").fill("Firebase");
   await page.getByLabel("Last name").fill("Tester");
   await page.getByLabel("Email address").fill(firebase.email);
-  await page.getByLabel("Password", { exact: true }).fill(firebase.password);
+  await page.locator('input[autocomplete="new-password"]').fill(firebase.password);
   await page.getByRole("button", { name: "Create account" }).click();
 
   await expect(page).toHaveURL(/\/verify-email/);
