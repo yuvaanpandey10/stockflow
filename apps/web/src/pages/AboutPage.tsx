@@ -8,7 +8,7 @@ function AboutPage() {
       className="min-h-screen bg-surface px-5 py-14 sm:px-8"
     >
       <article className="mx-auto max-w-3xl">
-        <Link to="/" className="text-sm font-semibold text-brand">
+        <Link to="/" className="text-sm font-semibold text-link">
           ← StockFlow
         </Link>
         <p className="mt-10 text-xs font-bold tracking-[0.18em] text-brand">
