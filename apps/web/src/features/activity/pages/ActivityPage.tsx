@@ -8,7 +8,7 @@ type Filter = "all" | "sales" | "inventory";
 
 function filterButtonClass(active: boolean) {
   return [
-    "min-h-9 rounded-lg px-3 text-xs font-semibold capitalize transition",
+    "min-h-11 rounded-lg px-3 text-xs font-semibold capitalize transition",
     active ? "bg-brand text-on-brand shadow-sm" : "text-fg-muted hover:text-fg",
   ].join(" ");
 }
@@ -69,7 +69,7 @@ function ActivityPage() {
           type="button"
           onClick={() => void refresh().catch(() => undefined)}
           disabled={loading}
-          className="min-h-10 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-fg-muted hover:bg-surface disabled:opacity-50"
+          className="min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-fg-muted hover:bg-surface disabled:opacity-50"
         >
           {loading ? "Refreshing…" : "Refresh"}
         </button>
@@ -120,7 +120,10 @@ function ActivityPage() {
         ) : (
           <ol className="mt-5 divide-y divide-line">
             {visibleItems.map((item) => (
-              <li key={item.id} className="flex gap-3 py-4 first:pt-2">
+              <li
+                key={item.id}
+                className="flex flex-wrap gap-3 py-4 first:pt-2"
+              >
                 <span
                   aria-hidden="true"
                   className={activityIconClass(item.kind)}
@@ -145,7 +148,7 @@ function ActivityPage() {
                   <p className="mt-2 text-xs text-fg-muted">By {item.actor}</p>
                 </div>
                 {item.amountMinor !== undefined && item.currencyCode && (
-                  <p className="shrink-0 text-sm font-semibold tabular-nums text-fg">
+                  <p className="w-full pl-12 text-sm font-semibold tabular-nums text-fg sm:w-auto sm:pl-0">
                     {formatMoney(item.amountMinor, item.currencyCode)}
                   </p>
                 )}

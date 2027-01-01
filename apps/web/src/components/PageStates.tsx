@@ -32,7 +32,7 @@ export function PageLoading({
       id="main-content"
       tabIndex={-1}
       aria-busy="true"
-      className="sf-page-loading flex min-h-dvh items-center justify-center overflow-hidden bg-surface px-5 py-10 sm:py-14"
+      className="sf-page-loading flex min-h-dvh items-center justify-center bg-surface px-5 py-10 sm:py-14"
     >
       <div className="w-full max-w-3xl">
         <div className="mb-8 flex items-center gap-3">
