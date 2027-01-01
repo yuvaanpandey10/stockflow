@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 import type { ReactNode } from "react";
-import { useSSRData } from "../ssr/SSRDataContext";
 
 const features = [
   {
@@ -61,10 +60,6 @@ const workspaceAreas = [
 ];
 
 function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
-  const demoMode =
-    useSSRData<boolean>("demoMode") ??
-    import.meta.env?.VITE_DEMO_MODE === "true";
-
   return (
     <div className="min-h-dvh bg-surface text-fg">
       <header className="relative z-10 border-b border-line/80 bg-surface">
@@ -108,7 +103,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             >
               Sign in
             </Link>
-            {!demoMode && (
+            {(
               <Link
                 className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-2 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-4 sm:text-sm"
                 to="/signup"
@@ -153,7 +148,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                 your next decision with confidence.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                {!demoMode && (
+                {(
                   <Link
                     className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand shadow-lg shadow-brand/30 transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
                     to="/signup"
@@ -367,7 +362,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             <Link className="transition hover:text-link" to="/login">
               Sign in
             </Link>
-            {!demoMode && (
+            {(
               <Link className="transition hover:text-link" to="/signup">
                 Create account
               </Link>
