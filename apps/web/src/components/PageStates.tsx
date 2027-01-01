@@ -58,14 +58,8 @@ export function PageLoading({
               {slowStart ? wakeUpDescription : description}
             </p>
           </div>
-          <div aria-hidden="true" className="mt-8 grid gap-4 sm:grid-cols-3">
-            {[0, 1, 2].map((item) => (
-              <div key={item} className="rounded-2xl border border-line p-4">
-                <div className="sf-skeleton h-3 w-2/3 rounded-full" />
-                <div className="sf-skeleton mt-5 h-8 w-1/2 rounded-lg" />
-                <div className="sf-skeleton mt-3 h-2.5 w-full rounded-full" />
-              </div>
-            ))}
+          <div className="mt-8">
+            <SkeletonCards cards={3} />
           </div>
           <div aria-hidden="true" className="mt-5 space-y-3">
             {[0, 1, 2].map((item) => (
