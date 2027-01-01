@@ -166,6 +166,8 @@ jobs:
           fi
 
           test -s apps/web/dist/features.html
+          test -s apps/web/dist/ssr-template.html
+          grep --quiet '<div id="root"></div>' apps/web/dist/ssr-template.html
           test -s apps/web/dist/about.html
           test -s apps/web/dist/privacy.html
           grep --quiet '"/features"' apps/web/dist/_routes.json
