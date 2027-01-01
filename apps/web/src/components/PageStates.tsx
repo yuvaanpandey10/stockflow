@@ -12,10 +12,7 @@ const toneClasses: Record<StateTone, string> = {
   error: "border-danger-text bg-danger-soft text-danger-text",
 };
 
-export function PageLoading(_props?: {
-  title?: string;
-  description?: string;
-}) {
+export function PageLoading(_props?: { title?: string; description?: string }) {
   const shouldShowInitialSpinner =
     typeof window === "undefined" ||
     (!window.__STOCKFLOW_NAVIGATION_LOAD__ &&
@@ -78,9 +75,7 @@ export function PageLoading(_props?: {
             <h1 className="text-base font-semibold tracking-tight text-fg">
               Loading StockFlow…
             </h1>
-            <p className="text-sm text-fg-muted">
-              Preparing your workspace.
-            </p>
+            <p className="text-sm text-fg-muted">Preparing your workspace.</p>
           </div>
           {showFreePlanNote && (
             <p className="max-w-md rounded-xl border border-info-text/20 bg-info-soft px-4 py-3 text-xs leading-5 text-info-text">
