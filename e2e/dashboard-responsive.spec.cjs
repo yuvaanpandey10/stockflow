@@ -238,7 +238,7 @@ test("account menu shows profile, shop selection, and sign out on mobile and des
     await expect(
       menu.getByRole("menuitem", { name: "Responsive Test Shop" }),
     ).toBeVisible();
-    await expect(menu.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
+    await expect(\n      menu.getByRole("menuitem", { name: "Sign out" }),\n    ).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
