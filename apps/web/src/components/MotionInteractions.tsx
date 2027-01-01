@@ -63,11 +63,7 @@ export default function MotionInteractions() {
 
       for (const element of getTargets(event.target)) {
         const isHovering = hoverMedia.matches && element.matches(":hover");
-        animateTarget(
-          element,
-          isHovering ? 1.008 : 1,
-          isHovering ? -1 : 0,
-        );
+        animateTarget(element, isHovering ? 1.008 : 1, isHovering ? -1 : 0);
       }
     }
 
