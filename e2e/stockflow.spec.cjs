@@ -10,8 +10,6 @@ async function clickAndExpectServerRenderedRoute(
   pathname,
   marker,
 ) {
-  // React Router links intentionally navigate client-side. Verify that behavior
-  // first, then request the same URL directly to cover the SSR response too.
   await locator.click();
   await expect.poll(() => new URL(page.url()).pathname).toBe(pathname);
 
@@ -24,6 +22,24 @@ async function clickAndExpectServerRenderedRoute(
   return response;
 }
 
+async function clickAndExpectStaticRoute(page, locator, pathname, marker) {
+  // Public marketing and policy routes are prerendered at build time. Verify
+  // client-side navigation and independently verify the static HTTP response.
+  await locator.click();
+  await expect.poll(() => new URL(page.url()).pathname).toBe(pathname);
+
+  const response = await page.request.get(
+    new URL(pathname, page.url()).toString(),
+  );
+  expect(response.status()).toBe(200);
+  expect(response.headers()["x-stockflow-render"]).toBe("static");
+
+  const html = await response.text();
+  expect(html).toContain(marker);
+  expect(html).toContain('name="stockflow-render" content="static"');
+  return response;
+}
+
 test("privacy page metadata and policy content are present in the initial HTML response", async ({
   page,
 }) => {
@@ -33,9 +49,10 @@ test("privacy page metadata and policy content are present in the initial HTML r
   );
 
   expect(response.status()).toBe(200);
-  expect(response.headers()["x-stockflow-render"]).toBe("server");
+  expect(response.headers()["x-stockflow-render"]).toBe("static");
 
   const html = await response.text();
+  expect(html).toContain('name="stockflow-render" content="static"');
   expect(html).toContain("<title>Privacy Policy | StockFlow</title>");
   expect(html).toContain(
     'name="description" content="Learn what information StockFlow handles, how account and business data is used, and the choices available to you."',
@@ -152,7 +169,7 @@ test("public landing page is accessible and responsive", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("public-page links navigate client-side and their routes support server rendering", async ({
+test("public-page links navigate client-side and their routes are prerendered", async ({
   page,
 }) => {
   await page.goto("/");
@@ -163,7 +180,7 @@ test("public-page links navigate client-side and their routes support server ren
   await expect(footer.getByRole("link", { name: "Terms" })).toBeVisible();
   await expect(footer.getByRole("link", { name: "Contact" })).toBeVisible();
 
-  await clickAndExpectServerRenderedRoute(
+  await clickAndExpectStaticRoute(
     page,
     page
       .getByRole("navigation", { name: "Main navigation" })
@@ -177,7 +194,7 @@ test("public-page links navigate client-side and their routes support server ren
   await expectAccessiblePage(page, "features");
 
   await page.goto("/");
-  await clickAndExpectServerRenderedRoute(
+  await clickAndExpectStaticRoute(
     page,
     page
       .getByRole("navigation", { name: "Main navigation" })
@@ -194,7 +211,7 @@ test("public-page links navigate client-side and their routes support server ren
   const landingFooter = page.getByRole("navigation", {
     name: "Footer navigation",
   });
-  await clickAndExpectServerRenderedRoute(
+  await clickAndExpectStaticRoute(
     page,
     landingFooter.getByRole("link", { name: "Privacy Policy" }),
     "/privacy",
@@ -207,7 +224,7 @@ test("public-page links navigate client-side and their routes support server ren
   await expectMobileWidths(page);
 
   await page.goto("/");
-  await clickAndExpectServerRenderedRoute(
+  await clickAndExpectStaticRoute(
     page,
     page
       .getByRole("navigation", { name: "Footer navigation" })
@@ -222,7 +239,7 @@ test("public-page links navigate client-side and their routes support server ren
   await expectMobileWidths(page);
 
   await page.goto("/");
-  await clickAndExpectServerRenderedRoute(
+  await clickAndExpectStaticRoute(
     page,
     page
       .getByRole("navigation", { name: "Footer navigation" })

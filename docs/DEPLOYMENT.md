@@ -79,6 +79,12 @@ The six-hour history window improves short-term recovery options but does not sa
 
 The observed project setting currently allows public connections and has no IP allowlist. Treat that as a preview configuration. Before production, select and verify a restricted database ingress path that the chosen API host can actually use.
 
+## Frontend rendering model
+
+The web build prerenders the public landing, Features, About, Privacy, Terms, and Contact pages into static HTML under `apps/web/dist`. Cloudflare Pages serves those files directly; React hydrates them in the browser. The Pages Functions route manifest excludes only those public paths from the catch-all function.
+
+Authentication pages, protected workspace pages, and unknown routes continue through the existing request-time SSR function. Authenticated page data is never embedded in the build-time HTML. The normal build command runs the prerender step after Vite has produced the client assets.
+
 ## Existing Cloudflare Pages frontend
 
 The current frontend preview is documented at `stockflow-web-a02.pages.dev`. Its Pages project is connected to this GitHub repository. The repository root is the project root:

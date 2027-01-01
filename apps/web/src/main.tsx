@@ -13,8 +13,8 @@ declare global {
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Root element was not found.");
 
-// Route links deliberately make a document request. Cloudflare Pages renders
-// the destination on the server; React hydrates that response afterwards.
+// Route links deliberately make a document request. Cloudflare Pages serves
+// build-time HTML for public pages and renders authenticated routes on demand.
 document.addEventListener(
   "click",
   (event) => {

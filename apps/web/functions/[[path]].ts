@@ -524,7 +524,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   }
 
   const assetResponse = await env.ASSETS.fetch(
-    new Request(new URL("/index.html", url.origin)),
+    new Request(new URL("/ssr-template.html", url.origin)),
   );
   if (!assetResponse.ok) return assetResponse;
 
