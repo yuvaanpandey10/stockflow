@@ -221,7 +221,7 @@ export default function AppRoutes({
                   element={withThemeSwitcher(<VerifyEmailPage />, themeSwitcher)}
                   path="/verify-email"
                 />
-  
+
                 <Route element={<ProtectedOutlet />}>
                   <Route
                     path="/accept-invitation"
@@ -230,7 +230,7 @@ export default function AppRoutes({
                       themeSwitcher,
                     )}
                   />
-  
+
                   <Route element={dashboardRouteLayout}>
                     <Route path="/dashboard" element={<OverviewPage />} />
                     <Route path="/products" element={<ProductPage />} />
@@ -243,7 +243,7 @@ export default function AppRoutes({
                     <Route path="/reports" element={<ReportsPage />} />
                     <Route path="/activity" element={<ActivityPage />} />
                   </Route>
-  
+
                   <Route element={dashboardLayout}>
                     <Route path="/settings" element={<SettingsPage />} />
                     <Route
@@ -251,7 +251,7 @@ export default function AppRoutes({
                       element={<SettingsSectionRoute />}
                     />
                   </Route>
-  
+
                   <Route
                     path="/onboarding"
                     element={
