@@ -22,6 +22,7 @@ export function PageLoading(_props?: {
       !window.__STOCKFLOW_APP_READY__);
   const [showSpinner, setShowSpinner] = useState(false);
   const [showFreePlanNote, setShowFreePlanNote] = useState(false);
+  const [showRetry, setShowRetry] = useState(false);
 
   useEffect(() => {
     if (!shouldShowInitialSpinner) return;
@@ -31,10 +32,13 @@ export function PageLoading(_props?: {
       () => setShowFreePlanNote(true),
       1800,
     );
+    // Allow a free-tier server time to wake before offering a retry.
+    const retryTimer = window.setTimeout(() => setShowRetry(true), 75000);
 
     return () => {
       window.clearTimeout(spinnerTimer);
       window.clearTimeout(noticeTimer);
+      window.clearTimeout(retryTimer);
     };
   }, [shouldShowInitialSpinner]);
 
@@ -45,7 +49,24 @@ export function PageLoading(_props?: {
       className="sf-page-loading flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface px-5 py-10 text-center"
       role="status"
     >
-      {showSpinner && shouldShowInitialSpinner ? (
+      {showRetry && shouldShowInitialSpinner ? (
+        <div className="max-w-md space-y-3">
+          <h1 className="text-base font-semibold tracking-tight text-fg">
+            StockFlow is taking longer than expected.
+          </h1>
+          <p className="text-sm leading-6 text-fg-muted">
+            The connection may have timed out. Please check your connection and
+            try again.
+          </p>
+          <button
+            className="sf-btn sf-btn-primary"
+            onClick={() => window.location.reload()}
+            type="button"
+          >
+            Try again
+          </button>
+        </div>
+      ) : showSpinner && shouldShowInitialSpinner ? (
         <>
           <span
             aria-hidden="true"
