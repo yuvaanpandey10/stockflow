@@ -1,4 +1,10 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { Outlet, Route, Routes, useLocation, useParams } from "react-router";
 import AppErrorBoundary from "../components/AppErrorBoundary";
 import {
@@ -155,124 +161,124 @@ export default function AppRoutes({
                   : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
               }
             >
-            <Routes>
-              <Route
-                element={<LandingPage themeSwitcher={themeSwitcher} />}
-                path="/"
-              />
-              <Route
-                element={withThemeSwitcher(<FeaturesPage />, themeSwitcher)}
-                path="/features"
-              />
-              <Route
-                element={withThemeSwitcher(<AboutPage />, themeSwitcher)}
-                path="/about"
-              />
-              <Route
-                element={withThemeSwitcher(
-                  <PrivacyPolicyPage />,
-                  themeSwitcher,
-                )}
-                path="/privacy"
-              />
-              <Route
-                element={withThemeSwitcher(<TermsPage />, themeSwitcher)}
-                path="/terms"
-              />
-              <Route
-                element={withThemeSwitcher(<ContactPage />, themeSwitcher)}
-                path="/contact"
-              />
-              <Route element={<ServerRedirect to="/" />} path="/welcome" />
-              <Route
-                element={
-                  <GuestRoute>
-                    {withThemeSwitcher(
-                      <AuthPage mode="login" />,
-                      themeSwitcher,
-                    )}
-                  </GuestRoute>
-                }
-                path="/login"
-              />
-              <Route
-                element={
-                  <GuestRoute>
-                    {withThemeSwitcher(
-                      <AuthPage mode="register" />,
-                      themeSwitcher,
-                    )}
-                  </GuestRoute>
-                }
-                path="/signup"
-              />
-              <Route
-                element={<ServerRedirect to="/signup" />}
-                path="/register"
-              />
-              <Route
-                element={withThemeSwitcher(
-                  <ForgotPasswordPage />,
-                  themeSwitcher,
-                )}
-                path="/forgot-password"
-              />
-              <Route
-                element={withThemeSwitcher(
-                  <ResetPasswordPage />,
-                  themeSwitcher,
-                )}
-                path="/reset-password"
-              />
-              <Route
-                element={withThemeSwitcher(<VerifyEmailPage />, themeSwitcher)}
-                path="/verify-email"
-              />
-
-              <Route element={<ProtectedOutlet />}>
+              <Routes>
                 <Route
-                  path="/accept-invitation"
+                  element={<LandingPage themeSwitcher={themeSwitcher} />}
+                  path="/"
+                />
+                <Route
+                  element={withThemeSwitcher(<FeaturesPage />, themeSwitcher)}
+                  path="/features"
+                />
+                <Route
+                  element={withThemeSwitcher(<AboutPage />, themeSwitcher)}
+                  path="/about"
+                />
+                <Route
                   element={withThemeSwitcher(
-                    <AcceptInvitationPage />,
+                    <PrivacyPolicyPage />,
                     themeSwitcher,
                   )}
+                  path="/privacy"
                 />
-
-                <Route element={dashboardRouteLayout}>
-                  <Route path="/dashboard" element={<OverviewPage />} />
-                  <Route path="/products" element={<ProductPage />} />
-                  <Route
-                    path="/products/:productId"
-                    element={<ProductDetailPage />}
-                  />
-                  <Route path="/inventory" element={<InventoryPage />} />
-                  <Route path="/sales" element={<SalesPage />} />
-                  <Route path="/reports" element={<ReportsPage />} />
-                  <Route path="/activity" element={<ActivityPage />} />
-                </Route>
-
-                <Route element={dashboardLayout}>
-                  <Route path="/settings" element={<SettingsPage />} />
-                  <Route
-                    path="/settings/:section"
-                    element={<SettingsSectionRoute />}
-                  />
-                </Route>
-
                 <Route
-                  path="/onboarding"
-                  element={
-                    <OrganizationGate mode="onboarding">
-                      {withThemeSwitcher(<ShopOnboardingPage />, themeSwitcher)}
-                    </OrganizationGate>
-                  }
+                  element={withThemeSwitcher(<TermsPage />, themeSwitcher)}
+                  path="/terms"
                 />
-              </Route>
-              <Route
-                path="*"
-                element={withThemeSwitcher(<NotFoundPage />, themeSwitcher)}
-              />
-            </Routes>
+                <Route
+                  element={withThemeSwitcher(<ContactPage />, themeSwitcher)}
+                  path="/contact"
+                />
+                <Route element={<ServerRedirect to="/" />} path="/welcome" />
+                <Route
+                  element={
+                    <GuestRoute>
+                      {withThemeSwitcher(
+                        <AuthPage mode="login" />,
+                        themeSwitcher,
+                      )}
+                    </GuestRoute>
+                  }
+                  path="/login"
+                />
+                <Route
+                  element={
+                    <GuestRoute>
+                      {withThemeSwitcher(
+                        <AuthPage mode="register" />,
+                        themeSwitcher,
+                      )}
+                    </GuestRoute>
+                  }
+                  path="/signup"
+                />
+                <Route
+                  element={<ServerRedirect to="/signup" />}
+                  path="/register"
+                />
+                <Route
+                  element={withThemeSwitcher(
+                    <ForgotPasswordPage />,
+                    themeSwitcher,
+                  )}
+                  path="/forgot-password"
+                />
+                <Route
+                  element={withThemeSwitcher(
+                    <ResetPasswordPage />,
+                    themeSwitcher,
+                  )}
+                  path="/reset-password"
+                />
+                <Route
+                  element={withThemeSwitcher(<VerifyEmailPage />, themeSwitcher)}
+                  path="/verify-email"
+                />
+  
+                <Route element={<ProtectedOutlet />}>
+                  <Route
+                    path="/accept-invitation"
+                    element={withThemeSwitcher(
+                      <AcceptInvitationPage />,
+                      themeSwitcher,
+                    )}
+                  />
+  
+                  <Route element={dashboardRouteLayout}>
+                    <Route path="/dashboard" element={<OverviewPage />} />
+                    <Route path="/products" element={<ProductPage />} />
+                    <Route
+                      path="/products/:productId"
+                      element={<ProductDetailPage />}
+                    />
+                    <Route path="/inventory" element={<InventoryPage />} />
+                    <Route path="/sales" element={<SalesPage />} />
+                    <Route path="/reports" element={<ReportsPage />} />
+                    <Route path="/activity" element={<ActivityPage />} />
+                  </Route>
+  
+                  <Route element={dashboardLayout}>
+                    <Route path="/settings" element={<SettingsPage />} />
+                    <Route
+                      path="/settings/:section"
+                      element={<SettingsSectionRoute />}
+                    />
+                  </Route>
+  
+                  <Route
+                    path="/onboarding"
+                    element={
+                      <OrganizationGate mode="onboarding">
+                        {withThemeSwitcher(<ShopOnboardingPage />, themeSwitcher)}
+                      </OrganizationGate>
+                    }
+                  />
+                </Route>
+                <Route
+                  path="*"
+                  element={withThemeSwitcher(<NotFoundPage />, themeSwitcher)}
+                />
+              </Routes>
             </motion.div>
           </Suspense>
         </RouteErrorBoundary>
