@@ -8,116 +8,79 @@ function TermsPage() {
       tabIndex={-1}
     >
       <article className="mx-auto max-w-3xl rounded-3xl border border-line bg-surface px-6 py-9 shadow-sm sm:px-10 sm:py-12">
-        <Link
-          className="text-sm font-semibold text-link hover:text-link"
-          to="/welcome"
-        >
+        <Link className="text-sm font-semibold text-link hover:text-link" to="/welcome">
           ← StockFlow
         </Link>
-        <p className="mt-8 text-xs font-semibold tracking-[0.18em] text-link uppercase">
-          Legal
-        </p>
+        <p className="mt-8 text-xs font-semibold tracking-[0.18em] text-link uppercase">Legal</p>
         <h1 className="mt-3 text-fg sf-page-title">Terms of Use</h1>
-        <p className="mt-3 text-sm text-fg-muted">
-          Last updated: December 26, 2026
-        </p>
+        <p className="mt-3 text-sm text-fg-muted">Last updated: January 1, 2027</p>
 
         <div className="mt-9 space-y-7 text-sm leading-7 text-fg-muted">
           <section>
             <h2 className="text-fg sf-section-title">Using StockFlow</h2>
             <p className="mt-2">
-              StockFlow is a portfolio and demonstration application. By
-              accessing it, you agree to use it lawfully and in a way that does
-              not interfere with the service or other users. These terms apply
-              to the website and application.
+              These terms govern access to the StockFlow website and application.
+              Use the service lawfully, protect your account credentials, and
+              comply with the policies and laws that apply to your business.
             </p>
           </section>
-
           <section>
-            <h2 className="text-fg sf-section-title">Demo use only</h2>
-            <p className="mt-2">
-              The application is provided for evaluation and demonstration, not
-              as a production system for managing live business operations. Use
-              fictional sample information. Do not rely on it as the sole record
-              of inventory, transactions, accounting, or other business-critical
-              information.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-fg sf-section-title">Your responsibilities</h2>
+            <h2 className="text-fg sf-section-title">Account and workspace responsibilities</h2>
             <ul className="mt-2 list-disc space-y-2 pl-5">
-              <li>Provide accurate information when creating an account.</li>
-              <li>Keep your sign-in credentials private and secure.</li>
-              <li>
-                Do not attempt to access another person's account or data.
-              </li>
-              <li>
-                Do not misuse the service, disrupt its operation, probe it
-                without authorization, or upload unlawful or harmful material.
-              </li>
-              <li>Keep your own copy of any information you need to retain.</li>
+              <li>Provide accurate account and workspace information.</li>
+              <li>Keep authentication credentials and active sessions secure.</li>
+              <li>Only access organizations and records you are authorized to use.</li>
+              <li>Review user permissions and promptly remove access that is no longer required.</li>
+              <li>Do not misuse the service, interfere with its operation, or upload unlawful or harmful material.</li>
+              <li>Maintain any independent business records required by your organization or law.</li>
             </ul>
           </section>
-
           <section>
-            <h2 className="text-fg sf-section-title">
-              Availability and changes
-            </h2>
+            <h2 className="text-fg sf-section-title">Availability and service changes</h2>
             <p className="mt-2">
-              The project may be changed, suspended, or discontinued at any
-              time. Features may be incomplete, unavailable, or contain errors.
-              No service level, backup, recovery time, or uninterrupted
-              availability is promised.
+              StockFlow is under active development. Features, availability, and
+              service providers may change. No service-level, backup, recovery
+              time, or uninterrupted-availability commitment applies unless
+              separately agreed in writing.
             </p>
           </section>
-
+          <section>
+            <h2 className="text-fg sf-section-title">Business records and decisions</h2>
+            <p className="mt-2">
+              You are responsible for the accuracy of information entered into
+              StockFlow and for reviewing business reports before relying on
+              them. StockFlow is not an accounting, tax, legal, or payment
+              processing service.
+            </p>
+          </section>
           <section>
             <h2 className="text-fg sf-section-title">Ownership</h2>
             <p className="mt-2">
-              The StockFlow name, application design, and project materials
-              remain subject to their applicable intellectual-property rights
-              and open-source licence notices. These terms do not transfer
-              ownership of the project to you.
+              The StockFlow name, application, design, and project materials
+              remain subject to their applicable intellectual-property rights.
+              These terms do not transfer ownership of the service or its
+              underlying materials.
             </p>
           </section>
-
           <section>
-            <h2 className="text-fg sf-section-title">Disclaimer</h2>
+            <h2 className="text-fg sf-section-title">Disclaimer and limitation</h2>
             <p className="mt-2">
-              To the extent permitted by applicable law, StockFlow is provided
-              “as is” and “as available”, without warranties of any kind. You
-              are responsible for deciding whether the demonstration is suitable
-              for your evaluation needs. Nothing on this site is professional,
-              accounting, or legal advice.
+              To the extent permitted by applicable law, the service is provided
+              “as is” and “as available”, without warranties of any kind. To the
+              extent permitted by law, maintainers are not liable for indirect,
+              incidental, special, consequential, or data-loss damages arising
+              from use of or inability to use the service. Nothing here limits
+              rights or liability that cannot legally be excluded.
             </p>
           </section>
-
-          <section>
-            <h2 className="text-fg sf-section-title">Limitation</h2>
-            <p className="mt-2">
-              To the extent permitted by applicable law, the project maintainers
-              are not liable for indirect, incidental, special, consequential,
-              or loss-of- data damages arising from use of or inability to use
-              the demonstration. Nothing in these terms limits rights or
-              liability that cannot legally be excluded.
-            </p>
-          </section>
-
           <section>
             <h2 className="text-fg sf-section-title">Updates and contact</h2>
             <p className="mt-2">
-              These terms may be revised as the project evolves. Continued use
-              after an updated version is posted means you accept the revised
-              terms to the extent permitted by law. Questions can be sent
-              through the channels listed on the{" "}
-              <Link
-                className="font-semibold text-link hover:underline"
-                to="/contact"
-              >
+              These terms may be revised as the product and its operating model
+              evolve. Questions can be sent through the channels listed on the{" "}
+              <Link className="font-semibold text-link hover:underline" to="/contact">
                 Contact page
-              </Link>
-              .
+              </Link>.
             </p>
           </section>
         </div>
