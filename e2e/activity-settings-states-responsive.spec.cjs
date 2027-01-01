@@ -251,7 +251,9 @@ for (const theme of ["light", "dark"]) {
       }
 
       await openRoute(page, "/settings/profile");
-      await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Settings" }),
+      ).toBeVisible();
       await expect(
         page.getByRole("heading", { name: "Personal profile" }),
       ).toBeVisible();
