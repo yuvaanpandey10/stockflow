@@ -22,18 +22,18 @@ All tenant-owned operations are authorized by the API. A client-provided organiz
 
 ## Technology
 
-| Area | Implementation |
-| --- | --- |
-| Web | React 19, TypeScript, Vite, Tailwind CSS, React Router |
-| API | Node.js, Express 5, TypeScript, Zod |
-| Authentication | Firebase Authentication + Firebase Admin verification |
-| Application sessions | PostgreSQL-backed HTTP-only session cookies |
-| Database | PostgreSQL, Drizzle ORM and committed SQL migrations |
-| Shared contracts | Workspace package with Zod schemas and inferred types |
-| Testing | Vitest, Supertest, Playwright |
-| Tooling | pnpm workspaces, ESLint, Prettier, GitHub Actions |
-| Monitoring | Structured API logs and optional privacy-minimized Sentry reporting |
-| File assets | Cloudflare R2-compatible signed uploads and public asset URLs |
+| Area                 | Implementation                                                      |
+| -------------------- | ------------------------------------------------------------------- |
+| Web                  | React 19, TypeScript, Vite, Tailwind CSS, React Router              |
+| API                  | Node.js, Express 5, TypeScript, Zod                                 |
+| Authentication       | Firebase Authentication + Firebase Admin verification               |
+| Application sessions | PostgreSQL-backed HTTP-only session cookies                         |
+| Database             | PostgreSQL, Drizzle ORM and committed SQL migrations                |
+| Shared contracts     | Workspace package with Zod schemas and inferred types               |
+| Testing              | Vitest, Supertest, Playwright                                       |
+| Tooling              | pnpm workspaces, ESLint, Prettier, GitHub Actions                   |
+| Monitoring           | Structured API logs and optional privacy-minimized Sentry reporting |
+| File assets          | Cloudflare R2-compatible signed uploads and public asset URLs       |
 
 ## Repository layout
 
