@@ -42,6 +42,8 @@ export function PageLoading(_props?: {
     };
   }, [shouldShowInitialSpinner]);
 
+  if (!shouldShowInitialSpinner) return null;
+
   return (
     <section
       aria-busy="true"
@@ -49,7 +51,7 @@ export function PageLoading(_props?: {
       className="sf-page-loading flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface px-5 py-10 text-center"
       role="status"
     >
-      {showRetry && shouldShowInitialSpinner ? (
+      {showRetry ? (
         <div className="max-w-md space-y-3">
           <h1 className="text-base font-semibold tracking-tight text-fg">
             StockFlow is taking longer than expected.
@@ -66,7 +68,7 @@ export function PageLoading(_props?: {
             Try again
           </button>
         </div>
-      ) : showSpinner && shouldShowInitialSpinner ? (
+      ) : showSpinner ? (
         <>
           <span
             aria-hidden="true"
