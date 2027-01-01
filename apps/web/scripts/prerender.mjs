@@ -138,7 +138,7 @@ try {
   };
   await writeFile(
     path.join(outputDirectory, "_routes.json"),
-    `${JSON.stringify(routes, null, 2)}\\n`,
+    `${JSON.stringify(routes, null, 2)}\n`,
     "utf8",
   );
 
