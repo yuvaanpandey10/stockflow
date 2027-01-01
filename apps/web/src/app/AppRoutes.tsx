@@ -61,9 +61,7 @@ function RouteErrorBoundary({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   return (
-    <AppErrorBoundary resetKey={location.pathname}>
-      {children}
-    </AppErrorBoundary>
+    <AppErrorBoundary resetKey={location.pathname}>{children}</AppErrorBoundary>
   );
 }
 
