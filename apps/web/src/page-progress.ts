@@ -27,7 +27,9 @@ function getBar() {
   const fill = document.createElement("span");
   fill.className = "sf-global-progress__fill";
   bar.append(fill);
-  document.body.append(bar);
+  // Keep the progressbar inside the page's main landmark so it remains
+  // accessible while it is visible during navigation and loading.
+  (document.querySelector("main") ?? document.body).append(bar);
   return bar;
 }
 
