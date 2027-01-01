@@ -3,6 +3,7 @@ import React from "react";
 import { hydrateRoot } from "react-dom/client";
 import App, { type AppBootstrap } from "./App";
 import "./index.css";
+import { installPageProgress } from "./page-progress";
 
 declare global {
   interface Window {
@@ -12,6 +13,8 @@ declare global {
 
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Root element was not found.");
+
+installPageProgress();
 
 // Route links deliberately make a document request. Cloudflare Pages serves
 // build-time HTML for public pages and renders authenticated routes on demand.
