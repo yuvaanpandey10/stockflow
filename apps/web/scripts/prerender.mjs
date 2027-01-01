@@ -125,7 +125,7 @@ async function renderPage(App, template, page) {
   );
 
   const relativePath =
-    page.path === "/" ? "index.html" : `${page.path.slice(1)}/index.html`;
+    page.path === "/" ? "index.html" : `${page.path.slice(1)}.html`;
   const destination = path.join(outputDirectory, relativePath);
   await mkdir(path.dirname(destination), { recursive: true });
   await writeFile(destination, html, "utf8");
