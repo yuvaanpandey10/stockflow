@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "motion/react";
 import {
   createContext,
   useCallback,
@@ -250,15 +251,20 @@ export default function ThemeSwitcher() {
         <ThemeIcon theme={theme} />
       </button>
 
-      {open && (
-        <div
-          id="theme-switcher-menu"
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="theme-switcher-menu"
           ref={menuRef}
           role="menu"
           aria-label="Color theme"
           onKeyDown={handleMenuKeyDown}
-          className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-44 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface-raised p-1.5 text-fg shadow-lg shadow-fg-subtle/20"
-        >
+            initial={{ opacity: 0, y: -6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-44 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface-raised p-1.5 text-fg shadow-lg shadow-fg-subtle/20"
+          >
           {options.map((option, index) => (
             <button
               key={option.value}
@@ -293,8 +299,9 @@ export default function ThemeSwitcher() {
               )}
             </button>
           ))}
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
