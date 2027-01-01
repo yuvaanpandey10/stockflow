@@ -222,7 +222,7 @@ export function installPageProgress() {
       if (control) {
         beginPageProgress();
         // Requests keep the bar active; quick UI actions finish without a flash.
-        finishTimer = window.setTimeout(() => finishPageProgress(), 300);
+        finishTimer = window.setTimeout(() => finishPageProgress(), 200);
       }
     },
     true,
@@ -232,7 +232,7 @@ export function installPageProgress() {
     "submit",
     () => {
       beginPageProgress();
-      finishTimer = window.setTimeout(() => finishPageProgress(), 300);
+      finishTimer = window.setTimeout(() => finishPageProgress(), 200);
     },
     true,
   );
