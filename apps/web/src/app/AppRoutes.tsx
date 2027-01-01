@@ -12,6 +12,7 @@ import { PageLoading, StateMessage } from "../components/PageStates";
 import LenisSmoothScroll from "../components/LenisSmoothScroll";
 import MotionInteractions from "../components/MotionInteractions";
 import MotionPageTransition from "../components/MotionPageTransition";
+import AccountMenu from "../components/AccountMenu";
 
 const AuthPage = lazy(() => import("../features/auth/pages/AuthPage"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
@@ -104,10 +105,17 @@ function SettingsSectionRoute() {
   );
 }
 
-function withThemeSwitcher(page: ReactNode, themeSwitcher: ReactNode) {
+function withThemeSwitcher(
+  page: ReactNode,
+  themeSwitcher: ReactNode,
+  showAccountMenu = false,
+) {
   return (
     <>
-      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
+      <div className="flex items-center justify-end gap-2 px-4 pt-3 sm:px-8">
+        {themeSwitcher}
+        {showAccountMenu && <AccountMenu />}
+      </div>
       {page}
     </>
   );
@@ -227,6 +235,7 @@ export default function AppRoutes({
                     element={withThemeSwitcher(
                       <AcceptInvitationPage />,
                       themeSwitcher,
+                      true,
                     )}
                   />
 
@@ -258,6 +267,7 @@ export default function AppRoutes({
                         {withThemeSwitcher(
                           <ShopOnboardingPage />,
                           themeSwitcher,
+                          true,
                         )}
                       </OrganizationGate>
                     }
