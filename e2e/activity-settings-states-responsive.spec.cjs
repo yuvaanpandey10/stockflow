@@ -205,9 +205,9 @@ async function expectNoOverflow(page, width) {
 }
 
 for (const theme of ["light", "dark"]) {
-  test("activity and settings remain responsive in " + theme + " theme", async ({
-    page,
-  }, testInfo) => {
+  test(
+    "activity and settings remain responsive in " + theme + " theme",
+    async ({ page }, testInfo) => {
     await installSession(page, theme);
 
     await openRoute(page, "/activity");
@@ -321,7 +321,10 @@ for (const theme of ["light", "dark"]) {
   test(
     "activity and team empty states fit narrow screens (" + theme + " theme)",
     async ({ page }) => {
-      await installSession(page, theme, { emptyActivity: true, emptyTeam: true });
+      await installSession(page, theme, {
+        emptyActivity: true,
+        emptyTeam: true,
+      });
       await openRoute(page, "/activity");
       await expect(
         page.getByText("No activity recorded for this filter yet."),
