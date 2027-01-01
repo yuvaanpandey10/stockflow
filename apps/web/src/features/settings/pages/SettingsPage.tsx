@@ -528,7 +528,7 @@ function SettingsPage() {
                           accept="image/png,image/jpeg,image/webp"
                           disabled={!isOwner || saving}
                           aria-label="Upload shop logo"
-                          className="mt-3 block w-full text-xs text-fg-muted file:mr-3 file:rounded-lg file:border-0 file:bg-brand-soft file:px-3 file:py-2 file:font-semibold file:text-link disabled:opacity-50"
+                          className="mt-3 block min-h-11 w-full text-xs text-fg-muted file:mr-3 file:rounded-lg file:border-0 file:bg-brand-soft file:px-3 file:py-2 file:font-semibold file:text-link disabled:opacity-50"
                           onChange={async (event) => {
                             const file = event.target.files?.[0];
                             if (!file || !activeOrganization) return;
