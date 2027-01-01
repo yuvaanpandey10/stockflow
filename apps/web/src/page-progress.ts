@@ -102,7 +102,11 @@ export function beginPageProgress() {
       animateProgress();
     }, SHOW_DELAY_MS);
   }
-  fallbackTimer = window.setTimeout(() => finishPageProgress(), 20000);
+  fallbackTimer = window.setTimeout(() => {
+    // A request that never settles must not leave the indicator running forever.
+    inFlight = 0;
+    finishPageProgress();
+  }, 20000);
 }
 
 export function finishPageProgress() {
@@ -141,7 +145,8 @@ export function finishPageProgress() {
 function requestStarted() {
   if (!active) return;
   inFlight += 1;
-  clearFinishTimers();
+  if (finishTimer !== undefined) window.clearTimeout(finishTimer);
+  finishTimer = undefined;
 }
 
 function requestFinished() {
