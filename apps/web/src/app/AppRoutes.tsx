@@ -1,10 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Outlet, Route, Routes, useLocation, useParams } from "react-router";
 import AppErrorBoundary from "../components/AppErrorBoundary";
 import {
