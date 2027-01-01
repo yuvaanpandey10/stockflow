@@ -124,7 +124,10 @@ const vite = await createServer({
 
 try {
   const { default: App } = await vite.ssrLoadModule("/src/App.tsx");
-  const template = await readFile(path.join(outputDirectory, "index.html"), "utf8");
+  const template = await readFile(
+    path.join(outputDirectory, "index.html"),
+    "utf8",
+  );
 
   for (const page of pages) {
     await renderPage(App, template, page);
@@ -145,7 +148,11 @@ try {
   const headers = pages
     .map((page) => `${page.path}\n  X-StockFlow-Render: static`)
     .join("\n");
-  await writeFile(path.join(outputDirectory, "_headers"), `${headers}\n`, "utf8");
+  await writeFile(
+    path.join(outputDirectory, "_headers"),
+    `${headers}\n`,
+    "utf8",
+  );
 } finally {
   await vite.close();
 }
