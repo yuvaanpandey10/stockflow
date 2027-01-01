@@ -1,39 +1,35 @@
 # @stockflow/web
 
-The StockFlow browser application, built with React 19, TypeScript, Vite, Tailwind CSS, and React Router. It provides the authenticated shop workspace, product catalogue, inventory, sales, dashboard, and reporting interfaces.
+StockFlow's browser application, built with React 19, TypeScript, Vite, Tailwind CSS, and React Router. It provides the public product pages and authenticated workspace for shop settings, team access, products, inventory, sales, dashboard, and reports.
 
-## Deployment
+## Runtime and deployment
 
-The original frontend preview is hosted on Cloudflare Pages:
+The web application is a Vite-built React application with a Cloudflare Pages Function at `functions/api/[[path]].ts` for same-origin API proxying and `functions/[[path]].ts` for server-rendered route/bootstrap handling. The Pages deployment must set the API origin and public Firebase web configuration in its build/runtime environment. Never place Firebase Admin credentials, database URLs, or other server secrets in frontend variables.
 
-- **Original web application:** https://stockflow-web-a02.pages.dev/
-- **Original API:** https://stockflow-api-gxh1.onrender.com
-- **Separate portfolio demo:** https://stockflow-demo-web.onrender.com/
-
-The Cloudflare Pages Function in `functions/api/[[path]].ts` proxies same-origin `/api/*` requests to the configured `API_ORIGIN`. See the repository's [deployment guide](../../docs/DEPLOYMENT.md) for the hosting configuration and limitations. The original preview is not approved for production use.
+See [Deployment](../../docs/DEPLOYMENT.md) for the currently documented hosting topology and [Firebase Authentication](../../docs/FIREBASE_AUTH.md) for client configuration.
 
 ## Development
 
 From the repository root:
 
 ```powershell
-pnpm install
+pnpm install --frozen-lockfile
 pnpm --filter @stockflow/web dev
 ```
 
-Vite prints the local development URL after the server starts.
+## Scripts
 
-## Available scripts
-
-- `pnpm --filter @stockflow/web dev` — start the development server.
+- `pnpm --filter @stockflow/web dev` — start Vite development server.
 - `pnpm --filter @stockflow/web typecheck` — type-check application and Vite configuration.
 - `pnpm --filter @stockflow/web build` — type-check and create the production build.
-- `pnpm --filter @stockflow/web preview` — preview the production build locally.
+- `pnpm --filter @stockflow/web preview` — preview the built application locally.
 
 ## Structure
 
 - `src/App.tsx` — application shell and route definitions.
-- `src/pages` — route-level page components.
-- `src/index.css` — Tailwind import and global design foundations.
-- `vite.config.ts` — React and Tailwind Vite plugins.
-- `functions/api/[[path]].ts` — Cloudflare Pages Function that proxies API requests.
+- `src/pages` — public and route-level pages.
+- `src/features` — feature-oriented workspace pages and workflows.
+- `src/auth` — Firebase identity integration and application session bootstrap.
+- `src/index.css` — global styles and design foundations.
+- `functions/api/[[path]].ts` — same-origin API proxy.
+- `functions/[[path]].ts` — Cloudflare Pages request handling and server rendering.
