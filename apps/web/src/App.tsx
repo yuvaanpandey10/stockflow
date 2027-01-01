@@ -155,7 +155,6 @@ function DashboardLayout() {
           end={item.to === "/dashboard"}
           onClick={() => {
             restoreMenuFocusOnNavigationRef.current = true;
-            setMobileMenuOpen(false);
           }}
           to={item.to}
         >
