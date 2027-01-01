@@ -8,11 +8,22 @@ import { installPageProgress } from "./page-progress";
 declare global {
   interface Window {
     __STOCKFLOW_SSR__?: AppBootstrap;
+    __STOCKFLOW_NAVIGATION_LOAD__?: boolean;
+    __STOCKFLOW_APP_READY__?: boolean;
   }
 }
 
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Root element was not found.");
+
+// A clicked in-app link starts a document navigation. Keep that navigation
+// on the top progress bar instead of showing the first-visit spinner again.
+try {
+  window.__STOCKFLOW_NAVIGATION_LOAD__ =
+    window.sessionStorage.getItem("sf-page-navigation-pending") === "1";
+} catch {
+  window.__STOCKFLOW_NAVIGATION_LOAD__ = false;
+}
 
 installPageProgress();
 
