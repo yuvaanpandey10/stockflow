@@ -488,12 +488,19 @@ test("global progress indicator covers button actions and full-page navigation",
     button.type = "button";
     button.id = "progress-test-button";
     button.textContent = "Trigger loading indicator";
+    button.addEventListener("click", () => fetch("/progress-test"));
     document.body.append(button);
+  });
+
+  await page.route("**/progress-test", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.fulfill({ status: 200, body: "ok" });
   });
 
   const progress = page.locator("#sf-global-page-progress");
   await page.locator("#progress-test-button").click();
   await expect(progress).toHaveAttribute("data-state", "loading");
+  await expect(progress).toHaveAttribute("aria-busy", "true");
   await expect(progress).toHaveAttribute("aria-busy", "false", {
     timeout: 5000,
   });
@@ -504,7 +511,9 @@ test("global progress indicator covers button actions and full-page navigation",
     .getByRole("link", { name: "Features" })
     .click();
   await expect(page).toHaveURL(/\/features$/);
-  await expect(page.getByRole("heading", { name: "StockFlow features" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "StockFlow features" }),
+  ).toBeVisible();
   await expect(page.locator("#sf-global-page-progress")).toHaveAttribute(
     "data-state",
     "idle",
