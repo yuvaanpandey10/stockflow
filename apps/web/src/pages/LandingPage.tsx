@@ -103,14 +103,14 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             >
               Sign in
             </Link>
-            {(
+            {
               <Link
                 className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-2 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-4 sm:text-sm"
                 to="/signup"
               >
                 Get started
               </Link>
-            )}
+            }
           </div>
         </div>
       </header>
@@ -148,7 +148,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                 your next decision with confidence.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                {(
+                {
                   <Link
                     className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand shadow-lg shadow-brand/30 transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
                     to="/signup"
@@ -158,7 +158,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                       →
                     </span>
                   </Link>
-                )}
+                }
                 <Link
                   className="inline-flex min-h-12 items-center justify-center rounded-xl border border-brand/30 bg-brand-soft px-6 py-3 text-sm font-semibold text-link transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
                   to="/login"
@@ -362,11 +362,11 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             <Link className="transition hover:text-link" to="/login">
               Sign in
             </Link>
-            {(
+            {
               <Link className="transition hover:text-link" to="/signup">
                 Create account
               </Link>
-            )}
+            }
           </nav>
         </div>
       </footer>
