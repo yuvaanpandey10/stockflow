@@ -103,8 +103,8 @@ jobs:
 
       - name: Check formatting
         run: |
-          pnpm exec prettier --write apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts e2e/activity-settings-states-responsive.spec.cjs
-          git diff -- apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts e2e/activity-settings-states-responsive.spec.cjs
+          pnpm exec prettier --write apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts
+          git diff -- apps/api/src/modules/organizations/organization-settings.routes.ts apps/web/src/lib/organization-api.ts
           pnpm format:check
 
       - name: Lint TypeScript source
