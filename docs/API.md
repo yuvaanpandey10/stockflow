@@ -12,17 +12,16 @@
 
 Firebase Authentication is the public credential provider for email/password sign-up, sign-in, email verification, and password recovery. The web client obtains a Firebase ID token and exchanges it with the API:
 
-| Method | Path | Authentication | Description |
-| --- | --- | --- | --- |
-| POST | `/api/v1/firebase-auth/session` | Firebase ID token | Verifies the token with Firebase Admin and issues a StockFlow application session |
-| GET | `/api/v1/auth/me` | StockFlow session | Returns the current application user |
-| POST | `/api/v1/auth/logout` | Session optional | Revokes the current session and clears the cookie |
-| POST | `/api/v1/auth/invitations/accept` | StockFlow session | Accepts a valid invitation addressed to the authenticated, verified email |
+| Method | Path                              | Authentication    | Description                                                                       |
+| ------ | --------------------------------- | ----------------- | --------------------------------------------------------------------------------- |
+| POST   | `/api/v1/firebase-auth/session`   | Firebase ID token | Verifies the token with Firebase Admin and issues a StockFlow application session |
+| GET    | `/api/v1/auth/me`                 | StockFlow session | Returns the current application user                                              |
+| POST   | `/api/v1/auth/logout`             | Session optional  | Revokes the current session and clears the cookie                                 |
+| POST   | `/api/v1/auth/invitations/accept` | StockFlow session | Accepts a valid invitation addressed to the authenticated, verified email         |
 
 The session cookie is HttpOnly and is not available to browser JavaScript. Local HTTP development uses `stockflow_session`; production uses `__Host-stockflow_session` with Secure and host-only attributes. The production cookie uses the cross-site policy required by the currently separate web/API origins.
 
 The API stores only a hash of its random session token. Firebase remains responsible for credential verification and email verification; the API session is used for StockFlow authorization. Legacy password/token endpoints under `/api/v1/auth` are compatibility handlers and are not the supported public sign-in or recovery flow. Use the Firebase web screens for those operations.
-
 
 ### Shop selection and tenant authorization
 
