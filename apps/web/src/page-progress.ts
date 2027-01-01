@@ -38,7 +38,7 @@ function paint(value: number) {
 }
 
 function stopAnimation() {
-  if (animationFrame) cancelAnimationFrame(animationFrame);
+  if (animationFrame) window.clearTimeout(animationFrame);
   animationFrame = 0;
 }
 
