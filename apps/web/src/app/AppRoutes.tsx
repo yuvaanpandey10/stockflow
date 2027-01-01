@@ -108,7 +108,10 @@ function SettingsSectionRoute() {
 function withThemeSwitcher(page: ReactNode, themeSwitcher: ReactNode) {
   return (
     <>
-      <div className="flex items-center justify-end gap-2 px-4 pt-3 sm:px-8">\n        {themeSwitcher}\n        <AccountMenu />\n      </div>
+      <div className="flex items-center justify-end gap-2 px-4 pt-3 sm:px-8">
+        {themeSwitcher}
+        <AccountMenu />
+      </div>
       {page}
     </>
   );
