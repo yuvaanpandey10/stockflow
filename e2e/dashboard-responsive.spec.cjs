@@ -213,7 +213,6 @@ for (const theme of ["light", "dark"]) {
   });
 }
 
-
 test("account menu shows profile, shop selection, and sign out on mobile and desktop", async ({
   page,
 }) => {
@@ -233,8 +232,12 @@ test("account menu shows profile, shop selection, and sign out on mobile and des
     const menu = page.getByRole("menu", { name: "Account menu" });
     await expect(menu).toBeVisible();
     await expect(menu.getByText("Responsive Tester")).toBeVisible();
-    await expect(menu.getByText("responsive-test@stockflow.example")).toBeVisible();
-    await expect(menu.getByRole("menuitem", { name: "Responsive Test Shop" })).toBeVisible();
+    await expect(
+      menu.getByText("responsive-test@stockflow.example"),
+    ).toBeVisible();
+    await expect(
+      menu.getByRole("menuitem", { name: "Responsive Test Shop" }),
+    ).toBeVisible();
     await expect(menu.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
 
     await page.keyboard.press("Escape");
