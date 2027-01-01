@@ -164,7 +164,7 @@ export function installPageProgress() {
       }
 
       const control = target.closest(
-        'button:not(:disabled), [role="button"], input[type="submit"]:not(:disabled)',
+        'button:not(:disabled), [role="button"], [role="tab"], [role="menuitem"], input[type="submit"]:not(:disabled)',
       );
       if (control) {
         beginPageProgress();
@@ -187,7 +187,9 @@ export function installPageProgress() {
   }) as typeof window.fetch;
 
   const originalSend = XMLHttpRequest.prototype.send;
-  XMLHttpRequest.prototype.send = function (...args: Parameters<XMLHttpRequest["send"]>) {
+  XMLHttpRequest.prototype.send = function (
+    ...args: Parameters<XMLHttpRequest["send"]>
+  ) {
     requestStarted();
     this.addEventListener("loadend", requestFinished, { once: true });
     return originalSend.apply(this, args);
