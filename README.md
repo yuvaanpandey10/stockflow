@@ -24,7 +24,7 @@ All tenant-owned operations are authorized by the API. A client-provided organiz
 
 | Area                 | Implementation                                                      |
 | -------------------- | ------------------------------------------------------------------- |
-| Web                  | React 19, TypeScript, Vite, Tailwind CSS, React Router              |
+| Web                  | React 19, TypeScript, Vite, Tailwind CSS, React Router, hybrid SSG/SSR |
 | API                  | Node.js, Express 5, TypeScript, Zod                                 |
 | Authentication       | Firebase Authentication + Firebase Admin verification               |
 | Application sessions | PostgreSQL-backed HTTP-only session cookies                         |
@@ -40,7 +40,7 @@ All tenant-owned operations are authorized by the API. A client-provided organiz
 ```text
 apps/
   api/                 Express API, business modules, database schema/migrations
-  web/                 React application and Cloudflare Pages Function
+  web/                 React application, prerendered public pages, and Pages Functions
 packages/
   contracts/           Shared API schemas and types
 docs/                  Product, architecture, API, operations, and release guidance
