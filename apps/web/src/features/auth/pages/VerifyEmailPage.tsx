@@ -16,7 +16,7 @@ export default function VerifyEmailPage() {
       : "/dashboard";
   const { refreshSession } = useAuth();
   const [message, setMessage] = useState(
-    "Checking your email verification status…",
+    "Open the verification email sent by Firebase. After verifying, return here or sign in to StockFlow.",
   );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

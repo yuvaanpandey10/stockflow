@@ -5,6 +5,7 @@ import { reportsApi, type ShopReport } from "../../../lib/reports-api";
 import { useSSRData } from "../../../ssr/SSRDataContext";
 import { useApiQuery } from "../../../lib/useApiQuery";
 import { apiQueryKeys } from "../../../lib/api-query-keys";
+import { SkeletonRows } from "../../../components/PageStates";
 
 function money(minor: number, currency: string) {
   try {
@@ -224,9 +225,13 @@ function ReportsPage() {
         <article className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <h2 className="text-fg sf-section-title">Daily sales</h2>
           {!report?.dailySales.length ? (
-            <p className="py-6 text-sm text-fg-muted">
-              {loading ? "Loading report…" : "No sales in this date range."}
-            </p>
+            loading ? (
+              <SkeletonRows rows={4} />
+            ) : (
+              <p className="py-6 text-sm text-fg-muted">
+                No sales in this date range.
+              </p>
+            )
           ) : (
             <ul className="mt-4 space-y-3">
               {report.dailySales.map((day) => (
@@ -256,11 +261,13 @@ function ReportsPage() {
             </Link>
           </div>
           {!report?.lowStockProducts.length ? (
-            <p className="py-6 text-sm text-fg-muted">
-              {loading
-                ? "Loading inventory…"
-                : "No products are below their reorder level."}
-            </p>
+            loading ? (
+              <SkeletonRows rows={4} />
+            ) : (
+              <p className="py-6 text-sm text-fg-muted">
+                No products are below their reorder level.
+              </p>
+            )
           ) : (
             <ul className="mt-4 divide-y divide-line">
               {report.lowStockProducts.map((product) => (
