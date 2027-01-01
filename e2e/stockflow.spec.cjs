@@ -477,3 +477,37 @@ test("invitation and onboarding routes remain protected", async ({ page }) => {
     );
   }
 });
+
+
+test("global progress indicator covers button actions and full-page navigation", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "progress-test-button";
+    button.textContent = "Trigger loading indicator";
+    document.body.append(button);
+  });
+
+  const progress = page.locator("#sf-global-page-progress");
+  await page.locator("#progress-test-button").click();
+  await expect(progress).toHaveAttribute("data-state", "loading");
+  await expect(progress).toHaveAttribute("aria-busy", "false", {
+    timeout: 5000,
+  });
+  await expect(progress).toHaveAttribute("data-state", "idle");
+
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Features" })
+    .click();
+  await expect(page).toHaveURL(/\/features$/);
+  await expect(page.getByRole("heading", { name: "StockFlow features" })).toBeVisible();
+  await expect(page.locator("#sf-global-page-progress")).toHaveAttribute(
+    "data-state",
+    "idle",
+    { timeout: 5000 },
+  );
+});
