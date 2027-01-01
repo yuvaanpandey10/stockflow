@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { useActiveOrganization } from "../../../auth/ActiveOrganizationProvider";
-import { EmptyState } from "../../../components/PageStates";
+import { EmptyState, SkeletonRows } from "../../../components/PageStates";
 import { productApi, type Product } from "../../../lib/product-api";
 import { salesApi, type Sale } from "../../../lib/sales-api";
 import {
@@ -555,18 +555,7 @@ export default function SalesPage() {
             value={search}
           />
           {loading ? (
-            <div
-              aria-live="polite"
-              aria-busy="true"
-              className="my-4 rounded-xl border border-line bg-surface px-4 py-8 text-center"
-            >
-              <p className="text-sm font-semibold text-fg-muted">
-                Loading products
-              </p>
-              <p className="mt-1 text-xs text-fg-muted">
-                Getting products available for checkout…
-              </p>
-            </div>
+            <SkeletonRows rows={4} />
           ) : products.length === 0 ? (
             <div className="my-4 rounded-xl border border-dashed border-line bg-surface px-4 py-8 text-center">
               <p className="text-sm font-semibold text-fg">
@@ -743,18 +732,7 @@ export default function SalesPage() {
           </p>
         </div>
         {loading ? (
-          <div
-            aria-live="polite"
-            aria-busy="true"
-            className="px-5 py-10 text-center"
-          >
-            <p className="text-sm font-semibold text-fg-muted">
-              Loading sales history
-            </p>
-            <p className="mt-1 text-xs text-fg-muted">
-              Retrieving the latest transactions…
-            </p>
-          </div>
+          <div className="px-5"><SkeletonRows rows={4} /></div>
         ) : sales.length === 0 ? (
           <div className="px-5 py-6">
             <EmptyState
