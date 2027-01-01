@@ -182,10 +182,14 @@ export function installPageProgress() {
     true,
   );
 
-  document.addEventListener("submit", () => {
-    beginPageProgress();
-    finishTimer = window.setTimeout(() => finishPageProgress(), 650);
-  }, true);
+  document.addEventListener(
+    "submit",
+    () => {
+      beginPageProgress();
+      finishTimer = window.setTimeout(() => finishPageProgress(), 650);
+    },
+    true,
+  );
 
   const originalFetch = window.fetch.bind(window);
   window.fetch = ((...args: Parameters<typeof fetch>) => {
