@@ -110,10 +110,7 @@ async function renderPage(App, template, page) {
   ].join("\n");
   const withMetadata = template
     .replace(/<title>[^<]*<\/title>/i, "")
-    .replace(
-      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-      "",
-    )
+    .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, "")
     .replace("</head>", `${metadata}\n</head>`);
   const withBootstrap = withMetadata.replace(
     "</head>",
