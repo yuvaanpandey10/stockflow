@@ -28,8 +28,9 @@ function PrivacyPolicyPage() {
             <p className="mt-2">
               This policy describes information handled by StockFlow's current
               application and its configured service providers. The product is
-              under active development, and this policy must be reviewed whenever
-              data practices, integrations, or operating jurisdictions change.
+              under active development, and this policy must be reviewed
+              whenever data practices, integrations, or operating jurisdictions
+              change.
             </p>
           </section>
 
@@ -40,8 +41,8 @@ function PrivacyPolicyPage() {
             <ul className="mt-2 list-disc space-y-2 pl-5">
               <li>
                 Account details: your first and last name, email address, a
-                Firebase-linked account identifier, account status,
-                and account timestamps.
+                Firebase-linked account identifier, account status, and account
+                timestamps.
               </li>
               <li>
                 Session records: a hash of the session token, its expiry,
@@ -60,10 +61,10 @@ function PrivacyPolicyPage() {
                 currency, and the account that recorded a sale.
               </li>
               <li>
-                Authentication credentials and email verification are managed by Firebase.
-                StockFlow stores the Firebase user identifier and application
-                account/session metadata; it does not store the user's Firebase
-                password.
+                Authentication credentials and email verification are managed by
+                Firebase. StockFlow stores the Firebase user identifier and
+                application account/session metadata; it does not store the
+                user's Firebase password.
               </li>
             </ul>
           </section>
@@ -163,8 +164,8 @@ function PrivacyPolicyPage() {
             <p className="mt-2">
               The app uses password hashing, server-side session validation,
               HTTP-only session cookies, and access controls. No online service
-              can promise absolute security, and the service should not
-              be treated as a production system for sensitive records.
+              can promise absolute security, and the service should not be
+              treated as a production system for sensitive records.
             </p>
           </section>
 
