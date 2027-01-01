@@ -67,6 +67,7 @@ async function expectAccessiblePage(page, name) {
   // Lazy route chunks can briefly leave the Suspense loading screen mounted
   // after navigation. Run axe only against the settled page, not the fallback.
   await expect(page.locator('main[aria-busy="true"]')).toHaveCount(0);
+  await expect(page.locator("main#main-content")).toBeVisible();
   await page.waitForFunction(
     () =>
       document.querySelector(".sf-page-loading") === null &&
@@ -294,7 +295,7 @@ test("login and not-found pages fit common viewport widths", async ({
   ).toBeVisible();
   await page.goto("/missing-page");
   await expect(
-    page.getByRole("heading", { name: "This page is off the map." }),
+    page.getByRole("heading", { name: "Oops! Page not found" }),
   ).toBeVisible();
   await expectAccessiblePage(page, "not-found page");
   await expectMobileWidths(page);
@@ -356,7 +357,7 @@ test("all public pages remain usable at the required responsive viewports", asyn
     ["/contact", "Contact"],
     ["/privacy", "Privacy Policy"],
     ["/terms", "Terms of Use"],
-    ["/this-route-does-not-exist", "This page is off the map."],
+    ["/this-route-does-not-exist", "Oops! Page not found"],
   ];
   const viewports = [
     { width: 320, height: 568 },
