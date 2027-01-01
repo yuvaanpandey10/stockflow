@@ -1171,7 +1171,9 @@ function ProductPage() {
           </div>
         )}
         {loading ? (
-          <div className="px-5"><SkeletonRows rows={5} /></div>
+          <div className="px-5">
+            <SkeletonRows rows={5} />
+          </div>
         ) : !error && products.length === 0 ? (
           <div className="px-6 py-6">
             <EmptyState
