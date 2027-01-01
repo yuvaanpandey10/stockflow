@@ -29,10 +29,8 @@ export default function MotionInteractions() {
   useEffect(() => {
     const hoverMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMotion.matches) return;
-
     function handlePointerOver(event: PointerEvent) {
-      if (!hoverMedia.matches) return;
+      if (!hoverMedia.matches || reducedMotion.matches) return;
       const element = getTarget(event.target);
       if (!element || element.contains(event.relatedTarget as Node | null)) return;
       if (element.matches("button:disabled")) return;
@@ -47,12 +45,14 @@ export default function MotionInteractions() {
     }
 
     function handlePointerDown(event: PointerEvent) {
+      if (reducedMotion.matches) return;
       const element = getTarget(event.target);
       if (!element || element.matches("button:disabled")) return;
       animateTarget(element, 0.975, 0);
     }
 
     function handlePointerUp(event: PointerEvent) {
+      if (reducedMotion.matches) return;
       const element = getTarget(event.target);
       if (!element) return;
       const isHovering = hoverMedia.matches && element.matches(":hover");
