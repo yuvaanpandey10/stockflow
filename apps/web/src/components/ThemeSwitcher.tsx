@@ -255,50 +255,50 @@ export default function ThemeSwitcher() {
         {open && (
           <motion.div
             id="theme-switcher-menu"
-          ref={menuRef}
-          role="menu"
-          aria-label="Color theme"
-          onKeyDown={handleMenuKeyDown}
+            ref={menuRef}
+            role="menu"
+            aria-label="Color theme"
+            onKeyDown={handleMenuKeyDown}
             initial={{ opacity: 0, y: -6, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-44 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface-raised p-1.5 text-fg shadow-lg shadow-fg-subtle/20"
           >
-          {options.map((option, index) => (
-            <button
-              key={option.value}
-              ref={(element) => {
-                itemRefs.current[index] = element;
-              }}
-              aria-checked={theme === option.value}
-              role="menuitemradio"
-              className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm text-fg-muted transition hover:bg-surface-muted hover:text-fg focus-visible:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring"
-              onClick={() => {
-                setTheme(option.value);
-                closeMenu(true);
-              }}
-              tabIndex={theme === option.value ? 0 : -1}
-              type="button"
-            >
-              <ThemeIcon theme={option.value} className="size-4" />
-              <span className="flex-1 text-left">{option.label}</span>
-              {theme === option.value && (
-                <svg
-                  aria-hidden="true"
-                  className="size-4 text-link"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m5 12 4 4L19 6" />
-                </svg>
-              )}
-            </button>
-          ))}
+            {options.map((option, index) => (
+              <button
+                key={option.value}
+                ref={(element) => {
+                  itemRefs.current[index] = element;
+                }}
+                aria-checked={theme === option.value}
+                role="menuitemradio"
+                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm text-fg-muted transition hover:bg-surface-muted hover:text-fg focus-visible:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring"
+                onClick={() => {
+                  setTheme(option.value);
+                  closeMenu(true);
+                }}
+                tabIndex={theme === option.value ? 0 : -1}
+                type="button"
+              >
+                <ThemeIcon theme={option.value} className="size-4" />
+                <span className="flex-1 text-left">{option.label}</span>
+                {theme === option.value && (
+                  <svg
+                    aria-hidden="true"
+                    className="size-4 text-link"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                )}
+              </button>
+            ))}
           </motion.div>
         )}
       </AnimatePresence>
