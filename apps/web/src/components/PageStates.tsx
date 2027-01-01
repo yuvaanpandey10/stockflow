@@ -15,8 +15,7 @@ const toneClasses: Record<StateTone, string> = {
 export function PageLoading(_props?: { title?: string; description?: string }) {
   const shouldShowInitialSpinner =
     typeof window === "undefined" ||
-    (!window.__STOCKFLOW_NAVIGATION_LOAD__ &&
-      !window.__STOCKFLOW_APP_READY__);
+    (!window.__STOCKFLOW_NAVIGATION_LOAD__ && !window.__STOCKFLOW_APP_READY__);
   const [showSpinner, setShowSpinner] = useState(false);
   const [showFreePlanNote, setShowFreePlanNote] = useState(false);
   const [showRetry, setShowRetry] = useState(false);
