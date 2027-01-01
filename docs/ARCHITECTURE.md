@@ -2,7 +2,7 @@
 
 - **Status:** Implemented architecture baseline; forward-looking recommendations are identified as such
 - **Architecture style:** Modular monolith + TypeScript monorepo
-- **Last updated:** 2026-12-24
+- **Last updated:** 2027-01-01
 
 ## 1. Architecture overview
 
@@ -196,7 +196,7 @@ Order cancellation should create compensating movements and preserve the origina
 - Concurrency tests for two sales competing for the same stock.
 - API tests for status codes, error envelopes, session behavior, and authorization.
 - Playwright E2E for owner onboarding, product creation, stock receipt, and sale creation.
-- Seed predictable demo data for local development and the reviewer environment.
+- Use deterministic fixtures in automated tests; do not couple test data or test setup to deployed customer environments.
 
 ## 12. Deployment shape
 
