@@ -139,6 +139,7 @@ jobs:
 
       - name: Start API and web servers
         run: |
+          trap 'status=$?; if [ "$status" -ne 0 ]; then echo "--- API server log ---"; cat "$RUNNER_TEMP/stockflow-api.log"; echo "--- Web server log ---"; cat "$RUNNER_TEMP/stockflow-web.log"; fi' EXIT
           nohup pnpm --filter @stockflow/api start > "$RUNNER_TEMP/stockflow-api.log" 2>&1 < /dev/null &
           (
             cd apps/web
@@ -170,6 +171,7 @@ jobs:
           grep --quiet '"/features"' apps/web/dist/_routes.json
 
           for route in / /features /about /privacy /terms /contact; do
+            echo "Checking prerendered public route: $route"
             curl --fail --silent --show-error --max-time 10 \
               -D "$RUNNER_TEMP/stockflow-ssr-headers.txt" \
               -o "$RUNNER_TEMP/stockflow-ssr-page.html" \
@@ -182,6 +184,7 @@ jobs:
           done
 
           for route in /login /signup /forgot-password /reset-password; do
+            echo "Checking server-rendered auth route: $route"
             curl --fail --silent --show-error --max-time 10 \
               -D "$RUNNER_TEMP/stockflow-ssr-headers.txt" \
               -o "$RUNNER_TEMP/stockflow-ssr-page.html" \
@@ -192,6 +195,7 @@ jobs:
           done
 
           for route in /dashboard /products /inventory /sales /reports /settings /onboarding; do
+            echo "Checking protected route redirect: $route"
             redirect_status=$(curl --silent --max-time 10 --output /dev/null --write-out '%{http_code}' \
               --dump-header "$RUNNER_TEMP/stockflow-redirect-headers.txt" \
               "http://localhost:5173$route")
