@@ -8,11 +8,12 @@ import {
   Outlet,
   useLocation,
 } from "react-router";
-import { AuthProvider, useAuth } from "./auth/AuthProvider";
+import { AuthProvider } from "./auth/AuthProvider";
 import {
   ActiveOrganizationProvider,
   useActiveOrganization,
 } from "./auth/ActiveOrganizationProvider";
+import AccountMenu from "./components/AccountMenu";
 import AppErrorBoundary from "./components/AppErrorBoundary";
 import OrganizationGate from "./components/OrganizationGate";
 import NoShopWorkspace from "./components/NoShopWorkspace";
@@ -33,8 +34,8 @@ const navigationItems = [
 ];
 
 function DashboardLayout() {
-  const { user, logout } = useAuth();
   const location = useLocation();
+  const { activeOrganization } = useActiveOrganization();
   const shouldReduceMotion = useReducedMotion();
   const pageTitle = location.pathname.startsWith("/products/")
     ? "Product details"
@@ -51,15 +52,6 @@ function DashboardLayout() {
               : location.pathname.startsWith("/settings")
                 ? "Settings"
                 : "Dashboard";
-  const {
-    organizations,
-    activeOrganization,
-    loading: organizationsLoading,
-    error: organizationsError,
-    selectOrganization,
-  } = useActiveOrganization();
-  const [signingOut, setSigningOut] = useState(false);
-  const [logoutError, setLogoutError] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
 
@@ -112,23 +104,6 @@ function DashboardLayout() {
       mobileMenuTriggerRef.current?.focus();
     };
   }, [mobileMenuOpen]);
-
-  async function handleLogout() {
-    setSigningOut(true);
-    setLogoutError(null);
-
-    try {
-      await logout();
-    } catch (error) {
-      setLogoutError(
-        error instanceof Error
-          ? error.message
-          : "Unable to sign out. Please try again.",
-      );
-    } finally {
-      setSigningOut(false);
-    }
-  }
 
   const navigation = (
     <nav aria-label="Main navigation" className="mt-3 space-y-1">
@@ -267,55 +242,8 @@ function DashboardLayout() {
             </div>
 
             <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
-              {organizations.length > 0 && (
-                <label className="flex min-w-0 items-center gap-2 text-sm font-medium text-fg-muted">
-                  <span className="hidden sm:inline">Shop</span>
-                  <select
-                    aria-label="Active shop"
-                    className="min-h-11 min-w-0 max-w-32 max-[380px]:max-w-20 rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-fg-muted outline-none transition focus-visible:border-focus-ring focus-visible:ring-2 focus-visible:ring-focus-ring/20 sm:max-w-44"
-                    onChange={(event) => selectOrganization(event.target.value)}
-                    value={activeOrganization?.id ?? ""}
-                  >
-                    {organizations.map((organization) => (
-                      <option key={organization.id} value={organization.id}>
-                        {organization.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              {organizationsLoading && (
-                <span className="hidden text-xs text-fg-muted md:inline">
-                  Loading shops…
-                </span>
-              )}
-              {organizationsError && (
-                <span
-                  className="hidden max-w-40 truncate text-xs text-danger-text md:inline"
-                  role="status"
-                >
-                  Shop list unavailable
-                </span>
-              )}
               <ThemeSwitcher />
-              <span className="hidden max-w-48 truncate text-sm text-fg-muted sm:inline">
-                {user?.firstName} {user?.lastName}
-              </span>
-              <span
-                aria-label={`${user?.firstName ?? "Account"} profile`}
-                className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-link sm:flex"
-                role="img"
-              >
-                {`${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase()}
-              </span>
-              <button
-                className="min-h-11 shrink-0 rounded-lg border border-line px-3 max-[380px]:px-2 text-sm font-semibold text-fg-muted transition hover:border-line hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-60"
-                disabled={signingOut}
-                onClick={() => void handleLogout()}
-                type="button"
-              >
-                {signingOut ? "Signing out…" : "Sign out"}
-              </button>
+              <AccountMenu />
             </div>
           </div>
         </header>
@@ -351,16 +279,6 @@ function DashboardLayout() {
             </ol>
           </nav>
         </div>
-
-        {logoutError && (
-          <div
-            aria-live="polite"
-            className="border-b border-danger-text bg-danger-soft px-5 py-3 text-center text-sm text-danger-text"
-            role="alert"
-          >
-            {logoutError}
-          </div>
-        )}
 
         <main
           id="main-content"
