@@ -133,7 +133,7 @@ async function installSession(page, theme, options = {}) {
 
     if (pathname === "/api/v1/organizations/current") {
       return route.fulfill({
-        status: failSettings ? 503 : 200,
+        status: failSettings ? 500 : 200,
         contentType: "application/json",
         body: JSON.stringify(
           failSettings
@@ -148,7 +148,7 @@ async function installSession(page, theme, options = {}) {
 
     if (pathname === "/api/v1/organizations/current/members") {
       return route.fulfill({
-        status: failSettings ? 503 : 200,
+        status: failSettings ? 500 : 200,
         contentType: "application/json",
         body: JSON.stringify(
           failSettings
