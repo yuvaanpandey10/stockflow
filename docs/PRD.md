@@ -17,7 +17,6 @@ The current application includes Firebase email/password authentication, email v
 
 The dashboard activity feed is derived from inventory movements and is not a general-purpose audit log. Product archive preserves historical references. Sale cancellation records compensating inventory movements rather than deleting the original sale. Consult the [HTTP API reference](API.md) for the current route and permission contract. Operational production launch gates are tracked separately in [Production hardening](PRODUCTION-HARDENING.md).
 
-
 ## 2. Problem statement
 
 Small shops may rely on spreadsheets, paper notes, or disconnected tools to track what they sell and what remains in stock. This makes it difficult to answer basic operational questions: What is available? What changed? Who changed it? What did we sell today? StockFlow provides one auditable place for those workflows.
@@ -42,7 +41,6 @@ Small shops may rely on spreadsheets, paper notes, or disconnected tools to trac
 - Needs reliable deployment, monitoring, backup, recovery, and incident procedures.
 - Must be able to verify service health without gaining unnecessary access to customer business data.
 
-
 ## 4. Product scope
 
 StockFlow is intended to support day-to-day retail operations through these connected capabilities:
@@ -58,22 +56,23 @@ The application does not process online card payments or provide accounting, tax
 
 ## 5. Roles and permissions
 
-| Capability | Owner | Staff |
-| --- | :---: | :---: |
-| View dashboard, products, stock, sales and reports | Yes | Yes |
-| Create/update/archive products and categories | Yes | No |
-| Record sales and view sales history | Yes | Yes |
-| Receive or adjust stock | Yes | No |
-| View inventory movement history and activity | Yes | Yes |
-| Manage shop settings and business documents | Yes | No |
-| Invite, change role, or suspend members | Yes | No |
-| Delete the shop | Yes | No |
+| Capability                                         | Owner | Staff |
+| -------------------------------------------------- | :---: | :---: |
+| View dashboard, products, stock, sales and reports |  Yes  |  Yes  |
+| Create/update/archive products and categories      |  Yes  |  No   |
+| Record sales and view sales history                |  Yes  |  Yes  |
+| Receive or adjust stock                            |  Yes  |  No   |
+| View inventory movement history and activity       |  Yes  |  Yes  |
+| Manage shop settings and business documents        |  Yes  |  No   |
+| Invite, change role, or suspend members            |  Yes  |  No   |
+| Delete the shop                                    |  Yes  |  No   |
 
 The API is authoritative for role checks. UI visibility is not an authorization boundary. Verify exact route permissions in [API reference](API.md).
 
 ## 6. Core user journeys
 
 ### Owner onboarding
+
 1. Create an account through Firebase Authentication.
 2. Verify the email address and complete sign-in.
 3. Exchange the Firebase identity token for a StockFlow application session.
@@ -81,18 +80,21 @@ The API is authoritative for role checks. UI visibility is not an authorization 
 5. Add categories, products, and opening stock.
 
 ### Inventory control
+
 1. Select a product in the active shop.
 2. Record a receipt, adjustment, or stock-out with a reason.
 3. The API validates role, quantity, and product ownership.
 4. The product balance and immutable movement record are written in one transaction.
 
 ### Checkout and sale history
+
 1. A permitted member selects products and quantities.
 2. The API loads authoritative prices and checks stock within a transaction.
 3. Sale, line-item snapshots, stock decrements, and movements are committed atomically.
 4. Owners can cancel a sale; the original sale remains and stock is restored through compensating movements.
 
 ### Team access
+
 1. An owner invites a staff member by email.
 2. The recipient signs in with the matching verified email and accepts the single-use invitation.
 3. The owner can change the member role or suspend access.
@@ -121,6 +123,7 @@ The API is authoritative for role checks. UI visibility is not an authorization 
 ## 9. Non-functional requirements
 
 ### Security
+
 - Firebase token verification and server-side session validation.
 - Tenant and role authorization on every protected operation.
 - Runtime validation at API boundaries and parameterized database access.
@@ -128,6 +131,7 @@ The API is authoritative for role checks. UI visibility is not an authorization 
 - Secrets held in provider secret stores and excluded from logs and client bundles.
 
 ### Reliability and integrity
+
 - Database constraints for durable invariants.
 - Transactions for multi-record business writes.
 - Idempotency for retryable checkout operations.
@@ -135,6 +139,7 @@ The API is authoritative for role checks. UI visibility is not an authorization 
 - Reviewed, forward-compatible schema migrations.
 
 ### Performance
+
 - Establish measurable p95 latency and throughput targets from representative production-like workloads.
 - Avoid unbounded collection endpoints; use pagination and query-specific indexes.
 - Validate expensive query plans and database connection-pool behavior before launch.
