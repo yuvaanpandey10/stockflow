@@ -1,38 +1,70 @@
-import { Link } from "react-router";
+﻿import { Link, useNavigate } from "react-router";
 
 function NotFoundPage() {
+  const navigate = useNavigate();
+
+  const handleGoBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate("/");
+    }
+  };
+
   return (
     <main
-      className="flex min-h-dvh items-center justify-center bg-surface px-5 py-12"
       id="main-content"
       tabIndex={-1}
+      className="min-h-dvh bg-white px-5 py-8 text-center text-slate-900"
     >
+      <header className="mx-auto w-full max-w-6xl text-left">
+        <Link
+          to="/"
+          className="inline-flex items-center text-lg font-bold tracking-tight text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          StockFlow
+        </Link>
+      </header>
+
       <section
         aria-labelledby="not-found-title"
-        className="w-full max-w-xl rounded-3xl border border-line bg-surface px-6 py-12 text-center shadow-sm sm:px-12"
+        className="mx-auto flex min-h-[calc(100dvh-100px)] w-full max-w-3xl flex-col items-center justify-center py-12"
       >
-        <div
+        <img
+          src="/images/image_20379979.jpg"
+          alt=""
           aria-hidden="true"
-          className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-brand-soft text-3xl font-bold tracking-tight text-link"
+          className="mb-8 h-auto w-full max-w-2xl object-contain"
+        />
+
+        <h1
+          id="not-found-title"
+          className="text-2xl font-bold tracking-tight sm:text-3xl"
         >
-          404
-        </div>
-        <p className="mt-7 text-xs font-semibold tracking-[0.18em] text-link uppercase">
-          Page not found
-        </p>
-        <h1 id="not-found-title" className="mt-3 text-fg sf-page-title">
-          This page is off the map.
+          Oops! Page not found
         </h1>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-fg-muted">
-          The address may be incorrect, or the page may have moved. Head back to
-          StockFlow and continue from your workspace.
+
+        <p className="mt-3 max-w-md text-sm leading-6 text-slate-500 sm:text-base">
+          We couldn't find the page you're looking for. It may have been moved,
+          deleted, or the address might be incorrect.
         </p>
-        <Link
-          className="mt-8 inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-          to="/"
-        >
-          Back to overview
-        </Link>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-900 px-6 text-sm font-semibold text-white transition-colors hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          >
+            Back to Home
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleGoBack}
+            className="inline-flex min-h-11 items-center justify-center rounded-lg px-5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+          >
+            Go Back
+          </button>
+        </div>
       </section>
     </main>
   );
