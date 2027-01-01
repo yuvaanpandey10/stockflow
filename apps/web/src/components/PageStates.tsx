@@ -153,10 +153,7 @@ export function SuccessState({
 
 export function SkeletonRows({ rows = 4 }: { rows?: number }) {
   return (
-    <div
-      aria-busy="true"
-      className="sf-skeleton-enter space-y-3 py-4"
-    >
+    <div aria-busy="true" className="sf-skeleton-enter space-y-3 py-4">
       <span className="sr-only">Loading content…</span>
       {Array.from({ length: rows }, (_, index) => (
         <div
