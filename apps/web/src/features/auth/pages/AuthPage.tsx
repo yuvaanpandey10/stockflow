@@ -387,7 +387,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 </p>
               )}
 
-              {(
+              {
                 <p className="mt-7 text-center text-sm text-fg-muted">
                   {isRegister
                     ? "Already have an account?"
@@ -405,7 +405,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                     {isRegister ? "Sign in" : "Create an account"}
                   </Link>
                 </p>
-              )}
+              }
 
               <p className="mt-9 text-center text-xs leading-5 text-fg-muted">
                 By continuing, you agree to use StockFlow responsibly and keep
