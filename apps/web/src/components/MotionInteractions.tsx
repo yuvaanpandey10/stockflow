@@ -34,11 +34,11 @@ function animateTarget(element: HTMLElement, scale: number, y = 0) {
 }
 
 function getHoverScale(element: HTMLElement) {
-  return element.matches(cardTargets) ? 1.008 : 1.015;
+  return element.matches(cardTargets) ? 1.008 : 1;
 }
 
 function getPressScale(element: HTMLElement) {
-  return element.matches(cardTargets) ? 0.992 : 0.975;
+  return element.matches(cardTargets) ? 0.992 : 1;
 }
 
 export default function MotionInteractions() {
