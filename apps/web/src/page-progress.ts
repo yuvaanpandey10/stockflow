@@ -1,17 +1,29 @@
 const PROGRESS_ID = "sf-global-page-progress";
+const PROGRESS_REGION_ID = "sf-global-page-progress-region";
 const NAVIGATION_KEY = "sf-page-navigation-pending";
+const SHOW_DELAY_MS = 250;
 
 let installed = false;
 let active = false;
 let progress = 0;
 let inFlight = 0;
 let animationFrame = 0;
+let showTimer: number | undefined;
 let finishTimer: number | undefined;
 let fallbackTimer: number | undefined;
+let region: HTMLDivElement | null = null;
 let bar: HTMLDivElement | null = null;
 
 function getBar() {
   if (bar?.isConnected) return bar;
+
+  if (!region?.isConnected) {
+    region = document.createElement("div");
+    region.id = PROGRESS_REGION_ID;
+    region.setAttribute("role", "region");
+    region.setAttribute("aria-label", "Page loading progress");
+    document.body.append(region);
+  }
 
   bar = document.createElement("div");
   bar.id = PROGRESS_ID;
@@ -22,14 +34,13 @@ function getBar() {
   bar.setAttribute("aria-valuemax", "100");
   bar.setAttribute("aria-valuenow", "0");
   bar.setAttribute("aria-hidden", "true");
+  bar.setAttribute("aria-busy", "false");
   bar.dataset.state = "idle";
 
   const fill = document.createElement("span");
   fill.className = "sf-global-progress__fill";
   bar.append(fill);
-  // Keep the progressbar inside the page's main landmark so it remains
-  // accessible while it is visible during navigation and loading.
-  (document.querySelector("main") ?? document.body).append(bar);
+  region.append(bar);
   return bar;
 }
 
@@ -65,27 +76,59 @@ function clearFinishTimers() {
   fallbackTimer = undefined;
 }
 
+function clearShowTimer() {
+  if (showTimer !== undefined) window.clearTimeout(showTimer);
+  showTimer = undefined;
+}
+
 export function beginPageProgress() {
   clearFinishTimers();
   if (!active || getBar().dataset.state === "complete") {
     active = true;
     progress = 0;
     const element = getBar();
-    element.dataset.state = "loading";
-    element.removeAttribute("aria-hidden");
-    element.setAttribute("aria-busy", "true");
-    paint(7);
-    animateProgress();
+    element.dataset.state = "pending";
+    element.setAttribute("aria-hidden", "true");
+    element.setAttribute("aria-busy", "false");
+    clearShowTimer();
+    showTimer = window.setTimeout(() => {
+      showTimer = undefined;
+      if (!active) return;
+      const current = getBar();
+      current.dataset.state = "loading";
+      current.removeAttribute("aria-hidden");
+      current.setAttribute("aria-busy", "true");
+      paint(7);
+      animateProgress();
+    }, SHOW_DELAY_MS);
   }
-  fallbackTimer = window.setTimeout(() => finishPageProgress(), 20000);
+  fallbackTimer = window.setTimeout(() => {
+    // A request that never settles must not leave the indicator running forever.
+    inFlight = 0;
+    finishPageProgress();
+  }, 20000);
 }
 
 export function finishPageProgress() {
   if (!active || inFlight > 0) return;
   clearFinishTimers();
+  clearShowTimer();
   stopAnimation();
-  paint(100);
   const element = getBar();
+
+  // Complete quick operations without flashing the progress bar.
+  if (element.dataset.state === "pending" || progress === 0) {
+    element.dataset.state = "idle";
+    element.setAttribute("aria-hidden", "true");
+    element.setAttribute("aria-busy", "false");
+    active = false;
+    progress = 0;
+    element.style.setProperty("--sf-progress", "0%");
+    element.setAttribute("aria-valuenow", "0");
+    return;
+  }
+
+  paint(100);
   element.dataset.state = "complete";
   element.setAttribute("aria-busy", "false");
   window.setTimeout(() => {
@@ -102,7 +145,8 @@ export function finishPageProgress() {
 function requestStarted() {
   if (!active) return;
   inFlight += 1;
-  clearFinishTimers();
+  if (finishTimer !== undefined) window.clearTimeout(finishTimer);
+  finishTimer = undefined;
 }
 
 function requestFinished() {
@@ -177,8 +221,8 @@ export function installPageProgress() {
       );
       if (control) {
         beginPageProgress();
-        // If the action starts a request, requestStarted() cancels this timer.
-        finishTimer = window.setTimeout(() => finishPageProgress(), 650);
+        // Requests keep the bar active; quick UI actions finish without a flash.
+        finishTimer = window.setTimeout(() => finishPageProgress(), 200);
       }
     },
     true,
@@ -188,7 +232,7 @@ export function installPageProgress() {
     "submit",
     () => {
       beginPageProgress();
-      finishTimer = window.setTimeout(() => finishPageProgress(), 650);
+      finishTimer = window.setTimeout(() => finishPageProgress(), 200);
     },
     true,
   );
