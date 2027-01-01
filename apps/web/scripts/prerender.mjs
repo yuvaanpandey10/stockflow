@@ -141,6 +141,11 @@ try {
     path.join(outputDirectory, "index.html"),
     "utf8",
   );
+  await writeFile(
+    path.join(outputDirectory, "ssr-template.html"),
+    template,
+    "utf8",
+  );
 
   for (const page of pages) {
     await renderPage(App, template, page);
