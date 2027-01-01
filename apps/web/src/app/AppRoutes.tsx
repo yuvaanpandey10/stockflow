@@ -61,7 +61,9 @@ function RouteErrorBoundary({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   return (
-    <AppErrorBoundary resetKey={location.pathname}>{children}</AppErrorBoundary>
+    <AppErrorBoundary resetKey={location.pathname}>
+      {children}
+    </AppErrorBoundary>
   );
 }
 
@@ -116,7 +118,6 @@ export default function AppRoutes({
   dashboardLayout,
   dashboardRouteLayout,
 }: AppRoutesProps) {
-  const location = useLocation();
   return (
     <>
       <LenisSmoothScroll />
