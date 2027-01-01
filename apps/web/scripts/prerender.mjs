@@ -1,9 +1,10 @@
 import { createElement } from "react";
-import { renderToReadableStream } from "react-dom/server";
+import { renderToPipeableStream } from "react-dom/server";
 import { createServer } from "vite";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { PassThrough } from "node:stream";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputDirectory = path.join(root, "dist");
@@ -78,11 +79,26 @@ function safeJson(value) {
 }
 
 async function renderPage(App, template, page) {
-  const stream = await renderToReadableStream(
-    createElement(App, { url: page.path, bootstrap: emptyBootstrap }),
-  );
-  await stream.allReady;
-  const markup = await new Response(stream).text();
+  const markup = await new Promise((resolve, reject) => {
+    const destination = new PassThrough();
+    let html = "";
+    destination.setEncoding("utf8");
+    destination.on("data", (chunk) => {
+      html += chunk;
+    });
+    destination.on("end", () => resolve(html));
+    destination.on("error", reject);
+
+    const stream = renderToPipeableStream(
+      createElement(App, { url: page.path, bootstrap: emptyBootstrap }),
+      {
+        onAllReady() {
+          stream.pipe(destination);
+        },
+        onShellError: reject,
+      },
+    );
+  });
 
   const metadata = [
     `<title>${escapeHtml(page.title)}</title>`,
