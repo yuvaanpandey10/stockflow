@@ -398,19 +398,30 @@ function DashboardLayout() {
               <span className="text-lg font-semibold tracking-tight text-fg">
                 StockFlow
               </span>
-              <span className="text-sm text-fg-muted">Inventory, in control</span>
+              <span className="text-sm text-fg-muted">
+                Inventory, in control
+              </span>
             </Link>
             <nav
               aria-label="Footer navigation"
               className="flex flex-wrap items-center gap-x-4 gap-y-1"
             >
-              <Link className="inline-flex min-h-11 items-center rounded-md pr-1 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/privacy">
+              <Link
+                className="inline-flex min-h-11 items-center rounded-md pr-1 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                to="/privacy"
+              >
                 Privacy Policy
               </Link>
-              <Link className="inline-flex min-h-11 items-center rounded-md pr-1 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/terms">
+              <Link
+                className="inline-flex min-h-11 items-center rounded-md pr-1 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                to="/terms"
+              >
                 Terms
               </Link>
-              <Link className="inline-flex min-h-11 items-center rounded-md pr-1 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/contact">
+              <Link
+                className="inline-flex min-h-11 items-center rounded-md pr-1 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                to="/contact"
+              >
                 Contact
               </Link>
             </nav>
