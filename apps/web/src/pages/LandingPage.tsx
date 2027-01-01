@@ -196,7 +196,9 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             <button
               ref={hamburgerRef}
               type="button"
-              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-label={
+                menuOpen ? "Close navigation menu" : "Open navigation menu"
+              }
               aria-expanded={menuOpen}
               aria-controls={menuId}
               onClick={() => {
@@ -205,10 +207,29 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
               }}
               className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-surface text-fg-muted transition hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring md:hidden"
             >
-              <span aria-hidden="true" className="relative flex h-4 w-5 flex-col justify-between">
-                <motion.span className="h-0.5 w-5 origin-center rounded-full bg-current" animate={menuOpen ? { y: 7, rotate: 45 } : { y: 0, rotate: 0 }} transition={menuTransition} />
-                <motion.span className="h-0.5 w-5 rounded-full bg-current" animate={{ opacity: menuOpen ? 0 : 1 }} transition={menuTransition} />
-                <motion.span className="h-0.5 w-5 origin-center rounded-full bg-current" animate={menuOpen ? { y: -7, rotate: -45 } : { y: 0, rotate: 0 }} transition={menuTransition} />
+              <span
+                aria-hidden="true"
+                className="relative flex h-4 w-5 flex-col justify-between"
+              >
+                <motion.span
+                  className="h-0.5 w-5 origin-center rounded-full bg-current"
+                  animate={
+                    menuOpen ? { y: 7, rotate: 45 } : { y: 0, rotate: 0 }
+                  }
+                  transition={menuTransition}
+                />
+                <motion.span
+                  className="h-0.5 w-5 rounded-full bg-current"
+                  animate={{ opacity: menuOpen ? 0 : 1 }}
+                  transition={menuTransition}
+                />
+                <motion.span
+                  className="h-0.5 w-5 origin-center rounded-full bg-current"
+                  animate={
+                    menuOpen ? { y: -7, rotate: -45 } : { y: 0, rotate: 0 }
+                  }
+                  transition={menuTransition}
+                />
               </span>
             </button>
           </div>
@@ -239,40 +260,58 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
           style={{ pointerEvents: menuOpen ? "auto" : "none" }}
           className="absolute left-0 right-0 top-full z-30 border-b border-line bg-surface-raised px-4 pb-4 pt-2 shadow-xl shadow-fg-subtle/20 md:hidden"
         >
-              <nav className="flex flex-col" aria-label="Mobile navigation links">
-                {menuItems.map((item, index) => (
-                  <motion.div
-                    key={item.to}
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={reduceMotion ? { duration: 0 } : { duration: 0.2, delay: menuOpen ? index * 0.04 : 0 }}
-                  >
-                    <Link
-                      className="flex min-h-12 items-center rounded-lg px-3 text-sm font-medium text-fg-muted transition hover:bg-surface-muted hover:text-link focus-visible:outline-2 focus-visible:outline-focus-ring"
-                      onClick={() => closeMenu(true)}
-                      to={item.to}
-                    >
-                      {item.label}
-                    </Link>
-                  </motion.div>
-                ))}
-                <motion.div
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={reduceMotion ? { duration: 0 } : { duration: 0.2, delay: menuOpen ? 0.12 : 0 }}
-                  className="mt-2 border-t border-line pt-3"
+          <nav
+            className="flex flex-col"
+            aria-label="Mobile navigation links"
+          >
+            {menuItems.map((item, index) => (
+              <motion.div
+                key={item.to}
+                initial={{ opacity: 0, y: -6 }}
+                animate={
+                  menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }
+                }
+                exit={{ opacity: 0, y: -6 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: 0.2,
+                        delay: menuOpen ? index * 0.04 : 0,
+                      }
+                }
+              >
+                <Link
+                  className="flex min-h-12 items-center rounded-lg px-3 text-sm font-medium text-fg-muted transition hover:bg-surface-muted hover:text-link focus-visible:outline-2 focus-visible:outline-focus-ring"
+                  onClick={() => closeMenu(true)}
+                  to={item.to}
                 >
-                  <Link
-                    className="flex min-h-12 w-full items-center justify-center rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-on-brand shadow-sm transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                    onClick={() => closeMenu(true)}
-                    to="/signup"
-                  >
-                    Get started
-                  </Link>
-                </motion.div>
-              </nav>
+                  {item.label}
+                </Link>
+              </motion.div>
+            ))}
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={
+                menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }
+              }
+              exit={{ opacity: 0, y: -6 }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.2, delay: menuOpen ? 0.12 : 0 }
+              }
+              className="mt-2 border-t border-line pt-3"
+            >
+              <Link
+                className="flex min-h-12 w-full items-center justify-center rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-on-brand shadow-sm transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                onClick={() => closeMenu(true)}
+                to="/signup"
+              >
+                Get started
+              </Link>
+            </motion.div>
+          </nav>
         </motion.div>
       </header>
 
