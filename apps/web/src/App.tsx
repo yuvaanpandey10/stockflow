@@ -166,7 +166,10 @@ function DashboardLayout() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: shouldReduceMotion ? 0 : 0.14, ease: "easeOut" }}
+            transition={{
+              duration: shouldReduceMotion ? 0 : 0.14,
+              ease: "easeOut",
+            }}
             onClick={() => setMobileMenuOpen(false)}
             type="button"
           />
