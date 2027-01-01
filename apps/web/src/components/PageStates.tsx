@@ -156,3 +156,58 @@ export function SuccessState({
     />
   );
 }
+
+
+export function SkeletonRows({ rows = 4 }: { rows?: number }) {
+  return (
+    <div
+      aria-busy="true"
+      aria-live="polite"
+      className="sf-skeleton-enter space-y-3 py-4"
+      role="status"
+    >
+      <span className="sr-only">Loading content…</span>
+      {Array.from({ length: rows }, (_, index) => (
+        <div
+          key={index}
+          aria-hidden="true"
+          className="flex items-center gap-3 rounded-xl border border-line/70 bg-surface px-3 py-3"
+        >
+          <span className="sf-skeleton size-9 shrink-0 rounded-xl" />
+          <span className="min-w-0 flex-1">
+            <span
+              className="sf-skeleton block h-3 rounded-full"
+              style={{ width: index % 2 === 0 ? "48%" : "36%" }}
+            />
+            <span className="sf-skeleton mt-2 block h-2.5 w-3/5 rounded-full" />
+          </span>
+          <span className="sf-skeleton h-3 w-14 rounded-full" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function SkeletonCards({ cards = 3 }: { cards?: number }) {
+  return (
+    <div
+      aria-busy="true"
+      aria-live="polite"
+      className="sf-skeleton-enter grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+      role="status"
+    >
+      <span className="sr-only">Loading summary…</span>
+      {Array.from({ length: cards }, (_, index) => (
+        <div
+          key={index}
+          aria-hidden="true"
+          className="rounded-2xl border border-line bg-surface p-4"
+        >
+          <span className="sf-skeleton block h-3 w-2/5 rounded-full" />
+          <span className="sf-skeleton mt-5 block h-8 w-1/2 rounded-lg" />
+          <span className="sf-skeleton mt-3 block h-2.5 w-4/5 rounded-full" />
+        </div>
+      ))}
+    </div>
+  );
+}
