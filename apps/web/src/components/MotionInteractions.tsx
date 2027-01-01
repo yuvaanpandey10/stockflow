@@ -10,7 +10,6 @@ const cardTargets = [
 const interactiveTargets = [
   "button:not(:disabled)",
   '[role="tab"]',
-  cardTargets,
 ].join(", ");
 
 const spring = {
@@ -20,9 +19,13 @@ const spring = {
   mass: 0.35,
 };
 
-function getTarget(target: EventTarget | null) {
-  if (!(target instanceof Element)) return null;
-  return target.closest<HTMLElement>(interactiveTargets);
+function getTargets(target: EventTarget | null) {
+  if (!(target instanceof Element)) return [];
+
+  const control = target.closest<HTMLElement>(interactiveTargets);
+  const card = target.closest<HTMLElement>(cardTargets);
+
+  return [...new Set([control, card].filter((item): item is HTMLElement => item !== null))];
 }
 
 function animateTarget(element: HTMLElement, scale: number, y = 0) {
@@ -41,46 +44,42 @@ export default function MotionInteractions() {
     function handlePointerOver(event: PointerEvent) {
       if (!hoverMedia.matches || reducedMotion.matches) return;
 
-      const element = getTarget(event.target);
-      if (!element || element.contains(event.relatedTarget as Node | null)) {
-        return;
+      for (const element of getTargets(event.target)) {
+        if (!element.contains(event.relatedTarget as Node | null)) {
+          animateTarget(element, getHoverScale(element), -1);
+        }
       }
-
-      animateTarget(element, getHoverScale(element), -1);
     }
 
     function handlePointerOut(event: PointerEvent) {
       if (!hoverMedia.matches || reducedMotion.matches) return;
 
-      const element = getTarget(event.target);
-      if (!element || element.contains(event.relatedTarget as Node | null)) {
-        return;
+      for (const element of getTargets(event.target)) {
+        if (!element.contains(event.relatedTarget as Node | null)) {
+          animateTarget(element, 1);
+        }
       }
-
-      animateTarget(element, 1);
     }
 
     function handlePointerDown(event: PointerEvent) {
       if (reducedMotion.matches) return;
 
-      const element = getTarget(event.target);
-      if (!element) return;
-
-      animateTarget(element, 0.975);
+      for (const element of getTargets(event.target)) {
+        animateTarget(element, 0.975);
+      }
     }
 
     function handlePointerUp(event: PointerEvent) {
       if (reducedMotion.matches) return;
 
-      const element = getTarget(event.target);
-      if (!element) return;
-
-      const isHovering = hoverMedia.matches && element.matches(":hover");
-      animateTarget(
-        element,
-        isHovering ? getHoverScale(element) : 1,
-        isHovering ? -1 : 0,
-      );
+      for (const element of getTargets(event.target)) {
+        const isHovering = hoverMedia.matches && element.matches(":hover");
+        animateTarget(
+          element,
+          isHovering ? getHoverScale(element) : 1,
+          isHovering ? -1 : 0,
+        );
+      }
     }
 
     document.addEventListener("pointerover", handlePointerOver);
