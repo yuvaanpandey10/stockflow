@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "../../../auth/AuthProvider";
 import { ApiError } from "../../../lib/auth-api";
-import { useSSRData } from "../../../ssr/SSRDataContext";
 import { TextField } from "../../../components/FormFields";
 
 type AuthMode = "login" | "register";
@@ -27,10 +26,7 @@ function BrandMark() {
 }
 
 function AuthPage({ mode }: { mode: AuthMode }) {
-  const demoMode =
-    useSSRData<boolean>("demoMode") ??
-    import.meta.env?.VITE_DEMO_MODE === "true";
-  const isRegister = mode === "register" && !demoMode;
+  const isRegister = mode === "register";
   const { login, register } = useAuth();
   const location = useLocation();
 
@@ -74,12 +70,6 @@ function AuthPage({ mode }: { mode: AuthMode }) {
       // The invitation can be reopened from email if browser storage is unavailable.
     }
   }, [safeReturnTo]);
-
-  useEffect(() => {
-    if (demoMode && mode === "register") {
-      window.location.replace("/login");
-    }
-  }, [demoMode, mode]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -257,13 +247,6 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 </p>
               </div>
 
-              {demoMode && (
-                <p className="mt-6 rounded-2xl border border-brand bg-brand-soft px-4 py-3 text-sm leading-6 text-link">
-                  Portfolio demo access. Sign in with the reviewer account
-                  provided by the maintainer. Public registration is disabled.
-                </p>
-              )}
-
               <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
                 {error && (
                   <div
@@ -393,7 +376,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 </button>
               </form>
 
-              {!isRegister && !demoMode && (
+              {!isRegister && (
                 <p className="mt-6 text-center text-sm">
                   <Link
                     className="font-semibold text-link hover:text-link"
@@ -404,7 +387,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
                 </p>
               )}
 
-              {!demoMode && (
+              {(
                 <p className="mt-7 text-center text-sm text-fg-muted">
                   {isRegister
                     ? "Already have an account?"
