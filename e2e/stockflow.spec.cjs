@@ -478,7 +478,6 @@ test("invitation and onboarding routes remain protected", async ({ page }) => {
   }
 });
 
-
 test("global progress indicator covers button actions and full-page navigation", async ({
   page,
 }) => {
