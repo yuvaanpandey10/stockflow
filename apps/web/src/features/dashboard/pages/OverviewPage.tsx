@@ -4,6 +4,7 @@ import { dashboardApi, type DashboardData } from "../../../lib/dashboard-api";
 import { useSSRData } from "../../../ssr/SSRDataContext";
 import { useApiQuery } from "../../../lib/useApiQuery";
 import { apiQueryKeys } from "../../../lib/api-query-keys";
+import { SkeletonRows } from "../../../components/PageStates";
 
 function money(minor: number, currency: string) {
   try {
@@ -169,7 +170,7 @@ function OverviewPage() {
             </Link>
           </div>
           {loading && !data ? (
-            <p className="py-12 text-sm text-fg-muted">Loading report…</p>
+            <SkeletonRows rows={5} />
           ) : data?.salesTrend.every((day) => day.totalMinor === 0) ? (
             <p className="py-12 text-center text-sm text-fg-muted">
               No sales recorded in this period.
