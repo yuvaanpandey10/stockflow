@@ -12,7 +12,6 @@ import { PageLoading, StateMessage } from "../components/PageStates";
 import LenisSmoothScroll from "../components/LenisSmoothScroll";
 import MotionInteractions from "../components/MotionInteractions";
 import MotionPageTransition from "../components/MotionPageTransition";
-import AccountMenu from "../components/AccountMenu";
 
 const AuthPage = lazy(() => import("../features/auth/pages/AuthPage"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
@@ -108,10 +107,7 @@ function SettingsSectionRoute() {
 function withThemeSwitcher(page: ReactNode, themeSwitcher: ReactNode) {
   return (
     <>
-      <div className="flex items-center justify-end gap-2 px-4 pt-3 sm:px-8">
-        {themeSwitcher}
-        <AccountMenu />
-      </div>
+      <div className="flex justify-end px-4 pt-3 sm:px-8">{themeSwitcher}</div>
       {page}
     </>
   );
