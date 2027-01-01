@@ -88,7 +88,18 @@ jobs:
             "apps/web/src/pages/LandingPage.tsx",
             "apps/web/src/pages/PrivacyPolicyPage.tsx",
             "apps/web/src/pages/TermsPage.tsx",
-            "scripts/check-theme.mjs"
+            "scripts/check-theme.mjs",
+            "apps/web/src/auth/AuthProvider.tsx",
+            "apps/web/src/features/auth/pages/AuthPage.tsx",
+            "apps/web/src/pages/ContactPage.tsx",
+            "apps/web/src/pages/LandingPage.tsx",
+            "apps/web/src/pages/PrivacyPolicyPage.tsx",
+            "apps/web/src/pages/TermsPage.tsx",
+            "docs/API.md",
+            "docs/ARCHITECTURE.md",
+            "docs/PRD.md",
+            "docs/PRODUCTION-HOSTING-PLAN.md",
+            "README.md"
           ];
 
           for (const path of paths) {
