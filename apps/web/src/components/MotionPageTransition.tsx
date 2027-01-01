@@ -1,5 +1,9 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { motion, useAnimationControls, useReducedMotion } from "motion/react";
+import {
+  motion,
+  useAnimationControls,
+  useReducedMotion,
+} from "motion/react";
 import { useLocation } from "react-router";
 
 type MotionPageTransitionProps = {
