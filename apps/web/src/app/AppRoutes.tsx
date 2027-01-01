@@ -139,15 +139,15 @@ export default function AppRoutes({
       </nav>
       <div>
         <RouteErrorBoundary>
-          <Suspense
-            fallback={
-              <PageLoading
-                title="Loading page"
-                description="Preparing the next part of your workspace."
-              />
-            }
-          >
-            <MotionPageTransition enabled={!isWorkspaceRoute}>
+          <MotionPageTransition enabled={!isWorkspaceRoute}>
+            <Suspense
+              fallback={
+                <PageLoading
+                  title="Loading page"
+                  description="Preparing the next part of your workspace."
+                />
+              }
+            >
               <Routes>
                 <Route
                   element={<LandingPage themeSwitcher={themeSwitcher} />}
@@ -272,8 +272,8 @@ export default function AppRoutes({
                   element={withThemeSwitcher(<NotFoundPage />, themeSwitcher)}
                 />
               </Routes>
-            </MotionPageTransition>
-          </Suspense>
+            </Suspense>
+          </MotionPageTransition>
         </RouteErrorBoundary>
       </div>
     </>
