@@ -117,19 +117,6 @@ export default function AppRoutes({
   dashboardRouteLayout,
 }: AppRoutesProps) {
   const location = useLocation();
-  const isWorkspaceRoute = [
-    "/dashboard",
-    "/products",
-    "/inventory",
-    "/sales",
-    "/reports",
-    "/activity",
-    "/settings",
-  ].some(
-    (path) =>
-      location.pathname === path || location.pathname.startsWith(`${path}/`),
-  );
-
   return (
     <>
       <LenisSmoothScroll />
@@ -141,7 +128,7 @@ export default function AppRoutes({
       </nav>
       <div>
         <RouteErrorBoundary>
-          <MotionPageTransition enabled={!isWorkspaceRoute}>
+          <MotionPageTransition>
             <Suspense
               fallback={
                 <PageLoading
