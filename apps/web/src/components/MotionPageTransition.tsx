@@ -22,7 +22,8 @@ export default function MotionPageTransition({
   useEffect(() => {
     const pathChanged = previousPath.current !== location.pathname;
     previousPath.current = location.pathname;
-    const shouldAnimate = pathChanged || (animateOnMount && !hasMounted.current);
+    const shouldAnimate =
+      pathChanged || (animateOnMount && !hasMounted.current);
     hasMounted.current = true;
 
     if (!shouldAnimate || !enabled || shouldReduceMotion) return;
@@ -31,7 +32,13 @@ export default function MotionPageTransition({
       { opacity: [0, 1], y: [7, 0] },
       { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
     );
-  }, [animateOnMount, controls, enabled, location.pathname, shouldReduceMotion]);
+  }, [
+    animateOnMount,
+    controls,
+    enabled,
+    location.pathname,
+    shouldReduceMotion,
+  ]);
 
   return (
     <motion.div initial={false} animate={controls}>
