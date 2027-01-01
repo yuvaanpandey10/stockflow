@@ -7,8 +7,6 @@ const cardTargets = [
   ".sf-workspace article.rounded-2xl",
 ].join(", ");
 
-const interactiveTargets = ["button:not(:disabled)", '[role="tab"]'].join(", ");
-
 const spring = {
   type: "spring" as const,
   stiffness: 520,
@@ -19,26 +17,12 @@ const spring = {
 function getTargets(target: EventTarget | null) {
   if (!(target instanceof Element)) return [];
 
-  const control = target.closest<HTMLElement>(interactiveTargets);
   const card = target.closest<HTMLElement>(cardTargets);
-
-  return Array.from(
-    new Set(
-      [control, card].filter((item): item is HTMLElement => item !== null),
-    ),
-  );
+  return card ? [card] : [];
 }
 
 function animateTarget(element: HTMLElement, scale: number, y = 0) {
   animate(element, { scale, y }, spring);
-}
-
-function getHoverScale(element: HTMLElement) {
-  return element.matches(cardTargets) ? 1.008 : 1;
-}
-
-function getPressScale(element: HTMLElement) {
-  return element.matches(cardTargets) ? 0.992 : 1;
 }
 
 export default function MotionInteractions() {
@@ -51,7 +35,7 @@ export default function MotionInteractions() {
 
       for (const element of getTargets(event.target)) {
         if (!element.contains(event.relatedTarget as Node | null)) {
-          animateTarget(element, getHoverScale(element), -1);
+          animateTarget(element, 1.008, -1);
         }
       }
     }
@@ -70,7 +54,7 @@ export default function MotionInteractions() {
       if (reducedMotion.matches) return;
 
       for (const element of getTargets(event.target)) {
-        animateTarget(element, getPressScale(element));
+        animateTarget(element, 0.992);
       }
     }
 
@@ -81,7 +65,7 @@ export default function MotionInteractions() {
         const isHovering = hoverMedia.matches && element.matches(":hover");
         animateTarget(
           element,
-          isHovering ? getHoverScale(element) : 1,
+          isHovering ? 1.008 : 1,
           isHovering ? -1 : 0,
         );
       }
