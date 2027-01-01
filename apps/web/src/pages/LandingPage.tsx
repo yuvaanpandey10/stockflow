@@ -244,7 +244,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                   <motion.div
                     key={item.to}
                     initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    animate={menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={reduceMotion ? { duration: 0 } : { duration: 0.2, delay: menuOpen ? index * 0.04 : 0 }}
                   >
@@ -259,7 +259,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                 ))}
                 <motion.div
                   initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  animate={menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={reduceMotion ? { duration: 0 } : { duration: 0.2, delay: menuOpen ? 0.12 : 0 }}
                   className="mt-2 border-t border-line pt-3"
