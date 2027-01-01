@@ -270,7 +270,7 @@ button, input, select, textarea { max-width: 100%; }
   }
 }
 
-:where([role="dialog"], [role="listbox"], [data-state="open"]):not(#theme-switcher-menu):not(.sf-mobile-drawer) {
+:where([role="dialog"], [role="menu"], [role="listbox"], [data-state="open"]):not(#theme-switcher-menu):not(.sf-mobile-drawer) {
   animation: sf-overlay-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -292,7 +292,7 @@ button, input, select, textarea { max-width: 100%; }
   .sf-mobile-drawer {
     transition-duration: 1ms;
   }
-  :where([role="dialog"], [role="listbox"], [data-state="open"], [role="alert"], [role="status"]):not(#theme-switcher-menu) {
+  :where([role="dialog"], [role="menu"], [role="listbox"], [data-state="open"], [role="alert"], [role="status"]):not(#theme-switcher-menu) {
     animation: none;
   }
 }
