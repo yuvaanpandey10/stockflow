@@ -45,6 +45,7 @@ test("global progress stays pinned to the viewport and skips quick actions", asy
   await expect(progress).toHaveAttribute("data-state", "idle");
 
   await page.locator("#quick-progress-action").click();
+  await page.waitForTimeout(300);
   await expect(progress).toHaveAttribute("data-state", "idle", {
     timeout: 1000,
   });
