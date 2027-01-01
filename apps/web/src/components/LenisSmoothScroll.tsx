@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import "lenis/dist/lenis.css";
 
 const desktopPointerQuery =
   "(min-width: 768px) and (hover: hover) and (pointer: fine)";
