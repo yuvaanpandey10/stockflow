@@ -520,50 +520,89 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
       </main>
 
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 sm:px-8 md:flex-row md:items-center md:justify-between">
-          <Link
-            aria-label="StockFlow landing page"
-            className="flex items-center gap-2.5"
-            to="/"
-          >
-            <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-xs font-bold text-on-brand">
-              S
-            </span>
-            <span className="font-semibold tracking-tight text-fg">
-              StockFlow
-            </span>
-          </Link>
-          <p className="text-xs leading-5 text-fg-muted">
-            Clear stock records. Confident decisions.
-          </p>
-          <nav
-            aria-label="Footer navigation"
-            className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-fg-muted"
-          >
-            <Link className="transition hover:text-link" to="/features">
-              Features
-            </Link>
-            <Link className="transition hover:text-link" to="/about">
-              About
-            </Link>
-            <Link className="transition hover:text-link" to="/privacy">
-              Privacy Policy
-            </Link>
-            <Link className="transition hover:text-link" to="/terms">
-              Terms
-            </Link>
-            <Link className="transition hover:text-link" to="/contact">
-              Contact
-            </Link>
-            <Link className="transition hover:text-link" to="/login">
-              Sign in
-            </Link>
-            {
-              <Link className="transition hover:text-link" to="/signup">
-                Create account
+        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-14">
+          <div className="grid gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)] md:gap-12">
+            <div className="max-w-sm">
+              <Link
+                aria-label="StockFlow landing page"
+                className="inline-flex min-h-11 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
+                to="/"
+              >
+                <span className="flex size-11 items-center justify-center rounded-xl bg-brand text-base font-bold text-on-brand">
+                  S
+                </span>
+                <span className="text-lg font-semibold tracking-tight text-fg">
+                  StockFlow
+                </span>
               </Link>
-            }
-          </nav>
+              <p className="mt-3 text-sm leading-6 text-fg-muted">
+                Clear stock records. Confident decisions.
+              </p>
+            </div>
+            <nav
+              aria-label="Footer navigation"
+              className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-x-8"
+            >
+              <div className="flex flex-col items-start">
+                <h2 className="mb-2 text-sm font-semibold text-fg">Product</h2>
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/features"
+                >
+                  Features
+                </Link>
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/about"
+                >
+                  About
+                </Link>
+              </div>
+              <div className="flex flex-col items-start">
+                <h2 className="mb-2 text-sm font-semibold text-fg">Account</h2>
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/login"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/signup"
+                >
+                  Create account
+                </Link>
+              </div>
+              <div className="col-span-2 flex flex-col items-start sm:col-span-1">
+                <h2 className="mb-2 text-sm font-semibold text-fg">
+                  Legal and support
+                </h2>
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/privacy"
+                >
+                  Privacy Policy
+                </Link>
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/terms"
+                >
+                  Terms
+                </Link>
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/contact"
+                >
+                  Contact
+                </Link>
+              </div>
+            </nav>
+          </div>
+          <div className="mt-9 border-t border-line pt-5">
+            <p className="text-sm leading-5 text-fg-muted">
+              © {new Date().getFullYear()} StockFlow. All rights reserved.
+            </p>
+          </div>
         </div>
       </footer>
     </div>
