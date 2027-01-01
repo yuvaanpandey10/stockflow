@@ -1,4 +1,7 @@
-# Firebase Authentication setup
+# Firebase Authentication
+
+- **Status:** Current application identity provider
+- **Last reviewed:** 2027-01-01
 
 StockFlow uses Firebase Authentication for email/password credentials and PostgreSQL for application users, memberships, shops, and business records. The API verifies Firebase ID tokens and exchanges them for StockFlow's existing HTTP-only session cookie.
 
