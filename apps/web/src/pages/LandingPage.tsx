@@ -1,5 +1,14 @@
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { Link } from "react-router";
-import type { ReactNode } from "react";
 
 const features = [
   {
@@ -60,10 +69,84 @@ const workspaceAreas = [
 ];
 
 function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuId = useId();
+  const headerRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const hamburgerRef = useRef<HTMLButtonElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  const closeMenu = useCallback((restoreFocus = false) => {
+    setMenuOpen(false);
+    if (restoreFocus) {
+      requestAnimationFrame(() => hamburgerRef.current?.focus());
+    }
+  }, []);
+
+  useEffect(() => {
+    const breakpoint = window.matchMedia("(min-width: 768px)");
+    const closeAtDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) closeMenu(false);
+    };
+    breakpoint.addEventListener("change", closeAtDesktop);
+    return () => breakpoint.removeEventListener("change", closeAtDesktop);
+  }, [closeMenu]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const firstLink = menuRef.current?.querySelector<HTMLElement>("a");
+    firstLink?.focus();
+
+    const handleEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu(true);
+      }
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [menuOpen, closeMenu]);
+
+  function handleHeaderKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (!menuOpen || event.key !== "Tab") return;
+    const focusable = headerRef.current?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    if (!focusable?.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first || !last) return;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  const menuTransition = reduceMotion
+    ? { duration: 0 }
+    : { duration: 0.24, ease: [0.22, 1, 0.36, 1] as const };
+  const menuItems = [
+    { label: "Features", to: "/features" },
+    { label: "About", to: "/about" },
+    { label: "Sign in", to: "/login" },
+  ];
+
   return (
     <div className="min-h-dvh bg-surface text-fg">
-      <header className="relative z-10 border-b border-line/80 bg-surface">
-        <div className="mx-auto flex min-h-[4.5rem] max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
+      <header
+        ref={headerRef}
+        onKeyDown={handleHeaderKeyDown}
+        className="relative z-30 border-b border-line/80 bg-surface"
+      >
+        <div className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
           <Link
             aria-label="StockFlow landing page"
             className="flex shrink-0 items-center gap-2 rounded-lg"
@@ -79,7 +162,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
 
           <nav
             aria-label="Main navigation"
-            className="order-3 flex basis-full items-center justify-center gap-5 border-t border-line/70 py-3 md:order-none md:w-auto md:basis-auto md:border-0 md:py-0 md:gap-8"
+            className="hidden items-center gap-8 md:flex"
           >
             <Link
               className="text-sm font-medium text-fg-muted transition hover:text-link"
@@ -97,22 +180,135 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {themeSwitcher}
-            <Link
-              className="inline-flex min-h-11 items-center justify-center rounded-lg px-2 py-2.5 text-xs font-semibold text-fg-muted transition hover:bg-surface sm:px-3 sm:text-sm"
-              to="/login"
-            >
-              Sign in
-            </Link>
-            {
+            <div className="hidden items-center gap-2 md:flex">
               <Link
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-2 py-2.5 text-xs font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-4 sm:text-sm"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg px-3 py-2.5 text-sm font-semibold text-fg-muted transition hover:bg-surface"
+                to="/login"
+              >
+                Sign in
+              </Link>
+              <Link
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                 to="/signup"
               >
                 Get started
               </Link>
-            }
+            </div>
+            <button
+              ref={hamburgerRef}
+              type="button"
+              aria-label={
+                menuOpen ? "Close navigation menu" : "Open navigation menu"
+              }
+              aria-expanded={menuOpen}
+              aria-controls={menuId}
+              onClick={() => {
+                if (menuOpen) closeMenu(true);
+                else setMenuOpen(true);
+              }}
+              className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-surface text-fg-muted transition hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring md:hidden"
+            >
+              <span
+                aria-hidden="true"
+                className="relative flex h-4 w-5 flex-col justify-between"
+              >
+                <motion.span
+                  className="h-0.5 w-5 origin-center rounded-full bg-current"
+                  animate={
+                    menuOpen ? { y: 7, rotate: 45 } : { y: 0, rotate: 0 }
+                  }
+                  transition={menuTransition}
+                />
+                <motion.span
+                  className="h-0.5 w-5 rounded-full bg-current"
+                  animate={{ opacity: menuOpen ? 0 : 1 }}
+                  transition={menuTransition}
+                />
+                <motion.span
+                  className="h-0.5 w-5 origin-center rounded-full bg-current"
+                  animate={
+                    menuOpen ? { y: -7, rotate: -45 } : { y: 0, rotate: 0 }
+                  }
+                  transition={menuTransition}
+                />
+              </span>
+            </button>
           </div>
         </div>
+
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              aria-hidden="true"
+              onClick={() => closeMenu(true)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={menuTransition}
+              className="fixed inset-0 z-20 cursor-default bg-overlay md:hidden"
+            />
+          )}
+        </AnimatePresence>
+
+        <motion.div
+          ref={menuRef}
+          id={menuId}
+          aria-hidden={!menuOpen}
+          inert={!menuOpen}
+          initial={false}
+          animate={menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+          transition={menuTransition}
+          style={{ pointerEvents: menuOpen ? "auto" : "none" }}
+          className="absolute left-0 right-0 top-full z-30 border-b border-line bg-surface-raised px-4 pb-4 pt-2 shadow-xl shadow-fg-subtle/20 md:hidden"
+        >
+          <nav className="flex flex-col" aria-label="Mobile navigation links">
+            {menuItems.map((item, index) => (
+              <motion.div
+                key={item.to}
+                initial={{ opacity: 0, y: -6 }}
+                animate={
+                  menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }
+                }
+                exit={{ opacity: 0, y: -6 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : {
+                        duration: 0.2,
+                        delay: menuOpen ? index * 0.04 : 0,
+                      }
+                }
+              >
+                <Link
+                  className="flex min-h-12 items-center rounded-lg px-3 text-sm font-medium text-fg-muted transition hover:bg-surface-muted hover:text-link focus-visible:outline-2 focus-visible:outline-focus-ring"
+                  onClick={() => closeMenu(true)}
+                  to={item.to}
+                >
+                  {item.label}
+                </Link>
+              </motion.div>
+            ))}
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.2, delay: menuOpen ? 0.12 : 0 }
+              }
+              className="mt-2 border-t border-line pt-3"
+            >
+              <Link
+                className="flex min-h-12 w-full items-center justify-center rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-on-brand shadow-sm transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                onClick={() => closeMenu(true)}
+                to="/signup"
+              >
+                Get started
+              </Link>
+            </motion.div>
+          </nav>
+        </motion.div>
       </header>
 
       <main id="main-content" tabIndex={-1}>
