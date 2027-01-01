@@ -343,7 +343,7 @@ test(
   "settings API errors remain readable on narrow screens",
   async ({ page }) => {
     await installSession(page, "light", { failSettings: true });
-  await openRoute(page, "/settings/shop");
+    await openRoute(page, "/settings/shop");
     await expect(
       page.getByText("We couldn’t save or load these settings"),
     ).toBeVisible();
