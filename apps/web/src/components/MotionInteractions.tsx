@@ -37,6 +37,10 @@ function getHoverScale(element: HTMLElement) {
   return element.matches(cardTargets) ? 1.008 : 1.015;
 }
 
+function getPressScale(element: HTMLElement) {
+  return element.matches(cardTargets) ? 0.992 : 0.975;
+}
+
 export default function MotionInteractions() {
   useEffect(() => {
     const hoverMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -66,7 +70,7 @@ export default function MotionInteractions() {
       if (reducedMotion.matches) return;
 
       for (const element of getTargets(event.target)) {
-        animateTarget(element, 0.975);
+        animateTarget(element, getPressScale(element));
       }
     }
 
