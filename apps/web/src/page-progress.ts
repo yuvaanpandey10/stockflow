@@ -21,6 +21,7 @@ function getBar() {
   bar.setAttribute("aria-valuemin", "0");
   bar.setAttribute("aria-valuemax", "100");
   bar.setAttribute("aria-valuenow", "0");
+  bar.setAttribute("aria-hidden", "true");
   bar.dataset.state = "idle";
 
   const fill = document.createElement("span");
@@ -64,11 +65,12 @@ function clearFinishTimers() {
 
 export function beginPageProgress() {
   clearFinishTimers();
-  if (!active) {
+  if (!active || getBar().dataset.state === "complete") {
     active = true;
     progress = 0;
     const element = getBar();
     element.dataset.state = "loading";
+    element.removeAttribute("aria-hidden");
     element.setAttribute("aria-busy", "true");
     paint(7);
     animateProgress();
@@ -87,6 +89,7 @@ export function finishPageProgress() {
   window.setTimeout(() => {
     if (!active || inFlight > 0) return;
     element.dataset.state = "idle";
+    element.setAttribute("aria-hidden", "true");
     active = false;
     progress = 0;
     element.style.setProperty("--sf-progress", "0%");
