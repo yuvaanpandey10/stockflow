@@ -310,4 +310,3 @@ for (const theme of ["light", "dark"]) {
     }
   });
 }
-// Formatting diagnostic run.
