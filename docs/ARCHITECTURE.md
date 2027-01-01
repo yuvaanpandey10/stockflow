@@ -126,16 +126,17 @@ The web application is organized under `apps/web`; shared request/response contr
 
 ## 6. Implemented authentication and session behavior
 
-The current API implements email/password registration, login, logout, and email-based password reset with server-side sessions:
+Firebase Authentication is the public credential provider for email/password sign-up, sign-in, email verification, and password recovery. The web application obtains a Firebase ID token and exchanges it through `POST /api/v1/firebase-auth/session`. The API verifies the token with Firebase Admin, checks verified account status, synchronizes the StockFlow user record, and issues a PostgreSQL-backed application session.
 
-- Passwords are hashed with Argon2id before storage.
-- Session tokens are generated from cryptographically random bytes; only an HMAC-SHA-256 hash using `SESSION_SECRET` is stored in PostgreSQL.
-- Session records expire after seven days and track revocation and last-seen time.
-- Login creates a new session and revokes the presented existing session when one is supplied; logout revokes the current session.
-- The browser receives an HttpOnly cookie. Production uses the `__Host-` cookie name and secure host-only cookie settings; local development uses the `stockflow_session` cookie.
-- Mutating API requests under `/api/v1` must include an Origin matching the configured `CLIENT_URL`; CORS is restricted to that configured origin.\n- Password reset uses random single-use tokens stored as SHA-256 hashes, 30-minute expiry, Resend email delivery, request throttles, and transactional session revocation.
+- Firebase UIDs are stored as a unique nullable `users.firebase_uid` value.
+- StockFlow does not store Firebase passwords. The API session token is generated from cryptographically random bytes; only its HMAC-SHA-256 verifier is stored in PostgreSQL.
+- Sessions expire after seven days and support revocation and last-seen tracking.
+- The browser receives an HttpOnly cookie. Production uses a Secure host-only cookie; local development uses a non-prefixed cookie name.
+- Firebase token revocation and disabled/deleted account state are checked by Firebase Admin during session validation.
+- Mutating API requests under `/api/v1` must include an Origin matching the configured `CLIENT_URL`; CORS is restricted to that origin.
 
-Email verification and member invitations/management are not implemented in the current API. Do not describe them as available features. The exact runtime requirements and cookie settings are enforced in the API configuration and should be reviewed again before a production release.
+Do not describe legacy password-based API endpoints as the supported authentication flow. Firebase handles credential and email-verification UX; PostgreSQL remains the source of truth for StockFlow profile, membership, and business data.
+
 
 ## 7. Multi-tenancy and authorization
 
