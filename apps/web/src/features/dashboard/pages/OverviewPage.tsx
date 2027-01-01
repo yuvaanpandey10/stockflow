@@ -133,7 +133,7 @@ function OverviewPage() {
           >
             <p className="text-sm font-medium text-fg-muted">{item.label}</p>
             <p className="mt-5 break-words text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
-              {loading && !data ? "…" : item.value}
+              {loading && !data ? <span aria-label="Loading value" className="sf-skeleton inline-block h-7 w-24 rounded-lg align-middle" /> : item.value}
             </p>
             <p className="mt-2 text-xs leading-5 text-fg-muted">
               {item.href ? (
