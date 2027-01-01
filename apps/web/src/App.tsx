@@ -385,20 +385,32 @@ function DashboardLayout() {
           </MotionPageTransition>
         </main>
 
-        <footer className="border-t border-line bg-surface px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-xs text-fg-muted sm:px-8">
-          <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span>StockFlow · Inventory, in control</span>
+        <footer className="border-t border-line bg-surface px-5 pt-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))] text-fg-muted sm:px-8">
+          <div className="mx-auto flex max-w-7xl flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <Link
+              aria-label="StockFlow home"
+              className="inline-flex min-h-11 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
+              to="/dashboard"
+            >
+              <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-xs font-bold text-on-brand">
+                S
+              </span>
+              <span className="text-lg font-semibold tracking-tight text-fg">
+                StockFlow
+              </span>
+              <span className="text-sm text-fg-muted">Inventory, in control</span>
+            </Link>
             <nav
               aria-label="Footer navigation"
-              className="flex flex-wrap gap-x-5 gap-y-2"
+              className="flex flex-wrap items-center gap-x-4 gap-y-1"
             >
-              <Link className="transition hover:text-link" to="/privacy">
+              <Link className="inline-flex min-h-11 items-center rounded-md pr-1 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/privacy">
                 Privacy Policy
               </Link>
-              <Link className="transition hover:text-link" to="/terms">
+              <Link className="inline-flex min-h-11 items-center rounded-md pr-1 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/terms">
                 Terms
               </Link>
-              <Link className="transition hover:text-link" to="/contact">
+              <Link className="inline-flex min-h-11 items-center rounded-md pr-1 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/contact">
                 Contact
               </Link>
             </nav>
