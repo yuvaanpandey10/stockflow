@@ -4,6 +4,24 @@ const postgres = postgresModule.default ?? postgresModule;
 const { expect, test } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 
+async function clickAndExpectServerRenderedRoute(
+  page,
+  locator,
+  pathname,
+  marker,
+) {
+  await locator.click();
+  await expect.poll(() => new URL(page.url()).pathname).toBe(pathname);
+
+  const response = await page.request.get(
+    new URL(pathname, page.url()).toString(),
+  );
+  expect(response.status()).toBe(200);
+  expect(response.headers()["x-stockflow-render"]).toBe("server");
+  expect(await response.text()).toContain(marker);
+  return response;
+}
+
 async function clickAndExpectStaticRoute(page, locator, pathname, marker) {
   // Public marketing and policy routes are prerendered at build time. Verify
   // client-side navigation and independently verify the static HTTP response.
@@ -139,7 +157,7 @@ test("public landing page is accessible and responsive", async ({ page }) => {
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expectAccessiblePage(page, "public landing page");
   await expectMobileWidths(page);
-  await clickAndExpectStaticRoute(
+  await clickAndExpectServerRenderedRoute(
     page,
     page.getByRole("link", { name: "Sign in", exact: true }).first(),
     "/login",
