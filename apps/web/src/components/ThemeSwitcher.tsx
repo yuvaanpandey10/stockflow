@@ -151,7 +151,7 @@ function ThemeIcon({
       </svg>
       <svg
         aria-hidden="true"
-        className={`hidden md:hidden [[data-theme=light]_&]:block ${className}`}
+        className={`hidden md:hidden [@media(max-width:767px)]:[[data-theme=light]_&]:block ${className}`}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -163,7 +163,7 @@ function ThemeIcon({
       </svg>
       <svg
         aria-hidden="true"
-        className={`hidden md:hidden [[data-theme=dark]_&]:block ${className}`}
+        className={`hidden md:hidden [@media(max-width:767px)]:[[data-theme=dark]_&]:block ${className}`}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
