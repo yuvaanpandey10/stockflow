@@ -7,7 +7,7 @@ import {
   type FormEvent,
 } from "react";
 import { useActiveOrganization } from "../../../auth/ActiveOrganizationProvider";
-import { EmptyState } from "../../../components/PageStates";
+import { EmptyState, SkeletonRows } from "../../../components/PageStates";
 import { categoryApi, type Category } from "../../../lib/category-api";
 import {
   ProductApiError,
@@ -1171,9 +1171,7 @@ function ProductPage() {
           </div>
         )}
         {loading ? (
-          <p className="px-6 py-10 text-center text-sm text-fg-muted">
-            Loading products…
-          </p>
+          <div className="px-5"><SkeletonRows rows={5} /></div>
         ) : !error && products.length === 0 ? (
           <div className="px-6 py-6">
             <EmptyState
