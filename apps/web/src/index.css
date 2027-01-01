@@ -612,6 +612,9 @@ textarea {
 .sf-workspace :is(button, a) {
   touch-action: manipulation;
 }
+.sf-workspace :is(button, input, select, textarea) {
+  min-height: 45px;
+}
 @media (max-width: 767px) {
   input,
   select,
