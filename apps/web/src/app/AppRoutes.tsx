@@ -15,8 +15,8 @@ import {
 import OrganizationGate from "../components/OrganizationGate";
 import ServerRedirect from "../components/ServerRedirect";
 import { PageLoading, StateMessage } from "../components/PageStates";
-import { motion, useReducedMotion } from "motion/react";
 import MotionInteractions from "../components/MotionInteractions";
+import MotionPageTransition from "../components/MotionPageTransition";
 
 const AuthPage = lazy(() => import("../features/auth/pages/AuthPage"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
@@ -122,12 +122,18 @@ export default function AppRoutes({
   dashboardRouteLayout,
 }: AppRoutesProps) {
   const location = useLocation();
-  const shouldReduceMotion = useReducedMotion();
-  const [hasHydrated, setHasHydrated] = useState(false);
-
-  useEffect(() => {
-    setHasHydrated(true);
-  }, []);
+  const isWorkspaceRoute = [
+    "/dashboard",
+    "/products",
+    "/inventory",
+    "/sales",
+    "/reports",
+    "/activity",
+    "/settings",
+  ].some(
+    (path) =>
+      location.pathname === path || location.pathname.startsWith(`${path}/`),
+  );
 
   return (
     <>
@@ -147,20 +153,7 @@ export default function AppRoutes({
               />
             }
           >
-            <motion.div
-              key={location.pathname}
-              initial={
-                shouldReduceMotion || !hasHydrated
-                  ? false
-                  : { opacity: 0, y: 7 }
-              }
-              animate={{ opacity: 1, y: 0 }}
-              transition={
-                shouldReduceMotion
-                  ? { duration: 0 }
-                  : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
-              }
-            >
+            <MotionPageTransition enabled={!isWorkspaceRoute}>
               <Routes>
                 <Route
                   element={<LandingPage themeSwitcher={themeSwitcher} />}
@@ -279,7 +272,7 @@ export default function AppRoutes({
                   element={withThemeSwitcher(<NotFoundPage />, themeSwitcher)}
                 />
               </Routes>
-            </motion.div>
+            </MotionPageTransition>
           </Suspense>
         </RouteErrorBoundary>
       </div>
