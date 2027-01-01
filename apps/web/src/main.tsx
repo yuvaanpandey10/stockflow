@@ -47,6 +47,15 @@ document.addEventListener(
       destination.search === window.location.search
     )
       return;
+    if (
+      window.matchMedia("(max-width: 1023px)").matches &&
+      anchor.closest("#dashboard-sidebar")
+    ) {
+      window.sessionStorage.setItem(
+        "stockflow-restore-mobile-menu-focus",
+        "true",
+      );
+    }
     event.preventDefault();
     window.location.assign(destination.href);
   },
