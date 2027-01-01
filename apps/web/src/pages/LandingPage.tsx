@@ -1,5 +1,13 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { Link } from "react-router";
 
 const features = [
@@ -215,7 +223,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={menuTransition}
-              className="fixed inset-0 z-20 cursor-default bg-overlay/60 md:hidden"
+              className="fixed inset-0 z-20 cursor-default bg-overlay md:hidden"
             />
           )}
         </AnimatePresence>
@@ -223,7 +231,6 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
         <motion.div
           ref={menuRef}
           id={menuId}
-          aria-label="Mobile navigation"
           aria-hidden={!menuOpen}
           inert={!menuOpen}
           initial={false}
