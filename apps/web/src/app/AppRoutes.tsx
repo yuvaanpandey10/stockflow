@@ -9,6 +9,8 @@ import {
 import OrganizationGate from "../components/OrganizationGate";
 import ServerRedirect from "../components/ServerRedirect";
 import { PageLoading, StateMessage } from "../components/PageStates";
+import { motion, useReducedMotion } from "motion/react";
+import MotionInteractions from "../components/MotionInteractions";
 
 const AuthPage = lazy(() => import("../features/auth/pages/AuthPage"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
@@ -113,8 +115,12 @@ export default function AppRoutes({
   dashboardLayout,
   dashboardRouteLayout,
 }: AppRoutesProps) {
+  const location = useLocation();
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <>
+      <MotionInteractions />
       <nav aria-label="Skip navigation">
         <a className="sf-skip-link" href="#main-content">
           Skip to main content
@@ -130,6 +136,16 @@ export default function AppRoutes({
               />
             }
           >
+            <motion.div
+              key={location.pathname}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 7 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
+              }
+            >
             <Routes>
               <Route
                 element={<LandingPage themeSwitcher={themeSwitcher} />}
@@ -248,6 +264,7 @@ export default function AppRoutes({
                 element={withThemeSwitcher(<NotFoundPage />, themeSwitcher)}
               />
             </Routes>
+            </motion.div>
           </Suspense>
         </RouteErrorBoundary>
       </div>
