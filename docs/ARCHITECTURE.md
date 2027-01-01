@@ -14,7 +14,7 @@ flowchart TB
     Contracts[Shared Zod contracts and API types]
     API[Express API]
     Auth[Authentication and authorization]
-    Modules[Business modules\ncategories · organizations · products · sales · dashboard · reports]
+    Modules[Business modules\ncategories · organizations · products · inventory · sales · activity · dashboard · reports]
     DB[(PostgreSQL)]
 
     Browser --> Contracts
@@ -117,6 +117,7 @@ apps/api/src/
     products/             Product and inventory workflows
     reports/
     sales/
+    activity/
   monitoring/            Sentry integration
   routes/                Health routes
   utils/                 Shared API utilities
