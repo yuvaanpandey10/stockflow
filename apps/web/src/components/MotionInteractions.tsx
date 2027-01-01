@@ -40,6 +40,7 @@ function getHoverScale(element: HTMLElement) {
   return element.matches(cardTargets) ? 1.008 : 1.015;
 }
 
+// Delegate interaction events once instead of wiring animation handlers to every control.
 export default function MotionInteractions() {
   useEffect(() => {
     const hoverMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
