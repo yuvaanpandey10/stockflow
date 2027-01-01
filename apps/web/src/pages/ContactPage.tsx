@@ -19,17 +19,17 @@ function ContactPage() {
         </p>
         <h1 className="mt-3 text-fg sf-page-title">Contact</h1>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-fg-muted">
-          StockFlow is a portfolio project. There is no contact form on this
-          site, and nothing here will pretend to submit a message.
+          For product questions, bug reports, or feedback, use the StockFlow
+          repository issue tracker. Do not include passwords, access tokens,
+          private account details, customer records, or other sensitive data.
         </p>
-
         <section className="mt-9 rounded-2xl border border-line bg-surface p-6">
-          <h2 className="text-fg sf-section-title">Questions and feedback</h2>
+          <h2 className="text-fg sf-section-title">Product support and feedback</h2>
           <p className="mt-2 text-sm leading-7 text-fg-muted">
-            For general questions, bug reports, or suggestions, open an issue in
-            the public StockFlow GitHub repository. Please do not include
-            passwords, private account details, customer information, or other
-            sensitive data in a public issue.
+            Public issues are appropriate for reproducible defects and general
+            product suggestions. For security vulnerabilities, use GitHub's
+            private vulnerability reporting when available; do not publish
+            exploit details.
           </p>
           <a
             className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-5 text-sm font-semibold text-on-brand transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
@@ -38,28 +38,12 @@ function ContactPage() {
             target="_blank"
           >
             Open GitHub issues
-            <span aria-hidden="true" className="ml-2">
-              ↗
-            </span>
+            <span aria-hidden="true" className="ml-2">↗</span>
           </a>
         </section>
-
-        <section className="mt-7">
-          <h2 className="text-fg sf-section-title">Security concerns</h2>
-          <p className="mt-2 text-sm leading-7 text-fg-muted">
-            Please do not publish vulnerability details in a public issue. If
-            the repository's GitHub Security tab offers private vulnerability
-            reporting, use that channel. Otherwise, avoid sharing exploit
-            details publicly.
-          </p>
-        </section>
-
         <p className="mt-9 border-t border-line pt-6 text-sm text-fg-muted">
-          You can also review our{" "}
-          <Link
-            className="font-semibold text-link hover:underline"
-            to="/privacy"
-          >
+          Review the{" "}
+          <Link className="font-semibold text-link hover:underline" to="/privacy">
             Privacy Policy
           </Link>{" "}
           and{" "}
