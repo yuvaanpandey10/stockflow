@@ -10,18 +10,18 @@ No separate reviewer/demo application is part of the product architecture. Local
 
 ## Decisions required before production
 
-| Area | Decision required | Evidence |
-| --- | --- | --- |
+| Area                 | Decision required                                                         | Evidence                                       |
+| -------------------- | ------------------------------------------------------------------------- | ---------------------------------------------- |
 | Hosting and capacity | Select supported web/API plans, region, autoscaling and service ownership | Approved architecture and capacity assumptions |
-| Database | Select production plan, region, HA/PITR and connection strategy | Provider configuration review |
-| Domain and TLS | Assign domain/DNS ownership and enforce HTTPS | External TLS and redirect checks |
-| Network access | Restrict database ingress and use least-privilege credentials | Network and role review |
-| Secrets | Use provider secret stores and documented rotation | Secret inventory and access review |
-| Backups | Define RPO/RTO, independent encrypted backups and retention | Scheduled backup evidence |
-| Recovery | Restore into a new isolated database and validate application invariants | Timed restore-drill report |
-| Monitoring | Configure logs, metrics, Sentry alerts and on-call routing | Alert delivery test |
-| Performance | Set and test realistic latency, throughput and resource targets | Load-test report |
-| Operations | Define deployment, rollback, incident and access-recovery ownership | Runbook exercise |
+| Database             | Select production plan, region, HA/PITR and connection strategy           | Provider configuration review                  |
+| Domain and TLS       | Assign domain/DNS ownership and enforce HTTPS                             | External TLS and redirect checks               |
+| Network access       | Restrict database ingress and use least-privilege credentials             | Network and role review                        |
+| Secrets              | Use provider secret stores and documented rotation                        | Secret inventory and access review             |
+| Backups              | Define RPO/RTO, independent encrypted backups and retention               | Scheduled backup evidence                      |
+| Recovery             | Restore into a new isolated database and validate application invariants  | Timed restore-drill report                     |
+| Monitoring           | Configure logs, metrics, Sentry alerts and on-call routing                | Alert delivery test                            |
+| Performance          | Set and test realistic latency, throughput and resource targets           | Load-test report                               |
+| Operations           | Define deployment, rollback, incident and access-recovery ownership       | Runbook exercise                               |
 
 ## Required environment separation
 
