@@ -248,17 +248,28 @@ test("account menu shows profile, shop selection, and sign out on mobile and des
   }
 });
 
-test("public routes keep public navigation without an account menu", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+test(
+  "public routes keep public navigation without an account menu",
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
 
-  await page.goto("/");
-  const landingHeader = page.locator("header");
-  await expect(landingHeader.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
-  await expect(landingHeader.getByRole("link", { name: "Get started", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Open account menu" })).toHaveCount(0);
+    await page.goto("/");
+    const landingHeader = page.locator("header");
+    await expect(
+      landingHeader.getByRole("link", { name: "Sign in", exact: true }),
+    ).toBeVisible();
+    await expect(
+      landingHeader.getByRole("link", { name: "Get started", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Open account menu" }),
+    ).toHaveCount(0);
 
-  for (const path of ["/login", "/signup"]) {
-    await page.goto(path);
-    await expect(page.getByRole("button", { name: "Open account menu" })).toHaveCount(0);
-  }
-});
+    for (const path of ["/login", "/signup"]) {
+      await page.goto(path);
+      await expect(
+        page.getByRole("button", { name: "Open account menu" }),
+      ).toHaveCount(0);
+    }
+  },
+);
