@@ -59,8 +59,14 @@ function DashboardLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
 
+  const restoreMenuFocusOnNavigationRef = useRef(false);
+
   useEffect(() => {
     setMobileMenuOpen(false);
+    if (restoreMenuFocusOnNavigationRef.current) {
+      restoreMenuFocusOnNavigationRef.current = false;
+      mobileMenuTriggerRef.current?.focus();
+    }
   }, [location.pathname]);
 
   useEffect(() => {
@@ -140,7 +146,10 @@ function DashboardLayout() {
             ].join(" ")
           }
           end={item.to === "/dashboard"}
-          onClick={() => setMobileMenuOpen(false)}
+          onClick={() => {
+            restoreMenuFocusOnNavigationRef.current = true;
+            setMobileMenuOpen(false);
+          }}
           to={item.to}
         >
           <span aria-hidden="true" className="w-5 text-center text-base">
