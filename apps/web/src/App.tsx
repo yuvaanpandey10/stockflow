@@ -62,6 +62,20 @@ function DashboardLayout() {
   const restoreMenuFocusOnNavigationRef = useRef(false);
 
   useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      if (
+        window.sessionStorage.getItem("stockflow-restore-mobile-menu-focus") !==
+        "true"
+      ) {
+        return;
+      }
+      window.sessionStorage.removeItem("stockflow-restore-mobile-menu-focus");
+      mobileMenuTriggerRef.current?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
     if (!mobileMenuOpen && !restoreMenuFocusOnNavigationRef.current) return;
     if (mobileMenuOpen) return;
 
