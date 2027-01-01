@@ -142,7 +142,9 @@ export function installPageProgress() {
         event.ctrlKey ||
         event.shiftKey ||
         event.altKey
-      ) return;
+      ) {
+        return;
+      }
 
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -156,7 +158,9 @@ export function installPageProgress() {
         if (
           destination.pathname === window.location.pathname &&
           destination.search === window.location.search
-        ) return;
+        ) {
+          return;
+        }
         try {
           window.sessionStorage.setItem(NAVIGATION_KEY, "1");
         } catch {
