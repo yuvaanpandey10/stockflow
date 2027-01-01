@@ -138,7 +138,6 @@ Firebase Authentication is the public credential provider for email/password sig
 
 Do not describe legacy password-based API endpoints as the supported authentication flow. Firebase handles credential and email-verification UX; PostgreSQL remains the source of truth for StockFlow profile, membership, and business data.
 
-
 ## 7. Multi-tenancy and authorization
 
 - An `organization_memberships` relationship (stored in the `memberships` table) establishes the relationship between a user and an organization, including role and membership status.
