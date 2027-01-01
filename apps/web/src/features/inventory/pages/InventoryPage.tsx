@@ -7,7 +7,7 @@ import {
   type FormEvent,
 } from "react";
 import { useActiveOrganization } from "../../../auth/ActiveOrganizationProvider";
-import { EmptyState } from "../../../components/PageStates";
+import { EmptyState, SkeletonRows } from "../../../components/PageStates";
 import {
   productApi,
   type Product,
@@ -323,19 +323,7 @@ function InventoryPage() {
             </label>
           </div>
           {loading ? (
-            <div
-              aria-live="polite"
-              aria-busy="true"
-              className="my-4 rounded-xl border border-line bg-surface px-4 py-8 text-center"
-              role="status"
-            >
-              <p className="text-sm font-semibold text-fg-muted">
-                Loading inventory
-              </p>
-              <p className="mt-1 text-xs text-fg-muted">
-                Fetching current product balances…
-              </p>
-            </div>
+            <SkeletonRows rows={5} />
           ) : products.length === 0 ? (
             <div className="my-4">
               <EmptyState
