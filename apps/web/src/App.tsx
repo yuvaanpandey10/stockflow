@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "motion/react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
@@ -156,14 +157,20 @@ function DashboardLayout() {
 
   return (
     <div className="min-h-dvh bg-surface text-fg">
-      {mobileMenuOpen && (
-        <button
-          aria-label="Close navigation menu"
-          className="fixed inset-0 z-40 bg-overlay/40 backdrop-blur-[2px] lg:hidden"
-          onClick={() => setMobileMenuOpen(false)}
-          type="button"
-        />
-      )}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.button
+            aria-label="Close navigation menu"
+            className="fixed inset-0 z-40 bg-overlay/40 backdrop-blur-[2px] lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            onClick={() => setMobileMenuOpen(false)}
+            type="button"
+          />
+        )}
+      </AnimatePresence>
 
       <aside
         id="dashboard-sidebar"
@@ -171,7 +178,7 @@ function DashboardLayout() {
         role={mobileMenuOpen ? "dialog" : undefined}
         aria-modal={mobileMenuOpen || undefined}
         className={[
-          "fixed inset-y-0 left-0 z-50 w-[min(18rem,calc(100vw-2rem))] flex-col border-r border-line bg-surface pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-xl transition-transform duration-200 lg:z-30 lg:flex lg:w-64 lg:translate-x-0 lg:shadow-none",
+          "sf-mobile-drawer fixed inset-y-0 left-0 z-50 w-[min(18rem,calc(100vw-2rem))] flex-col border-r border-line bg-surface pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-xl transition-transform duration-200 lg:z-30 lg:flex lg:w-64 lg:translate-x-0 lg:shadow-none",
           mobileMenuOpen ? "flex translate-x-0" : "hidden -translate-x-full",
         ].join(" ")}
       >
