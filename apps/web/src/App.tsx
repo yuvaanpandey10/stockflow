@@ -62,11 +62,18 @@ function DashboardLayout() {
   const restoreMenuFocusOnNavigationRef = useRef(false);
 
   useEffect(() => {
-    setMobileMenuOpen(false);
-    if (restoreMenuFocusOnNavigationRef.current) {
+    if (!mobileMenuOpen && !restoreMenuFocusOnNavigationRef.current) return;
+    if (mobileMenuOpen) return;
+
+    const frame = window.requestAnimationFrame(() => {
       restoreMenuFocusOnNavigationRef.current = false;
       mobileMenuTriggerRef.current?.focus();
-    }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [mobileMenuOpen, location.pathname]);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -87,6 +94,7 @@ function DashboardLayout() {
     function handleMenuKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
+        restoreMenuFocusOnNavigationRef.current = true;
         setMobileMenuOpen(false);
         return;
       }
@@ -111,7 +119,6 @@ function DashboardLayout() {
     return () => {
       document.removeEventListener("keydown", handleMenuKeyDown);
       document.body.style.overflow = previousBodyOverflow;
-      mobileMenuTriggerRef.current?.focus();
     };
   }, [mobileMenuOpen]);
 
@@ -167,7 +174,10 @@ function DashboardLayout() {
         <button
           aria-label="Close navigation menu"
           className="fixed inset-0 z-40 bg-overlay/40 backdrop-blur-[2px] lg:hidden"
-          onClick={() => setMobileMenuOpen(false)}
+          onClick={() => {
+            restoreMenuFocusOnNavigationRef.current = true;
+            setMobileMenuOpen(false);
+          }}
           type="button"
         />
       )}
@@ -199,7 +209,10 @@ function DashboardLayout() {
           <button
             aria-label="Close navigation menu"
             className="flex size-11 items-center justify-center rounded-lg text-xl text-fg-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-focus-ring lg:hidden"
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={() => {
+              restoreMenuFocusOnNavigationRef.current = true;
+              setMobileMenuOpen(false);
+            }}
             type="button"
           >
             <span aria-hidden="true">×</span>
