@@ -3,6 +3,7 @@ import { useActiveOrganization } from "../../../auth/ActiveOrganizationProvider"
 import { activityApi, type ActivityItem } from "../../../lib/activity-api";
 import { useApiQuery } from "../../../lib/useApiQuery";
 import { apiQueryKeys } from "../../../lib/api-query-keys";
+import { SkeletonRows } from "../../../components/PageStates";
 
 type Filter = "all" | "sales" | "inventory";
 
@@ -110,9 +111,7 @@ function ActivityPage() {
           </p>
         )}
         {loading && !items.length ? (
-          <p className="py-12 text-center text-sm text-fg-muted">
-            Loading activity…
-          </p>
+          <SkeletonRows rows={5} />
         ) : visibleItems.length === 0 ? (
           <p className="py-12 text-center text-sm text-fg-muted">
             No activity recorded for this filter yet.

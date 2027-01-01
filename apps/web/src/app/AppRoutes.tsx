@@ -9,6 +9,7 @@ import {
 import OrganizationGate from "../components/OrganizationGate";
 import ServerRedirect from "../components/ServerRedirect";
 import { PageLoading, StateMessage } from "../components/PageStates";
+import LenisSmoothScroll from "../components/LenisSmoothScroll";
 import MotionInteractions from "../components/MotionInteractions";
 import MotionPageTransition from "../components/MotionPageTransition";
 
@@ -115,22 +116,9 @@ export default function AppRoutes({
   dashboardLayout,
   dashboardRouteLayout,
 }: AppRoutesProps) {
-  const location = useLocation();
-  const isWorkspaceRoute = [
-    "/dashboard",
-    "/products",
-    "/inventory",
-    "/sales",
-    "/reports",
-    "/activity",
-    "/settings",
-  ].some(
-    (path) =>
-      location.pathname === path || location.pathname.startsWith(`${path}/`),
-  );
-
   return (
     <>
+      <LenisSmoothScroll />
       <MotionInteractions />
       <nav aria-label="Skip navigation">
         <a className="sf-skip-link" href="#main-content">
@@ -139,7 +127,7 @@ export default function AppRoutes({
       </nav>
       <div>
         <RouteErrorBoundary>
-          <MotionPageTransition enabled={!isWorkspaceRoute}>
+          <MotionPageTransition>
             <Suspense
               fallback={
                 <PageLoading

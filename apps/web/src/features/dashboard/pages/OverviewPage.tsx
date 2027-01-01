@@ -4,6 +4,7 @@ import { dashboardApi, type DashboardData } from "../../../lib/dashboard-api";
 import { useSSRData } from "../../../ssr/SSRDataContext";
 import { useApiQuery } from "../../../lib/useApiQuery";
 import { apiQueryKeys } from "../../../lib/api-query-keys";
+import { SkeletonRows } from "../../../components/PageStates";
 
 function money(minor: number, currency: string) {
   try {
@@ -132,7 +133,14 @@ function OverviewPage() {
           >
             <p className="text-sm font-medium text-fg-muted">{item.label}</p>
             <p className="mt-5 break-words text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
-              {loading && !data ? "…" : item.value}
+              {loading && !data ? (
+                <span
+                  aria-label="Loading value"
+                  className="sf-skeleton inline-block h-7 w-24 rounded-lg align-middle"
+                />
+              ) : (
+                item.value
+              )}
             </p>
             <p className="mt-2 text-xs leading-5 text-fg-muted">
               {item.href ? (
@@ -169,7 +177,7 @@ function OverviewPage() {
             </Link>
           </div>
           {loading && !data ? (
-            <p className="py-12 text-sm text-fg-muted">Loading report…</p>
+            <SkeletonRows rows={5} />
           ) : data?.salesTrend.every((day) => day.totalMinor === 0) ? (
             <p className="py-12 text-center text-sm text-fg-muted">
               No sales recorded in this period.

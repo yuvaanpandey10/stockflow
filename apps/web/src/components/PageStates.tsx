@@ -50,7 +50,7 @@ export function PageLoading({
           </span>
         </div>
         <div className="sf-loading-panel rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-fg-subtle/[0.04] sm:p-8">
-          <div aria-live="polite" role="status">
+          <div aria-live="polite">
             <h1 className="text-sm font-semibold text-fg">
               {slowStart ? "Waking up StockFlow…" : title}
             </h1>
@@ -58,14 +58,8 @@ export function PageLoading({
               {slowStart ? wakeUpDescription : description}
             </p>
           </div>
-          <div aria-hidden="true" className="mt-8 grid gap-4 sm:grid-cols-3">
-            {[0, 1, 2].map((item) => (
-              <div key={item} className="rounded-2xl border border-line p-4">
-                <div className="sf-skeleton h-3 w-2/3 rounded-full" />
-                <div className="sf-skeleton mt-5 h-8 w-1/2 rounded-lg" />
-                <div className="sf-skeleton mt-3 h-2.5 w-full rounded-full" />
-              </div>
-            ))}
+          <div className="mt-8">
+            <SkeletonCards cards={3} />
           </div>
           <div aria-hidden="true" className="mt-5 space-y-3">
             {[0, 1, 2].map((item) => (
@@ -154,5 +148,52 @@ export function SuccessState({
       description={description ?? "Your changes have been saved successfully."}
       tone="success"
     />
+  );
+}
+
+export function SkeletonRows({ rows = 4 }: { rows?: number }) {
+  return (
+    <div aria-busy="true" className="sf-skeleton-enter space-y-3 py-4">
+      <span className="sr-only">Loading content…</span>
+      {Array.from({ length: rows }, (_, index) => (
+        <div
+          key={index}
+          aria-hidden="true"
+          className="flex items-center gap-3 rounded-xl border border-line/70 bg-surface px-3 py-3"
+        >
+          <span className="sf-skeleton size-9 shrink-0 rounded-xl" />
+          <span className="min-w-0 flex-1">
+            <span
+              className="sf-skeleton block h-3 rounded-full"
+              style={{ width: index % 2 === 0 ? "48%" : "36%" }}
+            />
+            <span className="sf-skeleton mt-2 block h-2.5 w-3/5 rounded-full" />
+          </span>
+          <span className="sf-skeleton h-3 w-14 rounded-full" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function SkeletonCards({ cards = 3 }: { cards?: number }) {
+  return (
+    <div
+      aria-busy="true"
+      className="sf-skeleton-enter grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+    >
+      <span className="sr-only">Loading summary…</span>
+      {Array.from({ length: cards }, (_, index) => (
+        <div
+          key={index}
+          aria-hidden="true"
+          className="rounded-2xl border border-line bg-surface p-4"
+        >
+          <span className="sf-skeleton block h-3 w-2/5 rounded-full" />
+          <span className="sf-skeleton mt-5 block h-8 w-1/2 rounded-lg" />
+          <span className="sf-skeleton mt-3 block h-2.5 w-4/5 rounded-full" />
+        </div>
+      ))}
+    </div>
   );
 }

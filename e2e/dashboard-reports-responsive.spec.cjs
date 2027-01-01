@@ -215,12 +215,23 @@ async function expectNoHorizontalOverflow(page, width) {
 }
 
 async function expectVisibleButtonsReachable(page) {
-  const buttons = page.getByRole("button");
-  for (let index = 0; index < (await buttons.count()); index += 1) {
-    const button = buttons.nth(index);
-    if (!(await button.isVisible())) continue;
-    const box = await button.boundingBox();
-    expect(box?.height, `Button ${index} height`).toBeGreaterThanOrEqual(44);
+  const buttonHeights = await page.getByRole("button").evaluateAll((buttons) =>
+    buttons
+      .filter((button) => {
+        const style = window.getComputedStyle(button);
+        const rect = button.getBoundingClientRect();
+        return (
+          style.display !== "none" &&
+          style.visibility !== "hidden" &&
+          rect.width > 0 &&
+          rect.height > 0
+        );
+      })
+      .map((button) => button.getBoundingClientRect().height),
+  );
+
+  for (const [index, height] of buttonHeights.entries()) {
+    expect(height, `Button ${index} height`).toBeGreaterThanOrEqual(44);
   }
 }
 
