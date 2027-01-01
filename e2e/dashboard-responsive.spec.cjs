@@ -248,7 +248,6 @@ test("account menu shows profile, shop selection, and sign out on mobile and des
   }
 });
 
-
 test(
   "public landing and authentication pages keep the public account links without an account menu",
   async ({ page }) => {
