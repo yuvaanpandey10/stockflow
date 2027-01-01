@@ -65,7 +65,7 @@ function escapeHtml(value) {
 }
 
 function safeJson(value) {
-  return JSON.stringify(value).replace(/[<>&\\u2028\\u2029]/g, (character) => {
+  return JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (character) => {
     const escapes = {
       "<": "\\u003c",
       ">": "\\u003e",
@@ -91,14 +91,14 @@ async function renderPage(App, template, page) {
     `<meta property="og:description" content="${escapeHtml(page.description)}" />`,
     `<meta name="stockflow-render" content="static" />`,
     `<link rel="canonical" href="${page.path}" />`,
-  ].join("\\n");
+  ].join("\n");
   const withMetadata = template
-    .replace(/<title>[^<]*<\\/title>/i, "")
+    .replace(/<title>[^<]*<\/title>/i, "")
     .replace(
-      /<meta\\s+name="description"\\s+content="[^"]*"\\s*\\/?>/i,
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
       "",
     )
-    .replace("</head>", `${metadata}\\n</head>`);
+    .replace("</head>", `${metadata}\n</head>`);
   const withBootstrap = withMetadata.replace(
     "</head>",
     `<script>window.__STOCKFLOW_SSR__=${safeJson(emptyBootstrap)};</script></head>`,
@@ -128,7 +128,7 @@ try {
 
   for (const page of pages) {
     await renderPage(App, template, page);
-    process.stdout.write(`Prerendered ${page.path}\\n`);
+    process.stdout.write(`Prerendered ${page.path}\n`);
   }
 
   const routes = {
@@ -143,9 +143,9 @@ try {
   );
 
   const headers = pages
-    .map((page) => `${page.path}\\n  X-StockFlow-Render: static`)
-    .join("\\n");
-  await writeFile(path.join(outputDirectory, "_headers"), `${headers}\\n`, "utf8");
+    .map((page) => `${page.path}\n  X-StockFlow-Render: static`)
+    .join("\n");
+  await writeFile(path.join(outputDirectory, "_headers"), `${headers}\n`, "utf8");
 } finally {
   await vite.close();
 }
