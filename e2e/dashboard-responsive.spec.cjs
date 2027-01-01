@@ -77,7 +77,9 @@ async function installAuthenticatedSession(page, theme) {
       bootstrapScript,
     );
     if (updatedHtml === html) {
-      throw new Error("Could not restore the authenticated Products bootstrap.");
+      throw new Error(
+        "Could not restore the authenticated Products bootstrap.",
+      );
     }
     await route.fulfill({ response, body: updatedHtml });
   });
