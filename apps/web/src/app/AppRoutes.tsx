@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Outlet, Route, Routes, useLocation, useParams } from "react-router";
 import AppErrorBoundary from "../components/AppErrorBoundary";
 import {
@@ -56,6 +56,14 @@ const VerifyEmailPage = lazy(
 const AcceptInvitationPage = lazy(
   () => import("../features/organizations/pages/AcceptInvitationPage"),
 );
+
+function AppReadyMarker() {
+  useEffect(() => {
+    window.__STOCKFLOW_APP_READY__ = true;
+  }, []);
+
+  return null;
+}
 
 function RouteErrorBoundary({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -260,6 +268,7 @@ export default function AppRoutes({
                   element={withThemeSwitcher(<NotFoundPage />, themeSwitcher)}
                 />
               </Routes>
+              <AppReadyMarker />
             </Suspense>
           </MotionPageTransition>
         </RouteErrorBoundary>
