@@ -97,6 +97,7 @@ a {
   }
 }
 button {
+  min-height: 46px;
   font: inherit;
 }
 ::selection {
