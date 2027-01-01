@@ -545,31 +545,54 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
             >
               <div className="flex flex-col items-start">
                 <h2 className="mb-2 text-sm font-semibold text-fg">Product</h2>
-                <Link className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/features">
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/features"
+                >
                   Features
                 </Link>
-                <Link className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/about">
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/about"
+                >
                   About
                 </Link>
               </div>
               <div className="flex flex-col items-start">
                 <h2 className="mb-2 text-sm font-semibold text-fg">Account</h2>
-                <Link className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/login">
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/login"
+                >
                   Sign in
                 </Link>
-                <Link className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/signup">
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/signup"
+                >
                   Create account
                 </Link>
               </div>
               <div className="col-span-2 flex flex-col items-start sm:col-span-1">
-                <h2 className="mb-2 text-sm font-semibold text-fg">Legal and support</h2>
-                <Link className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/privacy">
+                <h2 className="mb-2 text-sm font-semibold text-fg">
+                  Legal and support
+                </h2>
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/privacy"
+                >
                   Privacy Policy
                 </Link>
-                <Link className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/terms">
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/terms"
+                >
                   Terms
                 </Link>
-                <Link className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" to="/contact">
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-md pr-2 text-sm text-fg-muted transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  to="/contact"
+                >
                   Contact
                 </Link>
               </div>
