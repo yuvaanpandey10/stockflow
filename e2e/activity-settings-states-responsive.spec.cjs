@@ -321,21 +321,22 @@ for (const theme of ["light", "dark"]) {
   test(
     "activity and team empty states fit narrow screens (" + theme + " theme)",
     async ({ page }) => {
-    await installSession(page, theme, { emptyActivity: true, emptyTeam: true });
-    await openRoute(page, "/activity");
-    await expect(
-      page.getByText("No activity recorded for this filter yet."),
-    ).toBeVisible();
-    await openRoute(page, "/settings/team");
-    await expect(
-      page.getByRole("heading", { name: "Team members" }),
-    ).toBeVisible();
-    await expect(page.getByText("No team members yet.")).toBeVisible();
-    for (const viewport of viewports) {
-      await page.setViewportSize(viewport);
-      await expectNoOverflow(page, viewport.width);
-    }
-  });
+      await installSession(page, theme, { emptyActivity: true, emptyTeam: true });
+      await openRoute(page, "/activity");
+      await expect(
+        page.getByText("No activity recorded for this filter yet."),
+      ).toBeVisible();
+      await openRoute(page, "/settings/team");
+      await expect(
+        page.getByRole("heading", { name: "Team members" }),
+      ).toBeVisible();
+      await expect(page.getByText("No team members yet.")).toBeVisible();
+      for (const viewport of viewports) {
+        await page.setViewportSize(viewport);
+        await expectNoOverflow(page, viewport.width);
+      }
+    },
+  );
 }
 
 test(
