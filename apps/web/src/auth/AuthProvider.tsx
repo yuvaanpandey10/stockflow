@@ -116,36 +116,30 @@ export function AuthProvider({
     void refreshSession();
   }, [refreshSession, initialStatus]);
 
-  const login = useCallback(
-    async (input: LoginInput) => {
-      const requestId = ++sessionSequence.current;
-      const credential = await firebaseAuthApi.login(
-        input.email,
-        input.password,
+  const login = useCallback(async (input: LoginInput) => {
+    const requestId = ++sessionSequence.current;
+    const credential = await firebaseAuthApi.login(input.email, input.password);
+    if (requestId !== sessionSequence.current) return;
+    if (!credential.user.emailVerified) {
+      throw new ApiError(
+        "Please verify your email address before signing in. Check your inbox for the Firebase verification link.",
+        403,
       );
-      if (requestId !== sessionSequence.current) return;
-      if (!credential.user.emailVerified) {
-        throw new ApiError(
-          "Please verify your email address before signing in. Check your inbox for the Firebase verification link.",
-          403,
-        );
-      }
-      const names = firebaseNames(credential.user.displayName);
-      if (!names.firstName || !names.lastName)
-        throw new ApiError(
-          "Your account profile is incomplete. Contact support before continuing.",
-          400,
-        );
-      await firebaseAuthApi.exchangeSession(names.firstName, names.lastName);
-      if (requestId !== sessionSequence.current) return;
-      const authenticatedUser = await authApi.me();
-      if (requestId !== sessionSequence.current) return;
-      setUser(authenticatedUser);
-      setAuthError(null);
-      setStatus("authenticated");
-    },
-    [],
-  );
+    }
+    const names = firebaseNames(credential.user.displayName);
+    if (!names.firstName || !names.lastName)
+      throw new ApiError(
+        "Your account profile is incomplete. Contact support before continuing.",
+        400,
+      );
+    await firebaseAuthApi.exchangeSession(names.firstName, names.lastName);
+    if (requestId !== sessionSequence.current) return;
+    const authenticatedUser = await authApi.me();
+    if (requestId !== sessionSequence.current) return;
+    setUser(authenticatedUser);
+    setAuthError(null);
+    setStatus("authenticated");
+  }, []);
 
   const register = useCallback(async (input: RegisterInput) => {
     await firebaseAuthApi.register(input);
