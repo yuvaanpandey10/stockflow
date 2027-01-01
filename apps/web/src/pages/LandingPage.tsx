@@ -255,7 +255,9 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
           aria-hidden={!menuOpen}
           inert={!menuOpen}
           initial={false}
-          animate={menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+          animate={
+            menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }
+          }
           transition={menuTransition}
           style={{ pointerEvents: menuOpen ? "auto" : "none" }}
           className="absolute left-0 right-0 top-full z-30 border-b border-line bg-surface-raised px-4 pb-4 pt-2 shadow-xl shadow-fg-subtle/20 md:hidden"
