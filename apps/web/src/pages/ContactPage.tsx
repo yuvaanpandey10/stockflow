@@ -24,7 +24,9 @@ function ContactPage() {
           private account details, customer records, or other sensitive data.
         </p>
         <section className="mt-9 rounded-2xl border border-line bg-surface p-6">
-          <h2 className="text-fg sf-section-title">Product support and feedback</h2>
+          <h2 className="text-fg sf-section-title">
+            Product support and feedback
+          </h2>
           <p className="mt-2 text-sm leading-7 text-fg-muted">
             Public issues are appropriate for reproducible defects and general
             product suggestions. For security vulnerabilities, use GitHub's
@@ -38,12 +40,17 @@ function ContactPage() {
             target="_blank"
           >
             Open GitHub issues
-            <span aria-hidden="true" className="ml-2">↗</span>
+            <span aria-hidden="true" className="ml-2">
+              ↗
+            </span>
           </a>
         </section>
         <p className="mt-9 border-t border-line pt-6 text-sm text-fg-muted">
           Review the{" "}
-          <Link className="font-semibold text-link hover:underline" to="/privacy">
+          <Link
+            className="font-semibold text-link hover:underline"
+            to="/privacy"
+          >
             Privacy Policy
           </Link>{" "}
           and{" "}
