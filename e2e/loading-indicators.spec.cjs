@@ -36,7 +36,8 @@ test("global progress stays pinned to the viewport and skips quick actions", asy
   expect(bounds.height).toBe(3);
   await expect(
     page.getByRole("region", { name: "Page loading progress" }),
-  ).toContainText("");
+  ).toHaveCount(1);
+  await expect(progress).toHaveAttribute("role", "progressbar");
 
   await expect(progress).toHaveAttribute("aria-busy", "false", {
     timeout: 5000,
