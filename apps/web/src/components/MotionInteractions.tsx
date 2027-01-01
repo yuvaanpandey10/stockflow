@@ -25,7 +25,11 @@ function getTargets(target: EventTarget | null) {
   const control = target.closest<HTMLElement>(interactiveTargets);
   const card = target.closest<HTMLElement>(cardTargets);
 
-  return [...new Set([control, card].filter((item): item is HTMLElement => item !== null))];
+  return Array.from(
+    new Set(
+      [control, card].filter((item): item is HTMLElement => item !== null),
+    ),
+  );
 }
 
 function animateTarget(element: HTMLElement, scale: number, y = 0) {
