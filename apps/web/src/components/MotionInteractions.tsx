@@ -76,7 +76,11 @@ export default function MotionInteractions() {
       if (!element) return;
 
       const isHovering = hoverMedia.matches && element.matches(":hover");
-      animateTarget(element, isHovering ? getHoverScale(element) : 1, isHovering ? -1 : 0);
+      animateTarget(
+        element,
+        isHovering ? getHoverScale(element) : 1,
+        isHovering ? -1 : 0,
+      );
     }
 
     document.addEventListener("pointerover", handlePointerOver);
