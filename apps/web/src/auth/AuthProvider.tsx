@@ -19,6 +19,7 @@ import { firebaseAuthApi, getFirebaseAuth } from "../lib/firebase";
 type AuthStatus = "loading" | "authenticated" | "unauthenticated" | "error";
 type AuthContextValue = {
   user: AuthUser | null;
+  profilePhotoUrl: string | null;
   status: AuthStatus;
   authError: string | null;
   login: (input: LoginInput) => Promise<void>;
@@ -48,9 +49,28 @@ export function AuthProvider({
   initialError?: string | null;
 }) {
   const [user, setUser] = useState<AuthUser | null>(initialUser);
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const [status, setStatus] = useState<AuthStatus>(initialStatus);
   const [authError, setAuthError] = useState<string | null>(initialError);
   const sessionSequence = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+    try {
+      const firebaseAuth = getFirebaseAuth();
+      const unsubscribe = firebaseAuth.onAuthStateChanged((firebaseUser) => {
+        if (active) setProfilePhotoUrl(firebaseUser?.photoURL ?? null);
+      });
+      return () => {
+        active = false;
+        unsubscribe();
+      };
+    } catch {
+      return () => {
+        active = false;
+      };
+    }
+  }, []);
   const refreshSession = useCallback(async () => {
     const requestId = ++sessionSequence.current;
     setStatus("loading");
@@ -65,6 +85,7 @@ export function AuthProvider({
       if (requestId !== sessionSequence.current) return;
       if (!(error instanceof ApiError) || error.status !== 401) {
         setUser(null);
+        setProfilePhotoUrl(null);
         setStatus("error");
         setAuthError(
           error instanceof Error
@@ -161,6 +182,7 @@ export function AuthProvider({
       await firebaseAuthApi.signOut();
       if (requestId !== sessionSequence.current) return;
       setUser(null);
+      setProfilePhotoUrl(null);
       setAuthError(null);
       setStatus("unauthenticated");
     }
@@ -170,6 +192,7 @@ export function AuthProvider({
     <AuthContext.Provider
       value={{
         user,
+        profilePhotoUrl,
         status,
         authError,
         login,
