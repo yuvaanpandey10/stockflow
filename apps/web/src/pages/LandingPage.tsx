@@ -262,10 +262,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
           style={{ pointerEvents: menuOpen ? "auto" : "none" }}
           className="absolute left-0 right-0 top-full z-30 border-b border-line bg-surface-raised px-4 pb-4 pt-2 shadow-xl shadow-fg-subtle/20 md:hidden"
         >
-          <nav
-            className="flex flex-col"
-            aria-label="Mobile navigation links"
-          >
+          <nav className="flex flex-col" aria-label="Mobile navigation links">
             {menuItems.map((item, index) => (
               <motion.div
                 key={item.to}
