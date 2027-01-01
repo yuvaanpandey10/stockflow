@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Outlet, Route, Routes, useLocation, useParams } from "react-router";
 import AppErrorBoundary from "../components/AppErrorBoundary";
 import {
@@ -117,6 +117,11 @@ export default function AppRoutes({
 }: AppRoutesProps) {
   const location = useLocation();
   const shouldReduceMotion = useReducedMotion();
+  const [hasHydrated, setHasHydrated] = useState(false);
+
+  useEffect(() => {
+    setHasHydrated(true);
+  }, []);
 
   return (
     <>
@@ -138,7 +143,11 @@ export default function AppRoutes({
           >
             <motion.div
               key={location.pathname}
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 7 }}
+              initial={
+                shouldReduceMotion || !hasHydrated
+                  ? false
+                  : { opacity: 0, y: 7 }
+              }
               animate={{ opacity: 1, y: 0 }}
               transition={
                 shouldReduceMotion
