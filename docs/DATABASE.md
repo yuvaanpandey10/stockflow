@@ -3,13 +3,13 @@
 - **Status:** Accepted logical and Phase 1 physical design
 - **Database:** PostgreSQL
 - **ORM and migrations:** Drizzle ORM / Drizzle Kit
-- **Last updated:** 2026-12-24
+- **Last updated:** 2027-01-01
 
 ## 1. Tenant terminology and scope
 
 An **organization** is the tenant and security boundary in the database. A small business may be presented as a shop in the product UI, but persisted tenant ownership uses `organization_id` consistently. An organization may later contain multiple physical locations without changing the tenant identity.
 
-The implemented schema creates `organizations`, `users`, `memberships`, `categories`, `products`, `stock_movements`, `sessions`, `password_reset_tokens`, `sales`, and `sale_items`. The diagram below reflects the current Drizzle schema; it is not a future-state model.
+The implemented schema includes organizations, users, memberships, invitations, categories, products, stock movements, application sessions, sales, sale items, and supporting settings/lifecycle tables. User records are linked to Firebase by a unique nullable `firebase_uid`; Firebase credentials are not stored in PostgreSQL. The diagram below is a logical summary; the Drizzle schema and committed SQL migrations are authoritative for exact columns, constraints, and indexes.
 
 ## 2. Current entity-relationship diagram
 

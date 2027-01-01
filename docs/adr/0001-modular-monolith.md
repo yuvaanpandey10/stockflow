@@ -5,7 +5,7 @@
 
 ## Context
 
-StockFlow is a portfolio project with a small initial domain and one primary developer. The product needs clear domain boundaries, but separate services would add deployment, networking, observability, and data-consistency costs before there is a scale or team need.
+StockFlow is a product project with a small initial domain and one primary developer. The product needs clear domain boundaries, but separate services would add deployment, networking, observability, and data-consistency costs before there is a scale or team need.
 
 ## Decision
 

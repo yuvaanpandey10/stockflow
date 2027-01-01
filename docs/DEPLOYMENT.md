@@ -14,7 +14,7 @@ These are the currently documented preview endpoints, not a guarantee of product
 
 ## Production hosting decision
 
-The provider combination below is confirmed for the **portfolio preview only**. It is not an approved production deployment plan:
+The provider combination below describes the existing **preview deployment**. It is not an approved production deployment plan.
 
 - Cloudflare Pages serves the current `pages.dev` preview hostname.
 - Render runs the API on its Free plan, in Singapore, as one instance. It deploys `main` only after GitHub checks pass; Render pull-request previews are disabled.

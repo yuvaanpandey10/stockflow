@@ -19,18 +19,18 @@ function PrivacyPolicyPage() {
         </p>
         <h1 className="mt-3 text-fg sf-page-title">Privacy Policy</h1>
         <p className="mt-3 text-sm text-fg-muted">
-          Last updated: December 27, 2026
+          Last updated: January 1, 2027
         </p>
 
         <div className="mt-9 space-y-7 text-sm leading-7 text-fg-muted">
           <section>
             <h2 className="text-fg sf-section-title">About this policy</h2>
             <p className="mt-2">
-              StockFlow is a portfolio and demonstration project. This policy
-              describes information handled by the application as it is
-              currently implemented. Features and service providers may change
-              as the project evolves. Do not enter real customer, payment-card,
-              or other sensitive business information into a demo workspace.
+              This policy describes information handled by StockFlow's current
+              application and its configured service providers. The product is
+              under active development, and this policy must be reviewed
+              whenever data practices, integrations, or operating jurisdictions
+              change.
             </p>
           </section>
 
@@ -41,8 +41,8 @@ function PrivacyPolicyPage() {
             <ul className="mt-2 list-disc space-y-2 pl-5">
               <li>
                 Account details: your first and last name, email address, a
-                password hash (not your plain-text password), account status,
-                and account timestamps.
+                Firebase-linked account identifier, account status, and account
+                timestamps.
               </li>
               <li>
                 Session records: a hash of the session token, its expiry,
@@ -61,10 +61,10 @@ function PrivacyPolicyPage() {
                 currency, and the account that recorded a sale.
               </li>
               <li>
-                Account email tokens: the app stores hashes of one-time email
-                verification and password-reset tokens, along with expiry and
-                use timestamps. Raw tokens are included only in the relevant
-                email links.
+                Authentication credentials and email verification are managed by
+                Firebase. StockFlow stores the Firebase user identifier and
+                application account/session metadata; it does not store the
+                user's Firebase password.
               </li>
             </ul>
           </section>
@@ -164,8 +164,8 @@ function PrivacyPolicyPage() {
             <p className="mt-2">
               The app uses password hashing, server-side session validation,
               HTTP-only session cookies, and access controls. No online service
-              can promise absolute security, and this demonstration should not
-              be treated as a production system for sensitive records.
+              can promise absolute security, and the service should not be
+              treated as a production system for sensitive records.
             </p>
           </section>
 

@@ -1,33 +1,39 @@
-# Production hardening
+# Production hardening and release gates
 
-This document tracks operational controls required before StockFlow is exposed as a public production service. A passing application build is not, by itself, production readiness.
+**Status:** In progress. StockFlow is not approved for production workloads until the blocking controls below have evidence and an owner.
 
-## Automated security checks
+This checklist distinguishes implemented application controls from provider configuration and operational evidence. A passing build, green CI, or successful preview deployment is not proof of production readiness.
 
-- **GitHub Actions token permissions:** the main CI workflow explicitly grants only `contents: read` and `pull-requests: read`. Do not add write permissions to pull-request CI unless a narrowly scoped job and documented need require them.
+## Implemented application controls
 
-- **CodeQL:** analyzes the TypeScript/JavaScript code on pull requests and pushes to `main`, with a weekly scheduled scan. Findings must be triaged; a clean workflow run does not prove the absence of vulnerabilities.
-- **Dependency review:** checks pull-request dependency changes and fails on high-severity known vulnerabilities.
-- **Dependabot:** proposes weekly updates for pnpm workspace dependencies and GitHub Actions.
-- **Secret protection:** the repository owner must confirm GitHub secret scanning and push protection are enabled in repository security settings. Never add secrets to source control; rotate any credential that is exposed.
+- [x] Structured API request/error logging with request IDs and minimized Sentry event reporting when configured.
+- [x] Firebase identity verification and PostgreSQL-backed HTTP-only application sessions.
+- [x] Trusted-Origin checks, credentialed CORS restricted to the configured frontend origin, and security headers.
+- [x] Rate limits on authentication and other sensitive operations.
+- [x] Server-side organization membership and role authorization.
+- [x] Transactional sale and inventory writes, stock-ledger history, idempotency and concurrency tests.
+- [x] Shared request validation and API contracts.
+- [x] Responsive browser coverage for the principal application workflows and loading/empty/error states.
+- [x] Automated accessibility checks and keyboard/focus assertions in browser suites.
 
-## Release-readiness checklist
+## Blocking release gates
 
-- [x] Emit structured request-completion and error logs with request IDs; return the request ID in API responses.
+- [ ] Review and resolve all open CodeQL alerts; record accepted risks with rationale and expiry.
+- [ ] Review dependency alerts and update vulnerable direct/transitive dependencies.
+- [ ] Confirm GitHub secret scanning and push protection are enabled; investigate historical findings and rotate any exposed credentials.
+- [ ] Configure production secrets in the selected provider's secret manager and verify access boundaries.
+- [ ] Approve the production web/API/database topology, region, capacity, scaling, and network ingress rules.
+- [ ] Configure the production domain, HTTPS, exact trusted Origin, CORS, and cookie behavior; verify cross-origin session renewal in supported browsers.
+- [ ] Configure independent encrypted database backups, retention, monitoring, and restore access.
+- [ ] Complete and record a restore drill against an isolated database; verify row counts and business invariants.
+- [ ] Configure production Sentry project, alert routing, retention, access controls, and data scrubbing; verify an authorized production-like event.
+- [ ] Define and measure API latency, error-rate, availability, and resource-use baselines under representative load.
+- [ ] Record manual keyboard-only, screen-reader, mobile/tablet, and browser/OS evidence in the accessibility release checklist.
+- [ ] Verify email sender/domain, Firebase authorized domains, OAuth/API restrictions, and account recovery flows.
+- [ ] Verify file upload limits, content-type enforcement, object access policy, and cleanup behavior.
+- [ ] Complete incident response, credential rotation, deployment rollback, and operator access-recovery exercises.
+- [ ] Confirm privacy policy, terms, data retention/deletion behavior, support contact, and legal obligations for the launch jurisdictions.
 
-- [ ] Review and resolve all CodeQL alerts.
-- [ ] Review dependency alerts and keep direct/transitive dependencies updated.
-- [ ] Confirm secret scanning and push protection are enabled; investigate historical findings.
-- [x] Add browser-level tests for owner onboarding, product creation, stock receipt, and sale creation.
-- [x] Verify tenant isolation, role restrictions, shop-scoped sale idempotency, transaction rollback, and concurrent stock deduction against PostgreSQL (covered by the PostgreSQL workflow and idempotency integration tests; required CI checks pass).
-- [ ] Configure production secrets outside GitHub source control.
-- [ ] Configure HTTPS, trusted web origins, secure cookies, and production CORS settings.
-- [x] Integrate privacy-minimized Sentry server error reporting (optional `SENTRY_DSN`; no request/user data or exception messages are sent).
-- [x] Verify Sentry project access controls, an application-generated staging event, privacy-minimized event context, and alert notification (2026-12-25; issue #100). Production alerting/retention configuration and production-event validation remain outstanding.
-- [x] Document backup frequency, retention recommendations, restore steps, and deployment/rollback procedures in [the operations runbook](OPERATIONS.md).
-- [ ] **DEFERRED (maintainer decision, 2026-12-24):** Provider-managed backups/PITR and a database restore drill are intentionally not being configured in the current work. No production snapshot or restore test was performed. This remains a mandatory production-launch gate; revisit when an appropriate backup plan and restore-test environment are available.
-- [x] Maintainer-reported manual keyboard-only, screen-reader, and mobile/tablet responsive checks completed (2026-12-24). The browser/OS/assistive-technology versions and per-workflow results are still missing from the [manual accessibility release checklist](ACCESSIBILITY-MANUAL-TEST-PLAN.md); record that evidence before production acceptance.
+## Release decision
 
-## Deployment gate
-
-Do not describe StockFlow as production-ready until the release-readiness checklist has been completed and the production environment has been exercised with non-sensitive test data. The current project remains a development/portfolio application until then.
+The release owner should attach evidence for each gate and record the final decision. Do not mark a gate complete based solely on documentation or an unverified configuration claim. Production approval requires a successful restore drill and verified production monitoring at minimum, in addition to security, access, and deployment checks.

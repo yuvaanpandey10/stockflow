@@ -6,8 +6,6 @@ interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   API_ORIGIN?: string;
   ALLOW_INSECURE_LOCAL_API?: string;
-  DEMO_MODE?: string;
-  VITE_DEMO_MODE?: string;
 }
 
 interface PagesContext {
@@ -497,13 +495,6 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     url.pathname,
     env.ALLOW_INSECURE_LOCAL_API === "true",
   );
-  bootstrap.pageData = {
-    ...(bootstrap.pageData ?? {}),
-    demoMode:
-      env.DEMO_MODE === "true" ||
-      env.VITE_DEMO_MODE === "true" ||
-      import.meta.env?.VITE_DEMO_MODE === "true",
-  };
 
   if (
     (protectedRoutes.has(url.pathname) ||
@@ -513,10 +504,6 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   ) {
     const returnTo = encodeURIComponent(url.pathname + url.search);
     return redirect(`/login?returnTo=${returnTo}`);
-  }
-
-  if (url.pathname === "/signup" && bootstrap.pageData?.demoMode === true) {
-    return redirect("/login");
   }
 
   if (
