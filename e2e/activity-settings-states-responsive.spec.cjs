@@ -208,115 +208,116 @@ for (const theme of ["light", "dark"]) {
   test(
     "activity and settings remain responsive in " + theme + " theme",
     async ({ page }, testInfo) => {
-    await installSession(page, theme);
+      await installSession(page, theme);
 
-    await openRoute(page, "/activity");
-    await expect(
-      page.getByRole("heading", { name: "Activity log" }),
-    ).toBeVisible();
-    await expect(page.getByText("Sale completed")).toBeVisible();
-    await expect(page.getByText("Inventory adjusted")).toBeVisible();
+      await openRoute(page, "/activity");
+      await expect(
+        page.getByRole("heading", { name: "Activity log" }),
+      ).toBeVisible();
+      await expect(page.getByText("Sale completed")).toBeVisible();
+      await expect(page.getByText("Inventory adjusted")).toBeVisible();
 
-    const filters = page.getByRole("button", {
-      name: /^(all|sales|inventory)$/,
-    });
-    await expect(filters).toHaveCount(3);
-    for (const filter of await filters.all()) {
-      const bounds = await filter.boundingBox();
-      expect(
-        bounds?.height,
-        "Activity filter touch target",
-      ).toBeGreaterThanOrEqual(44);
-    }
-
-    await page.getByRole("button", { name: "sales", exact: true }).click();
-    await expect(page.getByText("Sale completed")).toBeVisible();
-    await expect(page.getByText("Inventory adjusted")).toHaveCount(0);
-    await page.getByRole("button", { name: "all", exact: true }).click();
-
-    for (const viewport of viewports) {
-      await page.setViewportSize(viewport);
-      await expectNoOverflow(page, viewport.width);
-      await page.screenshot({
-        path: testInfo.outputPath(
-          theme +
-            "-activity-" +
-            viewport.width +
-            "x" +
-            viewport.height +
-            ".png",
-        ),
-        fullPage: true,
+      const filters = page.getByRole("button", {
+        name: /^(all|sales|inventory)$/,
       });
-    }
+      await expect(filters).toHaveCount(3);
+      for (const filter of await filters.all()) {
+        const bounds = await filter.boundingBox();
+        expect(
+          bounds?.height,
+          "Activity filter touch target",
+        ).toBeGreaterThanOrEqual(44);
+      }
 
-    await openRoute(page, "/settings/profile");
-    await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Personal profile" }),
-    ).toBeVisible();
-    const settingsTabs = page.getByRole("tab");
-    await expect(settingsTabs).toHaveCount(3);
-    for (const tab of await settingsTabs.all()) {
-      const bounds = await tab.boundingBox();
-      expect(
-        bounds?.height,
-        "Settings tab touch target",
-      ).toBeGreaterThanOrEqual(44);
-    }
+      await page.getByRole("button", { name: "sales", exact: true }).click();
+      await expect(page.getByText("Sale completed")).toBeVisible();
+      await expect(page.getByText("Inventory adjusted")).toHaveCount(0);
+      await page.getByRole("button", { name: "all", exact: true }).click();
 
-    for (const viewport of viewports) {
-      await page.setViewportSize(viewport);
-      await expectNoOverflow(page, viewport.width);
-      await page.screenshot({
-        path: testInfo.outputPath(
-          theme +
-            "-settings-profile-" +
-            viewport.width +
-            "x" +
-            viewport.height +
-            ".png",
-        ),
-        fullPage: true,
-      });
-    }
+      for (const viewport of viewports) {
+        await page.setViewportSize(viewport);
+        await expectNoOverflow(page, viewport.width);
+        await page.screenshot({
+          path: testInfo.outputPath(
+            theme +
+              "-activity-" +
+              viewport.width +
+              "x" +
+              viewport.height +
+              ".png",
+          ),
+          fullPage: true,
+        });
+      }
+
+      await openRoute(page, "/settings/profile");
+      await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Personal profile" }),
+      ).toBeVisible();
+      const settingsTabs = page.getByRole("tab");
+      await expect(settingsTabs).toHaveCount(3);
+      for (const tab of await settingsTabs.all()) {
+        const bounds = await tab.boundingBox();
+        expect(
+          bounds?.height,
+          "Settings tab touch target",
+        ).toBeGreaterThanOrEqual(44);
+      }
+
+      for (const viewport of viewports) {
+        await page.setViewportSize(viewport);
+        await expectNoOverflow(page, viewport.width);
+        await page.screenshot({
+          path: testInfo.outputPath(
+            theme +
+              "-settings-profile-" +
+              viewport.width +
+              "x" +
+              viewport.height +
+              ".png",
+          ),
+          fullPage: true,
+        });
+      }
 
       await openRoute(page, "/settings/shop");
-    await expect(
-      page.getByRole("heading", { name: "Shop settings" }),
-    ).toBeVisible();
-    const shopName = page.getByLabel("Shop name");
-    if (await shopName.count()) {
-      const fontSize = await shopName.evaluate(
-        (element) => getComputedStyle(element).fontSize,
-      );
-      expect(
-        Number.parseFloat(fontSize),
-        "Shop input font size",
-      ).toBeGreaterThanOrEqual(16);
-    }
+      await expect(
+        page.getByRole("heading", { name: "Shop settings" }),
+      ).toBeVisible();
+      const shopName = page.getByLabel("Shop name");
+      if (await shopName.count()) {
+        const fontSize = await shopName.evaluate(
+          (element) => getComputedStyle(element).fontSize,
+        );
+        expect(
+          Number.parseFloat(fontSize),
+          "Shop input font size",
+        ).toBeGreaterThanOrEqual(16);
+      }
 
-    await openRoute(page, "/settings/team");
-    await expect(
-      page.getByRole("heading", { name: "Team members" }),
-    ).toBeVisible();
-    await expect(page.getByText(member.email)).toBeVisible();
-    for (const viewport of viewports) {
-      await page.setViewportSize(viewport);
-      await expectNoOverflow(page, viewport.width);
-      await page.screenshot({
-        path: testInfo.outputPath(
-          theme +
-            "-settings-team-" +
-            viewport.width +
-            "x" +
-            viewport.height +
-            ".png",
-        ),
-        fullPage: true,
-      });
-    }
-  });
+      await openRoute(page, "/settings/team");
+      await expect(
+        page.getByRole("heading", { name: "Team members" }),
+      ).toBeVisible();
+      await expect(page.getByText(member.email)).toBeVisible();
+      for (const viewport of viewports) {
+        await page.setViewportSize(viewport);
+        await expectNoOverflow(page, viewport.width);
+        await page.screenshot({
+          path: testInfo.outputPath(
+            theme +
+              "-settings-team-" +
+              viewport.width +
+              "x" +
+              viewport.height +
+              ".png",
+          ),
+          fullPage: true,
+        });
+      }
+    },
+  );
 
   test(
     "activity and team empty states fit narrow screens (" + theme + " theme)",
