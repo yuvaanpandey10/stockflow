@@ -36,10 +36,12 @@ Small shops may rely on spreadsheets, paper notes, or disconnected tools to trac
 - Uses the system to look up products and record permitted sales or stock activity.
 - Must not access owner-only controls or another shop's data.
 
-### Portfolio reviewer / evaluator
+### Operations and business administrator
 
-- Needs a seeded demo workspace and a clear path to explore the product.
-- Needs evidence of implementation quality in source code, tests, documentation, and CI.
+- Owns service configuration, access reviews, operational readiness, and data protection.
+- Needs reliable deployment, monitoring, backup, recovery, and incident procedures.
+- Must be able to verify service health without gaining unnecessary access to customer business data.
+
 
 ## 4. Goals and non-goals
 
