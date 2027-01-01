@@ -3,6 +3,7 @@ import { Link } from "react-router";
 function PrivacyPolicyPage() {
   return (
     <main
+      role="main"
       className="min-h-dvh bg-surface px-5 py-12 sm:px-8 sm:py-16"
       id="main-content"
       tabIndex={-1}
