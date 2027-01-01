@@ -163,7 +163,7 @@ function PrivacyPolicyPage() {
             <p className="mt-2">
               The app uses password hashing, server-side session validation,
               HTTP-only session cookies, and access controls. No online service
-              can promise absolute security, and this demonstration should not
+              can promise absolute security, and the service should not
               be treated as a production system for sensitive records.
             </p>
           </section>
