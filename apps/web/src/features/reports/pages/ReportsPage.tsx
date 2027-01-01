@@ -146,7 +146,7 @@ function ReportsPage() {
               value={startDate}
               max={endDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="mt-1 block min-h-11 rounded-lg border border-line bg-surface px-3 text-base text-fg"
+              className="mt-1 block min-h-[45px] rounded-lg border border-line bg-surface px-3 text-base text-fg"
             />
           </label>
           <label className="text-sm font-medium text-fg-muted">
@@ -158,7 +158,7 @@ function ReportsPage() {
               min={startDate}
               max={today}
               onChange={(e) => setEndDate(e.target.value)}
-              className="mt-1 block min-h-11 rounded-lg border border-line bg-surface px-3 text-base text-fg"
+              className="mt-1 block min-h-[45px] rounded-lg border border-line bg-surface px-3 text-base text-fg"
             />
           </label>
           <button

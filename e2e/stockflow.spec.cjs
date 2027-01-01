@@ -55,6 +55,13 @@ async function expectAccessiblePage(page, name) {
       document.querySelector(".sf-page-loading") === null &&
       document.querySelector('main[aria-busy="true"]') === null,
   );
+  // Route transitions fade the page in. Wait until the visual transition has
+  // finished so axe evaluates the final rendered colors, not mid-fade colors.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((animation) => animation.playState !== "running"),
+  );
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations, `Accessibility violations on ${name}`).toEqual([]);
 }
