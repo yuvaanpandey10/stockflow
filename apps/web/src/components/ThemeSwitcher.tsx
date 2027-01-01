@@ -263,7 +263,10 @@ export default function ThemeSwitcher() {
             initial={{ opacity: 0, y: -6, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: shouldReduceMotion ? 0 : 0.14, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+              duration: shouldReduceMotion ? 0 : 0.14,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-44 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface-raised p-1.5 text-fg shadow-lg shadow-fg-subtle/20"
           >
             {options.map((option, index) => (
