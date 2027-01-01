@@ -69,7 +69,6 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
   const reduceMotion = useReducedMotion();
 
   const closeMenu = useCallback((restoreFocus = false) => {
-    menuRef.current?.setAttribute("inert", "");
     setMenuOpen(false);
     if (restoreFocus) {
       requestAnimationFrame(() => hamburgerRef.current?.focus());
@@ -209,9 +208,8 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
 
         <AnimatePresence>
           {menuOpen && (
-            <motion.button
-              type="button"
-              aria-label="Close navigation menu backdrop"
+            <motion.div
+              aria-hidden="true"
               onClick={() => closeMenu(true)}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -222,19 +220,18 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
           )}
         </AnimatePresence>
 
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div
-              ref={menuRef}
-              id={menuId}
-              aria-label="Mobile navigation"
-              aria-hidden={!menuOpen}
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={menuTransition}
-              className="absolute left-0 right-0 top-full z-30 border-b border-line bg-surface-raised px-4 pb-4 pt-2 shadow-xl shadow-fg-subtle/20 md:hidden"
-            >
+        <motion.div
+          ref={menuRef}
+          id={menuId}
+          aria-label="Mobile navigation"
+          aria-hidden={!menuOpen}
+          inert={!menuOpen}
+          initial={false}
+          animate={menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+          transition={menuTransition}
+          style={{ pointerEvents: menuOpen ? "auto" : "none" }}
+          className="absolute left-0 right-0 top-full z-30 border-b border-line bg-surface-raised px-4 pb-4 pt-2 shadow-xl shadow-fg-subtle/20 md:hidden"
+        >
               <nav className="flex flex-col" aria-label="Mobile navigation links">
                 {menuItems.map((item, index) => (
                   <motion.div
@@ -242,7 +239,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    transition={reduceMotion ? { duration: 0 } : { duration: 0.2, delay: index * 0.04 }}
+                    transition={reduceMotion ? { duration: 0 } : { duration: 0.2, delay: menuOpen ? index * 0.04 : 0 }}
                   >
                     <Link
                       className="flex min-h-12 items-center rounded-lg px-3 text-sm font-medium text-fg-muted transition hover:bg-surface-muted hover:text-link focus-visible:outline-2 focus-visible:outline-focus-ring"
@@ -257,7 +254,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={reduceMotion ? { duration: 0 } : { duration: 0.2, delay: 0.12 }}
+                  transition={reduceMotion ? { duration: 0 } : { duration: 0.2, delay: menuOpen ? 0.12 : 0 }}
                   className="mt-2 border-t border-line pt-3"
                 >
                   <Link
@@ -269,9 +266,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                   </Link>
                 </motion.div>
               </nav>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        </motion.div>
       </header>
 
       <main id="main-content" tabIndex={-1}>
