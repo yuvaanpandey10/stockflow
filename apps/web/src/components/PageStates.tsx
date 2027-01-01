@@ -50,7 +50,7 @@ export function PageLoading({
           </span>
         </div>
         <div className="sf-loading-panel rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-fg-subtle/[0.04] sm:p-8">
-          <div aria-live="polite" role="status">
+          <div aria-live="polite">
             <h1 className="text-sm font-semibold text-fg">
               {slowStart ? "Waking up StockFlow…" : title}
             </h1>
@@ -155,9 +155,7 @@ export function SkeletonRows({ rows = 4 }: { rows?: number }) {
   return (
     <div
       aria-busy="true"
-      aria-live="polite"
       className="sf-skeleton-enter space-y-3 py-4"
-      role="status"
     >
       <span className="sr-only">Loading content…</span>
       {Array.from({ length: rows }, (_, index) => (
@@ -185,9 +183,7 @@ export function SkeletonCards({ cards = 3 }: { cards?: number }) {
   return (
     <div
       aria-busy="true"
-      aria-live="polite"
       className="sf-skeleton-enter grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
-      role="status"
     >
       <span className="sr-only">Loading summary…</span>
       {Array.from({ length: cards }, (_, index) => (
