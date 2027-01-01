@@ -46,10 +46,6 @@ export default function VerifyEmailPage() {
             return;
           }
         }
-        if (active)
-          setMessage(
-            "Open the verification email sent by Firebase. After verifying, return here or sign in to StockFlow.",
-          );
       } catch (caught) {
         if (active)
           setError(
