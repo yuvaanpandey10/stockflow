@@ -12,7 +12,63 @@ const toneClasses: Record<StateTone, string> = {
   error: "border-danger-text bg-danger-soft text-danger-text",
 };
 
-export function PageLoading(_props?: { title?: string; description?: string }) {
+function RadialLoadingSpinner({
+  size = 36,
+  color = "currentColor",
+}: {
+  size?: number;
+  color?: string;
+}) {
+  return (
+    <>
+      <style>{`
+        @keyframes sf-radial-spinner-fade {
+          from { opacity: 1; }
+          to { opacity: 0.1; }
+        }
+        .sf-radial-spinner-bar {
+          animation: sf-radial-spinner-fade 1s steps(12, end) infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .sf-radial-spinner-bar { animation: none; opacity: 0.65; }
+        }
+      `}</style>
+      <svg
+        aria-hidden="true"
+        width={size}
+        height={size}
+        viewBox="0 0 48 48"
+        fill="none"
+        style={{ color, flexShrink: 0 }}
+      >
+        {Array.from({ length: 12 }, (_, index) => (
+          <rect
+            key={index}
+            className="sf-radial-spinner-bar"
+            x="21.5"
+            y="3"
+            width="5"
+            height="11"
+            rx="2.5"
+            fill="currentColor"
+            transform={`rotate(${index * 30} 24 24)`}
+            style={{ animationDelay: `${-(index / 12)}s` }}
+          />
+        ))}
+      </svg>
+    </>
+  );
+}
+
+export function PageLoading({
+  size = 36,
+  color = "currentColor",
+}: {
+  title?: string;
+  description?: string;
+  size?: number;
+  color?: string;
+} = {}) {
   const shouldShowInitialSpinner =
     typeof window === "undefined" ||
     (!window.__STOCKFLOW_NAVIGATION_LOAD__ && !window.__STOCKFLOW_APP_READY__);
@@ -66,10 +122,7 @@ export function PageLoading(_props?: { title?: string; description?: string }) {
         </div>
       ) : showSpinner ? (
         <>
-          <span
-            aria-hidden="true"
-            className="size-9 animate-spin rounded-full border-[3px] border-brand/20 border-t-brand motion-reduce:animate-none"
-          />
+          <RadialLoadingSpinner size={size} color={color} />
           <div className="space-y-1">
             <h1 className="text-base font-semibold tracking-tight text-fg">
               Loading StockFlow…
