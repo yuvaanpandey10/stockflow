@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
@@ -35,6 +35,7 @@ const navigationItems = [
 function DashboardLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const shouldReduceMotion = useReducedMotion();
   const pageTitle = location.pathname.startsWith("/products/")
     ? "Product details"
     : location.pathname === "/products"
@@ -161,11 +162,11 @@ function DashboardLayout() {
         {mobileMenuOpen && (
           <motion.button
             aria-label="Close navigation menu"
-            className="fixed inset-0 z-40 bg-overlay/40 backdrop-blur-[2px] lg:hidden"
+            className="fixed inset-0 z-40 bg-overlay/40 lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.14, ease: "easeOut" }}
             onClick={() => setMobileMenuOpen(false)}
             type="button"
           />
