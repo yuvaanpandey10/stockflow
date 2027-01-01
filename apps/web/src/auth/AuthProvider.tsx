@@ -15,7 +15,6 @@ import {
   type RegisterInput,
 } from "../lib/auth-api";
 import { firebaseAuthApi, getFirebaseAuth } from "../lib/firebase";
-import { useSSRData } from "../ssr/SSRDataContext";
 
 type AuthStatus = "loading" | "authenticated" | "unauthenticated" | "error";
 type AuthContextValue = {
@@ -52,10 +51,6 @@ export function AuthProvider({
   const [status, setStatus] = useState<AuthStatus>(initialStatus);
   const [authError, setAuthError] = useState<string | null>(initialError);
   const sessionSequence = useRef(0);
-  const demoMode =
-    useSSRData<boolean>("demoMode") ??
-    import.meta.env?.VITE_DEMO_MODE === "true";
-
   const refreshSession = useCallback(async () => {
     const requestId = ++sessionSequence.current;
     setStatus("loading");
@@ -80,11 +75,6 @@ export function AuthProvider({
       }
     }
     if (requestId !== sessionSequence.current) return;
-    if (demoMode) {
-      setUser(null);
-      setStatus("unauthenticated");
-      return;
-    }
     try {
       const firebaseAuth = getFirebaseAuth();
       await firebaseAuth.authStateReady();
@@ -116,7 +106,7 @@ export function AuthProvider({
           : "Unable to restore your session.",
       );
     }
-  }, [demoMode]);
+  }, []);
 
   useEffect(() => {
     // The server already verified this session and supplied the user. Avoid
@@ -129,14 +119,6 @@ export function AuthProvider({
   const login = useCallback(
     async (input: LoginInput) => {
       const requestId = ++sessionSequence.current;
-      if (demoMode) {
-        const authenticatedUser = await authApi.login(input);
-        if (requestId !== sessionSequence.current) return;
-        setUser(authenticatedUser);
-        setAuthError(null);
-        setStatus("authenticated");
-        return;
-      }
       const credential = await firebaseAuthApi.login(
         input.email,
         input.password,
@@ -162,7 +144,7 @@ export function AuthProvider({
       setAuthError(null);
       setStatus("authenticated");
     },
-    [demoMode],
+    [],
   );
 
   const register = useCallback(async (input: RegisterInput) => {
@@ -182,13 +164,13 @@ export function AuthProvider({
     try {
       await authApi.logout();
     } finally {
-      if (!demoMode) await firebaseAuthApi.signOut();
+      await firebaseAuthApi.signOut();
       if (requestId !== sessionSequence.current) return;
       setUser(null);
       setAuthError(null);
       setStatus("unauthenticated");
     }
-  }, [demoMode]);
+  }, []);
 
   return (
     <AuthContext.Provider
