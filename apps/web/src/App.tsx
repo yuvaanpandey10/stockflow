@@ -9,7 +9,10 @@ import {
   useLocation,
 } from "react-router";
 import { AuthProvider } from "./auth/AuthProvider";
-import { ActiveOrganizationProvider } from "./auth/ActiveOrganizationProvider";
+import {
+  ActiveOrganizationProvider,
+  useActiveOrganization,
+} from "./auth/ActiveOrganizationProvider";
 import AccountMenu from "./components/AccountMenu";
 import AppErrorBoundary from "./components/AppErrorBoundary";
 import OrganizationGate from "./components/OrganizationGate";
@@ -32,6 +35,7 @@ const navigationItems = [
 
 function DashboardLayout() {
   const location = useLocation();
+  const { activeOrganization } = useActiveOrganization();
   const shouldReduceMotion = useReducedMotion();
   const pageTitle = location.pathname.startsWith("/products/")
     ? "Product details"
