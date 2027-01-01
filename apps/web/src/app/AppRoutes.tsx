@@ -9,6 +9,8 @@ import {
 import OrganizationGate from "../components/OrganizationGate";
 import ServerRedirect from "../components/ServerRedirect";
 import { PageLoading, StateMessage } from "../components/PageStates";
+import MotionInteractions from "../components/MotionInteractions";
+import MotionPageTransition from "../components/MotionPageTransition";
 
 const AuthPage = lazy(() => import("../features/auth/pages/AuthPage"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
@@ -113,8 +115,23 @@ export default function AppRoutes({
   dashboardLayout,
   dashboardRouteLayout,
 }: AppRoutesProps) {
+  const location = useLocation();
+  const isWorkspaceRoute = [
+    "/dashboard",
+    "/products",
+    "/inventory",
+    "/sales",
+    "/reports",
+    "/activity",
+    "/settings",
+  ].some(
+    (path) =>
+      location.pathname === path || location.pathname.startsWith(`${path}/`),
+  );
+
   return (
     <>
+      <MotionInteractions />
       <nav aria-label="Skip navigation">
         <a className="sf-skip-link" href="#main-content">
           Skip to main content
@@ -122,133 +139,141 @@ export default function AppRoutes({
       </nav>
       <div>
         <RouteErrorBoundary>
-          <Suspense
-            fallback={
-              <PageLoading
-                title="Loading page"
-                description="Preparing the next part of your workspace."
-              />
-            }
-          >
-            <Routes>
-              <Route
-                element={<LandingPage themeSwitcher={themeSwitcher} />}
-                path="/"
-              />
-              <Route
-                element={withThemeSwitcher(<FeaturesPage />, themeSwitcher)}
-                path="/features"
-              />
-              <Route
-                element={withThemeSwitcher(<AboutPage />, themeSwitcher)}
-                path="/about"
-              />
-              <Route
-                element={withThemeSwitcher(
-                  <PrivacyPolicyPage />,
-                  themeSwitcher,
-                )}
-                path="/privacy"
-              />
-              <Route
-                element={withThemeSwitcher(<TermsPage />, themeSwitcher)}
-                path="/terms"
-              />
-              <Route
-                element={withThemeSwitcher(<ContactPage />, themeSwitcher)}
-                path="/contact"
-              />
-              <Route element={<ServerRedirect to="/" />} path="/welcome" />
-              <Route
-                element={
-                  <GuestRoute>
-                    {withThemeSwitcher(
-                      <AuthPage mode="login" />,
-                      themeSwitcher,
-                    )}
-                  </GuestRoute>
-                }
-                path="/login"
-              />
-              <Route
-                element={
-                  <GuestRoute>
-                    {withThemeSwitcher(
-                      <AuthPage mode="register" />,
-                      themeSwitcher,
-                    )}
-                  </GuestRoute>
-                }
-                path="/signup"
-              />
-              <Route
-                element={<ServerRedirect to="/signup" />}
-                path="/register"
-              />
-              <Route
-                element={withThemeSwitcher(
-                  <ForgotPasswordPage />,
-                  themeSwitcher,
-                )}
-                path="/forgot-password"
-              />
-              <Route
-                element={withThemeSwitcher(
-                  <ResetPasswordPage />,
-                  themeSwitcher,
-                )}
-                path="/reset-password"
-              />
-              <Route
-                element={withThemeSwitcher(<VerifyEmailPage />, themeSwitcher)}
-                path="/verify-email"
-              />
-
-              <Route element={<ProtectedOutlet />}>
+          <MotionPageTransition enabled={!isWorkspaceRoute}>
+            <Suspense
+              fallback={
+                <PageLoading
+                  title="Loading page"
+                  description="Preparing the next part of your workspace."
+                />
+              }
+            >
+              <Routes>
                 <Route
-                  path="/accept-invitation"
+                  element={<LandingPage themeSwitcher={themeSwitcher} />}
+                  path="/"
+                />
+                <Route
+                  element={withThemeSwitcher(<FeaturesPage />, themeSwitcher)}
+                  path="/features"
+                />
+                <Route
+                  element={withThemeSwitcher(<AboutPage />, themeSwitcher)}
+                  path="/about"
+                />
+                <Route
                   element={withThemeSwitcher(
-                    <AcceptInvitationPage />,
+                    <PrivacyPolicyPage />,
                     themeSwitcher,
                   )}
+                  path="/privacy"
                 />
-
-                <Route element={dashboardRouteLayout}>
-                  <Route path="/dashboard" element={<OverviewPage />} />
-                  <Route path="/products" element={<ProductPage />} />
-                  <Route
-                    path="/products/:productId"
-                    element={<ProductDetailPage />}
-                  />
-                  <Route path="/inventory" element={<InventoryPage />} />
-                  <Route path="/sales" element={<SalesPage />} />
-                  <Route path="/reports" element={<ReportsPage />} />
-                  <Route path="/activity" element={<ActivityPage />} />
-                </Route>
-
-                <Route element={dashboardLayout}>
-                  <Route path="/settings" element={<SettingsPage />} />
-                  <Route
-                    path="/settings/:section"
-                    element={<SettingsSectionRoute />}
-                  />
-                </Route>
-
                 <Route
-                  path="/onboarding"
-                  element={
-                    <OrganizationGate mode="onboarding">
-                      {withThemeSwitcher(<ShopOnboardingPage />, themeSwitcher)}
-                    </OrganizationGate>
-                  }
+                  element={withThemeSwitcher(<TermsPage />, themeSwitcher)}
+                  path="/terms"
                 />
-              </Route>
-              <Route
-                path="*"
-                element={withThemeSwitcher(<NotFoundPage />, themeSwitcher)}
-              />
-            </Routes>
-          </Suspense>
+                <Route
+                  element={withThemeSwitcher(<ContactPage />, themeSwitcher)}
+                  path="/contact"
+                />
+                <Route element={<ServerRedirect to="/" />} path="/welcome" />
+                <Route
+                  element={
+                    <GuestRoute>
+                      {withThemeSwitcher(
+                        <AuthPage mode="login" />,
+                        themeSwitcher,
+                      )}
+                    </GuestRoute>
+                  }
+                  path="/login"
+                />
+                <Route
+                  element={
+                    <GuestRoute>
+                      {withThemeSwitcher(
+                        <AuthPage mode="register" />,
+                        themeSwitcher,
+                      )}
+                    </GuestRoute>
+                  }
+                  path="/signup"
+                />
+                <Route
+                  element={<ServerRedirect to="/signup" />}
+                  path="/register"
+                />
+                <Route
+                  element={withThemeSwitcher(
+                    <ForgotPasswordPage />,
+                    themeSwitcher,
+                  )}
+                  path="/forgot-password"
+                />
+                <Route
+                  element={withThemeSwitcher(
+                    <ResetPasswordPage />,
+                    themeSwitcher,
+                  )}
+                  path="/reset-password"
+                />
+                <Route
+                  element={withThemeSwitcher(
+                    <VerifyEmailPage />,
+                    themeSwitcher,
+                  )}
+                  path="/verify-email"
+                />
+
+                <Route element={<ProtectedOutlet />}>
+                  <Route
+                    path="/accept-invitation"
+                    element={withThemeSwitcher(
+                      <AcceptInvitationPage />,
+                      themeSwitcher,
+                    )}
+                  />
+
+                  <Route element={dashboardRouteLayout}>
+                    <Route path="/dashboard" element={<OverviewPage />} />
+                    <Route path="/products" element={<ProductPage />} />
+                    <Route
+                      path="/products/:productId"
+                      element={<ProductDetailPage />}
+                    />
+                    <Route path="/inventory" element={<InventoryPage />} />
+                    <Route path="/sales" element={<SalesPage />} />
+                    <Route path="/reports" element={<ReportsPage />} />
+                    <Route path="/activity" element={<ActivityPage />} />
+                  </Route>
+
+                  <Route element={dashboardLayout}>
+                    <Route path="/settings" element={<SettingsPage />} />
+                    <Route
+                      path="/settings/:section"
+                      element={<SettingsSectionRoute />}
+                    />
+                  </Route>
+
+                  <Route
+                    path="/onboarding"
+                    element={
+                      <OrganizationGate mode="onboarding">
+                        {withThemeSwitcher(
+                          <ShopOnboardingPage />,
+                          themeSwitcher,
+                        )}
+                      </OrganizationGate>
+                    }
+                  />
+                </Route>
+                <Route
+                  path="*"
+                  element={withThemeSwitcher(<NotFoundPage />, themeSwitcher)}
+                />
+              </Routes>
+            </Suspense>
+          </MotionPageTransition>
         </RouteErrorBoundary>
       </div>
     </>

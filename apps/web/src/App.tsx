@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
   StaticRouter,
@@ -18,6 +18,8 @@ import NoShopWorkspace from "./components/NoShopWorkspace";
 import { SSRDataProvider } from "./ssr/SSRDataContext";
 import AppRoutes from "./app/AppRoutes";
 import ThemeSwitcher, { ThemeProvider } from "./components/ThemeSwitcher";
+import MotionPageTransition from "./components/MotionPageTransition";
+import { PageLoading } from "./components/PageStates";
 
 const navigationItems = [
   { label: "Dashboard", to: "/dashboard", icon: "◫" },
@@ -354,11 +356,22 @@ function DashboardLayout() {
           tabIndex={-1}
           className="sf-workspace mx-auto min-w-0 w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 sm:py-9"
         >
-          {!activeOrganization && location.pathname !== "/settings" ? (
-            <NoShopWorkspace />
-          ) : (
-            <Outlet />
-          )}
+          <MotionPageTransition animateOnMount>
+            <Suspense
+              fallback={
+                <PageLoading
+                  title="Loading page"
+                  description="Preparing the next part of your workspace."
+                />
+              }
+            >
+              {!activeOrganization && location.pathname !== "/settings" ? (
+                <NoShopWorkspace />
+              ) : (
+                <Outlet />
+              )}
+            </Suspense>
+          </MotionPageTransition>
         </main>
 
         <footer className="border-t border-line bg-surface px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-xs text-fg-muted sm:px-8">

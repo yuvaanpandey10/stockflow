@@ -244,3 +244,13 @@ button, input, select, textarea { max-width: 100%; }
   .sf-no-print { display: none !important; }
   .sf-invoice-print .sf-invoice-table thead th { color: var(--sf-text-muted); }
 }
+
+/* Motion owns transform feedback; keep color and surface transitions in CSS. */
+.sf-btn,
+.sf-workspace button:not(:disabled),
+[role="tab"],
+.sf-card,
+.sf-workspace section.rounded-2xl,
+.sf-workspace article.rounded-2xl {
+  transition-property: background-color, border-color, color, box-shadow;
+}
