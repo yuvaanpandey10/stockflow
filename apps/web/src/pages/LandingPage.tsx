@@ -246,7 +246,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                   >
                     <Link
                       className="flex min-h-12 items-center rounded-lg px-3 text-sm font-medium text-fg-muted transition hover:bg-surface-muted hover:text-link focus-visible:outline-2 focus-visible:outline-focus-ring"
-                      onClick={() => closeMenu(false)}
+                      onClick={() => closeMenu(true)}
                       to={item.to}
                     >
                       {item.label}
@@ -262,7 +262,7 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
                 >
                   <Link
                     className="flex min-h-12 w-full items-center justify-center rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-on-brand shadow-sm transition hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                    onClick={() => closeMenu(false)}
+                    onClick={() => closeMenu(true)}
                     to="/signup"
                   >
                     Get started
