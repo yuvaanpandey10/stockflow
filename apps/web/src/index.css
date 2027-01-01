@@ -259,7 +259,7 @@ button, input, select, textarea { max-width: 100%; }
 /* Overlay surfaces enter and leave without affecting their interaction logic. */
 .sf-mobile-drawer {
   transition-property: transform, display;
-  transition-duration: 200ms;
+  transition-duration: 160ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   transition-behavior: allow-discrete;
 }
@@ -271,11 +271,11 @@ button, input, select, textarea { max-width: 100%; }
 }
 
 :where([role="dialog"], [role="menu"], [role="listbox"], [data-state="open"]):not(#theme-switcher-menu):not(.sf-mobile-drawer) {
-  animation: sf-overlay-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sf-overlay-enter 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 :where([role="alert"], [role="status"]) {
-  animation: sf-notice-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sf-notice-enter 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes sf-overlay-enter {
@@ -299,7 +299,7 @@ button, input, select, textarea { max-width: 100%; }
 
 
 .sf-skeleton-enter {
-  animation: sf-content-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sf-content-enter 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes sf-content-enter {
@@ -314,5 +314,20 @@ button, input, select, textarea { max-width: 100%; }
   .sf-skeleton {
     animation: none;
     background: var(--sf-skeleton-base);
+  }
+}
+
+
+/* Avoid continuous paint work on touch devices; keep placeholders static. */
+@media (pointer: coarse) {
+  .sf-skeleton {
+    animation: none;
+    background: var(--sf-skeleton-base);
+  }
+  :where([role="dialog"], [role="menu"], [role="listbox"], [data-state="open"], [role="alert"], [role="status"]) {
+    animation: none;
+  }
+  .sf-mobile-drawer {
+    transition-duration: 140ms;
   }
 }
