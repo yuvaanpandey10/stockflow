@@ -732,7 +732,9 @@ export default function SalesPage() {
           </p>
         </div>
         {loading ? (
-          <div className="px-5"><SkeletonRows rows={4} /></div>
+          <div className="px-5">
+            <SkeletonRows rows={4} />
+          </div>
         ) : sales.length === 0 ? (
           <div className="px-5 py-6">
             <EmptyState
