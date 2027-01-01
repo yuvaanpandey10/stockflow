@@ -164,12 +164,17 @@ jobs:
             exit 1
           fi
 
+          test -s apps/web/dist/features/index.html
+          test -s apps/web/dist/about/index.html
+          test -s apps/web/dist/privacy/index.html
+          grep --quiet '"/features"' apps/web/dist/_routes.json
+
           for route in / /features /about /privacy /terms /contact /login /signup /forgot-password /reset-password; do
             curl --fail --silent --show-error --max-time 10 \
               -D "$RUNNER_TEMP/stockflow-ssr-headers.txt" \
               -o "$RUNNER_TEMP/stockflow-ssr-page.html" \
               "http://localhost:5173$route"
-            grep --ignore-case --quiet '^x-stockflow-render: server' \
+            grep --ignore-case --quiet '^x-stockflow-render: static' \
               "$RUNNER_TEMP/stockflow-ssr-headers.txt"
             grep --quiet '<div id="root"><' "$RUNNER_TEMP/stockflow-ssr-page.html"
           done
