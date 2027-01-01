@@ -137,7 +137,7 @@ export default function AccountMenu() {
               >
                 Account settings
               </Link>
-              {activeOrganization && (
+              {activeOrganization?.role === "owner" && (
                 <Link
                   role="menuitem"
                   className="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-fg transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring"
