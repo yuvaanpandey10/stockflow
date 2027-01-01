@@ -21,11 +21,16 @@ export default function AccountMenu() {
 
   useEffect(() => {
     if (!open) return;
+
     function handlePointerDown(event: PointerEvent) {
-      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !rootRef.current?.contains(event.target)
+      ) {
         setOpen(false);
       }
     }
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -33,6 +38,7 @@ export default function AccountMenu() {
         triggerRef.current?.focus();
       }
     }
+
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
@@ -41,8 +47,11 @@ export default function AccountMenu() {
     };
   }, [open]);
 
-  const initials = `${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase();
-  const displayName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "Your account";
+  const initials =
+    `${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase();
+  const displayName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
+    "Your account";
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -51,7 +60,11 @@ export default function AccountMenu() {
       await logout();
       setOpen(false);
     } catch (error) {
-      setLogoutError(error instanceof Error ? error.message : "Unable to sign out. Please try again.");
+      setLogoutError(
+        error instanceof Error
+          ? error.message
+          : "Unable to sign out. Please try again.",
+      );
     } finally {
       setSigningOut(false);
     }
@@ -70,7 +83,12 @@ export default function AccountMenu() {
         className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-brand-soft text-sm font-semibold text-link transition hover:ring-2 hover:ring-focus-ring/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       >
         {profilePhotoUrl && user ? (
-          <img alt="" className="size-full object-cover" referrerPolicy="no-referrer" src={profilePhotoUrl} />
+          <img
+            alt=""
+            className="size-full object-cover"
+            referrerPolicy="no-referrer"
+            src={profilePhotoUrl}
+          />
         ) : user ? (
           initials || <span aria-hidden="true">◉</span>
         ) : (
@@ -90,21 +108,34 @@ export default function AccountMenu() {
               <div className="flex items-center gap-3 rounded-xl px-3 py-3">
                 <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-soft text-sm font-semibold text-link">
                   {profilePhotoUrl ? (
-                    <img alt="" className="size-full object-cover" referrerPolicy="no-referrer" src={profilePhotoUrl} />
-                  ) : initials}
+                    <img
+                      alt=""
+                      className="size-full object-cover"
+                      referrerPolicy="no-referrer"
+                      src={profilePhotoUrl}
+                    />
+                  ) : (
+                    initials
+                  )}
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-fg">{displayName}</p>
+                  <p className="truncate text-sm font-semibold text-fg">
+                    {displayName}
+                  </p>
                   <p className="truncate text-xs text-fg-muted">{user.email}</p>
                 </div>
               </div>
               <div className="my-1 border-t border-line" />
               <div className="px-3 py-2">
-                <p className="text-xs font-semibold tracking-wide text-fg-muted">YOUR SHOPS</p>
+                <p className="text-xs font-semibold tracking-wide text-fg-muted">
+                  YOUR SHOPS
+                </p>
                 {organizationsLoading ? (
                   <p className="py-2 text-sm text-fg-muted">Loading shops…</p>
                 ) : organizationsError ? (
-                  <p className="py-2 text-sm text-danger-text" role="status">Unable to load shops.</p>
+                  <p className="py-2 text-sm text-danger-text" role="status">
+                    Unable to load shops.
+                  </p>
                 ) : organizations.length ? (
                   <div className="mt-1 space-y-1">
                     {organizations.map((organization) => (
@@ -112,15 +143,25 @@ export default function AccountMenu() {
                         key={organization.id}
                         type="button"
                         role="menuitem"
-                        aria-current={organization.id === activeOrganization?.id ? "true" : undefined}
+                        aria-current={
+                          organization.id === activeOrganization?.id
+                            ? "true"
+                            : undefined
+                        }
                         onClick={() => {
                           setOpen(false);
-                          if (organization.id !== activeOrganization?.id) selectOrganization(organization.id);
+                          if (organization.id !== activeOrganization?.id) {
+                            selectOrganization(organization.id);
+                          }
                         }}
                         className="flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-2 text-left text-sm text-fg transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring"
                       >
                         <span className="truncate">{organization.name}</span>
-                        {organization.id === activeOrganization?.id && <span className="shrink-0 text-xs font-semibold text-link">Active</span>}
+                        {organization.id === activeOrganization?.id && (
+                          <span className="shrink-0 text-xs font-semibold text-link">
+                            Active
+                          </span>
+                        )}
                       </button>
                     ))}
                   </div>
@@ -148,7 +189,11 @@ export default function AccountMenu() {
                 </Link>
               )}
               <div className="my-1 border-t border-line" />
-              {logoutError && <p className="px-3 py-2 text-xs text-danger-text" role="alert">{logoutError}</p>}
+              {logoutError && (
+                <p className="px-3 py-2 text-xs text-danger-text" role="alert">
+                  {logoutError}
+                </p>
+              )}
               <button
                 type="button"
                 role="menuitem"
@@ -161,9 +206,27 @@ export default function AccountMenu() {
             </>
           ) : (
             <>
-              <p className="px-3 py-2 text-sm font-semibold text-fg">{status === "loading" ? "Loading account…" : "Welcome to StockFlow"}</p>
-              <Link role="menuitem" className="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-fg hover:bg-surface-muted" onClick={() => setOpen(false)} to="/login">Sign in</Link>
-              <Link role="menuitem" className="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-fg hover:bg-surface-muted" onClick={() => setOpen(false)} to="/signup">Create account</Link>
+              <p className="px-3 py-2 text-sm font-semibold text-fg">
+                {status === "loading"
+                  ? "Loading account…"
+                  : "Welcome to StockFlow"}
+              </p>
+              <Link
+                role="menuitem"
+                className="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-fg hover:bg-surface-muted"
+                onClick={() => setOpen(false)}
+                to="/login"
+              >
+                Sign in
+              </Link>
+              <Link
+                role="menuitem"
+                className="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-fg hover:bg-surface-muted"
+                onClick={() => setOpen(false)}
+                to="/signup"
+              >
+                Create account
+              </Link>
             </>
           )}
         </div>
