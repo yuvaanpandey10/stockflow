@@ -76,6 +76,8 @@ jobs:
           const paths = [
             "apps/web/src/components/NoShopWorkspace.tsx",
             "apps/web/src/components/PageStates.tsx",
+            "apps/web/src/app/AppRoutes.tsx",
+            "apps/web/src/components/MotionPageTransition.tsx",
             "apps/web/src/features/activity/pages/ActivityPage.tsx",
             "apps/web/src/features/dashboard/pages/OverviewPage.tsx",
             "apps/web/src/features/inventory/pages/InventoryPage.tsx",
