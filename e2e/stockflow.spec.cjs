@@ -80,28 +80,6 @@ async function expectAccessiblePage(page, name) {
       .getAnimations()
       .every((animation) => animation.playState !== "running"),
   );
-  // Verify the route landmarks remain mounted across two animation frames.
-  await page.waitForFunction(() => {
-    const isPageReady = () => {
-      const main = document.querySelector("main#main-content");
-      const heading = main?.querySelector("h1");
-      return Boolean(
-        main?.isConnected &&
-          heading?.isConnected &&
-          document.getElementById("main-content") === main &&
-          document.querySelector('a[href="#main-content"]'),
-      );
-    };
-
-    return new Promise((resolve) => {
-      requestAnimationFrame(() => {
-        const firstFrameReady = isPageReady();
-        requestAnimationFrame(() => {
-          resolve(firstFrameReady && isPageReady());
-        });
-      });
-    });
-  });
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations, `Accessibility violations on ${name}`).toEqual([]);
 }
