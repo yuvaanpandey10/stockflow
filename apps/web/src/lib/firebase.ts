@@ -69,7 +69,9 @@ export const firebaseAuthApi = {
     );
   },
   async sendVerificationEmail() {
-    const user = getFirebaseAuth().currentUser;
+    const auth = getFirebaseAuth();
+    await auth.authStateReady();
+    const user = auth.currentUser;
     if (!user)
       throw new Error("Sign in again to resend the verification email.");
     await sendEmailVerification(user, {

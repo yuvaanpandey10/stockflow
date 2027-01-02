@@ -105,12 +105,16 @@ function SettingsSectionRoute() {
   );
 }
 
-function withThemeSwitcher(page: ReactNode, themeSwitcher: ReactNode) {
+function withThemeSwitcher(
+  page: ReactNode,
+  themeSwitcher: ReactNode,
+  showAccountMenu = false,
+) {
   return (
     <>
       <div className="flex items-center justify-end gap-2 px-4 pt-3 sm:px-8">
         {themeSwitcher}
-        <AccountMenu />
+        {showAccountMenu && <AccountMenu />}
       </div>
       {page}
     </>
@@ -231,6 +235,7 @@ export default function AppRoutes({
                     element={withThemeSwitcher(
                       <AcceptInvitationPage />,
                       themeSwitcher,
+                      true,
                     )}
                   />
 
@@ -262,6 +267,7 @@ export default function AppRoutes({
                         {withThemeSwitcher(
                           <ShopOnboardingPage />,
                           themeSwitcher,
+                          true,
                         )}
                       </OrganizationGate>
                     }

@@ -9,7 +9,6 @@ import {
   type ReactNode,
 } from "react";
 import { Link } from "react-router";
-import AccountMenu from "../components/AccountMenu";
 
 const features = [
   {
@@ -181,7 +180,20 @@ function LandingPage({ themeSwitcher }: { themeSwitcher: ReactNode }) {
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {themeSwitcher}
-            <AccountMenu />
+            <div className="hidden items-center gap-2 md:flex">
+              <Link
+                className="inline-flex min-h-11 items-center justify-center rounded-lg px-3 py-2.5 text-sm font-semibold text-fg-muted transition hover:bg-surface"
+                to="/login"
+              >
+                Sign in
+              </Link>
+              <Link
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand shadow-sm transition hover:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                to="/signup"
+              >
+                Get started
+              </Link>
+            </div>
             <button
               ref={hamburgerRef}
               type="button"

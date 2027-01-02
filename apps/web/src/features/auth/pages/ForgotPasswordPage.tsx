@@ -31,6 +31,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <main
+      role="main"
       id="main-content"
       tabIndex={-1}
       className="flex min-h-dvh items-center justify-center bg-surface px-4 py-8 text-fg sm:py-10"
