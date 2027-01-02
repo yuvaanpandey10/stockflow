@@ -80,31 +80,28 @@ async function expectAccessiblePage(page, name) {
       .getAnimations()
       .every((animation) => animation.playState !== "running"),
   );
-  // Firefox can report a transient, empty document if axe starts while the
-  // client-side route transition is still replacing the page subtree. Confirm
-  // the route's landmarks remain mounted across two rendering frames.
-  await page.waitForFunction(
-    () =>
-      new Promise((resolve) => {
+  // Verify the route landmarks remain mounted across two animation frames.
+  await page.waitForFunction(() => {
+    const isPageReady = () => {
+      const main = document.querySelector("main#main-content");
+      const heading = main?.querySelector("h1");
+      return Boolean(
+        main?.isConnected &&
+          heading?.isConnected &&
+          document.getElementById("main-content") === main &&
+          document.querySelector('a[href="#main-content"]'),
+      );
+    };
+
+    return new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        const firstFrameReady = isPageReady();
         requestAnimationFrame(() => {
-          const isPageReady = () => {
-            const main = document.querySelector("main#main-content");
-            const heading = main?.querySelector("h1");
-            const skipTarget = document.getElementById("main-content");
-            return Boolean(
-              main?.isConnected &&
-                heading?.isConnected &&
-                skipTarget === main &&
-                document.querySelector('a[href="#main-content"]'),
-            );
-          };
-          const firstFrameReady = isPageReady();
-          requestAnimationFrame(() =>
-            resolve(firstFrameReady && isPageReady()),
-          );
+          resolve(firstFrameReady && isPageReady());
         });
-      }),
-  );
+      });
+    });
+  });
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations, `Accessibility violations on ${name}`).toEqual([]);
 }
