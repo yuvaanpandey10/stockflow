@@ -99,7 +99,9 @@ async function expectAccessiblePage(page, name) {
             );
           };
           const firstFrameReady = isPageReady();
-          requestAnimationFrame(() => resolve(firstFrameReady && isPageReady()));
+          requestAnimationFrame(() =>
+            resolve(firstFrameReady && isPageReady()),
+          );
         });
       }),
   );
